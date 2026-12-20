@@ -1,0 +1,31 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "pass": true,
+  "mapped_ms": 425,
+  "preferences_count": 0,
+  "children_before_close": [
+    {
+      "pid": 1323454,
+      "name": "framebridge-rus"
+    },
+    {
+      "pid": 1323465,
+      "name": "framebridge-rus"
+    },
+    {
+      "pid": 1323510,
+      "name": "WebKitNetworkPr"
+    },
+    {
+      "pid": 1323524,
+      "name": "WebKitWebProces"
+    },
+    {
+      "pid": 1324141,
+      "name": "xkcode"
+    }
+  ],
+  "exit_status": 0,
+  "app_alive_after_close": false,
+  "children_alive_after_close": []
+}

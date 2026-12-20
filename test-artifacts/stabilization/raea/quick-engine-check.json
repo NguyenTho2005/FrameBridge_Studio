@@ -1,0 +1,232 @@
+{
+  "file": "compositions/main.tsx",
+  "fps": 30.0,
+  "findings": [
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        75,
+        76
+      ],
+      "says": "“EVERY” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        75,
+        76
+      ],
+      "says": "“IS A” is on for 0.0 s; 2 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        75,
+        76
+      ],
+      "says": "“FUNCTION .” is on for 0.0 s; 2 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        150,
+        151
+      ],
+      "says": "“SAME” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        150,
+        151
+      ],
+      "says": "“INPUT.” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        150,
+        151
+      ],
+      "says": "“SAME” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“WRITE” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“CODE .” is on for 0.0 s; 2 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“RENDER” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“CINEMA .” is on for 0.0 s; 2 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“CODE” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“CINEMA” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“R” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“A” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“E” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“A” is on for 0.0 s; 1 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    },
+    {
+      "check": "reading",
+      "level": "warn",
+      "about": [],
+      "frames": [
+        299,
+        300
+      ],
+      "says": "“RENDER ANYTHING.” is on for 0.0 s; 2 words need 1.0 s to read",
+      "measure": null,
+      "fix": null,
+      "by": "raea check"
+    }
+  ],
+  "passed": [
+    "looked at frames 75, 150 and 299 of 300",
+    "clipped: all 18 texts fit the frame",
+    "safe areas: no text in the UI zones"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "framebridge-studio-rust-edition",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "description": "FrameBridge Studio Rust Edition — lightweight native desktop workspace for AI-powered code-to-video production",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "clean:cache": "node scripts/clean.mjs cache",
+    "clean:build": "node scripts/clean.mjs build",
+    "clean:all": "node scripts/clean.mjs all"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.5.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-web-links": "^0.11.0",
+    "@xterm/xterm": "^5.5.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  }
+}

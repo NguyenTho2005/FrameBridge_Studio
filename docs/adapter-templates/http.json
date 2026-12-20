@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "OpenAI-compatible HTTP",
+  "transport": "http",
+  "endpoint": "https://your-provider.example/v1",
+  "modelsPath": "models",
+  "inputMode": "sse",
+  "timeoutSeconds": 120
+}

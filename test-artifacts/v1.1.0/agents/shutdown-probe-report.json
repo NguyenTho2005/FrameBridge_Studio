@@ -1,0 +1,45 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "pass": true,
+  "before_close": {
+    "app_pid": 1319534,
+    "message_status": [
+      [
+        "running"
+      ]
+    ],
+    "children": [
+      {
+        "pid": 1319534,
+        "name": "framebridge-rus",
+        "cmd": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage"
+      },
+      {
+        "pid": 1319574,
+        "name": "framebridge-rus",
+        "cmd": "framebridge-rust-studio"
+      },
+      {
+        "pid": 1319593,
+        "name": "WebKitNetworkPr",
+        "cmd": "././/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess 1 19"
+      },
+      {
+        "pid": 1319606,
+        "name": "WebKitWebProces",
+        "cmd": "././/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 49"
+      },
+      {
+        "pid": 1320485,
+        "name": "python3",
+        "cmd": "/usr/bin/python3 -c import sys,time; prompt=sys.argv[1]; print('Close probe agent: '+prompt,flush=True); time.sleep(30) hold-open"
+      }
+    ],
+    "agent_child_active": true
+  },
+  "exit_status": 0,
+  "close_seconds": 0.57,
+  "app_alive_after_close": false,
+  "alive_tracked_pids_after_close": [],
+  "hold_open_processes_after_close": []
+}

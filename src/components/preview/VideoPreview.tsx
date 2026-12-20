@@ -1,0 +1,601 @@
+import { useMediaStreamUrl } from "../../hooks/useMediaStreamUrl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ExternalLink,
+  Film,
+  FolderPlus,
+  Maximize2,
+  Pause,
+  Play,
+  RefreshCw,
+  ShieldCheck,
+  SkipBack,
+  SkipForward,
+  Square,
+  TerminalSquare,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { useI18n } from "../../i18n/I18nContext";
+import { formatTimecode } from "../../lib/format";
+import { fbmediaUrl, ipc } from "../../lib/ipc";
+import type { CompositionInfo, MediaMetadata, RenderJobRecord } from "../../types";
+import { EmptyPreviewIllustration } from "../illustrations/StudioIllustrations";
+import { FlatSelect } from "../ui/Select";
+
+interface VideoPreviewProps {
+  projectId: string | null;
+  composition: CompositionInfo | null;
+  videoPath: string | null;
+  mediaMeta: MediaMetadata | null;
+  activeRenderJob: RenderJobRecord | null;
+  renderLogs: string[];
+  currentTime: number;
+  isPlaying: boolean;
+  previewCacheBust: number;
+  onVideoRef: (el: HTMLVideoElement | null) => void;
+  onTimeUpdate: (t: number) => void;
+  onDurationChange: (d: number) => void;
+  onPlayStateChange: (playing: boolean) => void;
+  onRefreshPreview: () => void;
+  onStartRender: (quality: "draft" | "final") => void;
+  onCancelRender: () => void;
+  onOpenRenderedFile: (path: string) => void;
+  onOpenTerminal: () => void;
+  onNewProject: () => void;
+}
+
+export const VideoPreview: React.FC<VideoPreviewProps> = ({
+  projectId,
+  composition,
+  videoPath,
+  mediaMeta,
+  activeRenderJob,
+  renderLogs,
+  currentTime,
+  isPlaying,
+  previewCacheBust,
+  onVideoRef,
+  onTimeUpdate,
+  onDurationChange,
+  onPlayStateChange,
+  onRefreshPreview,
+  onStartRender,
+  onCancelRender,
+  onOpenRenderedFile,
+  onOpenTerminal,
+  onNewProject,
+}) => {
+  const { t } = useI18n();
+  const stageContainerRef = useRef<HTMLDivElement>(null);
+  const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [stageBox, setStageBox] = useState({ w: 640, h: 360 });
+  const [playbackRate, setPlaybackRate] = useState("1");
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
+  const [quality, setQuality] = useState<"draft" | "final">("draft");
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [posterUrl, setPosterUrl] = useState<string | undefined>(undefined);
+  const [showSandboxLive, setShowSandboxLive] = useState(false);
+
+  const width = mediaMeta?.width ?? composition?.width ?? 1920;
+  const height = mediaMeta?.height ?? composition?.height ?? 1080;
+  const fps = mediaMeta?.fps ?? composition?.fps ?? 30;
+  const duration = mediaMeta?.durationSecs ?? composition?.durationSecs ?? 0;
+
+  useEffect(() => {
+    const el = stageContainerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const cw = Math.max(0, entry.contentRect.width);
+        const ch = Math.max(0, entry.contentRect.height);
+        const targetRatio = width / Math.max(1, height);
+        let fitW = cw;
+        let fitH = cw / targetRatio;
+        if (fitH > ch) {
+          fitH = ch;
+          fitW = ch * targetRatio;
+        }
+        const w = Math.floor(fitW);
+        const h = Math.floor(fitH);
+        setStageBox((previous) => previous.w === w && previous.h === h ? previous : { w, h });
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [width, height]);
+
+  // Explicit media decoder release + poster thumbnail extraction
+  useEffect(() => {
+    setVideoError(null);
+    let cancelled = false;
+    if (!videoPath) {
+      setPosterUrl(undefined);
+    } else {
+      setPosterUrl(undefined);
+      void ipc
+        .getVideoThumbnail(videoPath)
+        .then((thumbPath) => {
+          if (!cancelled && thumbPath) {
+            setPosterUrl(fbmediaUrl(thumbPath, previewCacheBust));
+          }
+        })
+        .catch(() => {});
+    }
+    return () => { cancelled = true; };
+  }, [videoPath, previewCacheBust]);
+
+  const setRef = useCallback((element: HTMLVideoElement | null) => {
+    const previous = localVideoRef.current;
+    if (previous && previous !== element) {
+      previous.pause();
+      previous.removeAttribute("src");
+      previous.load();
+    }
+    localVideoRef.current = element;
+    onVideoRef(element);
+  }, [onVideoRef]);
+
+  const togglePlay = () => {
+    const v = localVideoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      void v.play().catch((err) => setVideoError(String(err)));
+    } else {
+      v.pause();
+    }
+  };
+
+  const stepFrame = (delta: number) => {
+    const v = localVideoRef.current;
+    if (!v) return;
+    v.pause();
+    const frameDur = 1 / Math.max(1, fps);
+    const next = Math.max(
+      0,
+      Math.min(v.duration || duration, v.currentTime + delta * frameDur)
+    );
+    v.currentTime = next;
+    onTimeUpdate(next);
+  };
+
+  const handleFullscreen = () => {
+    const el = stageContainerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void el.requestFullscreen();
+    }
+  };
+
+  const { url: srcUrl, unavailable: streamUnavailable } = useMediaStreamUrl(videoPath, previewCacheBust);
+  const isRendering = activeRenderJob?.status === "running";
+  const renderState = activeRenderJob?.status;
+  const renderLabel = renderState === "running" ? t("statusRendering")
+    : renderState === "completed" ? t("statusCompleted")
+    : renderState === "cancelled" ? t("statusCancelled")
+    : renderState === "failed" ? t("dashRenderFailed")
+    : renderState;
+  const previewKind = showSandboxLive && composition?.livePreviewUrl
+    ? t("previewLiveSandbox")
+    : videoPath && videoPath === activeRenderJob?.outputPath
+      ? t(activeRenderJob.quality === "final" ? "previewQualityFinal" : "previewQualityDraft")
+      : videoPath ? t("previewMp4Mode") : null;
+
+  return (
+    <div
+      className="video-monitor"
+      style={{
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        background: "var(--bg-stage)",
+        overflow: "hidden",
+      }}
+    >
+      {/* Top Preview Bar */}
+      <div
+        className="preview-bar"
+        style={{
+          minHeight: 36,
+          padding: "3px 8px",
+          background: "var(--bg-panel)",
+          borderBottom: "1px solid var(--border)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 6,
+          flexShrink: 0,
+        }}
+      >
+        <div className="row" style={{ gap: 8, minWidth: 0, overflow: "hidden" }}>
+          <span
+            className="muted mono"
+            title={`Aspect: ${
+              mediaMeta?.aspectRatio ??
+              (width === height ? "1:1" : width > height ? "16:9" : "9:16")
+            }${mediaMeta?.videoCodec ? ` · Codec: ${mediaMeta.videoCodec}` : ""}`}
+            style={{ fontSize: 11.5, whiteSpace: "nowrap", flexShrink: 0 }}
+          >
+            {width}×{height} · {fps.toFixed(2).replace(/\.00$/, "")}fps
+            {!activeRenderJob && (
+              <span className="preview-meta-secondary">
+                {" "}· {mediaMeta?.aspectRatio ??
+                  (width === height ? "1:1" : width > height ? "16:9" : "9:16")}
+              </span>
+            )}
+          </span>
+          {previewKind && <span className="badge info preview-kind">{previewKind}</span>}
+          {activeRenderJob && (
+            <span
+              className={
+                activeRenderJob.status === "completed"
+                  ? "preview-meta-secondary"
+                  : `badge ${
+                      activeRenderJob.status === "running"
+                        ? "info"
+                        : activeRenderJob.status === "cancelled"
+                        ? "warn"
+                        : "err"
+                    }`
+              }
+              title={`${t("previewRenderStatus")}: ${renderLabel}`}
+              style={
+                activeRenderJob.status === "completed"
+                  ? {
+                      fontSize: 11,
+                      fontWeight: 500,
+                      color: "var(--sage-text)",
+                      whiteSpace: "nowrap",
+                    }
+                  : { fontSize: 10.5, padding: "1px 6px" }
+              }
+            >
+              {activeRenderJob.status === "completed" ? `✓ ${renderLabel}` : renderLabel}
+            </span>
+          )}
+        </div>
+
+        <div className="row preview-actions" style={{ gap: 5 }}>
+          {composition?.livePreviewUrl && (
+            <button
+              className="secondary"
+              style={{ padding: "3px 8px", fontSize: 12 }}
+              onClick={() => setShowSandboxLive((v) => !v)}
+              aria-pressed={showSandboxLive}
+              title={showSandboxLive ? t("previewMp4Mode") : t("previewLiveSandbox")}
+              aria-label={showSandboxLive ? t("previewMp4Mode") : t("previewLiveSandbox")}
+            >
+              <ShieldCheck size={13} />
+              <span className="preview-compact-label">{showSandboxLive ? t("previewMp4Mode") : t("previewLiveSandbox")}</span>
+            </button>
+          )}
+          <button
+            className="secondary"
+            style={{ padding: "3px 7px", fontSize: 12 }}
+            disabled={!projectId}
+            onClick={onRefreshPreview}
+            title={t("previewRefreshBtn")}
+            aria-label={t("previewRefreshBtn")}
+          >
+            <RefreshCw size={12} /> <span className="preview-compact-label">{t("previewRefreshBtn")}</span>
+          </button>
+
+          <div style={{ width: 98, flexShrink: 0 }}>
+            <FlatSelect
+              compact
+              disabled={!projectId || isRendering}
+              value={quality}
+              onChange={(v) => setQuality(v as "draft" | "final")}
+              alignRight
+              ariaLabel={t("previewQualityLabel")}
+              options={[
+                { value: "draft", label: t("previewQualityDraft") },
+                { value: "final", label: t("previewQualityFinal") },
+              ]}
+            />
+          </div>
+
+          {isRendering ? (
+            <button
+              className="danger"
+              style={{ padding: "3px 9px", fontSize: 12 }}
+              onClick={onCancelRender}
+            >
+              <Square size={12} /> {t("previewCancelRenderBtn")}
+            </button>
+          ) : (
+            <button
+              className="primary"
+              style={{ padding: "3px 7px", fontSize: 12 }}
+              disabled={!projectId}
+              onClick={() => onStartRender(quality)}
+            >
+              <Film size={12} />
+              <span>
+                {quality === "final"
+                  ? t("previewExportFinalBtn")
+                  : t("previewRenderDraftBtn")}
+              </span>
+            </button>
+          )}
+          {videoPath && (
+            <button
+              className="secondary icon-btn"
+              onClick={() => onOpenRenderedFile(videoPath)}
+              title={t("previewOpenFileTip")}
+              aria-label={t("previewOpenFileTip")}
+            >
+              <ExternalLink size={12} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Stage Area */}
+      <div
+        ref={stageContainerRef}
+        className="preview-canvas"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          position: "relative",
+        }}
+      >
+        {showSandboxLive && composition?.livePreviewUrl ? (
+          <iframe
+            src={composition.livePreviewUrl}
+            sandbox="allow-scripts"
+            referrerPolicy="no-referrer"
+            title={t("previewLiveTitle")}
+            style={{
+              width: stageBox.w,
+              height: stageBox.h,
+              border: "1px solid var(--border-strong)",
+              borderRadius: 6,
+              background: "#000",
+            }}
+          />
+        ) : srcUrl ? (
+          <div
+            style={{
+              width: stageBox.w,
+              height: stageBox.h,
+              position: "relative",
+              background: "#000",
+              borderRadius: 6,
+              overflow: "hidden",
+              border: "1px solid var(--border-strong)",
+            }}
+          >
+            <video
+              key={srcUrl}
+              ref={setRef}
+              src={srcUrl}
+              poster={posterUrl}
+              playsInline
+              preload="metadata"
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              onLoadedMetadata={(e) => {
+                const v = e.currentTarget;
+                v.playbackRate = Number(playbackRate);
+                v.volume = volume;
+                v.muted = muted;
+                if (Number.isFinite(v.duration)) {
+                  onDurationChange(v.duration);
+                }
+              }}
+              onTimeUpdate={(e) => onTimeUpdate(e.currentTarget.currentTime)}
+              onPlay={() => onPlayStateChange(true)}
+              onPause={() => onPlayStateChange(false)}
+              onEnded={() => onPlayStateChange(false)}
+              onError={() => setVideoError(t("previewCodecError"))}
+            />
+
+          </div>
+        ) : (
+          <div
+            style={{
+              width: stageBox.w,
+              height: stageBox.h,
+              border: "1px dashed var(--border-strong)",
+              borderRadius: 10,
+              background: "var(--bg-panel)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              padding: 24,
+              textAlign: "center",
+            }}
+          >
+            <EmptyPreviewIllustration />
+            <div className="empty-state-title">{t("previewEmptyTitle")}</div>
+            <div className="muted" style={{ maxWidth: 380, maxHeight: 90, overflow: "auto", whiteSpace: "pre-line", fontSize: 12 }}>
+              {isRendering
+                ? renderLogs[renderLogs.length - 1] ?? t("statusRendering")
+                : activeRenderJob?.error
+                ? activeRenderJob.error
+                : t("previewEmptyDesc")}
+            </div>
+            <div className="row" style={{ gap: 6, marginTop: 4 }}>
+              {projectId ? (
+                <>
+                  <button
+                    className="primary"
+                    disabled={isRendering}
+                    onClick={() => onStartRender(quality)}
+                  >
+                    <Film size={13} /> {t("previewRenderDraftBtn")}
+                  </button>
+                  <button className="secondary" onClick={onOpenTerminal}>
+                    <TerminalSquare size={13} /> {t("openTerminalBtn")}
+                  </button>
+                </>
+              ) : (
+                <button className="primary" onClick={onNewProject}>
+                  <FolderPlus size={13} /> {t("emptyProjectsCta")}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {(videoError || streamUnavailable) && !showSandboxLive && (
+        <div className="preview-error" role="status">
+          <span>{videoError ?? t("previewCodecError")}</span>
+          {videoPath && <button className="secondary" onClick={() => onOpenRenderedFile(videoPath)}
+            aria-label={t("previewOpenSystemPlayer")} title={t("previewOpenSystemPlayer")}>
+            <ExternalLink size={13} /> <span className="preview-error-action">{t("previewOpenSystemPlayer")}</span>
+          </button>}
+        </div>
+      )}
+
+      {/* Transport */}
+      <div className="preview-transport"
+        style={{
+          minHeight: 38,
+          padding: "4px 8px",
+
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          rowGap: 4,
+          gap: 8,
+        }}
+      >
+        <div className="row transport-play" style={{ gap: 6, flexShrink: 0 }}>
+          <button
+            className="icon-btn secondary"
+            disabled={!srcUrl}
+            onClick={() => stepFrame(-1)}
+            title={t("previewPrevFrameTip")}
+            aria-label={t("previewPrevFrameTip")}
+          >
+            <SkipBack size={13} />
+          </button>
+          <button
+            className="icon-btn primary"
+            disabled={!srcUrl}
+            onClick={togglePlay}
+            title={isPlaying ? t("previewPauseTip") : t("previewPlayTip")}
+            aria-label={isPlaying ? t("previewPauseTip") : t("previewPlayTip")}
+          >
+            {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+          </button>
+          <button
+            className="icon-btn secondary"
+            disabled={!srcUrl}
+            onClick={() => stepFrame(1)}
+            title={t("previewNextFrameTip")}
+            aria-label={t("previewNextFrameTip")}
+          >
+            <SkipForward size={13} />
+          </button>
+          <span
+            className="mono"
+            style={{
+              fontSize: 12,
+              marginLeft: 4,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              color: "var(--text-primary)",
+            }}
+          >
+            {formatTimecode(currentTime, fps)} / {formatTimecode(duration, fps)}
+          </span>
+        </div>
+
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0.1, duration)}
+          step={1 / Math.max(1, fps)}
+          value={Math.min(currentTime, Math.max(0.1, duration))}
+          disabled={!srcUrl}
+          className="preview-seek"
+          aria-label={t("previewSeekLabel")}
+          onChange={(e) => {
+            const val = Number(e.target.value);
+            if (localVideoRef.current) localVideoRef.current.currentTime = val;
+            onTimeUpdate(val);
+          }}
+          style={{ flex: 1, minWidth: 60, accentColor: "var(--accent)" }}
+        />
+
+        <div className="row" style={{ gap: 6, flexShrink: 0 }}>
+          <div style={{ width: 66 }}>
+            <FlatSelect
+              compact
+              value={playbackRate}
+              onChange={(val) => {
+                setPlaybackRate(val);
+                if (localVideoRef.current) {
+                  localVideoRef.current.playbackRate = Number(val);
+                }
+              }}
+              alignRight
+              title={t("previewSpeedTip")}
+              ariaLabel={t("previewSpeedTip")}
+              options={[
+                { value: "0.25", label: "0.25x" },
+                { value: "0.5", label: "0.5x" },
+                { value: "1", label: "1x" },
+                { value: "1.5", label: "1.5x" },
+                { value: "2", label: "2x" },
+              ]}
+            />
+          </div>
+
+          <button
+            className="icon-btn"
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              if (localVideoRef.current) localVideoRef.current.muted = next;
+            }}
+            title={muted ? t("previewUnmuteTip") : t("previewMuteTip")}
+            aria-label={muted ? t("previewUnmuteTip") : t("previewMuteTip")}
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={muted ? 0 : volume}
+            aria-label={t("previewVolumeLabel")}
+            onChange={(e) => {
+              const vol = Number(e.target.value);
+              setVolume(vol);
+              setMuted(vol === 0);
+              if (localVideoRef.current) {
+                localVideoRef.current.volume = vol;
+                localVideoRef.current.muted = vol === 0;
+              }
+            }}
+            style={{ width: 58, accentColor: "var(--accent)" }}
+          />
+          <button
+            className="icon-btn"
+            onClick={handleFullscreen}
+            title={t("previewFullscreenTip")}
+            aria-label={t("previewFullscreenTip")}
+          >
+            <Maximize2 size={14} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

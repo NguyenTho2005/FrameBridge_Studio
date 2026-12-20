@@ -1,0 +1,8 @@
+application	framebridge-rus	PSS 106.9 MiB	RSS 228.2 MiB
+application	WebKitNetworkPr	PSS 17.8 MiB	RSS 56.3 MiB
+application	WebKitWebProces	PSS 279.5 MiB	RSS 391.3 MiB
+application total	PSS 404.2 MiB	RSS 675.8 MiB	CPU 14.5% of one logical core
+external descendants	opencode	PSS 54.2 MiB	RSS 86.5 MiB
+external descendants	opencode	PSS 56.2 MiB	RSS 88.3 MiB
+external descendants	bash	PSS 6.2 MiB	RSS 9.5 MiB
+external descendants total	PSS 116.5 MiB	RSS 184.3 MiB	CPU 0.8% of one logical core

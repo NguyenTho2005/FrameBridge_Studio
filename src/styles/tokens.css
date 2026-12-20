@@ -1,0 +1,175 @@
+/* Three-Layer Design System Tokens (Primitive -> Semantic -> Component)
+   Neo-Brutalism, Japanese editorial composition and Swiss grid
+   Both Light (Washi) and Dark (Sumi Graphite) maintain >= 4.5:1 text contrast */
+
+:root {
+  /* Typography with full Linux Vietnamese diacritic coverage */
+  --font-display: "Noto Sans Display", "Noto Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Noto Sans", "Inter", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Noto Sans Mono", "JetBrains Mono", "Liberation Mono", monospace;
+
+  /* Spacing & Radius Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-bento: 10px;
+  --workspace-gap: 10px;
+  --workspace-pad: 10px;
+  --offset-item: 2px;
+  --line-hair: 1px;
+  --line-editorial: 2px;
+  --offset-editorial: 4px;
+  --toolbar-size: 46px;
+  --control-size: 30px;
+  --action: #D5FF49;
+  --action-hover: #E8FF91;
+  --action-ink: #171717;
+  --editorial-lavender: #B4A0FF;
+  --editorial-coral: #FF786F;
+  --editorial-ink: #171717;
+
+  /* Restrained Motion Durations (80–180ms per studio spec) */
+  --dur-hover: 105ms;
+  --dur-menu: 145ms;
+  --dur-panel: 175ms;
+  --ease-tactile: cubic-bezier(0.2, 0.9, 0.35, 1.25);
+  --ease-flat: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Default dynamic layout vars (mutated imperatively during drag for 0 re-renders) */
+  --sidebar-w: 252px;
+  --agent-w: 368px;
+  --media-w: 276px;
+  --timeline-h: 208px;
+  --terminal-h: 224px;
+}
+
+/* Dark Theme: Sumi graphite, lime and wisteria */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-root: #141414;
+  --bg-panel: #252525;
+  --bg-elevated: #303030;
+  --bg-hover: #393733;
+  --bg-input: #1C1C1C;
+  --bg-stage: #111111;
+  --bg-scrim: rgba(10, 12, 15, 0.78);
+
+  --border: #494640;
+  --border-strong: #727272;
+
+  --text-primary: #F5F1E8;
+  --text-secondary: #D0CBC3;
+  --text-muted: #ACA69C;
+
+  --accent: #C2D58B;
+  --accent-hover: #D5FF49;
+  --accent-on: #171717;
+  --accent-tint: rgba(194, 213, 139, 0.14);
+
+  --coral: #FF9178;
+  --coral-tint: rgba(255, 145, 120, 0.15);
+  --coral-text: #F5A39A;
+
+  --sage: #6BBF8E;
+  --sage-tint: rgba(107, 191, 142, 0.15);
+  --sage-text: #95DBB2;
+
+  --ochre: #E2A94C;
+  --ochre-tint: rgba(226, 169, 76, 0.16);
+  --ochre-text: #F2C97D;
+
+  /* Fuji Wisteria (Scene tracks & video accents) */
+  --wisteria: #A68BFF;
+  --wisteria-tint: rgba(166, 139, 255, 0.16);
+  --wisteria-text: #C6C0F7;
+
+  --focus-ring: #D5FF49;
+  --ink-stroke: #D8D4CA;
+  --cel-fill: #242A34;
+  --cel-paper: #1B2028;
+  --cel-accent: #C2D58B;
+  --cel-stamp: #FF9178;
+  --editorial-outline: #8C877D;
+  --shadow-ink: #050505;
+  --shadow-edge: #383838;
+  --item-outline: #777269;
+  --item-selected: #352F40;
+  --track-header: #2E2B27;
+  --dashboard-cover: #383044;
+  --dashboard-cover-ink: #F5F1E8;
+  --dashboard-cover-control: #302A38;
+}
+
+/* Light Theme: Washi paper, ink and olive */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-root: #EDE9DE;
+  --bg-panel: #FFFCF4;
+  --bg-elevated: #F5F1E8;
+  --bg-hover: #EEE7D9;
+  --bg-input: #FFFFFF;
+  --bg-stage: #1A1B1E;
+  --bg-scrim: rgba(28, 27, 25, 0.46);
+
+  --border: #D2C9BA;
+  --border-strong: #83796A;
+
+  --text-primary: #171717;
+  --text-secondary: #4B4842;
+  --text-muted: #666159;
+
+  --accent: #485820;
+  --accent-hover: #334215;
+  --accent-on: #FFFFFF;
+  --accent-tint: rgba(72, 88, 32, 0.11);
+
+  --coral: #C84B3E;
+  --coral-tint: rgba(200, 75, 62, 0.12);
+  --coral-text: #9F3328;
+
+  --sage: #2E6B4B;
+  --sage-tint: rgba(46, 107, 75, 0.12);
+  --sage-text: #22543A;
+
+  --ochre: #965D0E;
+  --ochre-tint: rgba(150, 93, 14, 0.13);
+  --ochre-text: #7A4A08;
+
+  /* Fuji Wisteria (Scene tracks & video accents) */
+  --wisteria: #5943A0;
+  --wisteria-tint: rgba(89, 67, 160, 0.11);
+  --wisteria-text: #453D88;
+
+  --focus-ring: #485820;
+  --ink-stroke: #171717;
+  --cel-fill: #E1D6FF;
+  --cel-paper: #FDFBF7;
+  --cel-accent: #485820;
+  --cel-stamp: #C84B3E;
+  --editorial-outline: #171717;
+  --shadow-ink: #171717;
+  --shadow-edge: #171717;
+  --item-outline: #807566;
+  --item-selected: #EDE3FF;
+  --track-header: #F0E8D9;
+  --dashboard-cover: var(--editorial-lavender);
+  --dashboard-cover-ink: var(--editorial-ink);
+  --dashboard-cover-control: var(--bg-panel);
+}
+
+/* Shared zero-blur relief for studio, dashboard and overlays. */
+:root, [data-theme] {
+  --shadow-editorial: var(--offset-editorial) var(--offset-editorial) 0 var(--shadow-ink),
+    5px 5px 0 var(--shadow-edge);
+  --shadow-item: var(--offset-item) var(--offset-item) 0 var(--shadow-ink);
+  --shadow-popover: var(--shadow-editorial);
+}

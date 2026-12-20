@@ -1,0 +1,18 @@
+Sink Input #1252
+	Sample Specification: float32le 2ch 48000Hz
+	Corked: yes
+	Mute: no
+		application.name = "framebridge-rust-studio"
+		media.name = "Playback Stream"
+Sink Input #1332
+	Sample Specification: s16le 2ch 48000Hz
+	Corked: yes
+	Mute: no
+		application.name = "framebridge-rust-studio"
+		media.name = "Playback Stream"
+Sink Input #1407
+	Sample Specification: float32le 2ch 48000Hz
+	Corked: no
+	Mute: no
+		application.name = "framebridge-rust-studio"
+		media.name = "Playback Stream"

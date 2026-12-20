@@ -1,0 +1,185 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "model": "opencode/nemotron-3.5-lightning-free",
+  "steps": {
+    "create_project": {
+      "id": "ed859f15-f518-4eb2-b08a-0196aa17926d",
+      "name": "OpenCode HyperFrames 1.1.0",
+      "root": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0",
+      "engine_id": "hyperframes",
+      "template_id": "vertical-short-hyperframes"
+    },
+    "template_source_sha256": "64369e25beaba9e3a04e29da33ba0fc924da89ff7b5595d3c4eb58659e8901ba",
+    "model_discovered_visible": true,
+    "model_selection_changed_to": "opencode/deepseek-v4.1-flash-free",
+    "model_selected_final": "opencode/nemotron-3.5-lightning-free",
+    "manual_model": {
+      "manual_models": "[\"opencode/manual-qa-model-1.1.0\"]",
+      "project_model": "opencode/manual-qa-model-1.1.0"
+    },
+    "manual_model_ok": true,
+    "selected_skills": [
+      "hyperframes::/home/tho/.agents/skills/hyperframes/SKILL.md"
+    ],
+    "skill_selection_ok": true,
+    "chat": {
+      "status": "completed",
+      "content": "Tôi là Nemotron, một mô hình ngôn ngữ được tạo ra bởi NVIDIA. Tôi có thể giúp bạn với một đa dạng các nhiệm vụ, từ trả lời câu hỏi và tạo nội dung đến lập trình và nhiều hơn nữa. Mình được thiết kế để hiểu ngữ cảnh, cung cấp thông tin chính xác và hỗ trợ nhiều ngôn ngữ khác nhau. Mình có thể giúp bạn với nhiều chủ đề khác nhau, giải thích khái niệm, hoặc giúp đỡ với các dự án và tác vụ của bạn.\n\nTôi sử dụng kiến thức của mình để hỗ trợ bạn trong nhiều lĩnh vực khác nhau, bao gồm khoa học, công nghệ, giáo dục, và nhiều hơn nữa. Mặc dù mình không có trải nghiệm cá nhân hay nhận thức, nhưng mình có thể cung cấp thông tin, ý tưởng và giải quyết vấn đề dựa trên dữ liệu và mẫu được đào tạo.\n\nSở hữu kiến thức về nhiều chủ đề và khả năng xử lý ngôn ngữ tự nhiên, mình sẵn sàng giúp đỡ bạn với các câu hỏi hoặc nhiệm vụ cụ thể bạn có. Bạn cần hỗ trợ gì ở đây?",
+      "changed_files": [],
+      "session_id": "dd6b0d26-bc16-4843-91e4-e16c9f26d244"
+    },
+    "chat_external_session": "ses_d6dceb631ffeofG8aMEH8bS0kL",
+    "continuation": {
+      "status": "completed",
+      "content": "Tôi là Nemotron, một mô hình ngôn ngữ của NVIDIA có thể hỗ trợ bạn với nhiều nhiệm vụ khác nhau.",
+      "changed_files": [],
+      "session_id": "dd6b0d26-bc16-4843-91e4-e16c9f26d244"
+    },
+    "continuation_same_session": true,
+    "continuation_external_session": "ses_d6dceb631ffeofG8aMEH8bS0kL",
+    "generate": {
+      "status": "failed",
+      "content": "Agent timed out after 300 seconds",
+      "changed_files": []
+    },
+    "generate_source_changed": false,
+    "generate_source_sha256": "64369e25beaba9e3a04e29da33ba0fc924da89ff7b5595d3c4eb58659e8901ba",
+    "generate_has_pinned_gsap": true,
+    "generate_has_timeline": true,
+    "hyperframes_lint": {
+      "returncode": 0,
+      "stdout_tail": "nt_missing_clip_class: <section> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.\n    Fix: Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip.\n  ⚠ [/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/index.html:56:9] timed_element_missing_clip_class: <div> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.\n    Fix: Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip.\n  ⚠ nested_structure_needs_subcomposition: <section> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.\n    Fix: Move <section> and its contents into a sub-composition file and mount it with data-composition-src.\n\n◇  0 error(s), 9 warning(s)\n",
+      "stderr_tail": ""
+    },
+    "render_draft": {
+      "id": "0a6fdb41-2deb-4893-b982-dd83712867c5",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/out/draft_20261220_064906_0a6fdb41-2deb-4893-b982-dd83712867c5.mp4",
+      "error": null,
+      "quality": "draft"
+    },
+    "draft_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "10.000000",
+        "size": "48957",
+        "bit_rate": "39165"
+      },
+      "sha256": "0597b5484084826a00ccf24e4742462383b8c4001d874a8d1a869eef9bc0f2b0"
+    },
+    "draft_frames": {
+      "0.3": {
+        "md5": "2cfa092e5e1f510096eb1e97b3122115",
+        "mean": 14.27
+      },
+      "1.5": {
+        "md5": "adfdc53ff3166b2fd334d7687c3d0e18",
+        "mean": 14.48
+      },
+      "2.8": {
+        "md5": "adfdc53ff3166b2fd334d7687c3d0e18",
+        "mean": 14.48
+      },
+      "4.5": {
+        "md5": "3f65708ecae98687a2f3b9842a073dd2",
+        "mean": 14.38
+      }
+    },
+    "draft_animated": true,
+    "audio_during_playback": "",
+    "seek_ocr_tail": "FrameBridge Studio /OpenCode HyperFrames 1.1.0 8 Dashboard | © Video Studi | @ Script studio © Dark @®EN © Terminal Oo 6 Projects Lic} © AI Video Agent ried) © + 30%ps Completed Media & Assets iol} ‘composition in an amber sun rises | © Refresh || Draft Pe © Import above a turquoise horizon, with three animated arcs. Keep it simple, Use FrameBridge’s supplied Q Search projects. local GSAP script with its existing integrity Q Filter assets. attribute. IMPORTAN’ reate exactly ONE GSAP timeline in a variable ‘const tl = gsap.timeline({ Archive (0) paused: true}, add every tween with @ cons veer me Audio Source using absolute endpoints, and hyperfranes assign ‘window._timelines.main = tat the end. ‘OpenCode HyperF.. Do NOT create any other gsap.timeline(), do not 5 projects/opencode-h, 208 ove",
+    "speed_menu_error": "OCR text not found: '2x'",
+    "fullscreen_window": [
+      0,
+      0,
+      1500,
+      1000
+    ],
+    "fullscreen_exit_window": [
+      29,
+      57,
+      1440,
+      900
+    ],
+    "edit": {
+      "status": "failed",
+      "content": "Agent timed out after 300 seconds",
+      "changed_files": []
+    },
+    "edit_source_changed": false,
+    "edit_source_sha256": "64369e25beaba9e3a04e29da33ba0fc924da89ff7b5595d3c4eb58659e8901ba",
+    "edit_contains_requested_colors": false,
+    "hyperframes_lint_after_edit": {
+      "returncode": 0,
+      "stdout_tail": "nt_missing_clip_class: <section> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.\n    Fix: Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip.\n  ⚠ [/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/index.html:56:9] timed_element_missing_clip_class: <div> has timing attributes but no class=\"clip\". The runtime still hides it outside its time range, but Studio and the GSAP clip-ownership rules use .clip to recognise a clip, so leaving it off makes the element harder to edit and to lint.\n    Fix: Add class=\"clip\" to the element so Studio and the linter can recognise it as a clip.\n  ⚠ nested_structure_needs_subcomposition: <section> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.\n    Fix: Move <section> and its contents into a sub-composition file and mount it with data-composition-src.\n\n◇  0 error(s), 9 warning(s)\n",
+      "stderr_tail": ""
+    },
+    "render_final": {
+      "id": "605ed9d7-fadc-4fe7-bab4-58b892fd1ef4",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/out/final_20261220_065441_605ed9d7-fadc-4fe7-bab4-58b892fd1ef4.mp4",
+      "error": null,
+      "quality": "final"
+    },
+    "final_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "10.000000",
+        "size": "68381",
+        "bit_rate": "54704"
+      },
+      "sha256": "3af37068063648a6f1506c7011c32b04d63faa4e03311392f1551f83c0a06b2a"
+    },
+    "final_frames": {
+      "0.3": {
+        "md5": "b21c5a01e2af2ec50ec97ec792268814",
+        "mean": 14.26
+      },
+      "1.5": {
+        "md5": "231f7e1318856b49e3e0bc076aaf734c",
+        "mean": 14.47
+      },
+      "2.8": {
+        "md5": "231f7e1318856b49e3e0bc076aaf734c",
+        "mean": 14.47
+      },
+      "4.5": {
+        "md5": "4ef31e332421afca61ed6f3ae62bd086",
+        "mean": 14.38
+      }
+    },
+    "final_animated": true,
+    "final_differs_visually_from_draft": true,
+    "final_distinct_from_draft": true,
+    "cancellation": {
+      "status": "cancelled",
+      "content": "Agent run cancelled",
+      "leftover_children": []
+    }
+  },
+  "pass": false,
+  "bootstrap_exit": 0,
+  "profile_db": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/framebridge.db",
+  "mapped_ms": 427,
+  "exit_status": 0
+}

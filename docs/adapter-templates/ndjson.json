@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Local NDJSON stream",
+  "transport": "cli",
+  "executable": "/usr/bin/printf",
+  "args": ["%s\\n", "{\"delta\":\"Hello \"}", "{\"delta\":\"from the NDJSON adapter\"}"],
+  "inputMode": "arg",
+  "output": "ndjson",
+  "response": {
+    "delta": "/delta"
+  }
+}

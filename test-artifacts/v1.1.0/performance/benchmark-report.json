@@ -1,0 +1,405 @@
+{
+  "old_binary_sha256": "a710a19e3819205802ab23ecd4ba91e503fb927c99d8ac9a291c7b2380d0c210",
+  "new_binary_sha256": "f3f55ed8c7e1534a458676d14720f3e8adee99db825dad34ee74d0f935394552",
+  "scenarios": {
+    "1.0.0": {
+      "idle_first_launch": {
+        "label": "1.0.0-idle-first-launch",
+        "binary": "/tmp/fb110/perf/old-deb/usr/bin/framebridge-rust-studio",
+        "mapped_ms": 110,
+        "backend_setup_ms": 167,
+        "frame_metrics": "avg_ms=15.94 p95_ms=17.00 max_ms=18.00 fps=62.7 dropped=0 samples=90",
+        "settle_seconds": 12,
+        "sample_seconds": 3,
+        "exit_status": 0,
+        "process_count": 3,
+        "total_pss_kib": 212960,
+        "total_rss_kib": 479812,
+        "breakdown": {
+          "rust_backend_root": {
+            "pss_kib": 78439,
+            "rss_kib": 201152
+          },
+          "other:WebKitNetworkPr": {
+            "pss_kib": 15458,
+            "rss_kib": 49792
+          },
+          "other:WebKitWebProces": {
+            "pss_kib": 119063,
+            "rss_kib": 228868
+          }
+        },
+        "processes": [
+          {
+            "pid": 1283486,
+            "name": "framebridge-rus",
+            "ppid": 1283448,
+            "ticks": 29,
+            "pss_kib": 78439,
+            "rss_kib": 201152,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1283502,
+            "name": "WebKitNetworkPr",
+            "ppid": 1283486,
+            "ticks": 3,
+            "pss_kib": 15458,
+            "rss_kib": 49792,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1283516,
+            "name": "WebKitWebProces",
+            "ppid": 1283486,
+            "ticks": 63,
+            "pss_kib": 119063,
+            "rss_kib": 228868,
+            "cpu_percent": 0.33
+          }
+        ]
+      },
+      "idle_second_launch": {
+        "label": "1.0.0-idle-second-launch",
+        "binary": "/tmp/fb110/perf/old-deb/usr/bin/framebridge-rust-studio",
+        "mapped_ms": 110,
+        "backend_setup_ms": 155,
+        "frame_metrics": "avg_ms=16.13 p95_ms=17.00 max_ms=17.00 fps=62.0 dropped=0 samples=90",
+        "settle_seconds": 12,
+        "sample_seconds": 3,
+        "exit_status": 0,
+        "process_count": 3,
+        "total_pss_kib": 211461,
+        "total_rss_kib": 478332,
+        "breakdown": {
+          "rust_backend_root": {
+            "pss_kib": 78177,
+            "rss_kib": 200808
+          },
+          "other:WebKitNetworkPr": {
+            "pss_kib": 15446,
+            "rss_kib": 49852
+          },
+          "other:WebKitWebProces": {
+            "pss_kib": 117838,
+            "rss_kib": 227672
+          }
+        },
+        "processes": [
+          {
+            "pid": 1284066,
+            "name": "framebridge-rus",
+            "ppid": 1283448,
+            "ticks": 29,
+            "pss_kib": 78177,
+            "rss_kib": 200808,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1284078,
+            "name": "WebKitNetworkPr",
+            "ppid": 1284066,
+            "ticks": 3,
+            "pss_kib": 15446,
+            "rss_kib": 49852,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1284091,
+            "name": "WebKitWebProces",
+            "ppid": 1284066,
+            "ticks": 65,
+            "pss_kib": 117838,
+            "rss_kib": 227672,
+            "cpu_percent": 0.0
+          }
+        ]
+      },
+      "active_media_terminal": {
+        "label": "1.0.0-active-media-terminal",
+        "binary": "/tmp/fb110/perf/old-deb/usr/bin/framebridge-rust-studio",
+        "mapped_ms": 112,
+        "backend_setup_ms": 152,
+        "frame_metrics": "avg_ms=15.88 p95_ms=17.00 max_ms=17.00 fps=63.0 dropped=0 samples=90",
+        "settle_seconds": 12,
+        "sample_seconds": 4,
+        "exit_status": 0,
+        "process_count": 4,
+        "total_pss_kib": 382660,
+        "total_rss_kib": 675952,
+        "breakdown": {
+          "rust_backend_root": {
+            "pss_kib": 83468,
+            "rss_kib": 210004
+          },
+          "other:WebKitNetworkPr": {
+            "pss_kib": 18044,
+            "rss_kib": 57024
+          },
+          "other:WebKitWebProces": {
+            "pss_kib": 274807,
+            "rss_kib": 398688
+          },
+          "pty_shell": {
+            "pss_kib": 6341,
+            "rss_kib": 10236
+          }
+        },
+        "processes": [
+          {
+            "pid": 1285975,
+            "name": "framebridge-rus",
+            "ppid": 1283448,
+            "ticks": 39,
+            "pss_kib": 83468,
+            "rss_kib": 210004,
+            "cpu_percent": 0.248
+          },
+          {
+            "pid": 1285990,
+            "name": "WebKitNetworkPr",
+            "ppid": 1285975,
+            "ticks": 6,
+            "pss_kib": 18044,
+            "rss_kib": 57024,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1286003,
+            "name": "WebKitWebProces",
+            "ppid": 1285975,
+            "ticks": 171,
+            "pss_kib": 274807,
+            "rss_kib": 398688,
+            "cpu_percent": 0.993
+          },
+          {
+            "pid": 1286321,
+            "name": "bash",
+            "ppid": 1285975,
+            "ticks": 3,
+            "pss_kib": 6341,
+            "rss_kib": 10236,
+            "cpu_percent": 0.0
+          }
+        ]
+      }
+    },
+    "1.1.0": {
+      "idle_first_launch": {
+        "label": "1.1.0-idle-first-launch",
+        "binary": "/tmp/fb110/perf/new-deb/usr/bin/framebridge-rust-studio",
+        "mapped_ms": 110,
+        "backend_setup_ms": 157,
+        "frame_metrics": "avg_ms=15.94 p95_ms=17.00 max_ms=27.00 fps=62.7 dropped=1 samples=90",
+        "settle_seconds": 12,
+        "sample_seconds": 3,
+        "exit_status": 0,
+        "process_count": 3,
+        "total_pss_kib": 211543,
+        "total_rss_kib": 478216,
+        "breakdown": {
+          "rust_backend_root": {
+            "pss_kib": 78587,
+            "rss_kib": 201124
+          },
+          "other:WebKitNetworkPr": {
+            "pss_kib": 15436,
+            "rss_kib": 49836
+          },
+          "other:WebKitWebProces": {
+            "pss_kib": 117520,
+            "rss_kib": 227256
+          }
+        },
+        "processes": [
+          {
+            "pid": 1284614,
+            "name": "framebridge-rus",
+            "ppid": 1283448,
+            "ticks": 28,
+            "pss_kib": 78587,
+            "rss_kib": 201124,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1284626,
+            "name": "WebKitNetworkPr",
+            "ppid": 1284614,
+            "ticks": 2,
+            "pss_kib": 15436,
+            "rss_kib": 49836,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1284638,
+            "name": "WebKitWebProces",
+            "ppid": 1284614,
+            "ticks": 60,
+            "pss_kib": 117520,
+            "rss_kib": 227256,
+            "cpu_percent": 0.0
+          }
+        ]
+      },
+      "idle_second_launch": {
+        "label": "1.1.0-idle-second-launch",
+        "binary": "/tmp/fb110/perf/new-deb/usr/bin/framebridge-rust-studio",
+        "mapped_ms": 110,
+        "backend_setup_ms": 168,
+        "frame_metrics": "avg_ms=16.14 p95_ms=17.00 max_ms=17.00 fps=61.9 dropped=0 samples=90",
+        "settle_seconds": 12,
+        "sample_seconds": 3,
+        "exit_status": 0,
+        "process_count": 3,
+        "total_pss_kib": 211039,
+        "total_rss_kib": 477736,
+        "breakdown": {
+          "rust_backend_root": {
+            "pss_kib": 78149,
+            "rss_kib": 200720
+          },
+          "other:WebKitNetworkPr": {
+            "pss_kib": 15445,
+            "rss_kib": 49872
+          },
+          "other:WebKitWebProces": {
+            "pss_kib": 117445,
+            "rss_kib": 227144
+          }
+        },
+        "processes": [
+          {
+            "pid": 1285197,
+            "name": "framebridge-rus",
+            "ppid": 1283448,
+            "ticks": 29,
+            "pss_kib": 78149,
+            "rss_kib": 200720,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1285209,
+            "name": "WebKitNetworkPr",
+            "ppid": 1285197,
+            "ticks": 2,
+            "pss_kib": 15445,
+            "rss_kib": 49872,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1285222,
+            "name": "WebKitWebProces",
+            "ppid": 1285197,
+            "ticks": 62,
+            "pss_kib": 117445,
+            "rss_kib": 227144,
+            "cpu_percent": 0.0
+          }
+        ]
+      },
+      "active_media_terminal": {
+        "label": "1.1.0-active-media-terminal",
+        "binary": "/tmp/fb110/perf/new-deb/usr/bin/framebridge-rust-studio",
+        "mapped_ms": 109,
+        "backend_setup_ms": 135,
+        "frame_metrics": "avg_ms=15.88 p95_ms=17.00 max_ms=17.00 fps=63.0 dropped=0 samples=90",
+        "settle_seconds": 12,
+        "sample_seconds": 4,
+        "exit_status": 0,
+        "process_count": 4,
+        "total_pss_kib": 381936,
+        "total_rss_kib": 671660,
+        "breakdown": {
+          "rust_backend_root": {
+            "pss_kib": 79911,
+            "rss_kib": 203004
+          },
+          "other:WebKitNetworkPr": {
+            "pss_kib": 18569,
+            "rss_kib": 57492
+          },
+          "other:WebKitWebProces": {
+            "pss_kib": 277115,
+            "rss_kib": 400932
+          },
+          "pty_shell": {
+            "pss_kib": 6341,
+            "rss_kib": 10232
+          }
+        },
+        "processes": [
+          {
+            "pid": 1286851,
+            "name": "framebridge-rus",
+            "ppid": 1283448,
+            "ticks": 36,
+            "pss_kib": 79911,
+            "rss_kib": 203004,
+            "cpu_percent": 0.496
+          },
+          {
+            "pid": 1286863,
+            "name": "WebKitNetworkPr",
+            "ppid": 1286851,
+            "ticks": 4,
+            "pss_kib": 18569,
+            "rss_kib": 57492,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 1286875,
+            "name": "WebKitWebProces",
+            "ppid": 1286851,
+            "ticks": 181,
+            "pss_kib": 277115,
+            "rss_kib": 400932,
+            "cpu_percent": 0.744
+          },
+          {
+            "pid": 1287134,
+            "name": "bash",
+            "ppid": 1286851,
+            "ticks": 3,
+            "pss_kib": 6341,
+            "rss_kib": 10232,
+            "cpu_percent": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "sizes": {
+    "binary": {
+      "1.0.0": 9397656,
+      "1.1.0": 9413336
+    },
+    "packages": {
+      "1.0.0": {
+        "SHA256SUMS.1.0.0": 326,
+        "framebridge-rust-studio-1.0.0-1.x86_64.rpm": 4501205,
+        "framebridge-rust-studio_1.0.0_amd64.AppImage": 170117624,
+        "framebridge-rust-studio_1.0.0_amd64.deb": 4493208
+      },
+      "1.1.0": {
+        "framebridge-rust-studio-1.1.0-1.x86_64.rpm": 4510420,
+        "framebridge-rust-studio_1.1.0_amd64.AppImage": 170129912,
+        "framebridge-rust-studio_1.1.0_amd64.deb": 4500966
+      }
+    },
+    "frontend_dist_bytes": 754796,
+    "frontend_assets": {
+      "AddAgentWizard-87DvUt7D.js": 10539,
+      "ScriptStudio-pMydaFJm.js": 6553,
+      "SettingsModal-YvPWEtQw.js": 10621,
+      "StudioDashboard-OzYn23ew.js": 5668,
+      "TerminalDrawer-C0KqbVza.js": 7475,
+      "TerminalDrawer-DhzMnp0v.css": 4106,
+      "icons-BgSYSS6d.js": 37495,
+      "index-7hC_-DB6.js": 344365,
+      "index-W572dU2W.css": 29654,
+      "react-CeXcMd1b.js": 4209,
+      "xterm-DjoIJZ_e.js": 293539
+    }
+  }
+}

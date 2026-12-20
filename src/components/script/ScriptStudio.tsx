@@ -1,0 +1,414 @@
+import React, { useEffect, useState } from "react";
+import {
+  ArrowRightCircle,
+  BookOpen,
+  Download,
+  Plus,
+  Save,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { useI18n } from "../../i18n/I18nContext";
+import { ipc } from "../../lib/ipc";
+import type { Project, ScriptScene, StoryboardCard } from "../../types";
+import { FlatSelect } from "../ui/Select";
+
+interface ScriptStudioProps {
+  project: Project | null;
+  language: "en" | "vi";
+  hasActiveAgent: boolean;
+  onChangeLanguage: (lang: "en" | "vi") => void;
+  onGenerateScriptWithAgent: (prompt: string) => void;
+  onTransferToVideoAgent: (approvedPrompt: string) => void;
+}
+
+export const ScriptStudio: React.FC<ScriptStudioProps> = ({
+  project,
+  language,
+  hasActiveAgent,
+  onChangeLanguage,
+  onGenerateScriptWithAgent,
+  onTransferToVideoAgent,
+}) => {
+  const { t } = useI18n();
+  const [title, setTitle] = useState("");
+  const [idea, setIdea] = useState("");
+  const [scriptText, setScriptText] = useState("");
+  const [scenes, setScenes] = useState<ScriptScene[]>([]);
+  const [storyboard, setStoryboard] = useState<StoryboardCard[]>([]);
+  const [notes, setNotes] = useState("");
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!project) return;
+    void ipc.getScriptDoc(project.id).then((doc) => {
+      if (doc) {
+        setTitle(doc.title);
+        setIdea(doc.idea);
+        setScriptText(doc.scriptText);
+        setScenes(doc.scenes);
+        setStoryboard(doc.storyboard);
+        setNotes(doc.notes);
+      } else {
+        setTitle(project.name);
+        setIdea("");
+        setScriptText("");
+        setScenes([]);
+        setStoryboard([]);
+        setNotes("");
+      }
+    });
+  }, [project]);
+
+  if (!project) {
+    return (
+      <div className="empty-state" style={{ flex: 1 }}>
+        <div className="empty-state-title">{t("scriptHeading")}</div>
+        <div className="muted">{t("scriptNoProject")}</div>
+      </div>
+    );
+  }
+
+  const persist = async () => {
+    await ipc.saveScriptDoc({
+      projectId: project.id,
+      title,
+      language,
+      idea,
+      scriptText,
+      scenes,
+      storyboard,
+      notes,
+    });
+    setStatus(t("scriptSavedMsg"));
+  };
+
+  const handleAddScene = () => {
+    const id = crypto.randomUUID();
+    const index = scenes.length + 1;
+    setScenes((prev) => [
+      ...prev,
+      {
+        id,
+        index,
+        title: language === "vi" ? `Cảnh ${index}` : `Scene ${index}`,
+        durationSecs: 4,
+        narration: "",
+        visualCue: "",
+        cameraMotion: "Smooth pan",
+      },
+    ]);
+    setStoryboard((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        sceneId: id,
+        shotType: "Medium Shot",
+        compositionNotes: "",
+        audioNotes: "",
+      },
+    ]);
+  };
+
+  const handleExportPackage = async () => {
+    await persist();
+    const outPath = await ipc.exportProductionPackage(project.id);
+    setStatus(outPath);
+  };
+
+  const handleTransfer = async () => {
+    await persist();
+    const scenesSummary = scenes
+      .map(
+        (s) =>
+          `Scene ${s.index} (${s.durationSecs}s) - ${s.title}: Visual [${s.visualCue}], Camera [${s.cameraMotion}], Voiceover [${s.narration}]`
+      )
+      .join("\n");
+    const prompt = `Build a ${project.engineId} video composition from this approved script (${language.toUpperCase()}):\nTitle: ${title}\nIdea: ${idea}\n\nScript:\n${scriptText}\n\nScenes:\n${scenesSummary}\n\nNotes:\n${notes}`;
+    onTransferToVideoAgent(prompt);
+  };
+
+  return (
+    <div
+      className="script-workspace"
+      style={{
+        flex: 1,
+        minHeight: 0,
+        overflowY: "auto",
+        padding: 18,
+      }}
+    >
+      <div
+        style={{ maxWidth: 1200, margin: "0 auto", gap: 14 }}
+        className="bento-grid"
+      >
+        <div className="bento-card bento-col-12">
+          <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+            <div>
+              <div className="row">
+                <BookOpen size={16} color="var(--accent)" />
+                <strong style={{ fontFamily: "var(--font-display)", fontSize: 15 }}>
+                  {t("scriptHeading")}
+                </strong>
+              </div>
+              <div className="muted">{t("scriptSub")}</div>
+            </div>
+
+            <div className="row" style={{ flexWrap: "wrap" }}>
+              <div style={{ width: 124 }}>
+                <FlatSelect
+                  compact
+                  value={language}
+                  onChange={(v) => onChangeLanguage(v as "en" | "vi")}
+                  options={[
+                    { value: "en", label: "English" },
+                    { value: "vi", label: "Tiếng Việt" },
+                  ]}
+                />
+              </div>
+              <button
+                className="secondary"
+                disabled={!hasActiveAgent}
+                onClick={() =>
+                  onGenerateScriptWithAgent(
+                    `Write a structured ${
+                      language === "vi" ? "Vietnamese" : "English"
+                    } video script and scene breakdown (without editing source files yet) for: Title="${title}", Idea="${idea}".`
+                  )
+                }
+              >
+                <Sparkles size={13} /> {t("scriptAiDraft")}
+              </button>
+              <button className="secondary" onClick={() => void persist()}>
+                <Save size={13} /> {t("scriptSave")}
+              </button>
+              <button className="secondary" onClick={() => void handleExportPackage()}>
+                <Download size={13} /> {t("scriptExportPkg")}
+              </button>
+              <button className="primary" onClick={() => void handleTransfer()}>
+                <ArrowRightCircle size={13} /> {t("scriptSendToAgent")}
+              </button>
+            </div>
+          </div>
+          {status && <div className="badge ok">{status}</div>}
+        </div>
+
+        <div className="bento-card bento-col-6">
+          <div className="field">
+            <label>{t("scriptTitleLabel")}</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label>{t("scriptIdeaLabel")}</label>
+            <input
+              type="text"
+              value={idea}
+              onChange={(e) => setIdea(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="bento-card bento-col-6">
+          <div className="field" style={{ flex: 1 }}>
+            <label>{t("scriptNotesLabel")}</label>
+            <textarea
+              rows={4}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              style={{ flex: 1 }}
+            />
+          </div>
+        </div>
+
+        <div className="bento-card bento-col-12">
+          <div className="field">
+            <label>{t("scriptEditorLabel")}</label>
+            <textarea
+              rows={5}
+              value={scriptText}
+              onChange={(e) => setScriptText(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="bento-card bento-col-12">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <strong>
+              {t("scriptScenesLabel")} ({scenes.length})
+            </strong>
+            <button className="secondary" onClick={handleAddScene}>
+              <Plus size={13} /> {t("scriptAddScene")}
+            </button>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {scenes.map((sc, idx) => (
+              <div
+                key={sc.id}
+                style={{
+                  padding: 10,
+                  borderRadius: 8,
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--border)",
+                  display: "grid",
+                  gridTemplateColumns: "1.2fr 82px 1.4fr 1.4fr 1fr 32px",
+                  gap: 8,
+                  alignItems: "center",
+                }}
+              >
+                <input
+                  type="text"
+                  value={sc.title}
+                  onChange={(e) =>
+                    setScenes((prev) =>
+                      prev.map((x, i) =>
+                        i === idx ? { ...x, title: e.target.value } : x
+                      )
+                    )
+                  }
+                />
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  value={sc.durationSecs}
+                  onChange={(e) =>
+                    setScenes((prev) =>
+                      prev.map((x, i) =>
+                        i === idx
+                          ? { ...x, durationSecs: Number(e.target.value) || 2 }
+                          : x
+                      )
+                    )
+                  }
+                />
+                <input
+                  type="text"
+                  value={sc.visualCue}
+                  onChange={(e) =>
+                    setScenes((prev) =>
+                      prev.map((x, i) =>
+                        i === idx ? { ...x, visualCue: e.target.value } : x
+                      )
+                    )
+                  }
+                  placeholder="Visual"
+                />
+                <input
+                  type="text"
+                  value={sc.narration}
+                  onChange={(e) =>
+                    setScenes((prev) =>
+                      prev.map((x, i) =>
+                        i === idx ? { ...x, narration: e.target.value } : x
+                      )
+                    )
+                  }
+                  placeholder="Narration"
+                />
+                <input
+                  type="text"
+                  value={sc.cameraMotion}
+                  onChange={(e) =>
+                    setScenes((prev) =>
+                      prev.map((x, i) =>
+                        i === idx ? { ...x, cameraMotion: e.target.value } : x
+                      )
+                    )
+                  }
+                  placeholder="Camera"
+                />
+                <button
+                  className="icon-btn danger"
+                  onClick={() => {
+                    setScenes((prev) => prev.filter((_, i) => i !== idx));
+                    setStoryboard((prev) =>
+                      prev.filter((c) => c.sceneId !== sc.id)
+                    );
+                  }}
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bento-card bento-col-12">
+          <strong>{t("scriptStoryboardLabel")}</strong>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+              gap: 8,
+            }}
+          >
+            {storyboard.map((card, idx) => {
+              const sc = scenes.find((s) => s.id === card.sceneId);
+              return (
+                <div
+                  key={card.id}
+                  style={{
+                    padding: 10,
+                    borderRadius: 8,
+                    background: "var(--bg-elevated)",
+                    border: "1px solid var(--border)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                  }}
+                >
+                  <strong style={{ fontSize: 12 }}>
+                    #{idx + 1} {sc?.title ?? "Scene"}
+                  </strong>
+                  <input
+                    type="text"
+                    value={card.shotType}
+                    onChange={(e) =>
+                      setStoryboard((prev) =>
+                        prev.map((c) =>
+                          c.id === card.id
+                            ? { ...c, shotType: e.target.value }
+                            : c
+                        )
+                      )
+                    }
+                  />
+                  <textarea
+                    rows={2}
+                    value={card.compositionNotes}
+                    onChange={(e) =>
+                      setStoryboard((prev) =>
+                        prev.map((c) =>
+                          c.id === card.id
+                            ? { ...c, compositionNotes: e.target.value }
+                            : c
+                        )
+                      )
+                    }
+                  />
+                  <input
+                    type="text"
+                    value={card.audioNotes}
+                    onChange={(e) =>
+                      setStoryboard((prev) =>
+                        prev.map((c) =>
+                          c.id === card.id
+                            ? { ...c, audioNotes: e.target.value }
+                            : c
+                        )
+                      )
+                    }
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

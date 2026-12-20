@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FrameBridge Studio",
+  "version": "1.1.0",
+  "identifier": "io.framebridge.ruststudio",
+  "mainBinaryName": "framebridge-rust-studio",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "FrameBridge Studio — Rust Edition",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' fbmedia: asset: http://asset.localhost; img-src 'self' data: blob: fbmedia: asset: http://asset.localhost; media-src 'self' blob: http://127.0.0.1:* fbmedia: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' http://127.0.0.1:* http://localhost:*"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "appimage"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.svg"
+    ],
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "librsvg2-2",
+          "libayatana-appindicator3-1",
+          "ffmpeg"
+        ],
+        "desktopTemplate": "packaging/io.framebridge.ruststudio.desktop",
+        "files": {
+          "/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml": "packaging/io.framebridge.ruststudio.metainfo.xml"
+        }
+      },
+      "rpm": {
+        "depends": [
+          "webkit2gtk4.1",
+          "gtk3",
+          "librsvg2",
+          "libayatana-appindicator-gtk3"
+        ],
+        "desktopTemplate": "packaging/io.framebridge.ruststudio.desktop",
+        "files": {
+          "/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml": "packaging/io.framebridge.ruststudio.metainfo.xml"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
+  }
+}

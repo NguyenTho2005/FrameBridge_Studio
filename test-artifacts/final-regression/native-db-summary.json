@@ -1,0 +1,332 @@
+{
+  "projects": [
+    {
+      "id": "hf-reg",
+      "name": "HyperFrames Regression",
+      "root_path": "/tmp/framebridge-final-regression/native/hyperframes",
+      "engine_id": "hyperframes",
+      "agent_profile_id": "open-reg",
+      "model_id": "opencode/nemotron-3.5-lightning-free",
+      "selected_skills_json": "[]",
+      "archived": 0,
+      "template_id": null,
+      "created_at": "2026-12-20T00:49:32.147222+00:00",
+      "updated_at": "2026-12-20T00:49:32.147222+00:00",
+      "last_opened_at": "2026-12-20T01:49:40.728332527+00:00"
+    },
+    {
+      "id": "raea-reg",
+      "name": "RAEA Regression",
+      "root_path": "/tmp/framebridge-final-regression/native/raea",
+      "engine_id": "raea",
+      "agent_profile_id": "9fb1f147-d0fc-48d5-8d21-3a2a015bf980",
+      "model_id": "opencode/nemotron-3.5-lightning-free",
+      "selected_skills_json": "[]",
+      "archived": 0,
+      "template_id": null,
+      "created_at": "2026-12-20T00:48:32.147222+00:00",
+      "updated_at": "2026-12-20T01:49:54.124723867+00:00",
+      "last_opened_at": "2026-12-20T01:49:41.579254199+00:00"
+    }
+  ],
+  "agent_profiles": [
+    {
+      "id": "open-reg",
+      "name": "OpenCode",
+      "adapter_kind": "opencode",
+      "executable_path": "/home/tho/.opencode/bin/opencode",
+      "args_json": "[]",
+      "input_mode": "arg",
+      "model_arg_flag": "-m",
+      "env_json": "{}",
+      "working_dir_override": null,
+      "timeout_secs": 150,
+      "endpoint_url": null,
+      "secret_ref": null,
+      "default_model": "opencode/nemotron-3.5-lightning-free",
+      "last_used_model": "opencode/nemotron-3.5-lightning-free",
+      "manual_models_json": "[]",
+      "is_default": 1,
+      "created_at": "2026-12-20T00:49:32.147222+00:00",
+      "updated_at": "2026-12-20T01:48:34.039108568+00:00",
+      "adapter_options_json": null
+    },
+    {
+      "id": "9fb1f147-d0fc-48d5-8d21-3a2a015bf980",
+      "name": "Regression Manifest",
+      "adapter_kind": "custom_cli",
+      "executable_path": "/usr/bin/python3",
+      "args_json": "[\"-c\",\"import sys,time; prompt=sys.argv[1]; print('Manifest agent heard: '+prompt,flush=True); time.sleep(35 if prompt=='hold-open' else 0)\",\"{prompt}\"]",
+      "input_mode": "arg",
+      "model_arg_flag": null,
+      "env_json": "{}",
+      "working_dir_override": null,
+      "timeout_secs": 55,
+      "endpoint_url": null,
+      "secret_ref": null,
+      "default_model": null,
+      "last_used_model": null,
+      "manual_models_json": "[]",
+      "is_default": 0,
+      "created_at": "2026-12-20T01:49:54.105300862+00:00",
+      "updated_at": "2026-12-20T01:49:54.105300862+00:00",
+      "adapter_options_json": "{\"versionArgs\":[\"--version\"],\"authArgs\":[],\"modelsArgs\":[],\"modelsPath\":null,\"completionPath\":null,\"sessionArg\":null,\"modelArg\":null,\"workingDirectory\":null,\"inputMode\":\"arg\",\"output\":null,\"timeoutSeconds\":55,\"environment\":{},\"compatibleSkills\":[],\"terminalArgs\":[],\"modifiesFiles\":false,\"response\":null,\"rpc\":null}"
+    }
+  ],
+  "render_jobs": [
+    {
+      "id": "05f1995a-38b2-4fbc-a53f-cca3e4d30262",
+      "project_id": "hf-reg",
+      "engine_id": "hyperframes",
+      "quality": "draft",
+      "entry_file": "/tmp/framebridge-final-regression/native/hyperframes/index.html",
+      "output_path": "/tmp/framebridge-final-regression/native/hyperframes/out/draft_20261220_005806_05f1995a-38b2-4fbc-a53f-cca3e4d30262.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T00:58:06.283173680+00:00",
+      "finished_at": "2026-12-20T00:58:11.297701374+00:00"
+    },
+    {
+      "id": "8af9c647-50da-41b3-8a52-d6bdc24bcaf5",
+      "project_id": "hf-reg",
+      "engine_id": "hyperframes",
+      "quality": "final",
+      "entry_file": "/tmp/framebridge-final-regression/native/hyperframes/index.html",
+      "output_path": "/tmp/framebridge-final-regression/native/hyperframes/out/final_20261220_005827_8af9c647-50da-41b3-8a52-d6bdc24bcaf5.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T00:58:27.616836204+00:00",
+      "finished_at": "2026-12-20T00:58:32.120520291+00:00"
+    },
+    {
+      "id": "9fa92f80-1e07-4e4f-9739-78ef40c60853",
+      "project_id": "raea-reg",
+      "engine_id": "raea",
+      "quality": "draft",
+      "entry_file": "/tmp/framebridge-final-regression/native/raea/compositions/main.tsx",
+      "output_path": "/tmp/framebridge-final-regression/native/raea/out/draft_20261220_005856_9fa92f80-1e07-4e4f-9739-78ef40c60853.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T00:58:56.291617030+00:00",
+      "finished_at": "2026-12-20T00:59:03.371935516+00:00"
+    },
+    {
+      "id": "ebe1187a-63ef-4810-aea0-22c08f499d8a",
+      "project_id": "raea-reg",
+      "engine_id": "raea",
+      "quality": "final",
+      "entry_file": "/tmp/framebridge-final-regression/native/raea/compositions/main.tsx",
+      "output_path": "/tmp/framebridge-final-regression/native/raea/out/final_20261220_010207_ebe1187a-63ef-4810-aea0-22c08f499d8a.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T01:02:07.351746273+00:00",
+      "finished_at": "2026-12-20T01:02:12.469395204+00:00"
+    },
+    {
+      "id": "6764e667-a99c-44ca-9057-5a647f6614dc",
+      "project_id": "hf-reg",
+      "engine_id": "hyperframes",
+      "quality": "final",
+      "entry_file": "/tmp/framebridge-final-regression/native/hyperframes/index.html",
+      "output_path": "/tmp/framebridge-final-regression/native/hyperframes/out/final_20261220_010244_6764e667-a99c-44ca-9057-5a647f6614dc.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T01:02:44.359836236+00:00",
+      "finished_at": "2026-12-20T01:02:49.538661798+00:00"
+    },
+    {
+      "id": "fca05d5d-8122-41ca-a372-94b81a6918b7",
+      "project_id": "hf-reg",
+      "engine_id": "hyperframes",
+      "quality": "draft",
+      "entry_file": "/tmp/framebridge-final-regression/native/hyperframes/index.html",
+      "output_path": "/tmp/framebridge-final-regression/native/hyperframes/out/draft_20261220_014750_fca05d5d-8122-41ca-a372-94b81a6918b7.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T01:47:50.138379219+00:00",
+      "finished_at": "2026-12-20T01:47:54.647658971+00:00"
+    },
+    {
+      "id": "6e4eb1e7-f598-4e03-b8e8-d5f863cbb809",
+      "project_id": "hf-reg",
+      "engine_id": "hyperframes",
+      "quality": "final",
+      "entry_file": "/tmp/framebridge-final-regression/native/hyperframes/index.html",
+      "output_path": "/tmp/framebridge-final-regression/native/hyperframes/out/final_20261220_014758_6e4eb1e7-f598-4e03-b8e8-d5f863cbb809.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T01:47:58.489058274+00:00",
+      "finished_at": "2026-12-20T01:48:02.813866623+00:00"
+    },
+    {
+      "id": "3a9d69f1-ff89-4bd7-b9be-72e95a7dbfcf",
+      "project_id": "raea-reg",
+      "engine_id": "raea",
+      "quality": "draft",
+      "entry_file": "/tmp/framebridge-final-regression/native/raea/compositions/main.tsx",
+      "output_path": "/tmp/framebridge-final-regression/native/raea/out/draft_20261220_014838_3a9d69f1-ff89-4bd7-b9be-72e95a7dbfcf.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T01:48:38.936966241+00:00",
+      "finished_at": "2026-12-20T01:48:44.668042750+00:00"
+    },
+    {
+      "id": "44beba80-61f5-4e06-8046-d652fe12f407",
+      "project_id": "raea-reg",
+      "engine_id": "raea",
+      "quality": "final",
+      "entry_file": "/tmp/framebridge-final-regression/native/raea/compositions/main.tsx",
+      "output_path": "/tmp/framebridge-final-regression/native/raea/out/final_20261220_014848_44beba80-61f5-4e06-8046-d652fe12f407.mp4",
+      "status": "completed",
+      "error": null,
+      "started_at": "2026-12-20T01:48:48.252640692+00:00",
+      "finished_at": "2026-12-20T01:48:53.594890023+00:00"
+    }
+  ],
+  "messages": [
+    {
+      "project_id": "hf-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Create an original five-second geometric motion composition in index.html: an amber sun rises above a turquoise horizon, with three animated arcs. Keep it simple. Use FrameBridge’s supplied local GSAP script with its existing integrity attribute. Keep a paused GSAP timeline registered as window.__timelines.main, use an exact data-duration of 5, 1080x1920 at 30 FPS, and use stable IDs on timed elements. Make the edit directly without downloading other assets or running shell validation.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T00:57:31.983471732+00:00"
+    },
+    {
+      "project_id": "hf-reg",
+      "role": "assistant",
+      "status": "completed",
+      "content": "Now I have a clear picture of the project structure. Let me create the composition with all the specified requirements.\nLet me verify the file was written correctly:\nThe composition is complete. Here's a summary of what was created in `index.html`:\n\n**Composition elements:**\n- **Amber sun** (`#f6ad55`) rising from below the turquoise horizon (`#5ac8fa`) — starts opacity 0, animates to `bottom: 20` and `opacity: 1`\n- **Three animated arcs** — SVG paths drawn using GSAP stroke-dasharray animation, spaced vertically (Y: 900, 1000, 1100)\n- **Root container** — `data-duration=\"5\"`, `data-width=\"1080\"`, `data-height=\"1920\"`, `data-fps=\"30\"`\n\n**GSAP timeline:**\n- Paused timeline registered as `window.__timelines.main`\n- Sun rise: 5s duration\n- Arc 1 draws at `+=0.5s`, Arc 2 at `+=1.0s`, Arc 3 at `+=1.5s`\n- Each arc animation: 5s duration with `power2.inOut` ease\n\n**Preserved requirements:**\n- Local GSAP script with exact integrity attribute: `<script src=\"assets/framebridge-gsap-3.14.2.min.js\" integrity=\"sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2\"></script>`\n- Stable IDs on all timed elements (`sun`, `arc1`, `arc2`, `arc3`)\n- No assets downloaded, no shell validation run",
+      "changed_files_json": "[\"index.html\"]",
+      "created_at": "2026-12-20T00:57:31.983512308+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Edit only compositions/main.tsx. Change the palette's accent value acid from #D9FF43 to #C8F650. Preserve the ten-second scene timing, 1920x1080 composition, local fonts, audio, and existing readable typography. Leave rendering to FrameBridge.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T00:58:35.429916034+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "assistant",
+      "status": "completed",
+      "content": "The file contains the palette definition on line 39 where `acid: \"#D9FF43\"` needs to be changed to `#C8F650`. All other aspects (timing, resolution, fonts, audio) are already preserved in the file.\nThe change has been applied. The `accent` value `acid` in the palette has been updated from `#D9FF43` to `#C8F650` on line 39 of `compositions/main.tsx`. All other composition aspects — the ten-second scene timing, 1920×1080 resolution, local fonts, audio, and readable typography — remain unchanged, and rendering continues to be handled by FrameBridge.",
+      "changed_files_json": "[\"compositions/main.tsx\"]",
+      "created_at": "2026-12-20T00:58:35.430004583+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Read compositions/main.tsx and explain its animation structure in detail. Keep project files unchanged.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:01:08.557991078+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "assistant",
+      "status": "interrupted",
+      "content": "",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:01:08.558032008+00:00"
+    },
+    {
+      "project_id": "hf-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Revise the five-second amber sun composition in index.html. Use the new local assets/gsap-3.14.2.min.js exact script tag FrameBridge supplies, including the SHA384 integrity attribute. Make the rise end at the turquoise horizon at second 4 and animate the three arcs together within 5 seconds. Preserve the dimension and paused timeline registry. Edit index.html only. FrameBridge will validate and render after the turn.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:02:17.434483941+00:00"
+    },
+    {
+      "project_id": "hf-reg",
+      "role": "assistant",
+      "status": "completed",
+      "content": "The composition has been revised. Here's what changed in `index.html`:\n\n**GSAP script** — Updated to the exact pinned local script with SHA384 integrity attribute:\n```html\n<script src=\"assets/gsap-3.14.2.min.js\" integrity=\"sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2\"></script>\n```\n\n**Revised timeline:**\n- **Sun rise**: animates over 4 seconds (`duration: 4`), ending at `bottom: 0` at the turquoise horizon (seconds 0→4)\n- **Three arcs**: animated together as a group using `mainTl.to([\"#arc1 path\", \"#arc2 path\", \"#arc3 path\"], ...)` — all three draw simultaneously within the 5-second window\n- **Paused timeline**: registered as `window.__timelines.main`\n- **Root container**: preserved `data-duration=\"5\"`, `data-width=\"1080\"`, `data-height=\"1920\"`, `data-fps=\"30\"`\n- **Stable IDs**: `sun`, `arc1`, `arc2`, `arc3` all retain their `data-start=\"0\" data-duration=\"5\"` attributes",
+      "changed_files_json": "[\"index.html\"]",
+      "created_at": "2026-12-20T01:02:17.434588615+00:00"
+    },
+    {
+      "project_id": "hf-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Create an original five-second geometric motion composition in index.html: an amber sun rises above a turquoise horizon, with three animated arcs. Keep it simple. Use FrameBridge’s supplied local GSAP script with its existing integrity attribute. Keep a paused GSAP timeline registered as window.__timelines.main, use an exact data-duration of 5, 1080x1920 at 30 FPS, stable IDs on timed elements, and class=\"clip\" on timed elements. Animate ONLY transform and opacity properties (x, y, rotation, scale, opacity) with GSAP; never animate layout properties like bottom, top, left, right, width, or height, and never put CSS transforms on animated elements. Make the edit directly without downloading other assets or running shell validation. Write index.html once and finish.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:46:26.949320558+00:00"
+    },
+    {
+      "project_id": "hf-reg",
+      "role": "assistant",
+      "status": "completed",
+      "content": "Looking at the project structure and existing assets, I can see there's already a `gsap-3.14.2.min.js` in the assets directory. Let me create the composition following all the mandatory HyperFrames rules.\nThe composition source is complete. Here's a verification of all mandatory requirements met in `index.html`:\n\n**FrameBridge GSAP script** (line 73): Exact pinned local script with SHA384 integrity attribute preserved — no CDN, no different version, no modified hash.\n\n**HyperFrames composition rules:**\n- `data-duration=\"5\"`, `data-width=\"1080\"`, `data-height=\"1920\"`, `data-fps=\"30\"` on `#root` — exact finite duration and dimensions\n- Stable IDs on all timed elements: `id=\"sun\"`, `id=\"arc1\"`, `id=\"arc2\"`, `id=\"arc3\"`\n- `class=\"clip\"` on every timed element (horizon, sun, arc1, arc2, arc3)\n- Paused GSAP timeline registered as `window.__timelines.main` (lines 93-94)\n\n**GSAP animation rules (only allowed properties):**\n- Sun: animates `y` (transform) and `opacity` only — no layout properties (bottom/top/left/right/width/height) touched\n- Arcs: animate `scale` and `opacity` only — no CSS transforms on animated elements\n- All `fromTo()` calls use absolute explicit endpoints, no relative `+=` or `-=`\n- No CSS `@keyframes`, CSS animations/transitions, or timer-based motion\n- No `repeat: -1`\n\n**Composition content:**\n- Amber sun (`#f6ad55`) rises from below the turquoise horizon over 5 seconds\n- Three arcs scale in and fade in, staggered at `+=0.5s`, `+=1.0s`, `+=1.5s`\n- All within a 1080×1920 at 30 FPS framework",
+      "changed_files_json": "[\"index.html\"]",
+      "created_at": "2026-12-20T01:46:26.949426534+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Edit only compositions/main.tsx. Change the palette's accent value acid from #D9FF43 to #C8F650. Preserve the ten-second scene timing, 1920x1080 composition, local fonts, audio, and existing readable typography. Leave rendering to FrameBridge.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:48:06.316574555+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "assistant",
+      "status": "source_unchanged",
+      "content": "The palette accent `acid` has already been updated in `compositions/main.tsx` (line 39) from `#D9FF43` to `#C8F650`. All other aspects — the ten‑second timing, 1920 × 1080 resolution, local fonts, audio, and typography — remain unchanged, and rendering continues to be handled by FrameBridge.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:48:06.316604922+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "Edit only compositions/main.tsx. Change the palette's accent value acid from #C8F650 to #7DFF6A. Preserve the ten-second scene timing, 1920x1080 composition, local fonts, audio, and existing readable typography. Leave rendering to FrameBridge.",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:48:34.039139302+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "assistant",
+      "status": "completed",
+      "content": "The palette's `acid` value has been updated from `#C8F650` to `#7DFF6A` on line 39 of `compositions/main.tsx`. All other composition aspects — the ten‑second scene timing, 1920 × 1080 resolution, local fonts, audio, and existing typography — remain unchanged, and rendering continues to be handled by FrameBridge.",
+      "changed_files_json": "[\"compositions/main.tsx\"]",
+      "created_at": "2026-12-20T01:48:34.039186601+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "hello from native manifest",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:49:59.085601086+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "assistant",
+      "status": "completed",
+      "content": "Manifest agent heard: hello from native manifest\n",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:49:59.085677222+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "user",
+      "status": "completed",
+      "content": "hold-open",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:50:02.047586392+00:00"
+    },
+    {
+      "project_id": "raea-reg",
+      "role": "assistant",
+      "status": "cancelled",
+      "content": "Manifest agent heard: hold-open\n",
+      "changed_files_json": "[]",
+      "created_at": "2026-12-20T01:50:02.047635492+00:00"
+    }
+  ]
+}

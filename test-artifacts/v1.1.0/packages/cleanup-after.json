@@ -1,0 +1,19 @@
+{
+  ".": 806369972,
+  "src-tauri/target": 9426580,
+  "src-tauri/target/debug": null,
+  "src-tauri/target/release": 9425136,
+  "src-tauri/target/release/build": null,
+  "src-tauri/target/release/bundle": null,
+  "dist-packages": 536806973,
+  "dist-packages/stabilization": 178552986,
+  "node_modules": 136662044,
+  "test-artifacts": 102982060,
+  ".sysroot": 13171489,
+  "dist": 754796,
+  "docs": 5007542,
+  "scripts": 28468,
+  "src": 378760,
+  "src-tauri/src": 440324,
+  "src-tauri/target/release/framebridge-rust-studio": 9413336
+}

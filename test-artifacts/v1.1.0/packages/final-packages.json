@@ -1,0 +1,14 @@
+{
+  "framebridge-rust-studio-1.1.0-1.x86_64.rpm": {
+    "bytes": 4510420,
+    "sha256": "c8c43bc3701a85c319094daec2cc8e9cd532ec53c1256bd9d63a98337a4335c1"
+  },
+  "framebridge-rust-studio_1.1.0_amd64.AppImage": {
+    "bytes": 170129912,
+    "sha256": "9c26fac5eb26e2df968533c4d719450172e5ef559ffe1e4aac54355f83ed549c"
+  },
+  "framebridge-rust-studio_1.1.0_amd64.deb": {
+    "bytes": 4500966,
+    "sha256": "c9a5863777e738e804d213014b0424afea12ac102b87a42733ceb0af7ff09e3a"
+  }
+}

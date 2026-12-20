@@ -1,0 +1,15 @@
+Sink Input #2947
+	Sample Specification: float32le 2ch 48000Hz
+	Corked: yes
+	Mute: no
+		application.name = "framebridge-rust-studio"
+Sink Input #2952
+	Sample Specification: float32le 2ch 48000Hz
+	Corked: yes
+	Mute: no
+		application.name = "framebridge-rust-studio"
+Sink Input #2962
+	Sample Specification: float32le 2ch 48000Hz
+	Corked: no
+	Mute: no
+		application.name = "framebridge-rust-studio"

@@ -1,0 +1,175 @@
+use crate::error::AppResult;
+use chrono::Utc;
+use rusqlite::Connection;
+use std::fs;
+use std::path::Path;
+
+pub const CURRENT_SCHEMA_VERSION: i64 = 2;
+
+pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
+    conn.execute_batch(
+        "
+        PRAGMA journal_mode = WAL;
+        PRAGMA foreign_keys = ON;
+        PRAGMA synchronous = NORMAL;
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INTEGER PRIMARY KEY,
+            applied_at TEXT NOT NULL
+        );
+        ",
+    )?;
+
+    let current: i64 = conn
+        .query_row(
+            "SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap_or(0);
+
+    if current < CURRENT_SCHEMA_VERSION && current > 0 && db_path.exists() {
+        fs::create_dir_all(backups_dir)?;
+        let ts = Utc::now().format("%Y%m%dT%H%M%SZ");
+        let backup = backups_dir.join(format!("pre_v{CURRENT_SCHEMA_VERSION}_{ts}.db"));
+        let _ = fs::copy(db_path, backup);
+    }
+
+    if current < 1 {
+        conn.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS projects (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                root_path TEXT NOT NULL UNIQUE,
+                engine_id TEXT NOT NULL DEFAULT 'hyperframes',
+                agent_profile_id TEXT,
+                model_id TEXT,
+                selected_skills_json TEXT NOT NULL DEFAULT '[]',
+                archived INTEGER NOT NULL DEFAULT 0,
+                template_id TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                last_opened_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS agent_profiles (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                adapter_kind TEXT NOT NULL,
+                executable_path TEXT,
+                args_json TEXT NOT NULL DEFAULT '[]',
+                input_mode TEXT NOT NULL DEFAULT 'arg',
+                model_arg_flag TEXT,
+                env_json TEXT NOT NULL DEFAULT '{}',
+                working_dir_override TEXT,
+                timeout_secs INTEGER NOT NULL DEFAULT 300,
+                endpoint_url TEXT,
+                secret_ref TEXT,
+                default_model TEXT,
+                last_used_model TEXT,
+                manual_models_json TEXT NOT NULL DEFAULT '[]',
+                is_default INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS sessions (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                agent_profile_id TEXT,
+                external_session_id TEXT,
+                title TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS messages (
+                id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                attachments_json TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'completed',
+                logs_json TEXT NOT NULL DEFAULT '[]',
+                changed_files_json TEXT NOT NULL DEFAULT '[]',
+                output_path TEXT,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS render_jobs (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                engine_id TEXT NOT NULL,
+                quality TEXT NOT NULL,
+                entry_file TEXT,
+                output_path TEXT,
+                status TEXT NOT NULL,
+                error TEXT,
+                started_at TEXT NOT NULL,
+                finished_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS project_snapshots (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                reason TEXT NOT NULL,
+                manifest_json TEXT NOT NULL DEFAULT '{}',
+                snapshot_dir TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS skill_sources (
+                id TEXT PRIMARY KEY,
+                path TEXT NOT NULL UNIQUE,
+                kind TEXT NOT NULL,
+                enabled INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS script_docs (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL UNIQUE REFERENCES projects(id) ON DELETE CASCADE,
+                title TEXT NOT NULL DEFAULT '',
+                language TEXT NOT NULL DEFAULT 'en',
+                idea TEXT NOT NULL DEFAULT '',
+                script_text TEXT NOT NULL DEFAULT '',
+                scenes_json TEXT NOT NULL DEFAULT '[]',
+                storyboard_json TEXT NOT NULL DEFAULT '[]',
+                notes TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS app_preferences (
+                key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_sessions_project ON sessions(project_id, updated_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id, created_at ASC);
+            CREATE INDEX IF NOT EXISTS idx_renders_project ON render_jobs(project_id, started_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_snapshots_project ON project_snapshots(project_id, created_at DESC);
+            ",
+        )?;
+
+        conn.execute(
+            "INSERT OR REPLACE INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![1i64, Utc::now().to_rfc3339()],
+        )?;
+    }
+
+    if current < 2 {
+        let migration = conn.unchecked_transaction()?;
+        migration.execute(
+            "ALTER TABLE agent_profiles ADD COLUMN adapter_options_json TEXT",
+            [],
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![2i64, Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
+
+    Ok(())
+}

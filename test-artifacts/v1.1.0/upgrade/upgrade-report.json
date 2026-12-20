@@ -1,0 +1,65 @@
+{
+  "old_deb": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.0.0_amd64.deb",
+  "old_deb_sha256": "b839c8de7dfee99c9f276e95b96090f2579b20cfa4eff79cbb4434a1d86901ea",
+  "old_version_note": "1.0.0 has no --version CLI flag; version was taken from the real package metadata.",
+  "seeded": {
+    "projects": 2,
+    "profiles": 3,
+    "sessions": 1,
+    "messages": 2,
+    "render_jobs": 2,
+    "script_docs": 1,
+    "preferences": 2,
+    "schema_versions": [
+      [
+        1,
+        "2026-12-20T06:41:00.149681210+00:00"
+      ],
+      [
+        2,
+        "2026-12-20T06:41:00.149854964+00:00"
+      ]
+    ],
+    "secrets_mode": "0o600"
+  },
+  "ui_text_sample": "y Horizon Film ae Sang @v © Terminal Oo 8 e FrameBridge Studio /\\ 88 Téngquan | & Xuéng leo | Kich ban Dy an Lic} © Trg ly Video AI + 640%360 30f Tai nguyén & Media [© )(@ ) (s) BAN Nhap du én Q tim Create a legacy title sequence Q Loctai nguyén. ly ) AGENT Hoan tat au ra Video Ann Legacy title sequence completed. Am than Ma Legacy Horizon Film hyperfranes index. html hf 208 Nhat kj thuc thi (1) | gq draft seed.mp4 » raea Legacy RAEA Study in htm ject y-raea 2 os acy-note.txt (a2 tsi * 27 B gsap",
+  "ui_has_vietnamese": true,
+  "ui_light_theme_mean_luma": 200.3,
+  "ui_has_legacy_project": true,
+  "about_has_version": true,
+  "about_has_app_id": true,
+  "about_has_binary": true,
+  "about_has_engine": true,
+  "settings_has_about_button": false,
+  "settings_has_version": true,
+  "new_log_initialized": true,
+  "new_exit_status": 0,
+  "db_tables_changed": [],
+  "db_changed_detail": {},
+  "files_unchanged": true,
+  "schema_versions_after": [
+    [
+      1,
+      "2026-12-20T06:41:00.149681210+00:00"
+    ],
+    [
+      2,
+      "2026-12-20T06:41:00.149854964+00:00"
+    ]
+  ],
+  "secrets_mode_after": "0o600",
+  "preferences_after": [
+    [
+      "layout",
+      "{\"sidebarOpen\": true, \"sidebarWidth\": 260, \"agentWidth\": 360, \"agentOpen\": true, \"mediaOpen\": true, \"mediaWidth\": 280, \"timelineHeight\": 210, \"terminalOpen\": false, \"terminalHeight\": 224, \"reducedMotion\": false, \"language\": \"vi\", \"themeMode\": \"light\"}",
+      "2026-12-19T12:00:00Z"
+    ],
+    [
+      "legacySentinel",
+      "{\"keep\": true, \"note\": \"preserve\"}",
+      "2026-12-19T12:00:00Z"
+    ]
+  ],
+  "schema_backups_created": [],
+  "pass": true
+}

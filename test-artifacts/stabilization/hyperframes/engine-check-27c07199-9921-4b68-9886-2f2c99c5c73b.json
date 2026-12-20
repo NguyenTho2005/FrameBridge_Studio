@@ -1,0 +1,1477 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 4
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 29,
+    "findings": [
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 0.556,
+        "selector": "#sf-word > span:nth-of-type(4) > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 982.38,
+          "top": 513.92,
+          "right": 1324,
+          "bottom": 781.11,
+          "width": 341.62,
+          "height": 267.19
+        },
+        "containerSelector": "#sf-word > span:nth-of-type(4)",
+        "text": "M",
+        "fixHint": "Text is 342px x 267px inside 342px x 403px and overflows by up to 56px; increase the container height to at least ~459px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 982.38,
+          "top": 322,
+          "right": 1324,
+          "bottom": 724.8,
+          "width": 341.63,
+          "height": 402.8
+        },
+        "overflow": {
+          "bottom": 56.31
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 982.38,
+          "y": 513.92,
+          "width": 341.62,
+          "height": 267.19
+        },
+        "firstSeen": 0.556,
+        "lastSeen": 0.556,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.556
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 0.556,
+        "selector": "#sf-word > span:nth-of-type(2) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 404.38,
+          "top": 364.66,
+          "right": 703.83,
+          "bottom": 744.66,
+          "width": 299.45,
+          "height": 380
+        },
+        "containerSelector": "#sf-word > span:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 404.38,
+          "top": 322,
+          "right": 703.83,
+          "bottom": 724.8,
+          "width": 299.45,
+          "height": 402.8
+        },
+        "overflow": {
+          "bottom": 19.86
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 404.38,
+          "y": 364.66,
+          "width": 299.45,
+          "height": 380
+        },
+        "firstSeen": 0.556,
+        "lastSeen": 0.556,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.556
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 0.556,
+        "selector": "#sf-word > span:nth-of-type(3) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 703.83,
+          "top": 401.1,
+          "right": 982.38,
+          "bottom": 781.1,
+          "width": 278.55,
+          "height": 380
+        },
+        "containerSelector": "#sf-word > span:nth-of-type(3)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 703.83,
+          "top": 322,
+          "right": 982.38,
+          "bottom": 724.8,
+          "width": 278.55,
+          "height": 402.8
+        },
+        "overflow": {
+          "bottom": 56.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 703.83,
+          "y": 401.1,
+          "width": 278.55,
+          "height": 380
+        },
+        "firstSeen": 0.556,
+        "lastSeen": 0.556,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.556
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 0.556,
+        "selector": "#sf-word > span:nth-of-type(4) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 982.38,
+          "top": 464.11,
+          "right": 1324,
+          "bottom": 844.11,
+          "width": 341.63,
+          "height": 380
+        },
+        "containerSelector": "#sf-word > span:nth-of-type(4)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 982.38,
+          "top": 322,
+          "right": 1324,
+          "bottom": 724.8,
+          "width": 341.63,
+          "height": 402.8
+        },
+        "overflow": {
+          "bottom": 119.31
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 982.38,
+          "y": 464.11,
+          "width": 341.63,
+          "height": 380
+        },
+        "firstSeen": 0.556,
+        "lastSeen": 0.556,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.556
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 2.778,
+        "selector": "#sf-word > span:nth-of-type(4) > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 982.38,
+          "top": 322,
+          "right": 1324,
+          "bottom": 719,
+          "width": 341.62,
+          "height": 397
+        },
+        "containerSelector": "#sf-flood",
+        "text": "M",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.56,
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 982.38,
+          "y": 322,
+          "width": 341.62,
+          "height": 397
+        },
+        "firstSeen": 2.778,
+        "lastSeen": 2.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 2.778,
+        "selector": "#sf-flood",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1042.17,
+          "top": 2.17,
+          "right": 2077.83,
+          "bottom": 1037.83,
+          "width": 1035.67,
+          "height": 1035.67
+        },
+        "containerSelector": "#scene-form > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 157.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 1042.17,
+          "y": 2.17,
+          "width": 1035.67,
+          "height": 1035.67
+        },
+        "firstSeen": 2.778,
+        "lastSeen": 2.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.778
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 2.778,
+        "selector": "#sf-flood",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 1042.17,
+          "top": 2.17,
+          "right": 2077.83,
+          "bottom": 1037.83,
+          "width": 1035.67,
+          "height": 1035.67
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 157.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 1042.17,
+          "y": 2.17,
+          "width": 1035.67,
+          "height": 1035.67
+        },
+        "firstSeen": 2.778,
+        "lastSeen": 2.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.778
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-a > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": -2534.13,
+          "top": 50,
+          "right": 1267.07,
+          "bottom": 115,
+          "width": 3801.2,
+          "height": 65
+        },
+        "containerSelector": "#scene-rhythm > div:nth-of-type(1)",
+        "text": "MOVE · SHAPE · TIME · MOVE · SHAPE · TIME · MOVE · SHAPE · TIME ·",
+        "fixHint": "Text is 3801px x 65px inside 1920px x 1080px and overflows by up to 2534px; widen the container to at least ~4454px or shrink font-size from 86px to ~43px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 2534.13
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": -2534.13,
+          "y": 50,
+          "width": 3801.2,
+          "height": 65
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-a > span:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -2534.13,
+          "top": 26,
+          "right": 1267.07,
+          "bottom": 140,
+          "width": 3801.2,
+          "height": 114
+        },
+        "containerSelector": "#root",
+        "text": "MOVE · SHAPE · TIME · MOVE · SHAPE · TIME · MOVE · SHAPE · TIME ·",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 2534.13
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": -2534.13,
+          "y": 26,
+          "width": 3801.2,
+          "height": 114
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-a > span:nth-of-type(2)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1267.07,
+          "top": 50,
+          "right": 5068.27,
+          "bottom": 115,
+          "width": 3801.2,
+          "height": 65
+        },
+        "containerSelector": "#scene-rhythm > div:nth-of-type(1)",
+        "text": "MOVE · SHAPE · TIME · MOVE · SHAPE · TIME · MOVE · SHAPE · TIME ·",
+        "fixHint": "Text is 3801px x 65px inside 1920px x 1080px and overflows by up to 3148px; widen the container to at least ~5068px or shrink font-size from 86px to ~43px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 3148.27
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": 1267.07,
+          "y": 50,
+          "width": 3801.2,
+          "height": 65
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-a > span:nth-of-type(2)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1267.07,
+          "top": 26,
+          "right": 5068.27,
+          "bottom": 140,
+          "width": 3801.2,
+          "height": 114
+        },
+        "containerSelector": "#root",
+        "text": "MOVE · SHAPE · TIME · MOVE · SHAPE · TIME · MOVE · SHAPE · TIME ·",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 3148.27
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": 1267.07,
+          "y": 26,
+          "width": 3801.2,
+          "height": 114
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-b > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": -1208.59,
+          "top": 924,
+          "right": 2417.17,
+          "bottom": 989,
+          "width": 3625.76,
+          "height": 65
+        },
+        "containerSelector": "#scene-rhythm > div:nth-of-type(1)",
+        "text": "CUT · PULSE · LOOP · CUT · PULSE · LOOP · CUT · PULSE · LOOP ·",
+        "fixHint": "Text is 3626px x 65px inside 1920px x 1080px and overflows by up to 1209px; widen the container to at least ~3626px or shrink font-size from 86px to ~46px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1208.59,
+          "right": 497.17
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": -1208.59,
+          "y": 924,
+          "width": 3625.76,
+          "height": 65
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-b > span:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -1208.59,
+          "top": 900,
+          "right": 2417.17,
+          "bottom": 1014,
+          "width": 3625.76,
+          "height": 114
+        },
+        "containerSelector": "#root",
+        "text": "CUT · PULSE · LOOP · CUT · PULSE · LOOP · CUT · PULSE · LOOP ·",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1208.59,
+          "right": 497.17
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": -1208.59,
+          "y": 900,
+          "width": 3625.76,
+          "height": 114
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-b > span:nth-of-type(2)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 2417.17,
+          "top": 900,
+          "right": 6042.94,
+          "bottom": 1014,
+          "width": 3625.77,
+          "height": 114
+        },
+        "containerSelector": "#root",
+        "text": "CUT · PULSE · LOOP · CUT · PULSE · LOOP · CUT · PULSE · LOOP ·",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 4122.94
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": 2417.17,
+          "y": 900,
+          "width": 3625.77,
+          "height": 114
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "text_over_line",
+        "severity": "info",
+        "time": 5,
+        "selector": "#sr-ticker-b > span:nth-of-type(1)",
+        "message": "Visible SVG stroke crosses through readable text.",
+        "rect": {
+          "left": 0,
+          "top": 900,
+          "right": 1920,
+          "bottom": 1014,
+          "width": 1920,
+          "height": 114
+        },
+        "containerSelector": "#sr-ring > circle:nth-of-type(1)",
+        "text": "CUT · PULSE · LOOP · CUT · PULSE · LOOP · CUT · PULSE · LOOP ·",
+        "fixHint": "Offset the label clear of the stroke, place the label on an opaque pill above the SVG, or mark intentional overlays with data-layout-allow-occlusion.",
+        "containerRect": {
+          "left": 1468,
+          "top": 644,
+          "right": 1832,
+          "bottom": 1008,
+          "width": 364,
+          "height": 364
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-rhythm.html",
+        "bbox": {
+          "x": 0,
+          "y": 900,
+          "width": 1920,
+          "height": 114
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line1 > span:nth-of-type(1) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 586.08,
+          "top": 528,
+          "right": 713.48,
+          "bottom": 728,
+          "width": 127.41,
+          "height": 200
+        },
+        "containerSelector": "#sx-line1 > span:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 586.08,
+          "top": 296,
+          "right": 713.48,
+          "bottom": 506,
+          "width": 127.41,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 586.08,
+          "y": 528,
+          "width": 127.41,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line1 > span:nth-of-type(2) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 713.48,
+          "top": 528,
+          "right": 863.09,
+          "bottom": 728,
+          "width": 149.61,
+          "height": 200
+        },
+        "containerSelector": "#sx-line1 > span:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 713.48,
+          "top": 296,
+          "right": 863.09,
+          "bottom": 506,
+          "width": 149.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 713.48,
+          "y": 528,
+          "width": 149.61,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line1 > span:nth-of-type(3) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 863.09,
+          "top": 528,
+          "right": 1012.7,
+          "bottom": 728,
+          "width": 149.61,
+          "height": 200
+        },
+        "containerSelector": "#sx-line1 > span:nth-of-type(3)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 863.09,
+          "top": 296,
+          "right": 1012.7,
+          "bottom": 506,
+          "width": 149.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 863.09,
+          "y": 528,
+          "width": 149.61,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line1 > span:nth-of-type(4) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1012.7,
+          "top": 528,
+          "right": 1195.52,
+          "bottom": 728,
+          "width": 182.81,
+          "height": 200
+        },
+        "containerSelector": "#sx-line1 > span:nth-of-type(4)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1012.7,
+          "top": 296,
+          "right": 1195.52,
+          "bottom": 506,
+          "width": 182.81,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 1012.7,
+          "y": 528,
+          "width": 182.81,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line1 > span:nth-of-type(5) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1195.52,
+          "top": 528,
+          "right": 1333.92,
+          "bottom": 728,
+          "width": 138.41,
+          "height": 200
+        },
+        "containerSelector": "#sx-line1 > span:nth-of-type(5)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1195.52,
+          "top": 296,
+          "right": 1333.92,
+          "bottom": 506,
+          "width": 138.41,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 1195.52,
+          "y": 528,
+          "width": 138.41,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line2 > span:nth-of-type(1) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 550.17,
+          "top": 756,
+          "right": 699.78,
+          "bottom": 956,
+          "width": 149.61,
+          "height": 200
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 550.17,
+          "top": 524,
+          "right": 699.78,
+          "bottom": 734,
+          "width": 149.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 550.17,
+          "y": 756,
+          "width": 149.61,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line2 > span:nth-of-type(2) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 699.78,
+          "top": 756,
+          "right": 849.39,
+          "bottom": 956,
+          "width": 149.61,
+          "height": 200
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 699.78,
+          "top": 524,
+          "right": 849.39,
+          "bottom": 734,
+          "width": 149.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 699.78,
+          "y": 756,
+          "width": 149.61,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 7.222,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          6.111,
+          7.222
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line2 > span:nth-of-type(3) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 849.39,
+          "top": 756,
+          "right": 921.2,
+          "bottom": 956,
+          "width": 71.81,
+          "height": 200
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(3)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 849.39,
+          "top": 524,
+          "right": 921.2,
+          "bottom": 734,
+          "width": 71.81,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 849.39,
+          "y": 756,
+          "width": 71.81,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 7.222,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          6.111,
+          7.222
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line2 > span:nth-of-type(4) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 921.2,
+          "top": 756,
+          "right": 1070.81,
+          "bottom": 956,
+          "width": 149.61,
+          "height": 200
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(4)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 921.2,
+          "top": 524,
+          "right": 1070.81,
+          "bottom": 734,
+          "width": 149.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 921.2,
+          "y": 756,
+          "width": 149.61,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 7.222,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          6.111,
+          7.222
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line2 > span:nth-of-type(5) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1070.81,
+          "top": 756,
+          "right": 1231.42,
+          "bottom": 956,
+          "width": 160.61,
+          "height": 200
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(5)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1070.81,
+          "top": 524,
+          "right": 1231.42,
+          "bottom": 734,
+          "width": 160.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 1070.81,
+          "y": 756,
+          "width": 160.61,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 7.222,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          6.111,
+          7.222
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.111,
+        "selector": "#sx-line2 > span:nth-of-type(6) > span:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1231.42,
+          "top": 756,
+          "right": 1369.83,
+          "bottom": 956,
+          "width": 138.41,
+          "height": 200
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(6)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1231.42,
+          "top": 524,
+          "right": 1369.83,
+          "bottom": 734,
+          "width": 138.41,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 222
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 1231.42,
+          "y": 756,
+          "width": 138.41,
+          "height": 200
+        },
+        "firstSeen": 6.111,
+        "lastSeen": 7.222,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          6.111,
+          7.222
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 7.222,
+        "selector": "#sx-line2 > span:nth-of-type(4) > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 921.2,
+          "top": 611.56,
+          "right": 1070.81,
+          "bottom": 749.56,
+          "width": 149.61,
+          "height": 138
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(4)",
+        "text": "D",
+        "fixHint": "Text is 150px x 138px inside 150px x 210px and overflows by up to 16px; increase the container height to at least ~226px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 921.2,
+          "top": 524,
+          "right": 1070.81,
+          "bottom": 734,
+          "width": 149.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 15.56
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 921.2,
+          "y": 611.56,
+          "width": 149.61,
+          "height": 138
+        },
+        "firstSeen": 7.222,
+        "lastSeen": 7.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.222
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 7.222,
+        "selector": "#sx-line2 > span:nth-of-type(5) > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1070.81,
+          "top": 649.37,
+          "right": 1231.42,
+          "bottom": 792.37,
+          "width": 160.61,
+          "height": 143
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(5)",
+        "text": "G",
+        "fixHint": "Text is 161px x 143px inside 161px x 210px and overflows by up to 58px; increase the container height to at least ~268px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 1070.81,
+          "top": 524,
+          "right": 1231.42,
+          "bottom": 734,
+          "width": 160.61,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 58.37
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 1070.81,
+          "y": 649.37,
+          "width": 160.61,
+          "height": 143
+        },
+        "firstSeen": 7.222,
+        "lastSeen": 7.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.222
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 7.222,
+        "selector": "#sx-line2 > span:nth-of-type(6) > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1231.42,
+          "top": 717.37,
+          "right": 1369.83,
+          "bottom": 855.37,
+          "width": 138.41,
+          "height": 138
+        },
+        "containerSelector": "#sx-line2 > span:nth-of-type(6)",
+        "text": "E",
+        "fixHint": "Text is 138px x 138px inside 138px x 210px and overflows by up to 121px; increase the container height to at least ~331px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 1231.42,
+          "top": 524,
+          "right": 1369.83,
+          "bottom": 734,
+          "width": 138.41,
+          "height": 210
+        },
+        "overflow": {
+          "bottom": 121.37
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 1231.42,
+          "y": 717.37,
+          "width": 138.41,
+          "height": 138
+        },
+        "firstSeen": 7.222,
+        "lastSeen": 7.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.222
+        ]
+      }
+    ],
+    "duration": 10,
+    "samples": [
+      0.556,
+      1.667,
+      2.778,
+      3.889,
+      5,
+      6.111,
+      7.222,
+      8.333,
+      9.444,
+      9.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 29,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.51:1; WCAG AA requires 3:1.",
+        "text": "M",
+        "fg": "rgb(242,237,228)",
+        "bg": "rgb(201,186,255)",
+        "ratio": 1.51,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(109,107,103)",
+        "large": true,
+        "selector": "#sf-word > span:nth-of-type(4) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-form.html",
+        "bbox": {
+          "x": 982.375,
+          "y": 322,
+          "width": 341.625,
+          "height": 397
+        },
+        "time": 2.778,
+        "times": [
+          2.778
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.556,
+      2.778,
+      5,
+      7.222,
+      9.444
+    ],
+    "checked": 44,
+    "passed": 43
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"MOTION SYSTEM — STUDY 01\" (4 words) is on screen 1.93 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "MOTION SYSTEM — STUDY 01",
+        "selector": "#sx-caption",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-frame.html",
+        "bbox": {
+          "x": 664.31,
+          "y": 807.56,
+          "width": 591.3800000000001,
+          "height": 37
+        },
+        "time": 8.07,
+        "words": 4,
+        "seconds": 1.934,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 7.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8,
+            "opacity": 0.37,
+            "heightPx": 37
+          },
+          {
+            "time": 8.125,
+            "opacity": 0.54,
+            "heightPx": 37
+          },
+          {
+            "time": 8.25,
+            "opacity": 0.61,
+            "heightPx": 37
+          },
+          {
+            "time": 8.375,
+            "opacity": 0.62,
+            "heightPx": 37
+          },
+          {
+            "time": 8.5,
+            "opacity": 0.62,
+            "heightPx": 37
+          },
+          {
+            "time": 9.5,
+            "opacity": 0.62,
+            "heightPx": 37
+          },
+          {
+            "time": 9.625,
+            "opacity": 0.62,
+            "heightPx": 37
+          },
+          {
+            "time": 9.75,
+            "opacity": 0.62,
+            "heightPx": 37
+          },
+          {
+            "time": 9.875,
+            "opacity": 0.62,
+            "heightPx": 37
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 80
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

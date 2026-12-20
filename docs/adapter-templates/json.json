@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Local JSON response",
+  "transport": "cli",
+  "executable": "/usr/bin/printf",
+  "args": ["%s\\n", "{\"answer\":\"Hello from the JSON adapter\"}"],
+  "inputMode": "arg",
+  "output": "json",
+  "response": {
+    "text": "/answer"
+  }
+}

@@ -1,0 +1,34 @@
+Supplementary CLI reproduction of the native render refusal. The rejected file was moved out of the project.
+300: "frame counter" is 26 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "F" is 29 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FRAMEBRIDGE" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "/" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "RAEA" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "01 / FUNCTION" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "SCENE 01 · 0.0–3.0 S" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "10.0 SEC / 300 FRAMES" is 26 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FIG. 01 / FRAME = f(t)" is 26 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "SAME" is 16 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "INPUT." is 16 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FRAME." is 16 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "RUN A / 0x01" is 26 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "RUN B / 0x02" is 26 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "SCENE 02 · 3.0–6.0 S" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "NO DRIFT" is 24 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FRAME-PURE" is 38 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "SEEDED" is 38 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "REPEATABLE" is 38 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "CODE / 0 1" is 30 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FRAME / 0 2" is 30 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "CINEMA / 0 3" is 30 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FUNCTION / 0 4" is 30 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "NO DRIFT / 0 5" is 30 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "RAEA / 0 6" is 30 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "03 / CINEMA" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "SCENE 03 · 6.0–10.0 S" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "ONE COMPOSITION · THREE SCENES · 300 FRA..." is 27 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "MOTION STUDY 001" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "END CARD / 8.0–10.0 S" is 28 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+1: "FRAMEBRIDGE / RAEA" is 29 px (in a 1080-wide frame): under 40 px no one reads it on a phone. Make it bigger, or cut words so it fits bigger
+FAILED  goal check --at render (floor): 1 file, 8 checks, 330 errors, 3 warnings, 6 waiting; review/goal.json
+fix every ERROR above, then render again

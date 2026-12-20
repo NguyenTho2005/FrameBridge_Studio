@@ -1,0 +1,80 @@
+{
+  "object": "goal.check",
+  "at": "render",
+  "goals": [
+    {
+      "name": "floor",
+      "kind": "floor",
+      "step": null,
+      "after": [],
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "checks": [
+        "frames",
+        "captions",
+        "voice",
+        "reading",
+        "hook",
+        "airgaps",
+        "floor"
+      ],
+      "files": [
+        "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4"
+      ]
+    }
+  ],
+  "root": "/tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-raea-test",
+  "when": 1797722253,
+  "passed": true,
+  "errors": 0,
+  "warnings": 0,
+  "files": [
+    "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4"
+  ],
+  "checks": [
+    "registered",
+    "frames",
+    "captions",
+    "voice",
+    "reading",
+    "hook",
+    "airgaps",
+    "floor"
+  ],
+  "findings": [],
+  "waits": [
+    {
+      "check": "frames",
+      "file": "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4",
+      "says": "no scene reader on this machine for video.mp4 (people, faces and things are read by raea cloud's farm: set RAEA_CLOUD_GPU_URL)"
+    },
+    {
+      "check": "captions",
+      "file": "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4",
+      "says": "no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-raea-test/out/.render-29de1057-0f9c-496d-ae54-1ba80)"
+    },
+    {
+      "check": "voice",
+      "file": "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4",
+      "says": "no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-raea-test/out/.render-29de1057-0f9c-496d-ae54-1ba80)"
+    },
+    {
+      "check": "reading",
+      "file": "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4",
+      "says": "no scene reader on this machine for video.mp4 (people, faces and things are read by raea cloud's farm: set RAEA_CLOUD_GPU_URL)"
+    },
+    {
+      "check": "hook",
+      "file": "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4",
+      "says": "no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-raea-test/out/.render-29de1057-0f9c-496d-ae54-1ba80)"
+    },
+    {
+      "check": "airgaps",
+      "file": "out/.render-29de1057-0f9c-496d-ae54-1ba80b92ae86/video.mp4",
+      "says": "no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-raea-test/out/.render-29de1057-0f9c-496d-ae54-1ba80)"
+    }
+  ],
+  "broke": [],
+  "plan": []
+}

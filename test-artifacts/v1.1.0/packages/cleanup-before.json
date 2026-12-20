@@ -1,0 +1,18 @@
+{
+  ".": 6395585800,
+  "src-tauri/target": 5598643074,
+  "src-tauri/target/debug": 3421424995,
+  "src-tauri/target/release": 2177216635,
+  "src-tauri/target/release/build": 1453505693,
+  "src-tauri/target/release/bundle": 723699142,
+  "dist-packages": 536806973,
+  "dist-packages/stabilization": 178552986,
+  "node_modules": 136662901,
+  "test-artifacts": 102980537,
+  ".sysroot": 13171489,
+  "dist": 754796,
+  "docs": 5007542,
+  "scripts": 28468,
+  "src": 378760,
+  "src-tauri/src": 440324
+}

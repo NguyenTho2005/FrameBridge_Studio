@@ -1,0 +1,286 @@
+{
+  "baseline_empty": [
+    {
+      "scenario": "first-launch",
+      "mapped_ms": 99,
+      "backend_setup_ms": 144,
+      "frame_metrics": "avg_ms=16.18 p95_ms=17.00 max_ms=19.00 fps=61.8 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 246918,
+          "name": "framebridge-rus",
+          "cpu_percent": 3.637745795773768,
+          "pss_kib": 71234,
+          "rss_kib": 189792
+        },
+        {
+          "pid": 246934,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15762,
+          "rss_kib": 49968
+        },
+        {
+          "pid": 246958,
+          "name": "WebKitWebProces",
+          "cpu_percent": 7.936899918051857,
+          "pss_kib": 161039,
+          "rss_kib": 272068
+        }
+      ],
+      "total_pss_kib": 248035,
+      "total_rss_kib": 511828
+    },
+    {
+      "scenario": "second-launch",
+      "mapped_ms": 101,
+      "backend_setup_ms": 146,
+      "frame_metrics": "avg_ms=16.16 p95_ms=17.00 max_ms=17.00 fps=61.9 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 247322,
+          "name": "framebridge-rus",
+          "cpu_percent": 0.0,
+          "pss_kib": 70732,
+          "rss_kib": 189256
+        },
+        {
+          "pid": 247340,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15773,
+          "rss_kib": 49924
+        },
+        {
+          "pid": 247361,
+          "name": "WebKitWebProces",
+          "cpu_percent": 0.0,
+          "pss_kib": 155955,
+          "rss_kib": 267032
+        }
+      ],
+      "total_pss_kib": 242460,
+      "total_rss_kib": 506212
+    }
+  ],
+  "redesign_empty": [
+    {
+      "scenario": "first-launch",
+      "mapped_ms": 103,
+      "backend_setup_ms": 143,
+      "frame_metrics": null,
+      "tree": [
+        {
+          "pid": 247685,
+          "name": "framebridge-rus",
+          "cpu_percent": 0.0,
+          "pss_kib": 70827,
+          "rss_kib": 189480
+        },
+        {
+          "pid": 247699,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15741,
+          "rss_kib": 49900
+        },
+        {
+          "pid": 247719,
+          "name": "WebKitWebProces",
+          "cpu_percent": 0.0,
+          "pss_kib": 164610,
+          "rss_kib": 275900
+        }
+      ],
+      "total_pss_kib": 251178,
+      "total_rss_kib": 515280
+    },
+    {
+      "scenario": "second-launch",
+      "mapped_ms": 77,
+      "backend_setup_ms": 142,
+      "frame_metrics": "avg_ms=16.19 p95_ms=17.00 max_ms=17.00 fps=61.8 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 248068,
+          "name": "framebridge-rus",
+          "cpu_percent": 0.0,
+          "pss_kib": 70890,
+          "rss_kib": 189420
+        },
+        {
+          "pid": 248081,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15764,
+          "rss_kib": 49920
+        },
+        {
+          "pid": 248101,
+          "name": "WebKitWebProces",
+          "cpu_percent": 0.33122761954593977,
+          "pss_kib": 150052,
+          "rss_kib": 260992
+        }
+      ],
+      "total_pss_kib": 236706,
+      "total_rss_kib": 500332
+    }
+  ],
+  "baseline_video_and_pty": [
+    {
+      "scenario": "first-launch",
+      "mapped_ms": 98,
+      "backend_setup_ms": 151,
+      "frame_metrics": "avg_ms=16.13 p95_ms=17.00 max_ms=17.00 fps=62.0 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 253557,
+          "name": "framebridge-rus",
+          "cpu_percent": 1.3237531911707285,
+          "pss_kib": 71023,
+          "rss_kib": 189512
+        },
+        {
+          "pid": 253573,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15716,
+          "rss_kib": 49904
+        },
+        {
+          "pid": 253594,
+          "name": "WebKitWebProces",
+          "cpu_percent": 1.3237531911707285,
+          "pss_kib": 179080,
+          "rss_kib": 291136
+        },
+        {
+          "pid": 253906,
+          "name": "bash",
+          "cpu_percent": 0.0,
+          "pss_kib": 6535,
+          "rss_kib": 9752
+        }
+      ],
+      "total_pss_kib": 272354,
+      "total_rss_kib": 540304
+    },
+    {
+      "scenario": "second-launch",
+      "mapped_ms": 105,
+      "backend_setup_ms": 152,
+      "frame_metrics": "avg_ms=16.18 p95_ms=17.00 max_ms=22.00 fps=61.8 dropped=1 samples=90",
+      "tree": [
+        {
+          "pid": 254165,
+          "name": "framebridge-rus",
+          "cpu_percent": 1.3250943998895983,
+          "pss_kib": 71687,
+          "rss_kib": 190540
+        },
+        {
+          "pid": 254179,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15741,
+          "rss_kib": 49872
+        },
+        {
+          "pid": 254201,
+          "name": "WebKitWebProces",
+          "cpu_percent": 1.6563679998619978,
+          "pss_kib": 168415,
+          "rss_kib": 280128
+        },
+        {
+          "pid": 254393,
+          "name": "bash",
+          "cpu_percent": 0.0,
+          "pss_kib": 6538,
+          "rss_kib": 9744
+        }
+      ],
+      "total_pss_kib": 262381,
+      "total_rss_kib": 530284
+    }
+  ],
+  "redesign_video_and_pty": [
+    {
+      "scenario": "first-launch",
+      "mapped_ms": 73,
+      "backend_setup_ms": 137,
+      "frame_metrics": "avg_ms=16.07 p95_ms=17.00 max_ms=17.00 fps=62.2 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 254720,
+          "name": "framebridge-rus",
+          "cpu_percent": 1.652679887487407,
+          "pss_kib": 72691,
+          "rss_kib": 191476
+        },
+        {
+          "pid": 254733,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15722,
+          "rss_kib": 49956
+        },
+        {
+          "pid": 254753,
+          "name": "WebKitWebProces",
+          "cpu_percent": 1.652679887487407,
+          "pss_kib": 179422,
+          "rss_kib": 291260
+        },
+        {
+          "pid": 255012,
+          "name": "bash",
+          "cpu_percent": 0.0,
+          "pss_kib": 6480,
+          "rss_kib": 9760
+        }
+      ],
+      "total_pss_kib": 274315,
+      "total_rss_kib": 542452
+    },
+    {
+      "scenario": "second-launch",
+      "mapped_ms": 100,
+      "backend_setup_ms": 142,
+      "frame_metrics": "avg_ms=16.07 p95_ms=17.00 max_ms=17.00 fps=62.2 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 255348,
+          "name": "framebridge-rus",
+          "cpu_percent": 0.9911213080258076,
+          "pss_kib": 72960,
+          "rss_kib": 191548
+        },
+        {
+          "pid": 255367,
+          "name": "WebKitNetworkPr",
+          "cpu_percent": 0.0,
+          "pss_kib": 15719,
+          "rss_kib": 50024
+        },
+        {
+          "pid": 255387,
+          "name": "WebKitWebProces",
+          "cpu_percent": 1.3214950773677434,
+          "pss_kib": 172354,
+          "rss_kib": 283964
+        },
+        {
+          "pid": 255567,
+          "name": "bash",
+          "cpu_percent": 0.0,
+          "pss_kib": 6545,
+          "rss_kib": 9756
+        }
+      ],
+      "total_pss_kib": 267578,
+      "total_rss_kib": 535292
+    }
+  ]
+}

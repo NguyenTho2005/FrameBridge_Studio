@@ -1,0 +1,37 @@
+{
+  "screens": [
+    "scale2-initial.png",
+    "scale2-2048x1280.png",
+    "scale2-2560x1440.png"
+  ],
+  "pass": true,
+  "initial": [
+    0,
+    37,
+    2700,
+    1642
+  ],
+  "2048x1280": {
+    "actual": [
+      0,
+      37,
+      2048,
+      1280
+    ],
+    "has_timeline": true,
+    "has_projects": true,
+    "ocr_sample": "FrameBridge Studio / Scale Fixture 85 Dashboard & Video Studio ® Script Studio G Dark ® EN Terminal Oo 8 8 1g io) 4b 640x360 30fps Media & Assets BI Projects AI Video Agent o Draft impor Q Search projects... Q Filter assets... ey Archive (0) Outputs Videos Audio Images Ready to Direct Scale F... hyp"
+  },
+  "2560x1440": {
+    "actual": [
+      0,
+      37,
+      2560,
+      1440
+    ],
+    "has_timeline": true,
+    "has_projects": true,
+    "ocr_sample": "85 Dashboard FrameBridge Studio / Scale Fixture & Video Studio ® Script Studio G Dark ® EN Terminal Oo 8 8 Projects 1g AI Video Agent io) 4b 640x360 30fps Media & Assets BI (ove ~ | EE Q Search projects... Q Filter assets... Archive (0) Outputs Videos Images Audio Source ey Scale Fixture hyperframes"
+  },
+  "exit_status": 0
+}

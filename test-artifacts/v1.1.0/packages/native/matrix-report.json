@@ -1,0 +1,160 @@
+{
+  "appimage": {
+    "direct_fuse": {
+      "kind": "appimage-fuse",
+      "argv": [
+        "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage"
+      ],
+      "mapped_ms": 268,
+      "startup_ocr": "88 Dashboard Video studio Script studio © Dark @®EN © Terminal Oo 8 & rameBridge Studio / Package Fixture 640%360 Projects Lic} © Agent + 30%ps Completea Media & Assets iol} © Refresh Draft © Import Q Filter assets. Q Search projects. Archive (0) Audio Source Package Fixture hyperfranes ture.mp4 projects/package-fix. 2 os ara ure.mp4 * 461.6 @e html oe 2 melas Ready to Direct Select a project and descrit the scene, motion, ‘or composition you nt to build. Cutaway scene 2 Typography title © Open Terminal e 1 ——@ Timeline 00:00.00 / 00:04.00 - Composition Metadata Qa=@® TRACKS os ds 2s 3s 4s Describe your video scene or edit. to send) Rendered Output © Scenes © HyperFrames © OpenCode 2 Audio Waveform @ nemotron-3.5-lightning-free #0 ester Act AAA @ Chat + 7 Send % Studio Settings",
+      "window_px": [
+        1440,
+        900
+      ],
+      "project_visible": true,
+      "hyperframes_visible": true,
+      "engine_settings_visible": true,
+      "engine_ocr": "Close FrameBridge Studio Settings & Diagnostics © Agents || # skills | [ Engines ] | & storage || 4 Appearance & Pert Ww HyperFrames RAEA RAEA CLI detected, Uses headless check’ and ‘raea render HyperFrames CLI detected for headless composition rendering. without launching the external RAEA app. cur /tmp/framebridge-stabilization/bin/hyperframes- cur .1ocal/bin/raea JX",
+      "audio_sink": "Sink Input #2947\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: yes\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"\nSink Input #2952\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: yes\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"\nSink Input #2962\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: no\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"",
+      "audio_active": true,
+      "seek_screenshots_differ": true,
+      "timecode_after_seek": [
+        "00:02.17",
+        "00:04.00"
+      ],
+      "play_settings_log_clean": true,
+      "media_listed": true,
+      "exit_status": 0,
+      "children_after_close": [],
+      "process_alive_after_close": false,
+      "reopen_project_visible": true,
+      "reopen_exit_status": 0,
+      "pass": true,
+      "direct_fuse_available": true
+    },
+    "extract_and_run": {
+      "kind": "appimage-extract",
+      "argv": [
+        "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage"
+      ],
+      "mapped_ms": 481,
+      "startup_ocr": "88 Dashboard Video studio Script studio © Dark @®EN © Terminal Oo 8 & rameBridge Studio / Package Fixture 640%360 Projects Lic} © Agent + 30%ps Completea Media & Assets iol} © Refresh Draft © Import Q Filter assets. Q Search projects. Archive (0) Audio Source Package Fixture hyperfranes ture.mp4 projects/package-fix. 2 os ara ure.mp4 * 461.6 @e html oe 2 melas Ready to Direct Select a project and descrit the scene, motion, ‘or composition you nt to build. Cutaway scene 2 Typography title © Open Terminal e 1 ——@ Timeline 00:00.00 / 00:04.00 - Composition Metadata Qa=@® TRACKS os ds 2s 3s 4s Describe your video scene or edit. to send) Rendered Output © Scenes © HyperFrames © OpenCode 2 Audio Waveform @ nemotron-3.5-lightning-free #0 ester Act AAA @ Chat + 7 Send % Studio Settings",
+      "window_px": [
+        1440,
+        900
+      ],
+      "project_visible": true,
+      "hyperframes_visible": true,
+      "engine_settings_visible": true,
+      "engine_ocr": "Close FrameBridge Studio Settings & Diagnostics © Agents || # skills | [ Engines ] | & storage || 4 Appearance & Pert Ww HyperFrames RAEA RAEA CLI detected, Uses headless check’ and ‘raea render HyperFrames CLI detected for headless composition rendering. without launching the external RAEA app. cur /tmp/framebridge-stabilization/bin/hyperframes- cur .1ocal/bin/raea JX",
+      "audio_sink": "Sink Input #2947\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: yes\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"\nSink Input #2952\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: yes\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"\nSink Input #2987\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: no\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"",
+      "audio_active": true,
+      "seek_screenshots_differ": true,
+      "timecode_after_seek": [
+        "00:02.17",
+        "00:04.00"
+      ],
+      "play_settings_log_clean": true,
+      "media_listed": true,
+      "exit_status": 0,
+      "children_after_close": [],
+      "process_alive_after_close": false,
+      "reopen_project_visible": true,
+      "reopen_exit_status": 0,
+      "pass": true,
+      "runtime_mode": "extract-and-run"
+    },
+    "fixture_ffprobe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "4.000000",
+        "size": "472649",
+        "bit_rate": "945298"
+      }
+    },
+    "pass": true
+  },
+  "deb": {
+    "kind": "deb",
+    "argv": [
+      "/tmp/fb110/matrix/deb/usr/bin/framebridge-rust-studio"
+    ],
+    "mapped_ms": 110,
+    "startup_ocr": "88 Dashboard Video studio Script studio © Dark @®EN © Terminal Oo 8 & rameBridge Studio / Package Fixture 640%360 Projects Lic} © Agent + 30%ps Completea Media & Assets iol} © Refresh Draft © Import Q Filter assets. Q Search projects. Archive (0) Audio Source Package Fixture hyperfranes ture.mp4 projects/package-fix. 2 os ara ure.mp4 * 461.6 @e html oe 2 melas Ready to Direct Select a project and descrit the scene, motion, ‘or composition you nt to build. Cutaway scene 2 Typography title © Open Terminal e 1 ——@ Timeline 00:00.00 / 00:04.00 - Composition Metadata Qa=@® TRACKS os ds 2s 3s 4s Describe your video scene or edit. to send) Rendered Output © Scenes © HyperFrames © OpenCode 2 Audio Waveform @ nemotron-3.5-lightning-free #0 ester Act AAA @ Chat + 7 Send % Studio Settings",
+    "window_px": [
+      1440,
+      900
+    ],
+    "project_visible": true,
+    "hyperframes_visible": true,
+    "engine_settings_visible": true,
+    "engine_ocr": "Close FrameBridge Studio Settings & Diagnostics © Agents || # skills | [ Engines ] | & storage || 4 Appearance & Pert Ww HyperFrames RAEA RAEA CLI detected, Uses headless check’ and ‘raea render HyperFrames CLI detected for headless composition rendering. without launching the external RAEA app. cur /tmp/framebridge-stabilization/bin/hyperframes- cur .1ocal/bin/raea JX",
+    "audio_sink": "Sink Input #3054\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: no\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"",
+    "audio_active": true,
+    "seek_screenshots_differ": true,
+    "timecode_after_seek": [
+      "00:02.17",
+      "00:04.00"
+    ],
+    "play_settings_log_clean": true,
+    "media_listed": true,
+    "exit_status": 0,
+    "children_after_close": [],
+    "process_alive_after_close": false,
+    "reopen_project_visible": true,
+    "reopen_exit_status": 0,
+    "pass": true,
+    "system_install": "UNVERIFIED (no authorized sudo/package-manager installation performed)"
+  },
+  "rpm": {
+    "kind": "rpm",
+    "argv": [
+      "/tmp/fb110/matrix/rpm/usr/bin/framebridge-rust-studio"
+    ],
+    "mapped_ms": 110,
+    "startup_ocr": "88 Dashboard Video studio Script studio © Dark @®EN © Terminal Oo 8 & rameBridge Studio / Package Fixture 640%360 Projects Lic} © Agent + 30%ps Completea Media & Assets iol} © Refresh Draft © Import Q Filter assets. Q Search projects. Archive (0) Audio Source Package Fixture hyperfranes ture.mp4 projects/package-fix. 2 os ara ure.mp4 * 461.6 @e html oe 2 melas Ready to Direct Select a project and descrit the scene, motion, ‘or composition you nt to build. Cutaway scene 2 Typography title © Open Terminal e 1 ——@ Timeline 00:00.00 / 00:04.00 - Composition Metadata Qa=@® TRACKS os ds 2s 3s 4s Describe your video scene or edit. to send) Rendered Output © Scenes © HyperFrames © OpenCode 2 Audio Waveform @ nemotron-3.5-lightning-free #0 ester Act AAA @ Chat + 7 Send % Studio Settings",
+    "window_px": [
+      1440,
+      900
+    ],
+    "project_visible": true,
+    "hyperframes_visible": true,
+    "engine_settings_visible": true,
+    "engine_ocr": "Close FrameBridge Studio Settings & Diagnostics © Agents || # skills | [ Engines ] | & storage || 4 Appearance & Pert Ww HyperFrames RAEA RAEA CLI detected, Uses headless check’ and ‘raea render HyperFrames CLI detected for headless composition rendering. without launching the external RAEA app. cur /tmp/framebridge-stabilization/bin/hyperframes- cur .1ocal/bin/raea JX",
+    "audio_sink": "Sink Input #3079\n\tSample Specification: float32le 2ch 48000Hz\n\tCorked: no\n\tMute: no\n\t\tapplication.name = \"framebridge-rust-studio\"",
+    "audio_active": true,
+    "seek_screenshots_differ": true,
+    "timecode_after_seek": [
+      "00:02.17",
+      "00:04.00"
+    ],
+    "play_settings_log_clean": true,
+    "media_listed": true,
+    "exit_status": 0,
+    "children_after_close": [],
+    "process_alive_after_close": false,
+    "reopen_project_visible": true,
+    "reopen_exit_status": 0,
+    "pass": true,
+    "system_install": "UNVERIFIED (no RPM-based host or authorized system installation available)"
+  },
+  "pass": true
+}

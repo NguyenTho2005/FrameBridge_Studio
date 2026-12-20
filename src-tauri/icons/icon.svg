@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="archGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#bgGrad)" stroke="#334155" stroke-width="10"/>
+  <!-- Film sprocket holes left & right -->
+  <g fill="#334155">
+    <rect x="64" y="108" width="28" height="36" rx="6"/>
+    <rect x="64" y="176" width="28" height="36" rx="6"/>
+    <rect x="64" y="244" width="28" height="36" rx="6"/>
+    <rect x="64" y="312" width="28" height="36" rx="6"/>
+    <rect x="64" y="380" width="28" height="36" rx="6"/>
+    <rect x="420" y="108" width="28" height="36" rx="6"/>
+    <rect x="420" y="176" width="28" height="36" rx="6"/>
+    <rect x="420" y="244" width="28" height="36" rx="6"/>
+    <rect x="420" y="312" width="28" height="36" rx="6"/>
+    <rect x="420" y="380" width="28" height="36" rx="6"/>
+  </g>
+  <!-- Inner frame border -->
+  <rect x="116" y="104" width="280" height="304" rx="28" fill="#0b1120" stroke="#475569" stroke-width="8"/>
+  <!-- Bridge arch connecting timeline & playhead -->
+  <path d="M 140 328 C 176 176, 336 176, 372 328" fill="none" stroke="url(#archGrad)" stroke-width="26" stroke-linecap="round"/>
+  <!-- Bridge pillars -->
+  <line x1="176" y1="262" x2="176" y2="352" stroke="#38bdf8" stroke-width="14" stroke-linecap="round"/>
+  <line x1="336" y1="262" x2="336" y2="352" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+  <!-- Timeline base bar -->
+  <rect x="142" y="346" width="228" height="18" rx="9" fill="#1e293b"/>
+  <!-- Play triangle at apex -->
+  <polygon points="242,148 286,174 242,200" fill="#f8fafc"/>
+</svg>

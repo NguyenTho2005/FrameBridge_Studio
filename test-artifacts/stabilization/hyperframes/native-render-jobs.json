@@ -1,0 +1,20 @@
+[
+  {
+    "engine_id": "hyperframes",
+    "quality": "draft",
+    "status": "completed",
+    "output_path": "/tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-hyperframes-test/out/draft_20261219_224532_4e52d4a1-4864-4835-92af-a40ea0814627.mp4",
+    "started_at": "2026-12-19T22:45:32.312529960+00:00",
+    "finished_at": "2026-12-19T22:45:41.315340975+00:00",
+    "error": null
+  },
+  {
+    "engine_id": "hyperframes",
+    "quality": "final",
+    "status": "completed",
+    "output_path": "/tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-hyperframes-test/out/final_20261219_225400_4399658a-da11-44f3-9461-999a24ff4e68.mp4",
+    "started_at": "2026-12-19T22:54:00.949463003+00:00",
+    "finished_at": "2026-12-19T22:54:08.454179090+00:00",
+    "error": null
+  }
+]

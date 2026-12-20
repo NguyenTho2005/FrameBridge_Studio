@@ -1,0 +1,58 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "model": "opencode/flint-v1.1-free",
+  "steps": {
+    "create_project": {
+      "id": "f964665a-e716-4230-8090-84660b403372",
+      "name": "OpenCode RAEA 1.1.0",
+      "root": "/tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0",
+      "engine_id": "raea",
+      "template_id": "blank-raea"
+    },
+    "engine_id": "raea",
+    "template_id": "blank-raea",
+    "template_source_sha256": "52f26377b85e55254bbef42363d8186824a52d5257301b5e3a8281cd75daffc4",
+    "template_has_text": true,
+    "model_discovered_visible": true,
+    "selected_skills": [
+      "raea::/home/tho/.agents/skills/raea/SKILL.md"
+    ],
+    "generate": {
+      "status": "failed",
+      "content": "I'll start by loading the raea skill and reading the project structure.",
+      "changed_files": []
+    },
+    "generate_source_changed": false,
+    "generate_source_sha256": "52f26377b85e55254bbef42363d8186824a52d5257301b5e3a8281cd75daffc4",
+    "generate_has_motion_api": true,
+    "edit": {
+      "status": "completed",
+      "content": "I'll make the two required edits in `compositions/main.tsx`: the title text and the background color.Let me verify the final file content.Done. `compositions/main.tsx` was edited in place with exactly the two requested changes:\n\n- Title text: `FrameBridge RAEA` → `FrameBridge RAEA 1.1.0` (line 8)\n- Background color: `#090d16` → `#101820` (line 7)\n\nEverything else is preserved: the `raea` imports, the `IntroCard` opacity fade, the `main` composition with 1920x1080, fps 30, 150 frames (5 s), and the single `Sequence from={0} durationInFrames={150}`. `brief.ts` and the rest of the project structure were left untouched, and no shell commands or validation were run.",
+      "changed_files": [
+        "compositions/main.tsx"
+      ]
+    },
+    "edit_source_changed": true,
+    "edit_source_sha256": "e472919c4beeeb003f6dba79a3e0be5e27b7f93369294cdb915d4f5cd3e0444b",
+    "edit_has_new_text": true,
+    "edit_has_new_color": true,
+    "raea_check": {
+      "returncode": 0,
+      "stdout_tail": "raea check /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/compositions/main.tsx (main)\nwaits text-read: needs a render (raea render EDIT.tsx)\nwaits floor: needs a render (raea render EDIT.tsx)\nraea check: 0 errors, 0 warns, 0 notes\n",
+      "stderr_tail": ""
+    },
+    "render_draft": {
+      "id": "ed38e5f3-f2aa-4544-a064-b47ba79383d4",
+      "status": "failed",
+      "output_path": null,
+      "error": "Render failed: [OpenH264] this = 0x0x7384b8000c40, Warning:bEnableFrameSkip = 0,bitrate can't be controlled for RC_QUALITY_MODE,RC_BITRATE_MODE and RC_TIMESTAMP_MODE without enabling skip frame.\nAPPLIED  150 frames rendered to /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4 (6.5 ms a frame, pages handed to raea-render on the GPU)\nraea: warn  font-missing: font \"Inter\" not found: drawn in Noto Sans (fix: load it with @font-face (a staticFile font), install it, or name a family that's there)\nraea render: 0 errors, 1 warn, 0 notes\nERROR floor out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  0.5 s  nothing changes for 4.5 s; give it a reason to hold, or cut it shorter\nWAITS frames out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  no scene reader on this machine for video.mp4 (people, faces and things are read by raea cloud's farm: set RAEA_CLOUD_GPU_URL)\nWAITS captions out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/.render-ed38e5f3-f2aa-4544-a064-b47b)\nWAITS voice out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/.render-ed38e5f3-f2aa-4544-a064-b47b)\nWAITS reading out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  no scene reader on this machine for video.mp4 (people, faces and things are read by raea cloud's farm: set RAEA_CLOUD_GPU_URL)\nWAITS hook out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/.render-ed38e5f3-f2aa-4544-a064-b47b)\nWAITS airgaps out/.render-ed38e5f3-f2aa-4544-a064-b47ba79383d4/video.mp4  no transcript of video.mp4: `raea words` couldn't hear it here (REFUSED  raea words: cutting /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/.render-ed38e5f3-f2aa-4544-a064-b47b)\nFAILED  goal check --at render (floor): 1 file, 8 checks, 1 errors, 0 warnings, 6 waiting; review/goal.json\nfix every ERROR above, then render again",
+      "quality": "draft"
+    }
+  },
+  "pass": false,
+  "bootstrap_exit": 0,
+  "mapped_ms": 426,
+  "error": "CalledProcessError: Command '['ffprobe', '-v', 'error', '-show_entries', 'format=duration,size,bit_rate:stream=index,codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels', '-of', 'json', 'None']' returned non-zero exit status 1.",
+  "log_tail": "\n(framebridge-rust-studio:1143405): dbind-WARNING **: 14:23:32.350: Couldn't connect to accessibility bus: Failed to connect to socket /run/user/1000/at-spi/bus_0: No such file or directory\n2026-12-20T07:23:32.352187Z  WARN tauri_utils: `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-20T07:23:32.533742Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 192 ms\n\n** (process:1143437): WARNING **: 14:23:33.053: Can't connect to a11y bus: Could not connect: No such file or directory\n",
+  "exit_status": 0
+}

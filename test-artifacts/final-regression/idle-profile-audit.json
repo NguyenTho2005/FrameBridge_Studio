@@ -1,0 +1,60 @@
+{
+  "projects": 0,
+  "agent_profiles": 1,
+  "sessions": 0,
+  "messages": 0,
+  "render_jobs": 0,
+  "files": [
+    {
+      "path": "cache/gstreamer-1.0/registry.x86_64.bin",
+      "bytes": 1500429
+    },
+    {
+      "path": "data/framebridge-rust-studio/framebridge.db-wal",
+      "bytes": 222512
+    },
+    {
+      "path": "data/framebridge-rust-studio/framebridge.db-shm",
+      "bytes": 32768
+    },
+    {
+      "path": "data/io.framebridge.ruststudio/hsts-storage.sqlite",
+      "bytes": 12288
+    },
+    {
+      "path": "data/framebridge-rust-studio/framebridge.db",
+      "bytes": 4096
+    },
+    {
+      "path": "data/opencode/log/opencode.log",
+      "bytes": 614
+    },
+    {
+      "path": "data/io.framebridge.ruststudio/storage/r7tt9UrSV6KV2cFsCnIBsQf1Fr47LwH67us92Eewmbs/r7tt9UrSV6KV2cFsCnIBsQf1Fr47LwH67us92Eewmbs/origin",
+      "bytes": 50
+    },
+    {
+      "path": "data/io.framebridge.ruststudio/WebKitCache/Version 17/salt",
+      "bytes": 8
+    },
+    {
+      "path": "data/io.framebridge.ruststudio/mediakeys/v1/salt",
+      "bytes": 8
+    },
+    {
+      "path": "data/io.framebridge.ruststudio/CacheStorage/salt",
+      "bytes": 8
+    },
+    {
+      "path": "data/io.framebridge.ruststudio/storage/salt",
+      "bytes": 8
+    }
+  ],
+  "profiles": [
+    [
+      "a86c6844-6f9f-4162-8a3a-1aa719b3414d",
+      "OpenCode",
+      "opencode"
+    ]
+  ]
+}

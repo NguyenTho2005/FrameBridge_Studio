@@ -1,0 +1,5 @@
+application	framebridge-rus	PSS 71.5 MiB	RSS 197.8 MiB
+application	WebKitNetworkPr	PSS 13.8 MiB	RSS 55.9 MiB
+application	WebKitWebProces	PSS 263.4 MiB	RSS 419.5 MiB
+application total	PSS 348.6 MiB	RSS 673.1 MiB	CPU 0.0% of one logical core
+external descendants total	PSS 0.0 MiB	RSS 0.0 MiB	CPU 0.0% of one logical core

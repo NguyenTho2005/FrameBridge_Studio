@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Regression Manifest",
+  "transport": "cli",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-c",
+    "import sys,time; prompt=sys.argv[1]; print('Manifest agent heard: '+prompt,flush=True); time.sleep(35 if prompt=='hold-open' else 0)",
+    "{prompt}"
+  ],
+  "endpoint": null,
+  "defaultModel": null,
+  "versionArgs": [
+    "--version"
+  ],
+  "authArgs": [],
+  "modelsArgs": [],
+  "modelsPath": null,
+  "completionPath": null,
+  "sessionArg": null,
+  "modelArg": null,
+  "workingDirectory": null,
+  "inputMode": "arg",
+  "output": null,
+  "timeoutSeconds": 55,
+  "environment": {},
+  "compatibleSkills": [],
+  "terminalArgs": [],
+  "modifiesFiles": false,
+  "response": null,
+  "rpc": null
+}

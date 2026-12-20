@@ -1,0 +1,190 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "model": "opencode/nemotron-3.5-lightning-free",
+  "steps": {
+    "create_project": {
+      "id": "5e01d238-ee86-4333-889b-a0d1994337b5",
+      "name": "OpenCode HyperFrames 1.1.0",
+      "root": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0",
+      "engine_id": "hyperframes",
+      "template_id": "vertical-short-hyperframes"
+    },
+    "template_source_sha256": "64369e25beaba9e3a04e29da33ba0fc924da89ff7b5595d3c4eb58659e8901ba",
+    "model_discovered_visible": true,
+    "model_selection_changed_to": "opencode/deepseek-v4.1-flash-free",
+    "model_selected_final": "opencode/nemotron-3.5-lightning-free",
+    "manual_model": {
+      "manual_models": "[\"opencode/manual-qa-model-1.1.0\"]",
+      "project_model": "opencode/manual-qa-model-1.1.0"
+    },
+    "manual_model_ok": true,
+    "selected_skills": [
+      "hyperframes::/home/tho/.agents/skills/hyperframes/SKILL.md"
+    ],
+    "selected_skills_after_deselect": [],
+    "skill_selection_ok": true,
+    "chat": {
+      "status": "completed",
+      "content": "Chào bạn! Tôi là Nemotron, một mô hình ngôn ngữ được tạo ra bởi NVIDIA. Tôi có thể giúp bạn với nhiều nhiệm vụ khác nhau, từ trả lời câu hỏi, tạo nội dung, đến viết code và nhiều hơn thế nữa.\n\nTôi đang chạy trên nền OpenCode với mô hình Nemotron 3.5 Lightning Free (model ID: nemotron-3.5-lightning-free, provider ID: opencode). Tôi có thể hiểu và tạo ra nội dung bằng nhiều ngôn ngữ, bao gồm cả tiếng Việt.\n\nCó gì tôi có thể giúp bạn hôm nay không?",
+      "changed_files": [],
+      "session_id": "5aea1f2b-562b-4649-af85-739c9d03b8c8"
+    },
+    "chat_external_session": "ses_d6d6eb685ffeTppQ9B9XB9Ug4M",
+    "continuation": {
+      "status": "completed",
+      "content": "Tôi là Nemotron, một mô hình ngôn ngữ của NVIDIA có thể hỗ trợ bạn với nhiều nhiệm vụ khác nhau.",
+      "changed_files": [],
+      "session_id": "5aea1f2b-562b-4649-af85-739c9d03b8c8"
+    },
+    "continuation_same_session": true,
+    "continuation_external_session": "ses_d6d6eb685ffeTppQ9B9XB9Ug4M",
+    "generate": {
+      "status": "completed",
+      "content": "Index.html created with the exact structure you specified:\n\n- **Root div** with `data-composition-id=\"main\"`, `data-width=\"1080\"`, `data-height=\"1920\"`, `data-fps=\"30\"`, `data-duration=\"5\"`\n- **Local GSAP script** pinned at `assets/gsap-3.14.2.min.js` with the required integrity hash\n- **#sun** positioned with `top:100px` (visible, no negative top)\n- **#arc1/#arc2/#arc3** each have `id` and `class=\"clip\"`, animated from off‑screen (`x:-300`) into the frame\n- **Single paused timeline** `gsap.timeline({paused:true})` with all four `fromTo()` tweens starting at `0`, each with `duration:5` and `ease:\"none\"`\n- **`window.__timelines.main = tl`** assigned once, no other timelines\n- Only **transform** (via GSAP `y`, `rotation`, `x`) and **opacity** properties are animated — no layout or CSS transforms on the animated elements\n- No extra scripts, no CDN, no repeated assignments",
+      "changed_files": [
+        "index.html"
+      ]
+    },
+    "generate_source_changed": true,
+    "generate_source_sha256": "2fb7265fd036e476331c2e9a11a7ee99059070b76210d885f53545970409f75e",
+    "generate_has_pinned_gsap": true,
+    "generate_has_timeline": true,
+    "hyperframes_lint": {
+      "returncode": 0,
+      "stdout_tail": "◆  Linting opencode-hyperframes-1-1-0/index.html\n\n◇  0 errors, 0 warnings\n",
+      "stderr_tail": ""
+    },
+    "render_draft": {
+      "id": "571ce1ee-997b-4fc9-8db2-b061ffc3624f",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/out/draft_20261220_082933_571ce1ee-997b-4fc9-8db2-b061ffc3624f.mp4",
+      "error": null,
+      "quality": "draft"
+    },
+    "draft_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "319277",
+        "bit_rate": "510843"
+      },
+      "sha256": "faf225dd8b787e3968b2915ec521d4c23c4eb49e30ea6c1442c1365ae60e686c"
+    },
+    "draft_frames": {
+      "0.3": {
+        "md5": "e54b524509d41531cc884064e036bfd6",
+        "mean": 164.05
+      },
+      "1.5": {
+        "md5": "d903d93450cd873cc2d4005e7b9fa0d5",
+        "mean": 164.2
+      },
+      "2.8": {
+        "md5": "2b59d8622564812718a295ce506555e1",
+        "mean": 164.28
+      },
+      "4.5": {
+        "md5": "98e8ec84f7d2ce26ee882a5781983937",
+        "mean": 164.22
+      }
+    },
+    "draft_animated": true,
+    "audio_during_playback": "",
+    "seek_ocr_tail": "FrameBridge Studio /OpenCode HyperFrames 1.1.0 88 Dashboard | & Video Studi | © Script studio © Dark @®EN © Terminal © 8 6 Projects Lic} © AI Video Agent + 30%ps Completed Media & Assets iol} ‘AGENT Completed © Refresh || Draft Pe © Import Index.html created with the exact structure you specified: Q Search projects. Q Filter assets. . Root div with data-composition- i main\", data-width=\"1080\", Archive (0) data-heigh 1920\", data- @ cons veer me Audio Source fps=\"30\", data-duratio gn hyperfranes Local GSAP script pinned at OpenCode HyperF.. assets/gsap-3.14.2.min.jswith the 5 projects/opencode-h, 208 required integrity hash hypertrames/video state json #sun positioned with top: 100px (visible, no negative top) video-statejson.bak 5 each have id and hypertrames/video state json er clip\" from ",
+    "speed_menu_ok": true,
+    "fullscreen_window": [
+      0,
+      0,
+      1500,
+      1000
+    ],
+    "fullscreen_exit_window": [
+      29,
+      57,
+      1440,
+      900
+    ],
+    "edit": {
+      "status": "completed",
+      "content": "All changes applied successfully. The **index.html** now has:\n\n- **Background color** `#3B0A5A` (deep violet) on `#root`\n- **Sun** fill color `#7DFF6A` (bright lime)\n- **Arcs** fill color `#FF00AA` (vivid magenta)\n- All root attributes (`data-composition-id=\"main\"`, `data-width=\"1080\"`, `data-height=\"1920\"`, `data-fps=\"30\"`, `data-duration=\"5\"`) unchanged\n- GSAP local script and paused `window.__timelines.main` timeline unchanged\n- Element positions, IDs, `class=\"clip\"`, and parallel 5‑second tweens from time 0 preserved.",
+      "changed_files": [
+        "index.html"
+      ]
+    },
+    "edit_source_changed": true,
+    "edit_source_sha256": "3deec2743379ee247dbe0e5698f476ed4e7d1db5d038bbfb4fc2dc5f57cc4404",
+    "edit_contains_requested_colors": true,
+    "hyperframes_lint_after_edit": {
+      "returncode": 0,
+      "stdout_tail": "◆  Linting opencode-hyperframes-1-1-0/index.html\n\n◇  0 errors, 0 warnings\n",
+      "stderr_tail": ""
+    },
+    "render_final": {
+      "id": "5483ea48-499f-44a6-8e43-fc944dd8ef40",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/out/final_20261220_083120_5483ea48-499f-44a6-8e43-fc944dd8ef40.mp4",
+      "error": null,
+      "quality": "final"
+    },
+    "final_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "219077",
+        "bit_rate": "350523"
+      },
+      "sha256": "24d60dfbc14d55252f73f24e0490e78535cbd7d6c37069e1c64ff66118817b41"
+    },
+    "final_frames": {
+      "0.3": {
+        "md5": "41c05d2e9b1dfeaca4d313ab1a0c095a",
+        "mean": 52.82
+      },
+      "1.5": {
+        "md5": "b7bf63d2535d11b0118b6fa8bc81aff0",
+        "mean": 53.43
+      },
+      "2.8": {
+        "md5": "c796d573aeef2c671bda0e567a369631",
+        "mean": 53.98
+      },
+      "4.5": {
+        "md5": "31e6edbccb4a372bbe009d7841266451",
+        "mean": 54.59
+      }
+    },
+    "final_animated": true,
+    "final_differs_visually_from_draft": true,
+    "final_distinct_from_draft": true,
+    "cancellation": {
+      "status": "cancelled",
+      "content": "Agent run cancelled",
+      "leftover_children": []
+    }
+  },
+  "pass": true,
+  "bootstrap_exit": 0,
+  "profile_db": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/framebridge.db",
+  "mapped_ms": 426,
+  "exit_status": 0
+}

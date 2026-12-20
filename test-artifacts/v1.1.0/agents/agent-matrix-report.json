@@ -1,0 +1,66 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "profiles": {
+    "codex": {
+      "profile_selected": true,
+      "project_model": "opencode/nemotron-3.5-lightning-free",
+      "status": "completed",
+      "content": "Xin chào!",
+      "changed_files": []
+    },
+    "agy": {
+      "profile_selected": true,
+      "project_model": "opencode/nemotron-3.5-lightning-free",
+      "status": "failed",
+      "content": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 8h34m53s.",
+      "changed_files": []
+    },
+    "gemini": {
+      "profile_selected": true,
+      "project_model": "opencode/nemotron-3.5-lightning-free",
+      "status": "failed",
+      "content": "Process execution error: Agent exited with exit status: 55. Approval mode overridden to \"default\" because the current folder is not trusted.",
+      "changed_files": []
+    },
+    "claude": {
+      "profile_selected": true,
+      "project_model": "opencode/nemotron-3.5-lightning-free",
+      "status": "failed",
+      "content": "Not logged in · Please run /login",
+      "changed_files": []
+    },
+    "xkiro": {
+      "profile_selected": true,
+      "project_model": "opencode/nemotron-3.5-lightning-free",
+      "status": "failed",
+      "content": "Process execution error: Agent exited with exit status: 1. ProviderBusinessError: This premium model requires an active paid plan or real deposited balance. Subscribe to a plan or top up your wallet to use it — promotional/bonus credits do not apply.",
+      "changed_files": []
+    },
+    "custom_cli": {
+      "chat": {
+        "status": "completed",
+        "content": "Custom CLI heard: hello custom cli\n"
+      },
+      "cancel_status": "cancelled",
+      "cancel_content": "Custom CLI heard: hold-open\n",
+      "orphans": [],
+      "recovery": {
+        "status": "completed",
+        "content": "Custom CLI heard: hello after cancel\n"
+      }
+    },
+    "custom_rpc": {
+      "status": "completed",
+      "content": "RPC streamed reply: hello rpc",
+      "changed_files": []
+    },
+    "custom_http": {
+      "status": "completed",
+      "content": "HTTP adapter streamed: hello http",
+      "changed_files": []
+    }
+  },
+  "pass": true,
+  "http_server_log": "READY\nPOST /v1/chat/completions auth_scheme=Bearer auth_present=True stream=True model=qa-local-http-model\n",
+  "exit_status": 0
+}

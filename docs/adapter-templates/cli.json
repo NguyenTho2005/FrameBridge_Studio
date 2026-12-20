@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Local text process",
+  "transport": "cli",
+  "executable": "/usr/bin/printf",
+  "args": ["%s\\n", "{prompt}"],
+  "inputMode": "arg",
+  "output": "text",
+  "timeoutSeconds": 30
+}

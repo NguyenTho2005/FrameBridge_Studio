@@ -1,0 +1,131 @@
+{
+  "resolutions": {
+    "1280x720": {
+      "actual_window": [
+        0,
+        37,
+        1280,
+        720
+      ],
+      "has_projects": true,
+      "has_timeline": true,
+      "has_render": true,
+      "has_send": true,
+      "ocr_sample": "© Dark @®EN © Terminal Oo 6 rameBridge Studio /UI Matrix Fixture 88 Dashboard | & Video Stuc | Script studio 640%360 Projects Lic} © AI Video Agent 30%ps Me &Assets iol} Draft =m Q Filter assets. Q Search projects. Archive (0) @ cons veer me Audio Source UI Matrix Fixture hyperfranes draft fixture, "
+    },
+    "1366x768": {
+      "actual_window": [
+        0,
+        37,
+        1366,
+        768
+      ],
+      "has_projects": true,
+      "has_timeline": true,
+      "has_render": true,
+      "has_send": true,
+      "ocr_sample": "rameBridge Studio /UI Matrix Fixture 88 Dashboard 6 0 Studio Script Studio © Dark @®EN © Terminal Oo 8 & 640%360 Projects Lic} © Agent + 30fps (Draft) Media & Assets iol} fs) Draft © Import Q Search projects. Q Filter assets. Archive (0) Audio Source UI Matrix Fixture hyperfranes ixture.mp4 @e 2 os "
+    },
+    "1920x1080": {
+      "actual_window": [
+        0,
+        37,
+        1920,
+        1080
+      ],
+      "has_projects": true,
+      "has_timeline": true,
+      "has_render": true,
+      "has_send": true,
+      "ocr_sample": "88 Dashboard 6 Video studio © Script Studio © Dark @®EN © Terminal Oo 8 & rameBridge Studio /UI Matrix Fixture Projects Lic} © Agent + 640%360 Completed © Refresh Draft Media & Assets iol} © import Q Filt Q Search projects. Archive (0) Audio Source UI Matrix Fixture ra es ture.mp4 projects) 208 draf"
+    },
+    "2560x1440": {
+      "actual_window": [
+        0,
+        37,
+        2560,
+        1440
+      ],
+      "has_projects": true,
+      "has_timeline": true,
+      "has_render": true,
+      "has_send": true,
+      "ocr_sample": "88 Dashboard 6 Video studio © Script Studio © Dark @®EN © Terminal Oo 8 & rameBridge Studio /UI Matrix Fixture Projects Lic} © Agent 640 Completed © Refresh Draft =: Media & Assets iol} © import Q Filter a: Q. Search pr Archive (0) ae Audio Source UI Matrix Fixture ra fixturemp4 pre ix 208 a + 461.6"
+    }
+  },
+  "checks": {
+    "light_theme": true,
+    "system_theme": true,
+    "dark_theme": true,
+    "vietnamese_dark": true,
+    "vietnamese_light": true,
+    "settings_version": true,
+    "reduced_motion_toggle": true,
+    "about_version": true,
+    "model_dropdown": true,
+    "panel_resize": true,
+    "sidebar_width_before_after": [
+      252,
+      304
+    ],
+    "terminal_output_visible": true,
+    "terminal_scrollback_retained": true,
+    "terminal_shell_spawned": true,
+    "no_orphan_children": true
+  },
+  "screens": [
+    "00-1440x900-dark-en.png",
+    "res-1280x720-dark-en.png",
+    "res-1366x768-dark-en.png",
+    "res-1920x1080-dark-en.png",
+    "res-2560x1440-dark-en.png",
+    "01-theme-light-en.png",
+    "02-theme-system-en.png",
+    "03-theme-dark-vi.png",
+    "04-theme-light-vi.png",
+    "05-theme-dark-en-restored.png",
+    "06-settings-modal.png",
+    "07-settings-storage.png",
+    "08-settings-appearance.png",
+    "09-reduced-motion.png",
+    "10-about-dialog.png",
+    "11-new-project-modal.png",
+    "12-model-dropdown.png",
+    "13-speed-dropdown.png",
+    "14-timeline-selected.png",
+    "15-sidebar-collapsed.png",
+    "16-sidebar-restored.png",
+    "17-sidebar-resized.png",
+    "18-agent-panel-collapsed.png",
+    "19-keyboard-focus.png",
+    "20-terminal-open.png",
+    "21-terminal-output.png",
+    "22-terminal-collapsed.png",
+    "23-terminal-restored.png"
+  ],
+  "pass": true,
+  "children_while_terminal_open": [
+    {
+      "pid": 1068370,
+      "name": "framebridge-rus"
+    },
+    {
+      "pid": 1068689,
+      "name": "framebridge-rus"
+    },
+    {
+      "pid": 1068714,
+      "name": "WebKitNetworkPr"
+    },
+    {
+      "pid": 1068816,
+      "name": "WebKitWebProces"
+    },
+    {
+      "pid": 1076205,
+      "name": "bash"
+    }
+  ],
+  "exit_status": 0,
+  "leftover_processes_after_close": []
+}

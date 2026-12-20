@@ -1,0 +1,79 @@
+Status failed
+Agent: OpenCode (opencode) | CWD/PWD: /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-hyperframes-test
+Executing: /home/tho/.opencode/bin/opencode (args: 9)
+[stderr]   Unrecognized flag: --dir in command opencode run
+Status failed
+Agent: OpenCode (opencode) | CWD/PWD: /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-hyperframes-test
+Executing: /home/tho/.opencode/bin/opencode (args: 7)
+[error] {"type":"error","timestamp":1797719642850,"sessionID":"[session redacted]","error":{"type":"provider.no-route","message":"Model unavailable: dahl/deepseek-ai/DeepSeek-V4-Flash-0731"}}
+Status failed
+Agent: OpenCode (opencode) | CWD/PWD: /tmp/framebridge-stabilization/native/data/framebridge-rust-studio/projects/e2e-hyperframes-test
+Executing: /home/tho/.opencode/bin/opencode (args: 9)
+[opencode:skill] completed
+[opencode:shell] completed
+[opencode:read] completed
+[opencode:shell] completed
+[opencode:read] completed
+[opencode:shell] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:read] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:write] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:write] completed
+[opencode:write] completed
+[opencode:edit] error
+[opencode:edit] completed
+[opencode:edit] completed
+[opencode:write] completed
+[opencode:edit] completed
+[opencode:edit] completed
+[opencode:write] completed
+[opencode:edit] completed
+[opencode:write] completed
+[opencode:write] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:edit] completed
+[opencode:edit] completed
+[opencode:edit] completed
+[opencode:edit] completed
+[opencode:shell] completed
+[opencode:shell] completed
+[opencode:read] error
+[opencode:read] error
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+[opencode:read] completed
+Source and assets
+assets/audio/kinetic-bed.wav
+assets/gsap.min.js
+compositions/scene-form.html
+compositions/scene-frame.html
+compositions/scene-rhythm.html
+hyperframes.json
+index.html
+package.json
+scripts/make-bed.mjs

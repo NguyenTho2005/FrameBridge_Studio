@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=FrameBridge Studio
+GenericName=AI Code-to-Video Studio
+Comment=Lightweight native desktop workspace for AI-powered code-to-video production
+Exec=framebridge-rust-studio %U
+Icon=framebridge-rust-studio
+Terminal=false
+Categories=AudioVideo;Video;Development;
+Keywords=video;ai;hyperframes;raea;motion;coding;terminal;
+StartupNotify=true
+StartupWMClass=framebridge-rust-studio

@@ -1,0 +1,15 @@
+# Dependencies & local build sysroot
+node_modules/
+.sysroot/
+
+# Build & packaging outputs (authoritative release artifacts live in dist-packages/)
+dist/
+dist-packages/
+src-tauri/target/
+
+# Temporary files, screenshots & logs
+tmp/
+*.xwd
+*.log
+*.tmp
+.DS_Store

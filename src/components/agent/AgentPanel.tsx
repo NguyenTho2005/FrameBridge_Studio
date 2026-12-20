@@ -1,0 +1,921 @@
+import { AgentMarkdown } from "./AgentMarkdown";
+import type { TaskMode } from "../../types";
+import { FloatingMenu } from "../ui/FloatingMenu";
+import { useExitPresence } from "../ui/AnimatedPresence";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  Bot,
+  ChevronDown,
+  ChevronRight,
+  Cpu,
+  FileCode2,
+  FolderPlus,
+  History,
+  Layers,
+  Paperclip,
+  Pencil,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Square,
+  TerminalSquare,
+  Wrench,
+  X,
+} from "lucide-react";
+import { useI18n } from "../../i18n/I18nContext";
+import type { TranslationKey } from "../../i18n/translations";
+import type {
+  AgentProfile,
+  ChatMessage,
+  ChatSession,
+  EngineStatus,
+  ModelDiscoveryResult,
+  Project,
+  SkillInfo,
+} from "../../types";
+import { EmptyAgentIllustration } from "../illustrations/StudioIllustrations";
+import { FlatSelect, SearchableSelect, type FlatSelectOption } from "../ui/Select";
+
+interface AgentPanelProps {
+  project: Project | null;
+  engines: EngineStatus[];
+  profiles: AgentProfile[];
+  activeProfileId: string | null;
+  modelDiscovery: ModelDiscoveryResult | null;
+  modelsLoading: boolean;
+  selectedModel: string;
+  skills: SkillInfo[];
+  sessions: ChatSession[];
+  activeSessionId: string | null;
+  messages: ChatMessage[];
+  activeRunId: string | null;
+  activeStatus: string | null;
+  attachments: string[];
+  prefillPrompt?: string | null;
+  onClearPrefill?: () => void;
+  onChangeEngine: (engineId: string) => void;
+  onSelectProfile: (profileId: string) => void;
+  onOpenAddWizard: () => void;
+  onEditActiveProfile: () => void;
+  onNewProject: () => void;
+  onRefreshModels: (refresh: boolean) => void;
+  onSelectModel: (modelId: string) => void;
+  onAddManualModel: (modelId: string) => void;
+  onToggleSkill: (skillId: string) => void;
+  onSelectSession: (sessionId: string) => void;
+  onNewSession: () => void;
+  onRemoveAttachment: (path: string) => void;
+  onPickAttachment: () => void;
+  onSendPrompt: (prompt: string, mode: TaskMode, effort?: string) => void;
+  taskMode: TaskMode;
+  onSelectTaskMode: (mode: TaskMode) => void;
+  approval: { id: string; detail: string } | null;
+  onApproval: (accept: boolean) => void;
+  onStopRun: () => void;
+  onRetryLast: () => void;
+  onOpenTerminal: () => void;
+}
+
+const STATUS_BADGE_MAP: Record<string, { key: TranslationKey; cls: string }> = {
+  connected: { key: "statusConnected", cls: "info" },
+  running: { key: "statusRunning", cls: "info" },
+  awaiting_permission: { key: "statusAwaitingPermission", cls: "warn" },
+  permission_denied: { key: "statusPermissionDenied", cls: "err" },
+  source_modified: { key: "statusSourceModified", cls: "ok" },
+  source_unchanged: { key: "statusSourceUnchanged", cls: "warn" },
+  validation_failed: { key: "statusValidationFailed", cls: "err" },
+  rendering: { key: "statusRendering", cls: "info" },
+  preview_ready: { key: "statusPreviewReady", cls: "ok" },
+  completed: { key: "statusCompleted", cls: "ok" },
+  failed: { key: "statusFailed", cls: "err" },
+  cancelled: { key: "statusCancelled", cls: "warn" },
+  interrupted: { key: "statusInterrupted", cls: "warn" },
+};
+
+function shortModelLabel(id: string): string {
+  const parts = id.split("/");
+  return parts[parts.length - 1] || id;
+}
+
+export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
+  project,
+  engines,
+  profiles,
+  activeProfileId,
+  modelDiscovery,
+  modelsLoading,
+  selectedModel,
+  skills,
+  sessions,
+  activeSessionId,
+  messages,
+  activeRunId,
+  activeStatus,
+  attachments,
+  prefillPrompt,
+  onClearPrefill,
+  onChangeEngine,
+  onSelectProfile,
+  onOpenAddWizard,
+  onEditActiveProfile,
+  onNewProject,
+  onRefreshModels,
+  onSelectModel,
+  onAddManualModel,
+  onToggleSkill,
+  onSelectSession,
+  onNewSession,
+  onRemoveAttachment,
+  onPickAttachment,
+  onSendPrompt,
+  taskMode,
+  onSelectTaskMode,
+  approval,
+  onApproval,
+  onStopRun,
+  onRetryLast,
+  onOpenTerminal,
+}) => {
+  const { t } = useI18n();
+  const [prompt, setPrompt] = useState("");
+  const [effort, setEffort] = useState("");
+  const [manualModelInput, setManualModelInput] = useState("");
+  const [skillsOpen, setSkillsOpen] = useState(false);
+  const skillsPresent = useExitPresence(skillsOpen, 160);
+  const [skillQuery, setSkillQuery] = useState("");
+  const [expandedLogs, setExpandedLogs] = useState<Record<string, boolean>>({});
+  const [showSessions, setShowSessions] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const skillsWrapRef = useRef<HTMLDivElement>(null);
+  const [visibleCap, setVisibleCap] = useState(80);
+
+  useEffect(() => {
+    if (prefillPrompt) {
+      setPrompt(prefillPrompt);
+      onClearPrefill?.();
+    }
+  }, [prefillPrompt, onClearPrefill]);
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [messages.length, activeStatus]);
+
+  useEffect(() => {
+    if (!skillsOpen) return;
+    const onDocDown = (e: MouseEvent) => {
+      if (skillsWrapRef.current && !skillsWrapRef.current.contains(e.target as Node)) {
+        setSkillsOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSkillsOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [skillsOpen]);
+
+  const engineOptions = useMemo<FlatSelectOption[]>(
+    () =>
+      engines.map((eng) => ({
+        value: eng.id,
+        label: eng.displayName,
+        meta: eng.installed ? "CLI ✓" : "No CLI",
+      })),
+    [engines]
+  );
+
+  const profileOptions = useMemo<FlatSelectOption[]>(
+    () =>
+      profiles.map((p) => ({
+        value: p.id,
+        label: p.name,
+        group: p.adapterKind,
+        meta: p.isDefault ? "default" : undefined,
+      })),
+    [profiles]
+  );
+
+  const modelOptions = useMemo<FlatSelectOption[]>(() => {
+    const defLabel = modelDiscovery?.defaultModel
+      ? `${t("useDefaultModel")} (${shortModelLabel(modelDiscovery.defaultModel)})`
+      : t("useDefaultModel");
+    const opts: FlatSelectOption[] = [
+      { value: "", label: defLabel, group: "default", meta: "auto" },
+    ];
+    for (const m of modelDiscovery?.models ?? []) {
+      opts.push({
+        value: m.id,
+        label: m.name === m.id ? m.name : `${m.name} · ${m.id}`,
+        group: m.provider ?? "other",
+        meta: `${m.isDefault ? "★ " : ""}${m.source}${m.reasoningEfforts?.length ? ` · ${m.reasoningEfforts.join("/")}` : ""}`,
+      });
+    }
+    return opts;
+  }, [modelDiscovery, t]);
+
+  const activeModelTriggerLabel = useMemo(() => {
+    if (selectedModel) return shortModelLabel(selectedModel);
+    if (modelDiscovery?.defaultModel) {
+      return `${t("autoModelShort")} · ${shortModelLabel(modelDiscovery.defaultModel)}`;
+    }
+    return t("autoModelShort");
+  }, [selectedModel, modelDiscovery?.defaultModel, t]);
+
+  const profileKind = profiles.find((profile) => profile.id === activeProfileId)?.adapterKind;
+  const availableEfforts = profileKind === "agy" ? ["none", "low", "medium", "high", "xhigh", "max"] :
+    modelDiscovery?.models.find((model) => model.id === (selectedModel || modelDiscovery.defaultModel))?.reasoningEfforts ?? [];
+  const terminalOnly = profileKind === "custom_pty";
+
+  const selectedSkillsSet = useMemo(
+    () => new Set(project?.selectedSkills ?? []),
+    [project?.selectedSkills]
+  );
+
+  const filteredSkills = useMemo(() => {
+    const q = skillQuery.trim().toLowerCase();
+    const base = skills.slice(0, 200);
+    if (!q) return base;
+    return base.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.description.toLowerCase().includes(q)
+    );
+  }, [skills, skillQuery]);
+
+  const selectedTokenEstimate = useMemo(() => {
+    return skills
+      .filter((s) => selectedSkillsSet.has(s.id) || selectedSkillsSet.has(s.name))
+      .reduce((acc, s) => acc + s.estimatedTokens, 0);
+  }, [skills, selectedSkillsSet]);
+
+  const renderedMessages = useMemo(() => {
+    if (messages.length <= visibleCap) return messages;
+    return messages.slice(messages.length - visibleCap);
+  }, [messages, visibleCap]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!project || activeRunId || (taskMode !== "render" && (!prompt.trim() || !activeProfileId || terminalOnly))) return;
+    onSendPrompt(prompt.trim(), taskMode, availableEfforts.includes(effort) ? effort : undefined);
+    if (taskMode !== "render") setPrompt("");
+  };
+
+  const statusMeta = activeStatus
+    ? STATUS_BADGE_MAP[activeStatus] ?? null
+    : null;
+  const showHeaderStatus =
+    activeStatus &&
+    activeStatus !== "completed" &&
+    activeStatus !== "source_modified" &&
+    activeStatus !== "preview_ready";
+
+  return (
+    <section className="panel panel-agent">
+      <div className="panel-header">
+        <span className="row" style={{ gap: 6 }}>
+          <Bot size={14} color="var(--accent)" />
+          <span>{t("agentPanelTitle")}</span>
+        </span>
+        <div className="row" style={{ gap: 3 }}>
+          {showHeaderStatus && statusMeta && (
+            <span className={`badge ${statusMeta.cls}`} style={{ fontSize: 10 }}>
+              {t(statusMeta.key)}
+            </span>
+          )}
+          <button
+            className="icon-btn ghost-btn"
+            title={t("sessionHistoryTip")}
+            aria-label={t("sessionHistoryTip")}
+            onClick={() => setShowSessions((v) => !v)}
+          >
+            <History size={13} />
+          </button>
+          <button
+            className="icon-btn ghost-btn"
+            title={t("newSessionTip")}
+            aria-label={t("newSessionTip")}
+            onClick={onNewSession}
+            disabled={!project}
+          >
+            <Plus size={13} />
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible Session History */}
+      {showSessions && (
+        <div
+          style={{
+            borderBottom: "1px solid var(--border)",
+            background: "var(--bg-input)",
+            padding: 8,
+            maxHeight: 150,
+            overflowY: "auto",
+          }}
+        >
+          <div className="muted" style={{ fontSize: 11, marginBottom: 4 }}>
+            {t("sessionsHeading")} ({sessions.length})
+          </div>
+          {sessions.map((s) => (
+            <button
+              type="button"
+              key={s.id}
+              aria-pressed={s.id === activeSessionId}
+              onClick={() => {
+                onSelectSession(s.id);
+                setShowSessions(false);
+              }}
+              style={{
+                padding: "4px 8px",
+                borderRadius: 5,
+                cursor: "pointer",
+                width: "100%",
+                display: "block",
+                textAlign: "start",
+                background:
+                  s.id === activeSessionId
+                    ? "var(--bg-elevated)"
+                    : "transparent",
+                fontSize: 12,
+              }}
+              className="ellipsis"
+            >
+              {s.title}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Chat-First Conversation Feed */}
+      <div
+        ref={listRef}
+        style={{
+          flex: 1,
+          overflowY: "auto",
+          padding: 12,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        {messages.length > visibleCap && (
+          <button
+            className="secondary"
+            style={{ alignSelf: "center", fontSize: 11 }}
+            onClick={() => setVisibleCap((v) => v + 80)}
+          >
+            {t("loadEarlierMessages")} ({messages.length - visibleCap})
+          </button>
+        )}
+
+        {!project || renderedMessages.length === 0 ? (
+          <div className="empty-state" style={{ margin: "auto 0", padding: "24px 12px" }}>
+            <EmptyAgentIllustration />
+            <div className="empty-state-title">{t("emptyAgentTitle")}</div>
+            <div className="muted" style={{ maxWidth: 270, fontSize: 12 }}>
+              {t("emptyAgentDesc")}
+            </div>
+            {!project ? (
+              <div className="row" style={{ gap: 6, marginTop: 4 }}>
+                <button className="secondary" onClick={onNewProject}>
+                  <FolderPlus size={13} /> {t("emptyProjectsCta")}
+                </button>
+                <button className="ghost-btn" onClick={onOpenTerminal}>
+                  <TerminalSquare size={13} /> {t("openTerminalBtn")}
+                </button>
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  gap: 6,
+                  width: "100%",
+                  maxWidth: 270,
+                  marginTop: 6,
+                }}
+              >
+                <button
+                  type="button"
+                  className="manga-chip"
+                  onClick={() => setPrompt(t("starterPrompt1"))}
+                >
+                  ↗ {t("starterPrompt1Label")}
+                </button>
+                <button
+                  type="button"
+                  className="manga-chip"
+                  onClick={() => setPrompt(t("starterPrompt2"))}
+                >
+                  ↗ {t("starterPrompt2Label")}
+                </button>
+                <button
+                  type="button"
+                  className="ghost-btn"
+                  style={{ alignSelf: "center", marginTop: 2 }}
+                  onClick={onOpenTerminal}
+                >
+                  <TerminalSquare size={13} /> {t("openTerminalBtn")}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          renderedMessages.map((msg) => {
+            const isUser = msg.role === "user";
+            const badge = STATUS_BADGE_MAP[msg.status];
+            const logsExpanded = !!expandedLogs[msg.id];
+            return (
+              <div
+                key={msg.id}
+                className="chat-message"
+                style={{
+                  background: isUser ? "var(--bg-elevated)" : "var(--bg-input)",
+                  border: "1px solid var(--border)",
+                  borderLeft: isUser
+                    ? "2.5px solid var(--accent)"
+                    : "1px solid var(--border)",
+                  borderRadius: 7,
+                  padding: "9px 11px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                }}
+              >
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <strong
+                    style={{
+                      fontSize: 10.5,
+                      letterSpacing: "0.05em",
+                      color: isUser ? "var(--accent)" : "var(--text-muted)",
+                    }}
+                  >
+                    {isUser ? t("youLabel") : t("agentLabel")}
+                  </strong>
+                  {!isUser && msg.status !== "completed" && (
+                    <span
+                      className={`badge ${badge?.cls ?? "info"}`}
+                      style={{ fontSize: 10 }}
+                    >
+                      {badge ? t(badge.key) : msg.status}
+                    </span>
+                  )}
+                  {!isUser && msg.status === "completed" && (
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        color: "var(--sage-text)",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {t("statusCompleted")}
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                    fontSize: 12.5,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {msg.content && !isUser ? <AgentMarkdown text={msg.content} />
+                    : msg.content || (msg.status === "running" ? t("thinkingPlaceholder") : "")}
+                </div>
+
+                {msg.changedFiles.length > 0 && (
+                  <div className="row" style={{ flexWrap: "wrap", gap: 4 }}>
+                    <FileCode2 size={12} color="var(--sage)" />
+                    {msg.changedFiles.slice(0, 8).map((f) => (
+                      <span
+                        key={f}
+                        className="mono"
+                        style={{
+                          fontSize: 10.5,
+                          padding: "1px 6px",
+                          borderRadius: 4,
+                          background: "var(--sage-tint)",
+                          color: "var(--sage-text)",
+                        }}
+                      >
+                        {f}
+                      </span>
+                    ))}
+                    {msg.changedFiles.length > 8 && (
+                      <span className="muted">
+                        +{msg.changedFiles.length - 8}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {msg.logs.length > 0 && (
+                  <div>
+                    <button
+                      type="button"
+                      className="ghost-btn"
+                      onClick={() =>
+                        setExpandedLogs((prev) => ({
+                          ...prev,
+                          [msg.id]: !prev[msg.id],
+                        }))
+                      }
+                      style={{
+                        padding: "2px 4px",
+                        minHeight: 22,
+                        fontSize: 11,
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      {logsExpanded ? (
+                        <ChevronDown size={12} />
+                      ) : (
+                        <ChevronRight size={12} />
+                      )}
+                      <Wrench size={11} />
+                      {t("executionLogsLabel")} ({msg.logs.length})
+                    </button>
+                    {logsExpanded && (
+                      <pre
+                        className="mono"
+                        style={{
+                          margin: "4px 0 0",
+                          padding: 8,
+                          background: "var(--bg-root)",
+                          border: "1px solid var(--border)",
+                          borderRadius: 6,
+                          fontSize: 11,
+                          maxHeight: 160,
+                          overflow: "auto",
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        {msg.logs.slice(-150).join("\n")}
+                      </pre>
+                    )}
+                  </div>
+                )}
+
+                {!isUser &&
+                  (msg.status === "permission_denied" ||
+                    msg.status === "awaiting_permission") && (
+                    <div className="row">
+                      <button className="secondary" onClick={onOpenTerminal}>
+                        <TerminalSquare size={12} /> {t("resolveInTerminalBtn")}
+                      </button>
+                    </div>
+                  )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Unified Chat-First Bottom Composer with Docked Selectors */}
+      <div style={{ padding: "8px 10px 10px", borderTop: "1px solid var(--border)" }}>
+        {approval && <div className="agent-approval" role="alert">
+        <strong>{t("agentApproval")}</strong>
+        <pre>{approval.detail}</pre>
+        <div className="row">
+          <button type="button" onClick={() => onApproval(true)}>{t("agentApprove")}</button>
+          <button type="button" onClick={() => onApproval(false)}>{t("agentDecline")}</button>
+        </div>
+      </div>}
+      <form onSubmit={handleSubmit} className="composer-card">
+          {attachments.length > 0 && (
+            <div className="row" style={{ flexWrap: "wrap", gap: 4 }}>
+              {attachments.map((att) => (
+                <span key={att} className="badge info" style={{ fontSize: 10.5 }}>
+                  {att.split("/").pop()}
+                  <X
+                    size={11}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => onRemoveAttachment(att)}
+                  />
+                </span>
+              ))}
+            </div>
+          )}
+
+          <textarea
+            rows={2}
+            className="composer-textarea"
+            disabled={!project}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                handleSubmit(e);
+              }
+            }}
+            placeholder={
+              project
+                ? t("promptPlaceholderActive")
+                : t("promptPlaceholderNoProject")
+            }
+          />
+
+          {/* Compact Selector Strip — row 1: Engine & Agent, row 2: Model & Skills */}
+          <div className="composer-selectors">
+            <div style={{ flex: "1 1 122px", minWidth: 118 }}>
+              <FlatSelect
+                compact
+                openUp
+                disabled={!project}
+                triggerClassName="pill"
+                leadingIcon={<Layers size={11} />}
+                value={project?.engineId ?? "hyperframes"}
+                options={engineOptions}
+                onChange={onChangeEngine}
+                ariaLabel={t("engineField")}
+                title={t("engineField")}
+              />
+            </div>
+
+            <div style={{ flex: "1 1 118px", minWidth: 112 }}>
+              <SearchableSelect
+                openUp
+                triggerClassName="pill"
+                leadingIcon={<Bot size={11} />}
+                value={activeProfileId ?? ""}
+                options={profileOptions}
+                onChange={onSelectProfile}
+                placeholder={t("noAgentConfigured")}
+                searchPlaceholder={t("searchAgentPlaceholder")}
+                ariaLabel={t("agentField")}
+                minMenuWidth={250}
+                footer={(close) => (
+                  <div
+                    className="row"
+                    style={{
+                      borderTop: "1px solid var(--border)",
+                      paddingTop: 6,
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="ghost-btn"
+                      style={{ color: "var(--accent)", fontSize: 11.5 }}
+                      onClick={() => { close(); onOpenAddWizard(); }}
+                    >
+                      <Plus size={12} /> {t("addSetupBtn").replace(/^\+\s*/, "")}
+                    </button>
+                    {activeProfileId && (
+                      <button
+                        type="button"
+                        className="ghost-btn"
+                        style={{ fontSize: 11.5 }}
+                        onClick={() => { close(); onEditActiveProfile(); }}
+                      >
+                        <Pencil size={11} /> {t("editProfileBtn")}
+                      </button>
+                    )}
+                  </div>
+                )}
+              />
+            </div>
+
+            <div style={{ flex: 1, minWidth: 120 }}>
+              <SearchableSelect
+                openUp
+                alignRight
+                disabled={!activeProfileId || terminalOnly || profileKind === "xkiro"}
+                triggerClassName="pill"
+                leadingIcon={<Cpu size={11} />}
+                value={selectedModel}
+                triggerLabel={activeModelTriggerLabel}
+                options={modelOptions}
+                onChange={onSelectModel}
+                placeholder={t("autoModelShort")}
+                searchPlaceholder={t("searchModelsPlaceholder")}
+                ariaLabel={t("modelField")}
+                minMenuWidth={310}
+                menuHeader={
+                  <button
+                    type="button"
+                    className="icon-btn ghost-btn"
+                    title={t("refreshModelsBtn")}
+                    aria-label={t("refreshModelsBtn")}
+                    disabled={!activeProfileId || modelsLoading}
+                    onClick={() => onRefreshModels(true)}
+                  >
+                    <RefreshCw size={12} />
+                  </button>
+                }
+                banner={
+                  modelDiscovery ? (
+                    <div
+                      className={`badge ${
+                        modelDiscovery.status === "auth_required" ? "warn" : "info"
+                      }`}
+                      style={{ padding: "6px 8px", whiteSpace: "normal" }}
+                    >
+                      {modelDiscovery.status !== "ok" && <AlertTriangle size={13} style={{ flexShrink: 0 }} />}
+                      <span>{modelDiscovery.message || t("adapterCatalogNote")} · {new Date(modelDiscovery.fetchedAt).toLocaleString()}</span>
+                    </div>
+                  ) : undefined
+                }
+                footer={
+                  <div
+                    className="row"
+                    style={{ borderTop: "1px solid var(--border)", paddingTop: 6 }}
+                  >
+                    <input
+                      type="text"
+                      value={manualModelInput}
+                      onChange={(e) => setManualModelInput(e.target.value)}
+                      placeholder={t("manualModelPlaceholder")}
+                      style={{ flex: 1 }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && manualModelInput.trim()) {
+                          e.preventDefault();
+                          onAddManualModel(manualModelInput.trim());
+                          onSelectModel(manualModelInput.trim());
+                          setManualModelInput("");
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => {
+                        if (manualModelInput.trim()) {
+                          onAddManualModel(manualModelInput.trim());
+                          onSelectModel(manualModelInput.trim());
+                          setManualModelInput("");
+                        }
+                      }}
+                    >
+                      {t("useManualBtn")}
+                    </button>
+                  </div>
+                }
+              />
+            </div>
+
+            {/* Skills upward popover */}
+            <div ref={skillsWrapRef} style={{ position: "relative" }}>
+              <button
+                type="button"
+                disabled={!project}
+                className="flat-select-trigger pill"
+                style={{
+                  gap: 4,
+                  color:
+                    (project?.selectedSkills.length ?? 0) > 0
+                      ? "var(--ochre-text)"
+                      : "var(--text-secondary)",
+                }}
+                title={`${t("skillsBtnLabel")} (~${selectedTokenEstimate} tok)`}
+                aria-expanded={skillsOpen}
+                onClick={() => setSkillsOpen((v) => !v)}
+              >
+                <Sparkles size={11} color="var(--ochre)" />
+                <span className="mono">{project?.selectedSkills.length ?? 0}</span>
+              </button>
+
+              {skillsPresent && (
+                <FloatingMenu open={skillsOpen} alignRight openUp
+                  style={{ width: 296, maxHeight: 280, overflowY: "auto" }}
+                >
+                  <div className="row" style={{ justifyContent: "space-between", padding: "0 2px" }}>
+                    <strong style={{ fontSize: 11.5 }}>{t("skillsBtnLabel")}</strong>
+                    <span className="muted mono" style={{ fontSize: 10.5 }}>
+                      ~{selectedTokenEstimate} tok
+                    </span>
+                  </div>
+                  <input
+                    type="search"
+                    value={skillQuery}
+                    onChange={(e) => setSkillQuery(e.target.value)}
+                    placeholder={t("searchSkillsPlaceholder")}
+                    style={{ width: "100%" }}
+                  />
+                  {filteredSkills.length === 0 ? (
+                    <div className="muted" style={{ padding: 6, fontSize: 11.5 }}>
+                      {t("noSkillsFound")}
+                    </div>
+                  ) : (
+                    <div style={{ maxHeight: 190, overflowY: "auto", display: "flex", flexDirection: "column", gap: 2 }}>
+                      {filteredSkills.map((s) => {
+                        const checked =
+                          selectedSkillsSet.has(s.id) || selectedSkillsSet.has(s.name);
+                        return (
+                          <label
+                            key={s.id}
+                            style={{
+                              display: "flex",
+                              alignItems: "flex-start",
+                              gap: 7,
+                              padding: "5px 6px",
+                              borderRadius: 5,
+                              cursor: "pointer",
+                              background: checked ? "var(--accent-tint)" : "transparent",
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleSkill(s.id)}
+                            />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div className="row" style={{ justifyContent: "space-between" }}>
+                                <strong className="ellipsis" style={{ fontSize: 12 }}>
+                                  {s.name}
+                                </strong>
+                                {s.isMechPixel && (
+                                  <span className="badge info" style={{ fontSize: 9.5 }}>
+                                    Mech Pixel
+                                  </span>
+                                )}
+                              </div>
+                              <div className="muted ellipsis" style={{ fontSize: 11 }} title={s.description}>
+                                {s.description}
+                              </div>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </FloatingMenu>
+              )}
+            </div>
+          </div>
+
+          {/* Action Footer */}
+          <div className="row" style={{ justifyContent: "space-between", gap: 6 }}>
+            <div className="row" style={{ gap: 2 }}>
+              <button
+                type="button"
+                className="icon-btn ghost-btn"
+                disabled={!project}
+                onClick={onPickAttachment}
+                title={t("attachFileTip")}
+                aria-label={t("attachFileTip")}
+              >
+                <Paperclip size={13} />
+              </button>
+              <button
+                type="button"
+                className="icon-btn ghost-btn"
+                disabled={!project || !!activeRunId || messages.length === 0}
+                onClick={onRetryLast}
+                title={t("retryLastTip")}
+                aria-label={t("retryLastTip")}
+              >
+                <RotateCcw size={13} />
+              </button>
+              <select className="task-mode-select" aria-label={t("taskMode")} value={taskMode} onChange={(event) => onSelectTaskMode(event.target.value as TaskMode)} disabled={!!activeRunId}>
+                <option value="chat">{t("taskChat")}</option>
+                <option value="plan">{t("taskPlan")}</option>
+                <option value="generate">{t("taskGenerate")}</option>
+                <option value="edit">{t("taskEdit")}</option>
+                <option value="review">{t("taskReview")}</option>
+                <option value="render">{t("taskRender")}</option>
+              </select>
+              {availableEfforts.length > 0 && taskMode !== "render" && <select className="reasoning-effort-select" aria-label={t("reasoningEffort")}
+                value={availableEfforts.includes(effort) ? effort : ""} onChange={(event) => setEffort(event.target.value)}>
+                <option value="">{t("autoModelShort")}</option>
+                {availableEfforts.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>}
+            </div>
+
+            {activeRunId ? (
+              <button
+                type="button"
+                className="danger"
+                style={{ minHeight: 28, padding: "3px 10px", fontSize: 12 }}
+                onClick={onStopRun}
+              >
+                <Square size={12} /> {t("stopRunBtn")}
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="primary"
+                style={{ minHeight: 28, padding: "3px 11px", fontSize: 12 }}
+                disabled={!project || (taskMode !== "render" && (!activeProfileId || terminalOnly || !prompt.trim()))}
+              >
+                <Send size={12} /> {t(taskMode === "render" ? "taskRender" : taskMode === "generate" ? "generateBtn" : "sendAgentPrompt")}
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </section>
+  );
+});

@@ -1,0 +1,243 @@
+use super::{
+    resolve_profile_bin, rpc::RpcProcess, sanitize_env_overrides, AgentInvocationRequest,
+    BuiltCliCommand, ParsedAgentLine,
+};
+use crate::{
+    agents::runner::AgentRunManager,
+    db::models::AgentProfile,
+    error::{AppError, AppResult},
+};
+use serde_json::{json, Value};
+use std::{collections::HashSet, path::Path};
+use tokio::{
+    sync::{mpsc, watch},
+    time::{timeout, Duration},
+};
+
+fn command(profile: &AgentProfile, cwd: &Path) -> AppResult<BuiltCliCommand> {
+    Ok(BuiltCliCommand {
+        executable: resolve_profile_bin(profile, "codex")?,
+        args: vec!["app-server".into(), "--listen".into(), "stdio://".into()],
+        stdin_payload: None,
+        extra_env: sanitize_env_overrides(profile, cwd),
+    })
+}
+
+async fn initialize(rpc: &mut RpcProcess, trace: &mut impl FnMut(String)) -> AppResult<()> {
+    rpc.call(1, "initialize", json!({"clientInfo":{
+        "name":"framebridge_studio", "title":"FrameBridge Studio", "version":env!("CARGO_PKG_VERSION")
+    }}), trace).await?;
+    rpc.write(json!({"method":"initialized"})).await
+}
+
+pub async fn list_models(profile: &AgentProfile) -> AppResult<Vec<Value>> {
+    let cwd = std::env::temp_dir();
+    let (err_tx, mut err_rx) = mpsc::channel(32);
+    let output = tokio::spawn(async move { while err_rx.recv().await.is_some() {} });
+    let result = timeout(Duration::from_secs(20), async {
+        let mut rpc = RpcProcess::spawn(command(profile, &cwd)?, &cwd, err_tx)?;
+        initialize(&mut rpc, &mut |_| {}).await?;
+        let mut cursor = Value::Null;
+        let mut models = Vec::new();
+        let mut cursors = HashSet::new();
+        for page in 0..64 {
+            let result = rpc
+                .call(
+                    2 + page,
+                    "model/list",
+                    json!({"cursor":cursor,"limit":100}),
+                    &mut |_| {},
+                )
+                .await?;
+            if let Some(data) = result["data"].as_array() {
+                models.extend(data.iter().cloned());
+            }
+            cursor = result["nextCursor"].clone();
+            if cursor.is_null() {
+                return Ok(models);
+            }
+            if !cursors.insert(cursor.clone()) {
+                break;
+            }
+        }
+        Err(AppError::Process(
+            "Codex model catalog did not finish pagination".into(),
+        ))
+    })
+    .await;
+    output.abort();
+    result.map_err(|_| AppError::Process("Codex model/list timed out".into()))?
+}
+
+/// Returns false only when initialization fails, before a turn could have run.
+pub async fn run(
+    request: &AgentInvocationRequest,
+    manager: &AgentRunManager,
+    run_id: &str,
+    cancel: &mut watch::Receiver<bool>,
+    mut emit: impl FnMut(ParsedAgentLine),
+) -> AppResult<bool> {
+    let (err_tx, mut errors) = mpsc::channel(32);
+    let mut rpc = match command(&request.profile, &request.project_dir)
+        .and_then(|cmd| RpcProcess::spawn(cmd, &request.project_dir, err_tx))
+    {
+        Ok(rpc) => rpc,
+        Err(error) => {
+            emit(ParsedAgentLine::Log(format!(
+                "Codex app-server unavailable: {error}"
+            )));
+            return Ok(false);
+        }
+    };
+    let handshake = timeout(Duration::from_secs(8), initialize(&mut rpc, &mut |_| {})).await;
+    if !matches!(handshake, Ok(Ok(()))) {
+        emit(ParsedAgentLine::Log(format!(
+            "Codex app-server initialization failed: {handshake:?}"
+        )));
+        return Ok(false);
+    }
+
+    let cwd = &request.project_dir;
+    let sandbox = if request.mode.expects_changes() {
+        "workspace-write"
+    } else {
+        "read-only"
+    };
+    let mut params =
+        json!({"cwd":cwd,"model":request.model_id,"sandbox":sandbox,"approvalPolicy":"on-request"});
+    let thread_method = if let Some(thread) = &request.external_session_id {
+        params["threadId"] = json!(thread);
+        params["excludeTurns"] = json!(true);
+        "thread/resume"
+    } else {
+        "thread/start"
+    };
+    let result = rpc
+        .call(2, thread_method, params, &mut |line| {
+            emit(ParsedAgentLine::Log(line))
+        })
+        .await?;
+    let thread = result["thread"]["id"]
+        .as_str()
+        .ok_or_else(|| AppError::Process("Codex returned no thread ID".into()))?;
+    emit(ParsedAgentLine::SessionId(thread.into()));
+    let mut input = vec![json!({"type":"text","text":request.prompt,"textElements":[]})];
+    for attachment in &request.attachments {
+        let path = Path::new(attachment);
+        if matches!(
+            path.extension()
+                .and_then(|ext| ext.to_str())
+                .map(str::to_ascii_lowercase)
+                .as_deref(),
+            Some("png" | "jpg" | "jpeg" | "webp")
+        ) {
+            input.push(json!({"type":"localImage","path":path}));
+        }
+    }
+    let turn = rpc
+        .call_streaming(
+            3,
+            "turn/start",
+            json!({"threadId":thread,"input":input,"effort":request.reasoning_effort}),
+            &mut |line| emit(ParsedAgentLine::Log(line)),
+        )
+        .await?;
+    let turn = turn["turn"]["id"]
+        .as_str()
+        .ok_or_else(|| AppError::Process("Codex returned no turn ID".into()))?;
+    let mut streamed = HashSet::new();
+
+    loop {
+        let packet = tokio::select! {
+            _ = async { let _ = cancel.wait_for(|cancelled| *cancelled).await; } => {
+                let _ = timeout(Duration::from_secs(2), rpc.call(4, "turn/interrupt", json!({"threadId":thread,"turnId":turn}), &mut |_| {})).await;
+                return Ok(true);
+            }
+            Some(error) = errors.recv() => {
+                emit(ParsedAgentLine::Log(format!("[stderr] {error}")));
+                continue;
+            }
+            packet = rpc.receive() => packet?,
+        };
+        let (line, event) = packet;
+        let method = event["method"].as_str().unwrap_or_default();
+        let params = &event["params"];
+        // Approval requests can include unrelated environment and command metadata.
+        if let Some(id) = event.get("id").filter(|_| !method.is_empty()) {
+            let decision = match method {
+                "item/commandExecution/requestApproval" | "item/fileChange/requestApproval" => {
+                    let detail = params["command"]
+                        .as_str()
+                        .or_else(|| params["reason"].as_str())
+                        .unwrap_or(method);
+                    let (approval_id, decision_rx) = manager.request_approval(run_id).await;
+                    emit(ParsedAgentLine::Approval {
+                        id: approval_id,
+                        detail: detail.into(),
+                    });
+                    tokio::select! {
+                        _ = async { let _ = cancel.wait_for(|cancelled| *cancelled).await; } => "cancel",
+                        answer = decision_rx => if answer.unwrap_or(false) { "accept" } else { "decline" },
+                    }
+                }
+                "item/permissions/requestApproval" => {
+                    rpc.write(json!({"id":id,"result":{"permissions":{},"scope":"turn"}}))
+                        .await?;
+                    emit(ParsedAgentLine::Log(
+                        "Codex additional permission profile declined".into(),
+                    ));
+                    continue;
+                }
+                _ => {
+                    rpc.write(json!({"id":id,"error":{"code":-32601,"message":"Unsupported server request"}})).await?;
+                    continue;
+                }
+            };
+            rpc.write(json!({"id":id,"result":{"decision":decision}}))
+                .await?;
+            continue;
+        }
+        match method {
+            "item/agentMessage/delta" => {
+                if let Some(delta) = params["delta"].as_str() {
+                    streamed.insert(params["itemId"].clone());
+                    emit(ParsedAgentLine::TextDelta(delta.into()));
+                }
+            }
+            "item/started" | "item/completed" => {
+                let item = &params["item"];
+                let kind = item["type"].as_str().unwrap_or_default();
+                if kind == "agentMessage"
+                    && method == "item/completed"
+                    && !streamed.contains(&item["id"])
+                {
+                    if let Some(text) = item["text"].as_str() {
+                        emit(ParsedAgentLine::TextDelta(text.into()));
+                    }
+                } else if matches!(
+                    kind,
+                    "commandExecution" | "fileChange" | "mcpToolCall" | "dynamicToolCall"
+                ) {
+                    emit(if method == "item/started" {
+                        ParsedAgentLine::ToolCall(kind.into())
+                    } else {
+                        ParsedAgentLine::ToolResult(kind.into())
+                    });
+                }
+            }
+            "thread/tokenUsage/updated" => {
+                emit(ParsedAgentLine::Usage(params["tokenUsage"].clone()))
+            }
+            "turn/completed" if params["turn"]["id"] == turn => {
+                if params["turn"]["status"] != "completed" {
+                    let error = params["turn"]["error"]["message"]
+                        .as_str()
+                        .unwrap_or("Codex turn did not complete");
+                    return Err(AppError::Process(error.into()));
+                }
+                return Ok(true);
+            }
+            _ => emit(ParsedAgentLine::Log(line)),
+        }
+    }
+}

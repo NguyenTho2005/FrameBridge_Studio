@@ -1,0 +1,721 @@
+use crate::agents::adapters::{
+    build_cli_command, codex_rpc,
+    contract::{AdapterContract, Transport},
+    custom_http, declarative, detect_awaiting_permission, detect_permission_denied,
+    parse_agent_stdout_line,
+    rpc::read_line,
+    AgentInvocationRequest, ParsedAgentLine, TaskMode,
+};
+use crate::db::models::{AgentProfile, ChatMessage, ChatSession, Project};
+use crate::db::Database;
+use crate::error::{AppError, AppResult};
+use crate::paths::{validate_existing_dir, AppPaths, SecretStore};
+use crate::snapshots::{compute_source_hashes, create_project_snapshot, diff_hashes};
+use chrono::Utc;
+use serde::Serialize;
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
+use std::process::Stdio;
+use std::sync::Arc;
+use tokio::io::{AsyncWriteExt, BufReader};
+use tokio::process::Command;
+use tokio::sync::{watch, Mutex};
+use tokio::time::{timeout, Duration};
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentStreamEvent {
+    pub run_id: String,
+    pub project_id: String,
+    pub session_id: String,
+    pub message_id: String,
+    pub status: String,
+    pub text_delta: Option<String>,
+    pub log_line: Option<String>,
+    pub changed_files: Option<Vec<String>>,
+    pub external_session_id: Option<String>,
+    pub error: Option<String>,
+    pub approval_id: Option<String>,
+}
+
+#[derive(Default)]
+pub struct AgentRunManager {
+    runs: Mutex<HashMap<String, watch::Sender<bool>>>,
+    projects: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
+    approvals: Mutex<HashMap<String, (String, tokio::sync::oneshot::Sender<bool>)>>,
+}
+
+impl AgentRunManager {
+    pub fn claim_project(&self, project_id: &str) -> AppResult<AgentProjectLease> {
+        let mut projects = self
+            .projects
+            .lock()
+            .map_err(|_| AppError::Internal("Agent project lock poisoned".into()))?;
+        if !projects.insert(project_id.into()) {
+            return Err(AppError::Conflict(
+                "An agent is already running in this project".into(),
+            ));
+        }
+        Ok(AgentProjectLease {
+            projects: self.projects.clone(),
+            project_id: project_id.into(),
+        })
+    }
+
+    pub async fn register(&self, run_id: String, cancel: watch::Sender<bool>) {
+        self.runs.lock().await.insert(run_id, cancel);
+    }
+
+    pub async fn cancel(&self, run_id: &str) -> bool {
+        self.runs
+            .lock()
+            .await
+            .get(run_id)
+            .is_some_and(|entry| entry.send(true).is_ok())
+    }
+
+    /// Signal every active run to stop (used during application shutdown).
+    pub async fn cancel_all(&self) -> usize {
+        let mut runs = self.runs.lock().await;
+        let count = runs.len();
+        for (_, entry) in runs.drain() {
+            let _ = entry.send(true);
+        }
+        count
+    }
+
+    pub async fn request_approval(
+        &self,
+        run_id: &str,
+    ) -> (String, tokio::sync::oneshot::Receiver<bool>) {
+        let id = uuid::Uuid::new_v4().to_string();
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        self.approvals
+            .lock()
+            .await
+            .insert(id.clone(), (run_id.into(), tx));
+        (id, rx)
+    }
+
+    pub async fn resolve_approval(&self, id: &str, accept: bool) -> bool {
+        self.approvals
+            .lock()
+            .await
+            .remove(id)
+            .is_some_and(|(_, tx)| tx.send(accept).is_ok())
+    }
+
+    pub async fn remove(&self, run_id: &str) {
+        self.approvals
+            .lock()
+            .await
+            .retain(|_, (run, _)| run != run_id);
+        self.runs.lock().await.remove(run_id);
+    }
+}
+
+pub struct AgentProjectLease {
+    projects: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
+    project_id: String,
+}
+
+impl Drop for AgentProjectLease {
+    fn drop(&mut self) {
+        if let Ok(mut projects) = self.projects.lock() {
+            projects.remove(&self.project_id);
+        }
+    }
+}
+
+pub fn kill_process_group(pid: u32) {
+    #[cfg(unix)]
+    unsafe {
+        let pgid = pid as libc::pid_t;
+        libc::killpg(pgid, libc::SIGTERM);
+        std::thread::sleep(std::time::Duration::from_millis(120));
+        libc::killpg(pgid, libc::SIGKILL);
+    }
+}
+
+pub struct AgentExecutionParams {
+    pub run_id: String,
+    pub project: Project,
+    pub profile: AgentProfile,
+    pub session: ChatSession,
+    pub user_message_id: String,
+    pub assistant_message_id: String,
+    pub prompt: String,
+    pub full_prompt: String,
+    pub model_id: Option<String>,
+    pub reasoning_effort: Option<String>,
+    pub attachments: Vec<String>,
+    pub mode: TaskMode,
+}
+
+pub async fn execute_agent_job<F>(
+    mut params: AgentExecutionParams,
+    db: Arc<Database>,
+    paths: Arc<AppPaths>,
+    secrets: Arc<SecretStore>,
+    run_manager: Arc<AgentRunManager>,
+    emit: F,
+) -> AppResult<ChatMessage>
+where
+    F: Fn(AgentStreamEvent) + Send + Sync + 'static,
+{
+    let raw_dir = params
+        .profile
+        .working_dir_override
+        .as_deref()
+        .filter(|path| !path.trim().is_empty())
+        .unwrap_or(&params.project.root_path);
+    let project_dir = validate_existing_dir(std::path::Path::new(raw_dir))?;
+    let expects_changes = params.mode.expects_changes();
+    let adapter = AdapterContract::for_profile(&params.profile);
+    if matches!(adapter.transport, Transport::Pty) {
+        return Err(AppError::Unavailable(
+            "This adapter runs in the integrated terminal".into(),
+        ));
+    }
+    if expects_changes && !adapter.capabilities.file_modification {
+        return Err(AppError::Validation("This adapter does not declare project file modification support. Use Chat, Plan, or Review.".into()));
+    }
+    if expects_changes {
+        create_project_snapshot(
+            &db,
+            &paths.snapshots_dir,
+            &params.project.id,
+            &project_dir,
+            "pre-agent-run",
+        )?;
+    }
+    if expects_changes && params.project.engine_id == "hyperframes" {
+        let script = crate::engines::hyperframes::prepare_gsap(&project_dir)?;
+        params.full_prompt.push_str(&format!(
+            "\n\nHyperFrames dependency (mandatory): use this exact pinned local script in index.html: {script}. Preserve its integrity attribute and the local file. Never replace it with a remote CDN URL, a different GSAP version, or a different integrity hash. Register the paused timeline in window.__timelines under the composition ID.\nHyperFrames composition rules (mandatory): keep the starter's finite data-duration and stable element ids; animate with GSAP only (no CSS @keyframes, CSS animations/transitions, or timer-based motion); never use repeat: -1; use absolute GSAP values, or fromTo() with explicit endpoints, instead of relative += or -= values on a property that another tween also writes; do not put a CSS transform, translate, rotate, or scale on an element that GSAP animates (set those values only through GSAP). Write index.html once and finish immediately without running shell commands or validation."
+        ));
+    }
+    let before_hashes = expects_changes.then(|| compute_source_hashes(&project_dir));
+    let history = if matches!(adapter.transport, Transport::Http) {
+        db.recent_conversation(&params.session.id, &params.user_message_id)?
+    } else {
+        vec![]
+    };
+    let (cancel_tx, mut cancel_rx) = watch::channel(false);
+    run_manager.register(params.run_id.clone(), cancel_tx).await;
+
+    let emit_event = |status: &str,
+                      text_delta,
+                      log_line,
+                      changed_files,
+                      external_session_id,
+                      error,
+                      approval_id| {
+        emit(AgentStreamEvent {
+            run_id: params.run_id.clone(),
+            project_id: params.project.id.clone(),
+            session_id: params.session.id.clone(),
+            message_id: params.assistant_message_id.clone(),
+            status: status.into(),
+            text_delta,
+            log_line,
+            changed_files,
+            external_session_id,
+            error,
+            approval_id,
+        });
+    };
+    emit_event("connected", None, None, None, None, None, None);
+
+    let mut content = String::new();
+    let mut pending_delta = String::new();
+    let mut last_flush = std::time::Instant::now();
+    let mut logs = std::collections::VecDeque::from([format!(
+        "{} | {} | FrameBridge-added prompt: {} bytes",
+        params.profile.name,
+        project_dir.display(),
+        params.full_prompt.len().saturating_sub(params.prompt.len())
+            + history
+                .iter()
+                .map(|(_, message)| message.len())
+                .sum::<usize>(),
+    )]);
+    let mut session_id = params.session.external_session_id.clone();
+    let mut permission_denied = None;
+    let mut reported_error = None;
+    let mut capture = |event| {
+        let (log, raw) = match event {
+            ParsedAgentLine::TextDelta(text) => {
+                content.push_str(&text);
+                pending_delta.push_str(&text);
+                if pending_delta.len() >= 1024 || last_flush.elapsed() >= Duration::from_millis(32)
+                {
+                    emit_event(
+                        "running",
+                        Some(std::mem::take(&mut pending_delta)),
+                        None,
+                        None,
+                        None,
+                        None,
+                        None,
+                    );
+                    last_flush = std::time::Instant::now();
+                }
+                return;
+            }
+            ParsedAgentLine::AssistantMessage(text) => {
+                if content.is_empty() {
+                    pending_delta.push_str(&text);
+                }
+                content = text;
+                return;
+            }
+            ParsedAgentLine::SessionId(id) => {
+                session_id = Some(id);
+                return;
+            }
+            ParsedAgentLine::Error(error) => {
+                reported_error = Some(error.clone());
+                (format!("[error] {error}"), false)
+            }
+            ParsedAgentLine::PermissionDenied(detail) => {
+                permission_denied = Some(detail.clone());
+                (format!("[permission] {detail}"), false)
+            }
+            ParsedAgentLine::Approval { id, detail } => {
+                emit_event(
+                    "awaiting_permission",
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some(detail.clone()),
+                    Some(id),
+                );
+                (format!("[approval] {detail}"), true)
+            }
+            ParsedAgentLine::AwaitingPermission(detail) => {
+                emit_event(
+                    "awaiting_permission",
+                    None,
+                    Some(detail.clone()),
+                    None,
+                    None,
+                    None,
+                    None,
+                );
+                (detail, true)
+            }
+            ParsedAgentLine::ToolCall(tool) => (format!("[tool] {tool}"), false),
+            ParsedAgentLine::ToolResult(result) => (format!("[tool result] {result}"), false),
+            ParsedAgentLine::Progress(detail) => (format!("[progress] {detail}"), false),
+            ParsedAgentLine::Usage(usage) => (format!("[agent usage] {usage}"), false),
+            ParsedAgentLine::Log(line) => (line, true),
+        };
+        const MAX_LOGS: usize = 150;
+        if logs.len() >= MAX_LOGS {
+            logs.pop_front();
+        }
+        let log: String = log.chars().take(8192).collect();
+        if !raw {
+            emit_event("running", None, Some(log.clone()), None, None, None, None);
+        }
+        logs.push_back(log);
+    };
+
+    let mut request = AgentInvocationRequest {
+        mode: params.mode,
+        profile: params.profile.clone(),
+        project_dir: project_dir.clone(),
+        prompt: params.full_prompt.clone(),
+        history,
+        model_id: params.model_id.clone(),
+        reasoning_effort: params.reasoning_effort.clone(),
+        attachments: params.attachments.clone(),
+        external_session_id: params.session.external_session_id.clone(),
+        prompt_file_path: None,
+    };
+    let duration = Duration::from_secs(params.profile.timeout_secs.max(15));
+    let mut cli_cancel = cancel_rx.clone();
+    let outcome = timeout(duration, async {
+        if matches!(adapter.transport, Transport::Http) {
+            tokio::select! {
+                _ = cancel_rx.wait_for(|cancelled| *cancelled) => return Ok(()),
+                output = custom_http::run_http_completion(&request, &secrets, &mut capture) => return output,
+            }
+        }
+        if matches!(adapter.transport, Transport::Rpc) && params.profile.adapter_kind != "codex" {
+            return declarative::run(&request, &mut cancel_rx, &mut capture).await;
+        }
+        if matches!(adapter.transport, Transport::Rpc) && params.profile.adapter_kind == "codex"
+            && codex_rpc::run(&request, &run_manager, &params.run_id, &mut cancel_rx, &mut capture).await?
+        {
+            return Ok(());
+        }
+        if *cli_cancel.borrow() {
+            return Ok(());
+        }
+        let _prompt_file = if params.profile.input_mode == "prompt_file" {
+            let path = paths.previews_dir.join(format!("prompt_{}.txt", params.run_id));
+            use std::io::Write;
+            use std::os::unix::fs::OpenOptionsExt;
+            let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path)?;
+            request.prompt_file_path = Some(path.clone());
+            let cleanup = PromptFile(path);
+            file.write_all(request.prompt.as_bytes())?;
+            Some(cleanup)
+        } else {
+            None
+        };
+        run_cli(&request, &mut cli_cancel, &mut capture).await
+    }).await;
+    run_manager.remove(&params.run_id).await;
+    if !pending_delta.is_empty() {
+        emit_event("running", Some(pending_delta), None, None, None, None, None);
+    }
+
+    let gsap_normalized = if expects_changes
+        && params.project.engine_id == "hyperframes"
+        && matches!(&outcome, Ok(Ok(())))
+        && !*cancel_rx.borrow()
+        && permission_denied.is_none()
+        && reported_error.is_none()
+    {
+        match crate::engines::hyperframes::find_html_entry(&project_dir) {
+            Some(entry) => {
+                match crate::engines::hyperframes::ensure_project_gsap(&project_dir, &entry) {
+                    Ok(changed) => changed,
+                    Err(error) => {
+                        reported_error = Some(format!("Pinned GSAP enforcement failed: {error}"));
+                        false
+                    }
+                }
+            }
+            None => false,
+        }
+    } else {
+        false
+    };
+    if gsap_normalized {
+        if logs.len() >= 150 {
+            logs.pop_front();
+        }
+        logs.push_back("Normalized GSAP to the verified pinned local asset".into());
+    }
+
+    let changed_files: Vec<_> = before_hashes
+        .map(|before| {
+            diff_hashes(&before, &compute_source_hashes(&project_dir))
+                .into_iter()
+                .filter(|name| {
+                    let path = name.strip_prefix("deleted:").unwrap_or(name);
+                    ![".hyperframes/", "out/", "renders/"]
+                        .iter()
+                        .any(|prefix| path.starts_with(prefix))
+                        && std::path::Path::new(path)
+                            .extension()
+                            .and_then(|ext| ext.to_str())
+                            .is_some_and(|ext| {
+                                matches!(
+                                    ext.to_ascii_lowercase().as_str(),
+                                    "html"
+                                        | "htm"
+                                        | "css"
+                                        | "js"
+                                        | "jsx"
+                                        | "ts"
+                                        | "tsx"
+                                        | "svg"
+                                        | "png"
+                                        | "jpg"
+                                        | "jpeg"
+                                        | "webp"
+                                        | "gif"
+                                        | "avif"
+                                        | "mp4"
+                                        | "webm"
+                                        | "mov"
+                                        | "wav"
+                                        | "mp3"
+                                        | "ogg"
+                                        | "flac"
+                                        | "ttf"
+                                        | "otf"
+                                        | "woff"
+                                        | "woff2"
+                                        | "glb"
+                                        | "gltf"
+                                        | "json"
+                                )
+                            })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let (status, error) = match outcome {
+        _ if *cancel_rx.borrow() => ("cancelled", Some("Agent run cancelled".into())),
+        Err(_) => (
+            "failed",
+            Some(format!(
+                "Agent timed out after {} seconds",
+                duration.as_secs()
+            )),
+        ),
+        Ok(_) if permission_denied.is_some() => ("permission_denied", permission_denied),
+        Ok(_) if reported_error.is_some() => ("failed", reported_error),
+        Ok(Err(AppError::PermissionDenied(detail))) => ("permission_denied", Some(detail)),
+        Ok(Err(error)) => ("failed", Some(error.to_string())),
+        Ok(Ok(())) if expects_changes && changed_files.is_empty() => (
+            "source_unchanged",
+            Some("Agent completed without changing composition or asset files".into()),
+        ),
+        Ok(Ok(())) if !expects_changes && content.trim().is_empty() => (
+            "failed",
+            Some("Agent returned no assistant response. See execution logs for details.".into()),
+        ),
+        Ok(Ok(())) => ("completed", None),
+    };
+    if session_id != params.session.external_session_id {
+        let mut session = params.session.clone();
+        session.external_session_id = session_id.clone();
+        session.updated_at = Utc::now().to_rfc3339();
+        db.upsert_session(&session)?;
+    }
+    if let Some(detail) = &error {
+        if content.trim().is_empty() {
+            content = detail.clone();
+        } else {
+            logs.push_back(detail.clone());
+        }
+    }
+    let message = ChatMessage {
+        id: params.assistant_message_id.clone(),
+        session_id: params.session.id.clone(),
+        role: "assistant".into(),
+        content,
+        attachments: vec![],
+        status: status.into(),
+        logs: logs.into(),
+        changed_files: changed_files.clone(),
+        output_path: None,
+        created_at: Utc::now().to_rfc3339(),
+    };
+    db.upsert_message(&message)?;
+    emit_event(
+        status,
+        None,
+        None,
+        Some(changed_files),
+        session_id,
+        error,
+        None,
+    );
+    Ok(message)
+}
+
+struct PromptFile(PathBuf);
+
+impl Drop for PromptFile {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+struct ProcessGroup(u32);
+
+impl Drop for ProcessGroup {
+    fn drop(&mut self) {
+        unsafe {
+            libc::killpg(self.0 as i32, libc::SIGKILL);
+        }
+    }
+}
+
+async fn run_cli(
+    request: &AgentInvocationRequest,
+    cancel: &mut watch::Receiver<bool>,
+    emit: &mut impl FnMut(ParsedAgentLine),
+) -> AppResult<()> {
+    let command = build_cli_command(request)?;
+    emit(ParsedAgentLine::Log(format!(
+        "Executing {} ({} arguments)",
+        command.executable.display(),
+        command.args.len()
+    )));
+    let mut child = Command::new(command.executable)
+        .args(command.args)
+        .current_dir(&request.project_dir)
+        .envs(command.extra_env)
+        .stdin(if command.stdin_payload.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0)
+        .kill_on_drop(true)
+        .spawn()?;
+    let _group = ProcessGroup(child.id().expect("child pid"));
+    let stdin_task = child
+        .stdin
+        .take()
+        .zip(command.stdin_payload)
+        .map(|(mut stdin, payload)| {
+            tokio::spawn(async move { stdin.write_all(payload.as_bytes()).await })
+        });
+    let (tx, mut rx) = tokio::sync::mpsc::channel(32);
+    let read_stream = |stderr,
+                       mut read: Box<dyn tokio::io::AsyncBufRead + Unpin + Send>,
+                       tx: tokio::sync::mpsc::Sender<_>| {
+        tokio::spawn(async move {
+            loop {
+                let packet = match read_line(&mut read).await {
+                    Ok(Some(line)) => Ok((stderr, line)),
+                    Ok(None) => break,
+                    Err(error) => {
+                        let _ = tx.send(Err(error)).await;
+                        break;
+                    }
+                };
+                if tx.send(packet).await.is_err() {
+                    break;
+                }
+            }
+        })
+    };
+    let _stdout = read_stream(
+        false,
+        Box::new(BufReader::new(child.stdout.take().expect("piped stdout"))),
+        tx.clone(),
+    );
+    let _stderr = read_stream(
+        true,
+        Box::new(BufReader::new(child.stderr.take().expect("piped stderr"))),
+        tx,
+    );
+    let mut last_error = None;
+    let format = declarative::output_format(request);
+    use crate::agents::manifest::OutputFormat;
+    let mut structured = String::new();
+    loop {
+        let packet = tokio::select! {
+            _ = cancel.wait_for(|cancelled| *cancelled) => return Ok(()),
+            packet = rx.recv() => packet,
+        };
+        let Some(packet) = packet else { break };
+        let (stderr, line) = packet?;
+        if stderr {
+            if !line.trim().is_empty() && last_error.is_none() {
+                last_error = Some(line.chars().take(600).collect::<String>());
+            }
+            if detect_permission_denied(&line) {
+                emit(ParsedAgentLine::PermissionDenied(line.clone()));
+            } else if detect_awaiting_permission(&line) {
+                emit(ParsedAgentLine::AwaitingPermission(line.clone()));
+            }
+            emit(ParsedAgentLine::Log(format!("[stderr] {line}")));
+        } else {
+            if format != OutputFormat::Text
+                || !matches!(
+                    request.profile.adapter_kind.as_str(),
+                    "custom_cli" | "xkiro"
+                )
+            {
+                emit(ParsedAgentLine::Log(format!("[stdout] {line}")));
+            }
+            match format {
+                OutputFormat::Text => {
+                    for event in parse_agent_stdout_line(&request.profile.adapter_kind, &line) {
+                        emit(event);
+                    }
+                }
+                OutputFormat::Ndjson if !line.trim().is_empty() => {
+                    declarative::parse_output(request, &line, emit)?
+                }
+                OutputFormat::Json => {
+                    if structured.len() + line.len() > 8 * 1024 * 1024 {
+                        return Err(AppError::Process("Agent JSON exceeded 8 MiB".into()));
+                    }
+                    structured.push_str(&line);
+                    structured.push('\n');
+                }
+                OutputFormat::Sse if line.is_empty() && !structured.is_empty() => {
+                    declarative::parse_output(request, &structured, emit)?;
+                    structured.clear();
+                }
+                OutputFormat::Sse => {
+                    if let Some(data) = line.strip_prefix("data:") {
+                        if structured.len() + data.len() > 8 * 1024 * 1024 {
+                            return Err(AppError::Process("Agent SSE event exceeded 8 MiB".into()));
+                        }
+                        if !structured.is_empty() {
+                            structured.push('\n');
+                        }
+                        structured.push_str(data.strip_prefix(' ').unwrap_or(data));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let status = child.wait().await?;
+    if !status.success() {
+        return Err(AppError::Process(format!(
+            "Agent exited with {status}. {}",
+            last_error.unwrap_or_default()
+        )));
+    }
+    if !structured.trim().is_empty() {
+        declarative::parse_output(request, &structured, emit)?;
+    }
+    if let Some(task) = stdin_task {
+        task.await
+            .map_err(|err| AppError::Process(err.to_string()))??;
+    }
+    Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn permission_and_unchanged_source_detection() {
+        assert!(detect_permission_denied(
+            "Error: Permission denied to write index.html"
+        ));
+        assert!(detect_awaiting_permission(
+            "Awaiting permission to execute tool"
+        ));
+
+        let tmp = std::env::temp_dir().join(format!("fb_diff_test_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tmp).unwrap();
+        let file = tmp.join("index.html");
+        fs::write(&file, "<html>v1</html>").unwrap();
+
+        let h1 = compute_source_hashes(&tmp);
+        let h2 = compute_source_hashes(&tmp);
+        assert!(diff_hashes(&h1, &h2).is_empty());
+
+        fs::write(&file, "<html>v2</html>").unwrap();
+        let h3 = compute_source_hashes(&tmp);
+        assert_eq!(diff_hashes(&h1, &h3), vec!["index.html".to_string()]);
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[tokio::test]
+    async fn cancel_all_signals_every_registered_run() {
+        let manager = AgentRunManager::default();
+        let (tx1, rx1) = watch::channel(false);
+        let (tx2, rx2) = watch::channel(false);
+        manager.register("run-1".into(), tx1).await;
+        manager.register("run-2".into(), tx2).await;
+        assert_eq!(manager.cancel_all().await, 2);
+        assert!(*rx1.borrow());
+        assert!(*rx2.borrow());
+        assert_eq!(manager.cancel_all().await, 0);
+    }
+}

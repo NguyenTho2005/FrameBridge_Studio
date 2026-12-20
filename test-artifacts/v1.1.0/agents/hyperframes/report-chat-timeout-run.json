@@ -1,0 +1,49 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "model": "opencode/nemotron-3.5-lightning-free",
+  "steps": {
+    "create_project": {
+      "id": "560e733e-9972-4c3e-bb32-d022a54e6ea3",
+      "name": "OpenCode HyperFrames 1.1.0",
+      "root": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0",
+      "engine_id": "hyperframes",
+      "template_id": "vertical-short-hyperframes"
+    },
+    "template_source_sha256": "64369e25beaba9e3a04e29da33ba0fc924da89ff7b5595d3c4eb58659e8901ba",
+    "model_discovered_visible": true,
+    "model_selection_changed_to": "opencode/deepseek-v4.1-flash-free",
+    "model_selected_final": "opencode/nemotron-3.5-lightning-free",
+    "manual_model": {
+      "manual_models": "[\"opencode/manual-qa-model-1.1.0\"]",
+      "project_model": "opencode/manual-qa-model-1.1.0"
+    },
+    "manual_model_ok": true,
+    "selected_skills": [
+      "hyperframes::/home/tho/.agents/skills/hyperframes/SKILL.md"
+    ],
+    "selected_skills_after_deselect": [],
+    "skill_selection_ok": true,
+    "chat": {
+      "status": "completed",
+      "content": "Xin chào! Tôi là Nemotron, một mô hình ngôn ngữ được tạo bởi NVIDIA. Tôi đang hoạt động như một AI agent trong OpenCode, một harness cho coding agent. Tôi có thể giúp bạn với nhiều tác vụ khác nhau: viết code, tạo nội dung, phân tích, và nhiều hơn nữa.\n\nLàm gì cho tôi hỗ trợ hôm nay?",
+      "changed_files": [],
+      "session_id": "82dab950-797c-418e-a8aa-ecd1cefa8582"
+    },
+    "chat_external_session": "ses_d6d877eaaffed86lL9nxh1Zz1C",
+    "continuation": {
+      "status": "completed",
+      "content": "Tôi là Nemotron, mô hình ngôn ngữ của NVIDIA, hoạt động như AI agent trong OpenCode.",
+      "changed_files": [],
+      "session_id": "82dab950-797c-418e-a8aa-ecd1cefa8582"
+    },
+    "continuation_same_session": true,
+    "continuation_external_session": "ses_d6d877eaaffed86lL9nxh1Zz1C"
+  },
+  "pass": false,
+  "bootstrap_exit": 0,
+  "profile_db": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/framebridge.db",
+  "mapped_ms": 427,
+  "error": "TimeoutError: Assistant response timed out after 150s; last=('1a734eda-b9c8-4c33-b6aa-a90faeebf752', 'running', '', '[]', '[]', '2026-12-20T08:01:51.658001252+00:00', '82dab950-797c-418e-a8aa-ecd1cefa8582'); log=",
+  "log_tail": "\n(framebridge-rust-studio:1195163): dbind-WARNING **: 15:00:48.930: Couldn't connect to accessibility bus: Failed to connect to socket /run/user/1000/at-spi/bus_0: No such file or directory\n2026-12-20T08:00:48.931314Z  WARN tauri_utils: `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-20T08:00:49.130694Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 211 ms\n\n** (process:1195207): WARNING **: 15:00:49.648: Can't connect to a11y bus: Could not connect: No such file or directory\n",
+  "exit_status": 0
+}

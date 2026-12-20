@@ -1,0 +1,809 @@
+use crate::agents::adapters::TaskMode;
+use crate::agents::discovery::{
+    discover_installed_agents, inspect_single_executable, DiscoveredAgent,
+};
+use crate::agents::models::{catalog_for_profile, ModelDiscoveryResult};
+use crate::agents::runner::{execute_agent_job, AgentExecutionParams};
+use crate::db::models::{AgentProfile, ChatMessage, ChatSession};
+use crate::error::{AppError, AppResult};
+use crate::paths::{resolve_executable, validate_existing_dir};
+use crate::skills::{build_skill_prompt_context, discover_skills};
+use crate::state::AppState;
+use chrono::Utc;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::Arc;
+use tauri::{AppHandle, Emitter, State};
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveAgentProfileInput {
+    pub id: Option<String>,
+    pub name: String,
+    pub adapter_kind: String,
+    pub executable_path: Option<String>,
+    pub args: Vec<String>,
+    pub input_mode: String,
+    pub model_arg_flag: Option<String>,
+    pub env: BTreeMap<String, String>,
+    pub working_dir_override: Option<String>,
+    pub timeout_secs: u64,
+    pub endpoint_url: Option<String>,
+    pub api_key: Option<String>,
+    pub default_model: Option<String>,
+    pub manual_models: Vec<String>,
+    pub is_default: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionTestResult {
+    pub ok: bool,
+    pub message: String,
+    pub version: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunAgentPromptInput {
+    pub project_id: String,
+    pub session_id: Option<String>,
+    pub agent_profile_id: String,
+    pub model_id: Option<String>,
+    pub selected_skills: Vec<String>,
+    pub prompt: String,
+    pub attachments: Vec<String>,
+    pub mode: Option<TaskMode>,
+    pub reasoning_effort: Option<String>,
+    #[serde(default)]
+    pub expect_code_changes: bool,
+}
+
+#[tauri::command]
+pub async fn discover_agents() -> AppResult<Vec<DiscoveredAgent>> {
+    tokio::task::spawn_blocking(discover_installed_agents)
+        .await
+        .map_err(|e| AppError::Internal(format!("Agent discovery task failed: {e}")))
+}
+
+#[tauri::command]
+pub fn inspect_agent_executable(adapter_kind: String, executable_path: String) -> DiscoveredAgent {
+    inspect_single_executable(&adapter_kind, &executable_path)
+}
+
+#[tauri::command]
+pub fn list_agent_profiles(state: State<'_, AppState>) -> AppResult<Vec<AgentProfile>> {
+    state.db.list_agent_profiles(&state.secrets)
+}
+
+#[tauri::command]
+pub fn save_agent_profile(
+    state: State<'_, AppState>,
+    input: SaveAgentProfileInput,
+) -> AppResult<AgentProfile> {
+    let trimmed = input.name.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::Validation(
+            "Agent profile name is required".into(),
+        ));
+    }
+    let id = input
+        .id
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+
+    let existing = state.db.get_agent_profile(&id, &state.secrets)?;
+    if matches!(input.adapter_kind.as_str(), "custom_rpc" | "custom_pty")
+        && existing
+            .as_ref()
+            .is_none_or(|profile| profile.adapter_kind != input.adapter_kind)
+    {
+        return Err(AppError::Validation(
+            "Review and import an adapter manifest for this transport".into(),
+        ));
+    }
+    if existing
+        .as_ref()
+        .is_some_and(|profile| profile.adapter_options.is_some())
+        && existing
+            .as_ref()
+            .is_some_and(|profile| profile.adapter_kind != input.adapter_kind)
+    {
+        return Err(AppError::Validation(
+            "Import a separate adapter to change the transport".into(),
+        ));
+    }
+    if input.adapter_kind == "custom_http" {
+        crate::agents::adapters::custom_http::endpoint(
+            input.endpoint_url.as_deref().unwrap_or_default(),
+            "models",
+        )?;
+    }
+    let endpoint_changed = existing.as_ref().is_some_and(|profile| {
+        profile.adapter_kind != input.adapter_kind
+            || profile.endpoint_url.as_deref() != input.endpoint_url.as_deref().map(str::trim)
+    });
+    let now = Utc::now().to_rfc3339();
+    let secret_ref = existing
+        .as_ref()
+        .filter(|_| !endpoint_changed)
+        .and_then(|e| e.secret_ref.clone())
+        .or_else(|| {
+            if input.adapter_kind == "custom_http" || input.api_key.is_some() {
+                Some(format!("agent_{}", uuid::Uuid::new_v4()))
+            } else {
+                None
+            }
+        });
+
+    if let (Some(ref sref), Some(ref key)) = (&secret_ref, &input.api_key) {
+        if !key.trim().is_empty() {
+            state.secrets.set(sref, key.trim())?;
+        }
+    }
+
+    let existing_secret = existing
+        .as_ref()
+        .and_then(|profile| profile.secret_ref.clone());
+    let profile = AgentProfile {
+        adapter_options: existing
+            .as_ref()
+            .and_then(|profile| profile.adapter_options.clone()),
+        id,
+        name: trimmed.to_string(),
+        adapter_kind: input.adapter_kind,
+        executable_path: input
+            .executable_path
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        args: input.args,
+        input_mode: if input.input_mode.trim().is_empty() {
+            "arg".into()
+        } else {
+            input.input_mode
+        },
+        model_arg_flag: input
+            .model_arg_flag
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        env: input.env,
+        working_dir_override: input
+            .working_dir_override
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        timeout_secs: input.timeout_secs.clamp(15, 3600),
+        endpoint_url: input
+            .endpoint_url
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        has_secret: secret_ref
+            .as_deref()
+            .map(|k| state.secrets.has(k))
+            .unwrap_or(false),
+        secret_ref,
+        default_model: input
+            .default_model
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        last_used_model: existing.and_then(|e| e.last_used_model),
+        manual_models: input
+            .manual_models
+            .into_iter()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect(),
+        is_default: input.is_default,
+        created_at: now.clone(),
+        updated_at: now,
+    };
+
+    state.db.upsert_agent_profile(&profile)?;
+    crate::agents::models::invalidate_catalog(&profile.id);
+    if endpoint_changed {
+        if let Some(old) = existing_secret {
+            let _ = state.secrets.delete(&old);
+        }
+    }
+    Ok(profile)
+}
+
+#[tauri::command]
+pub fn delete_agent_profile(state: State<'_, AppState>, profile_id: String) -> AppResult<()> {
+    crate::agents::models::invalidate_catalog(&profile_id);
+    state.db.delete_agent_profile(&profile_id, &state.secrets)
+}
+
+#[tauri::command]
+pub async fn discover_agent_models(
+    state: State<'_, AppState>,
+    profile_id: String,
+    refresh: bool,
+) -> AppResult<ModelDiscoveryResult> {
+    let profile = state
+        .db
+        .get_agent_profile(&profile_id, &state.secrets)?
+        .ok_or_else(|| AppError::NotFound(format!("Agent profile '{profile_id}' not found")))?;
+    Ok(catalog_for_profile(&profile, &state.secrets, refresh).await)
+}
+
+#[tauri::command]
+pub async fn test_agent_connection(
+    state: State<'_, AppState>,
+    adapter_kind: String,
+    executable_path: Option<String>,
+    endpoint_url: Option<String>,
+    profile_id: Option<String>,
+    api_key: Option<String>,
+) -> AppResult<ConnectionTestResult> {
+    if adapter_kind == "custom_http" {
+        let Some(url) = endpoint_url.filter(|s| !s.trim().is_empty()) else {
+            return Ok(ConnectionTestResult {
+                ok: false,
+                message: "Endpoint URL is required for HTTP agent.".into(),
+                version: None,
+            });
+        };
+        let mut req = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(std::time::Duration::from_secs(6))
+            .build()
+            .map_err(|e| AppError::Process(e.to_string()))?
+            .get(crate::agents::adapters::custom_http::endpoint(
+                &url, "models",
+            )?);
+        if let Some(key) = api_key.filter(|key| !key.trim().is_empty()) {
+            req = req.bearer_auth(key);
+        } else if let Some(pid) = profile_id.clone() {
+            if let Some(prof) = state.db.get_agent_profile(&pid, &state.secrets)? {
+                if let Some(sref) = prof
+                    .secret_ref
+                    .filter(|_| prof.endpoint_url.as_deref() == Some(url.trim()))
+                {
+                    if let Ok(Some(key)) = state.secrets.get(&sref) {
+                        req = req.bearer_auth(key);
+                    }
+                }
+            }
+        }
+        return match req.send().await {
+            Ok(resp) if resp.status().is_success() => Ok(ConnectionTestResult {
+                ok: true,
+                message: format!("Connected cleanly to {url} (HTTP {}).", resp.status()),
+                version: None,
+            }),
+            Ok(resp) => Ok(ConnectionTestResult {
+                ok: false,
+                message: format!(
+                    "HTTP endpoint returned status {}. Check URL or API key.",
+                    resp.status()
+                ),
+                version: None,
+            }),
+            Err(e) => Ok(ConnectionTestResult {
+                ok: false,
+                message: format!("Failed to reach {url}: {e}"),
+                version: None,
+            }),
+        };
+    }
+
+    let candidate = executable_path
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| default_bin_for_kind(&adapter_kind));
+    let Some(resolved) = resolve_executable(candidate) else {
+        return Ok(ConnectionTestResult {
+            ok: false,
+            message: format!("Executable '{candidate}' not found or not executable."),
+            version: None,
+        });
+    };
+    let profile = profile_id.as_ref().and_then(|id| {
+        state
+            .db
+            .get_agent_profile(id, &state.secrets)
+            .ok()
+            .flatten()
+    });
+    tokio::task::spawn_blocking(move || {
+        let info = inspect_single_executable(&adapter_kind, &resolved.to_string_lossy());
+        let probe = |args: &[String]| {
+            let args: Vec<_> = args.iter().map(String::as_str).collect();
+            crate::agents::discovery::run_quick(&resolved, &args, std::time::Duration::from_secs(8))
+        };
+        let options = profile
+            .as_ref()
+            .and_then(|profile| profile.adapter_options.as_ref());
+        let version = options
+            .filter(|options| !options.version_args.is_empty())
+            .and_then(|options| probe(&options.version_args))
+            .filter(|output| output.success)
+            .and_then(|output| output.stdout.lines().next().map(str::to_owned))
+            .or(info.version);
+        let auth = options
+            .filter(|options| !options.auth_args.is_empty())
+            .map(|options| {
+                if probe(&options.auth_args).is_some_and(|output| output.success) {
+                    "Configured authentication check succeeded"
+                } else {
+                    "Configured authentication check failed"
+                }
+            });
+        let ok = info.installed
+            && info.auth_status != "unauthenticated"
+            && auth != Some("Configured authentication check failed");
+        Ok(ConnectionTestResult {
+            ok,
+            message: auth
+                .map(str::to_owned)
+                .or(info.auth_detail)
+                .unwrap_or_else(|| format!("Executable found at {}", resolved.display())),
+            version,
+        })
+    })
+    .await
+    .map_err(|error| AppError::Internal(error.to_string()))?
+}
+
+#[tauri::command]
+pub fn test_agent_project_access(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> AppResult<ConnectionTestResult> {
+    let proj = state
+        .db
+        .get_project(&project_id)?
+        .ok_or_else(|| AppError::NotFound(format!("Project '{project_id}' not found")))?;
+    let canon = validate_existing_dir(Path::new(&proj.root_path))?;
+    // Verify directory is readable & writable without creating stray user-visible files
+    let probe = canon.join(".framebridge_access_check");
+    match std::fs::write(&probe, b"ok") {
+        Ok(_) => {
+            let _ = std::fs::remove_file(&probe);
+            Ok(ConnectionTestResult {
+                ok: true,
+                message: format!("Read/write access verified for {}", canon.display()),
+                version: None,
+            })
+        }
+        Err(e) => Ok(ConnectionTestResult {
+            ok: false,
+            message: format!(
+                "Project directory '{}' is not writable: {e}",
+                canon.display()
+            ),
+            version: None,
+        }),
+    }
+}
+
+#[tauri::command]
+pub fn list_sessions(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> AppResult<Vec<ChatSession>> {
+    state.db.list_sessions(&project_id)
+}
+
+#[tauri::command]
+pub fn create_session(
+    state: State<'_, AppState>,
+    project_id: String,
+    agent_profile_id: Option<String>,
+    title: Option<String>,
+) -> AppResult<ChatSession> {
+    let now = Utc::now().to_rfc3339();
+    let sess = ChatSession {
+        id: uuid::Uuid::new_v4().to_string(),
+        project_id,
+        agent_profile_id,
+        external_session_id: None,
+        title: title.unwrap_or_else(|| "New Production Session".into()),
+        created_at: now.clone(),
+        updated_at: now,
+    };
+    state.db.upsert_session(&sess)?;
+    Ok(sess)
+}
+
+#[tauri::command]
+pub fn list_messages(
+    state: State<'_, AppState>,
+    session_id: String,
+) -> AppResult<Vec<ChatMessage>> {
+    state.db.list_messages(&session_id)
+}
+
+#[tauri::command]
+pub async fn run_agent_prompt(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    input: RunAgentPromptInput,
+) -> AppResult<serde_json::Value> {
+    let proj = state
+        .db
+        .get_project(&input.project_id)?
+        .ok_or_else(|| AppError::NotFound(format!("Project '{}' not found", input.project_id)))?;
+    let profile = state
+        .db
+        .get_agent_profile(&input.agent_profile_id, &state.secrets)?
+        .ok_or_else(|| {
+            AppError::NotFound(format!(
+                "Agent profile '{}' not found",
+                input.agent_profile_id
+            ))
+        })?;
+
+    if input.prompt.trim().is_empty() {
+        return Err(AppError::Validation("Prompt cannot be empty".into()));
+    }
+
+    let lease = state.agent_runs.claim_project(&proj.id)?;
+    let now = Utc::now().to_rfc3339();
+    let session = if let Some(ref sid) = input.session_id {
+        let sessions = state.db.list_sessions(&proj.id)?;
+        sessions
+            .into_iter()
+            .find(|s| &s.id == sid && s.agent_profile_id.as_deref() == Some(&profile.id))
+            .unwrap_or_else(|| ChatSession {
+                id: uuid::Uuid::new_v4().to_string(),
+                project_id: proj.id.clone(),
+                agent_profile_id: Some(profile.id.clone()),
+                external_session_id: None,
+                title: input.prompt.chars().take(48).collect(),
+                created_at: now.clone(),
+                updated_at: now.clone(),
+            })
+    } else {
+        ChatSession {
+            id: uuid::Uuid::new_v4().to_string(),
+            project_id: proj.id.clone(),
+            agent_profile_id: Some(profile.id.clone()),
+            external_session_id: None,
+            title: input.prompt.chars().take(48).collect(),
+            created_at: now.clone(),
+            updated_at: now.clone(),
+        }
+    };
+    state.db.upsert_session(&session)?;
+
+    // Remember model preference on both profile and project
+    if let Some(ref m) = input.model_id {
+        if !m.trim().is_empty() {
+            let _ = state.db.update_agent_last_model(&profile.id, m.trim());
+        }
+    }
+
+    let user_msg_id = uuid::Uuid::new_v4().to_string();
+    let user_msg = ChatMessage {
+        id: user_msg_id.clone(),
+        session_id: session.id.clone(),
+        role: "user".into(),
+        content: input.prompt.clone(),
+        attachments: input.attachments.clone(),
+        status: "completed".into(),
+        logs: vec![],
+        changed_files: vec![],
+        output_path: None,
+        created_at: Utc::now().to_rfc3339(),
+    };
+    state.db.upsert_message(&user_msg)?;
+
+    let assistant_msg_id = uuid::Uuid::new_v4().to_string();
+    let placeholder = ChatMessage {
+        id: assistant_msg_id.clone(),
+        session_id: session.id.clone(),
+        role: "assistant".into(),
+        content: String::new(),
+        attachments: vec![],
+        status: "running".into(),
+        logs: vec![],
+        changed_files: vec![],
+        output_path: None,
+        created_at: Utc::now().to_rfc3339(),
+    };
+    state.db.upsert_message(&placeholder)?;
+
+    let mode = input.mode.unwrap_or(if input.expect_code_changes {
+        TaskMode::Generate
+    } else {
+        TaskMode::Chat
+    });
+    let full_prompt = if mode.uses_project_context() {
+        let instruction = match mode {
+            TaskMode::Plan => "Plan the video. Keep project files unchanged.",
+            TaskMode::Review => "Review the existing video source and report findings. Keep project files unchanged.",
+            TaskMode::Generate => "Create composition source in this project.",
+            TaskMode::Edit => "Modify the existing composition source in this project.",
+            TaskMode::Chat => unreachable!(),
+        };
+        let skill_context = if input.selected_skills.is_empty() {
+            String::new()
+        } else {
+            let skills = discover_skills(&state.db.list_skill_sources()?);
+            let compatible = profile
+                .adapter_options
+                .as_ref()
+                .map(|options| &options.compatible_skills)
+                .filter(|skills| !skills.is_empty());
+            let selected: Vec<_> = input
+                .selected_skills
+                .iter()
+                .filter(|id| {
+                    compatible.is_none_or(|allowed| {
+                        allowed.contains(id)
+                            || skills
+                                .iter()
+                                .any(|skill| &skill.id == *id && allowed.contains(&skill.name))
+                    })
+                })
+                .cloned()
+                .collect();
+            build_skill_prompt_context(&selected, &skills, &proj.engine_id)
+        };
+        let compact_skills: String = skill_context.chars().take(6000).collect();
+        format!(
+            "{instruction} Engine: {}.
+
+{compact_skills}
+
+{}",
+            proj.engine_id, input.prompt
+        )
+    } else {
+        input.prompt.clone()
+    };
+
+    let run_id = uuid::Uuid::new_v4().to_string();
+    let db = Arc::clone(&state.db);
+    let paths = Arc::clone(&state.paths);
+    let secrets = Arc::clone(&state.secrets);
+    let runs = Arc::clone(&state.agent_runs);
+    let app_handle = app.clone();
+    let sess_id_ret = session.id.clone();
+    let run_id_ret = run_id.clone();
+    let assistant_id_ret = assistant_msg_id.clone();
+
+    tokio::spawn(async move {
+        let _lease = lease;
+        let exec_params = AgentExecutionParams {
+            run_id,
+            project: proj,
+            profile,
+            session,
+            user_message_id: user_msg_id,
+            assistant_message_id: assistant_msg_id,
+            prompt: input.prompt,
+            full_prompt,
+            model_id: input.model_id,
+            reasoning_effort: input.reasoning_effort,
+            attachments: input.attachments,
+            mode,
+        };
+        let failure_context = (
+            exec_params.run_id.clone(),
+            exec_params.project.id.clone(),
+            exec_params.session.id.clone(),
+            exec_params.assistant_message_id.clone(),
+        );
+        let stream_app = app_handle.clone();
+        if let Err(error) = execute_agent_job(
+            exec_params,
+            Arc::clone(&db),
+            paths,
+            secrets,
+            Arc::clone(&runs),
+            move |ev| {
+                let _ = stream_app.emit("agent:event", &ev);
+            },
+        )
+        .await
+        {
+            let (run_id, project_id, session_id, message_id) = failure_context;
+            runs.remove(&run_id).await;
+            let detail = error.to_string();
+            let mut message = placeholder;
+            message.status = "failed".into();
+            message.content = detail.clone();
+            let _ = db.upsert_message(&message);
+            let _ = app_handle.emit(
+                "agent:event",
+                crate::agents::runner::AgentStreamEvent {
+                    run_id,
+                    project_id,
+                    session_id,
+                    message_id,
+                    status: "failed".into(),
+                    text_delta: None,
+                    log_line: None,
+                    changed_files: None,
+                    external_session_id: None,
+                    error: Some(detail),
+                    approval_id: None,
+                },
+            );
+        }
+    });
+
+    Ok(serde_json::json!({
+        "runId": run_id_ret,
+        "sessionId": sess_id_ret,
+        "userMessageId": user_msg.id,
+        "assistantMessageId": assistant_id_ret,
+    }))
+}
+
+#[tauri::command]
+pub async fn cancel_agent_run(state: State<'_, AppState>, run_id: String) -> AppResult<bool> {
+    Ok(state.agent_runs.cancel(&run_id).await)
+}
+
+pub(crate) fn default_bin_for_kind(kind: &str) -> &str {
+    match kind {
+        "opencode" => "opencode",
+        "codex" => "codex",
+        "claude" => "claude",
+        "gemini" => "gemini",
+        "agy" => "agy",
+        "xkiro" => "xkcode",
+        _ => "",
+    }
+}
+
+#[tauri::command]
+pub async fn resolve_agent_approval(
+    state: State<'_, AppState>,
+    approval_id: String,
+    accept: bool,
+) -> AppResult<bool> {
+    Ok(state
+        .agent_runs
+        .resolve_approval(&approval_id, accept)
+        .await)
+}
+
+#[tauri::command]
+pub fn preview_agent_adapter(
+    manifest: String,
+) -> AppResult<crate::agents::manifest::AdapterManifest> {
+    crate::agents::manifest::AdapterManifest::parse(&manifest)
+}
+
+#[tauri::command]
+pub fn import_agent_adapter(
+    state: State<'_, AppState>,
+    manifest: String,
+    authorized: bool,
+) -> AppResult<AgentProfile> {
+    if !authorized {
+        return Err(AppError::PermissionDenied(
+            "Review the adapter and authorize it before importing".into(),
+        ));
+    }
+    let manifest = crate::agents::manifest::AdapterManifest::parse(&manifest)?;
+    let mut profile = empty_profile();
+    manifest.apply_to(&mut profile);
+    state.db.upsert_agent_profile(&profile)?;
+    Ok(profile)
+}
+
+#[tauri::command]
+pub fn export_agent_adapter(state: State<'_, AppState>, profile_id: String) -> AppResult<String> {
+    let profile = state
+        .db
+        .get_agent_profile(&profile_id, &state.secrets)?
+        .ok_or_else(|| AppError::NotFound("Adapter profile was deleted".into()))?;
+    Ok(serde_json::to_string_pretty(
+        &crate::agents::manifest::AdapterManifest::from_profile(&profile)?,
+    )?)
+}
+
+fn empty_profile() -> AgentProfile {
+    let now = Utc::now().to_rfc3339();
+    AgentProfile {
+        id: uuid::Uuid::new_v4().to_string(),
+        name: String::new(),
+        adapter_kind: String::new(),
+        adapter_options: None,
+        executable_path: None,
+        args: vec![],
+        input_mode: "arg".into(),
+        model_arg_flag: None,
+        env: BTreeMap::new(),
+        working_dir_override: None,
+        timeout_secs: 300,
+        endpoint_url: None,
+        secret_ref: None,
+        has_secret: false,
+        default_model: None,
+        last_used_model: None,
+        manual_models: vec![],
+        is_default: false,
+        created_at: now.clone(),
+        updated_at: now,
+    }
+}
+
+#[tauri::command]
+pub async fn discover_draft_models(
+    state: State<'_, AppState>,
+    adapter_kind: String,
+    executable_path: String,
+    endpoint_url: String,
+    api_key: String,
+) -> AppResult<ModelDiscoveryResult> {
+    let mut profile = empty_profile();
+    profile.adapter_kind = adapter_kind;
+    profile.executable_path = Some(executable_path).filter(|path| !path.trim().is_empty());
+    profile.endpoint_url = Some(endpoint_url).filter(|url| !url.trim().is_empty());
+    if profile.adapter_kind == "custom_http" {
+        return Ok(crate::agents::models::discover_http_models(
+            &profile,
+            &state.secrets,
+            Some(&api_key),
+        )
+        .await);
+    }
+    Ok(crate::agents::models::discover_models_for_profile(&profile, &state.secrets, false).await)
+}
+
+#[tauri::command]
+pub fn agent_adapter_contract(
+    state: State<'_, AppState>,
+    profile_id: String,
+) -> AppResult<crate::agents::adapters::contract::AdapterContract> {
+    let profile = state
+        .db
+        .get_agent_profile(&profile_id, &state.secrets)?
+        .ok_or_else(|| AppError::NotFound("Agent profile was deleted".into()))?;
+    Ok(crate::agents::adapters::contract::AdapterContract::for_profile(&profile))
+}
+
+#[tauri::command]
+pub async fn discover_antigravity_agents(
+    state: State<'_, AppState>,
+    profile_id: Option<String>,
+) -> AppResult<Vec<String>> {
+    let executable = match profile_id {
+        Some(id) => {
+            let profile = state
+                .db
+                .get_agent_profile(&id, &state.secrets)?
+                .filter(|profile| profile.adapter_kind == "agy")
+                .ok_or_else(|| AppError::Validation("Select an Antigravity profile".into()))?;
+            crate::agents::adapters::resolve_profile_bin(&profile, "agy")?
+        }
+        None => resolve_executable("agy")
+            .ok_or_else(|| AppError::Unavailable("Antigravity is not installed".into()))?,
+    };
+    tokio::task::spawn_blocking(move || {
+        let output = crate::agents::discovery::run_quick(
+            &executable,
+            &["--no-server", "agents"],
+            std::time::Duration::from_secs(15),
+        )
+        .ok_or_else(|| AppError::Process("Antigravity agents command timed out".into()))?;
+        if !output.success {
+            return Err(AppError::Process(
+                output
+                    .stderr
+                    .lines()
+                    .find(|line| !line.is_empty())
+                    .unwrap_or("Antigravity agents command failed")
+                    .chars()
+                    .take(300)
+                    .collect(),
+            ));
+        }
+        Ok(output
+            .stdout
+            .lines()
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned)
+            .collect())
+    })
+    .await
+    .map_err(|error| AppError::Internal(error.to_string()))?
+}

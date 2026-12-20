@@ -1,0 +1,96 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "steps": {
+    "before_sha256": "6926958aed4e7bfc66c2fdeb55d48bc6fc6809849909c94fd9094b55b8a446dc",
+    "edit": {
+      "status": "completed",
+      "content": "I notice the reference on line 64 still uses `<SlidingTitle />` but the function was renamed to `TitleText`. Let me fix that:\nThe composition source is complete. Here's a summary of `compositions/main.tsx`:\n\n**All requirements satisfied:**\n\n1. **SVG wrapper** preserved: `<svg width={1920} height={1080} viewBox=\"0 0 1920 1080\" style={{position:\"absolute\",inset:0}}>` with brighter `#1e293b` background rect\n\n2. **Pulsing circle** unchanged: radius `interpolate(f, [0,75,150], [180,240,180])` and opacity `interpolate(f, [0,75,150], [0.35,0.75,0.35])` at centre (960,540)\n\n3. **Rotating ring of 12 colored circles** unchanged: radius 36, colors `#10b981` `#f59e0b` `#ef4444` `#3b82f6`, orbit at distance 360, group `rotate(${angle} 960 540)` with `angle = interpolate(f, [0,150], [0,720])`\n\n4. **Title text** — the only changed element:\n   - `'FrameBridge RAEA 1.1.0 Edited'` centered at `x={960}` with `textAnchor=\"middle\"`\n   - `y` animates: `interpolate(f, [0,150], [520,560])` — starts higher (520px), settles at 560px, well within the frame and away from the top UI zone\n   - `fontSize={96}` (reduced from 160 to guarantee fit), `fontWeight={900}`, `fill=\"#ffffff\"`, `fontFamily=\"Noto Sans, sans-serif\"`\n   - `opacity = interpolate(f, [0,150], [0.45,1])` — fades in from 0.45 to fully opaque\n\n5. **All `interpolate()` calls use numeric ranges only** — no color strings passed to interpolate\n\n6. **Imports**: `AbsoluteFill, Composition, Sequence, interpolate, registerRoot, useCurrentFrame` — all preserved\n\n7. **Composition**: `id=\"main\"`, `width=1920`, `height=1080`, `fps=30`, `durationInFrames=150` — unchanged\n\nEvery frame has continuous visible motion across the full 150 frames (5 seconds at 30 FPS). The title remains fully inside the 1920×1080 frame at all times, staying out of the top UI zone.\nThe composition source has been successfully updated in `compositions/main.tsx`. The title text overflow issue is fixed — the title now:\n\n- Is centered at `x={960}` with `textAnchor=\"middle\"` \n- Has `y` animated with `interpolate(f, [0,150], [520,560])`, keeping it well within the 1920×1080 frame and away from the top UI zone\n- Uses `fontSize={96}` (reduced from 160) to guarantee it fits at all times\n- Has `opacity = interpolate(f, [0,150], [0.45,1])` for a fade-in effect\n\nAll other elements (pulsing circle, rotating ring of 12 colored circles, SVG wrapper, background) remain exactly as specified.",
+      "changed_files": [
+        "compositions/main.tsx"
+      ]
+    },
+    "edit_source_changed": true,
+    "edit_source_sha256": "d22d8e32ad66d2525f538fa54a8ba6902092e9cf0cf3f9870b0334f1fbfd1b66",
+    "has_svg_wrapper": true,
+    "has_large_title": false,
+    "no_color_interpolate": true,
+    "raea_check": {
+      "returncode": 0,
+      "stdout_tail": "raea check /tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/compositions/main.tsx (main)\nwaits text-read: needs a render (raea render EDIT.tsx)\nwaits floor: needs a render (raea render EDIT.tsx)\nraea check: 0 errors, 0 warns, 0 notes\n",
+      "stderr_tail": ""
+    },
+    "render_draft": {
+      "id": "697e6c10-6845-47b3-8ad0-7bc67a1d6212",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/draft_20261220_085721_697e6c10-6845-47b3-8ad0-7bc67a1d6212.mp4",
+      "error": null,
+      "quality": "draft"
+    },
+    "draft_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "2172723",
+        "bit_rate": "3476356"
+      },
+      "sha256": "5619461ca554d15cbb0dc9a5186a580bbb349a423a2120bb125e81b160bd0991"
+    },
+    "draft_frames": {
+      "0.3": "248e3619a563cb1e2d97789191e14c17",
+      "1.5": "c7a0b6f06d79845ec02d08c24eccbd19",
+      "2.8": "28a5309cefa095aeb1bb58e613fe22ad",
+      "4.5": "4ed7ee252054bb691cd5519ce3824e0c"
+    },
+    "render_final": {
+      "id": "5627a546-ce79-4fd5-ab28-11be0c958d53",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0/out/final_20261220_085735_5627a546-ce79-4fd5-ab28-11be0c958d53.mp4",
+      "error": null,
+      "quality": "final"
+    },
+    "final_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "6654455",
+        "bit_rate": "10647128"
+      },
+      "sha256": "6bf314606b84be39584b1fb4f12c37a8a880353733056aca2f22b2c45ea04d8c"
+    },
+    "final_frames": {
+      "0.3": "62dabdc6a03691fd974f7dff367a2446",
+      "1.5": "1faa8726695171d9b814ae3273ba9b2d",
+      "2.8": "0cc17cf136a80d603626250564671a35",
+      "4.5": "b52cd1c6b23cccda7c71b59c96310c35"
+    },
+    "final_distinct_from_draft": true
+  },
+  "pass": true,
+  "mapped_ms": 428,
+  "project": {
+    "id": "01fd345c-ec1a-4e5b-a2cb-64e3b16de7d3",
+    "root": "/tmp/fb110/opencode-raea/profile/data/framebridge-rust-studio/projects/opencode-raea-1-1-0",
+    "model_id": null
+  },
+  "exit_status": 0
+}

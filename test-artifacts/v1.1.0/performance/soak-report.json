@@ -1,0 +1,1153 @@
+{
+  "duration_target_seconds": 900,
+  "samples": [
+    {
+      "cycle": 0,
+      "elapsed_s": 0,
+      "time": "2026-12-20T09:03:28Z",
+      "total_pss_kib": 694568,
+      "total_rss_kib": 1018372,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 693230,
+      "process_count": 5,
+      "shells": [],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 204720,
+          "pss_kib": 76113
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 60264,
+          "pss_kib": 19579
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 401516,
+          "pss_kib": 251540
+        },
+        {
+          "pid": 1293336,
+          "name": "xkcode",
+          "rss_kib": 350248,
+          "pss_kib": 345998
+        }
+      ]
+    },
+    {
+      "cycle": 1,
+      "elapsed_s": 13.8,
+      "time": "2026-12-20T09:03:36Z",
+      "total_pss_kib": 433444,
+      "total_rss_kib": 761912,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 432106,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 214256,
+          "pss_kib": 81955
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59840,
+          "pss_kib": 19060
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 475944,
+          "pss_kib": 324657
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 4,
+      "elapsed_s": 44.1,
+      "time": "2026-12-20T09:04:06Z",
+      "total_pss_kib": 525293,
+      "total_rss_kib": 854112,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 523955,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 216412,
+          "pss_kib": 83761
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59860,
+          "pss_kib": 19080
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 565968,
+          "pss_kib": 414680
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 8,
+      "elapsed_s": 89.2,
+      "time": "2026-12-20T09:04:51Z",
+      "total_pss_kib": 571935,
+      "total_rss_kib": 901056,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 570597,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 216984,
+          "pss_kib": 84191
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59852,
+          "pss_kib": 19069
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 612348,
+          "pss_kib": 460903
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 12,
+      "elapsed_s": 128.8,
+      "time": "2026-12-20T09:05:31Z",
+      "total_pss_kib": 592583,
+      "total_rss_kib": 921704,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 591245,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 217648,
+          "pss_kib": 84855
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59888,
+          "pss_kib": 19105
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 632296,
+          "pss_kib": 480851
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 16,
+      "elapsed_s": 173.9,
+      "time": "2026-12-20T09:06:16Z",
+      "total_pss_kib": 617671,
+      "total_rss_kib": 946792,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 616333,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 217740,
+          "pss_kib": 84947
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59880,
+          "pss_kib": 19097
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 657300,
+          "pss_kib": 505855
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 20,
+      "elapsed_s": 213.5,
+      "time": "2026-12-20T09:06:56Z",
+      "total_pss_kib": 600651,
+      "total_rss_kib": 929772,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 599313,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 217816,
+          "pss_kib": 85023
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59896,
+          "pss_kib": 19113
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 640188,
+          "pss_kib": 488743
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 24,
+      "elapsed_s": 258.5,
+      "time": "2026-12-20T09:07:41Z",
+      "total_pss_kib": 633673,
+      "total_rss_kib": 962796,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 632335,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 217940,
+          "pss_kib": 85147
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59900,
+          "pss_kib": 19116
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 673084,
+          "pss_kib": 521638
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 28,
+      "elapsed_s": 298.1,
+      "time": "2026-12-20T09:08:20Z",
+      "total_pss_kib": 673243,
+      "total_rss_kib": 1002364,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 671905,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218064,
+          "pss_kib": 85271
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59900,
+          "pss_kib": 19117
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 712528,
+          "pss_kib": 561083
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 32,
+      "elapsed_s": 343.2,
+      "time": "2026-12-20T09:09:05Z",
+      "total_pss_kib": 690065,
+      "total_rss_kib": 1019188,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 688727,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218148,
+          "pss_kib": 85355
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 19128
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 729256,
+          "pss_kib": 577810
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 36,
+      "elapsed_s": 382.9,
+      "time": "2026-12-20T09:09:45Z",
+      "total_pss_kib": 702915,
+      "total_rss_kib": 1032036,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 701577,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218412,
+          "pss_kib": 85619
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59916,
+          "pss_kib": 19133
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 741836,
+          "pss_kib": 590391
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 40,
+      "elapsed_s": 427.9,
+      "time": "2026-12-20T09:10:30Z",
+      "total_pss_kib": 701635,
+      "total_rss_kib": 1030756,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 700297,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218676,
+          "pss_kib": 85883
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59908,
+          "pss_kib": 19125
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 740300,
+          "pss_kib": 588855
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 44,
+      "elapsed_s": 467.6,
+      "time": "2026-12-20T09:11:10Z",
+      "total_pss_kib": 698074,
+      "total_rss_kib": 1027248,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 696736,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218820,
+          "pss_kib": 85979
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 19129
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 736644,
+          "pss_kib": 585194
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 48,
+      "elapsed_s": 512.6,
+      "time": "2026-12-20T09:11:55Z",
+      "total_pss_kib": 685637,
+      "total_rss_kib": 1014812,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 684299,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218516,
+          "pss_kib": 85675
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 19129
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 724512,
+          "pss_kib": 573061
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 52,
+      "elapsed_s": 552.3,
+      "time": "2026-12-20T09:12:34Z",
+      "total_pss_kib": 689134,
+      "total_rss_kib": 1018308,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 687796,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218572,
+          "pss_kib": 85731
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 19129
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 727952,
+          "pss_kib": 576502
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 56,
+      "elapsed_s": 597.3,
+      "time": "2026-12-20T09:13:19Z",
+      "total_pss_kib": 695221,
+      "total_rss_kib": 1024396,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 693883,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218788,
+          "pss_kib": 85947
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59920,
+          "pss_kib": 19137
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 733816,
+          "pss_kib": 582365
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6434
+        }
+      ]
+    },
+    {
+      "cycle": 60,
+      "elapsed_s": 636.9,
+      "time": "2026-12-20T09:13:59Z",
+      "total_pss_kib": 695587,
+      "total_rss_kib": 1024784,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 694249,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 218960,
+          "pss_kib": 86119
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59916,
+          "pss_kib": 19133
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 734036,
+          "pss_kib": 582585
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6412
+        }
+      ]
+    },
+    {
+      "cycle": 64,
+      "elapsed_s": 682.0,
+      "time": "2026-12-20T09:14:44Z",
+      "total_pss_kib": 712081,
+      "total_rss_kib": 1041276,
+      "backend_pss_kib": 1338,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 710743,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1338
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 219120,
+          "pss_kib": 86279
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 19129
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 750372,
+          "pss_kib": 598921
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6414
+        }
+      ]
+    },
+    {
+      "cycle": 68,
+      "elapsed_s": 721.6,
+      "time": "2026-12-20T09:15:24Z",
+      "total_pss_kib": 784341,
+      "total_rss_kib": 1038104,
+      "backend_pss_kib": 1620,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 782721,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1620
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 219312,
+          "pss_kib": 106362
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 28114
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 747008,
+          "pss_kib": 641814
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6431
+        }
+      ]
+    },
+    {
+      "cycle": 72,
+      "elapsed_s": 766.7,
+      "time": "2026-12-20T09:16:09Z",
+      "total_pss_kib": 786185,
+      "total_rss_kib": 1039948,
+      "backend_pss_kib": 1620,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 784565,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1620
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 219380,
+          "pss_kib": 106430
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 28114
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 748784,
+          "pss_kib": 643590
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6431
+        }
+      ]
+    },
+    {
+      "cycle": 76,
+      "elapsed_s": 806.3,
+      "time": "2026-12-20T09:16:48Z",
+      "total_pss_kib": 780149,
+      "total_rss_kib": 1033912,
+      "backend_pss_kib": 1620,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 778529,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1620
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 219480,
+          "pss_kib": 106530
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59920,
+          "pss_kib": 28122
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 742640,
+          "pss_kib": 637446
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6431
+        }
+      ]
+    },
+    {
+      "cycle": 80,
+      "elapsed_s": 851.4,
+      "time": "2026-12-20T09:17:33Z",
+      "total_pss_kib": 778997,
+      "total_rss_kib": 1032760,
+      "backend_pss_kib": 1620,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 777377,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1620
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 219576,
+          "pss_kib": 106626
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59912,
+          "pss_kib": 28114
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 741400,
+          "pss_kib": 636206
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6431
+        }
+      ]
+    },
+    {
+      "cycle": 84,
+      "elapsed_s": 891.0,
+      "time": "2026-12-20T09:18:13Z",
+      "total_pss_kib": 795040,
+      "total_rss_kib": 1048780,
+      "backend_pss_kib": 1620,
+      "webkit_web_pss_kib": 0,
+      "webkit_network_pss_kib": 0,
+      "other_pss_kib": 793420,
+      "process_count": 5,
+      "shells": [
+        "bash"
+      ],
+      "processes": [
+        {
+          "pid": 1292427,
+          "name": "framebridge-rus",
+          "rss_kib": 1624,
+          "pss_kib": 1620
+        },
+        {
+          "pid": 1292467,
+          "name": "framebridge-rus",
+          "rss_kib": 219664,
+          "pss_kib": 106715
+        },
+        {
+          "pid": 1292486,
+          "name": "WebKitNetworkPr",
+          "rss_kib": 59920,
+          "pss_kib": 28122
+        },
+        {
+          "pid": 1292499,
+          "name": "WebKitWebProces",
+          "rss_kib": 757324,
+          "pss_kib": 652130
+        },
+        {
+          "pid": 1293644,
+          "name": "bash",
+          "rss_kib": 10248,
+          "pss_kib": 6453
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "project_switch": 170,
+    "play_pause": 85,
+    "seek": 85,
+    "model_dropdown": 85,
+    "terminal_toggle": 85,
+    "theme_switch": 85,
+    "media_select": 85,
+    "agent_switch": 31,
+    "agent_cancel": 10
+  },
+  "pass": true,
+  "mapped_ms": 436,
+  "cancel_failures": [],
+  "cycles": 85,
+  "elapsed_seconds": 901.4,
+  "final": {
+    "time": "2026-12-20T09:18:23Z",
+    "total_pss_kib": 791191,
+    "total_rss_kib": 1044952,
+    "backend_pss_kib": 1620,
+    "webkit_web_pss_kib": 0,
+    "webkit_network_pss_kib": 0,
+    "other_pss_kib": 789571,
+    "process_count": 5,
+    "shells": [
+      "bash"
+    ],
+    "processes": [
+      {
+        "pid": 1292427,
+        "name": "framebridge-rus",
+        "rss_kib": 1624,
+        "pss_kib": 1620
+      },
+      {
+        "pid": 1292467,
+        "name": "framebridge-rus",
+        "rss_kib": 219676,
+        "pss_kib": 106726
+      },
+      {
+        "pid": 1292486,
+        "name": "WebKitNetworkPr",
+        "rss_kib": 59920,
+        "pss_kib": 28122
+      },
+      {
+        "pid": 1292499,
+        "name": "WebKitWebProces",
+        "rss_kib": 753484,
+        "pss_kib": 648290
+      },
+      {
+        "pid": 1293644,
+        "name": "bash",
+        "rss_kib": 10248,
+        "pss_kib": 6433
+      }
+    ]
+  },
+  "exit_status": 0,
+  "app_alive_after_close": false,
+  "memory_summary_mib": {
+    "start": 678.3,
+    "end": 776.4,
+    "peak": 776.4,
+    "delta": 98.1
+  }
+}

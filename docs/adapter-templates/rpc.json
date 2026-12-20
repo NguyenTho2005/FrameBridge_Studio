@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Line-delimited JSON-RPC example",
+  "transport": "rpc",
+  "executable": "/absolute/path/to/your-stdio-agent",
+  "args": [],
+  "timeoutSeconds": 90,
+  "rpc": {
+    "method": "your-turn-method",
+    "params": {
+      "prompt": "{prompt}",
+      "model": "{model}",
+      "session": "{session}",
+      "cwd": "{project_dir}"
+    }
+  },
+  "response": {
+    "text": "/answer",
+    "session": "/sessionId"
+  }
+}

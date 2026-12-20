@@ -1,0 +1,302 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type {
+  AgentProfile,
+  AgentStreamEvent,
+  AppInfoPayload,
+  ChatMessage,
+  ChatSession,
+  CompositionInfo,
+  ConnectionTestResult,
+  DiscoveredAgent,
+  EngineStatus,
+  ImportReviewReport,
+  MediaMetadata,
+  ModelDiscoveryResult,
+  Project,
+  ProjectFilesChangedEvent,
+  ProjectMediaItem,
+  ProjectSnapshot,
+  ProjectTemplateInfo,
+  RenderJobRecord,
+  RenderStreamEvent,
+  RuntimeMetricsPayload,
+  ScriptDoc,
+  SkillInfo,
+  SkillSource,
+  TerminalExitEvent,
+  TerminalOutputEvent,
+  TerminalTabInfo,
+  TimelineData,
+  TaskMode,
+  ValidationReport,
+} from "../types";
+
+export function fbmediaUrl(absPath: string, cacheBust?: string | number): string {
+  const encoded = absPath
+    .split("/")
+    .map((seg) => encodeURIComponent(seg))
+    .join("/");
+  const base = `fbmedia://localhost${encoded.startsWith("/") ? encoded : "/" + encoded}`;
+  return cacheBust !== undefined ? `${base}?v=${cacheBust}` : base;
+}
+
+export const ipc = {
+  mediaStreamUrl: (filePath: string) => invoke<string>("media_stream_url", { filePath }),
+  // System
+  getAppInfo: () => invoke<AppInfoPayload>("get_app_info"),
+  getPreference: <T = unknown>(key: string) =>
+    invoke<T | null>("get_preference", { key }),
+  setPreference: (key: string, value: unknown) =>
+    invoke<void>("set_preference", { key, value }),
+  createDbBackup: (label?: string) =>
+    invoke<string>("create_db_backup", { label: label ?? null }),
+  getRuntimeMetrics: () => invoke<RuntimeMetricsPayload>("get_runtime_metrics"),
+  reportFrameMetrics: (metrics: {
+    avgMs: number;
+    p95Ms: number;
+    maxMs: number;
+    fps: number;
+    dropped: number;
+    samples: number;
+  }) => invoke<void>("report_frame_metrics", metrics),
+  watchActiveProject: (projectId: string | null) =>
+    invoke<void>("watch_active_project", { projectId }),
+
+  // Projects
+  listTemplates: () => invoke<ProjectTemplateInfo[]>("list_templates"),
+  listProjects: (includeArchived: boolean, query?: string) =>
+    invoke<Project[]>("list_projects", {
+      includeArchived,
+      query: query ?? null,
+    }),
+  createProject: (input: {
+    name: string;
+    engineId: string;
+    templateId?: string;
+    customParentDir?: string;
+  }) => invoke<Project>("create_project", { input }),
+  inspectImportDirectory: (dirPath: string) =>
+    invoke<ImportReviewReport>("inspect_import_directory", { dirPath }),
+  importProject: (input: {
+    sourceDir: string;
+    name?: string;
+    engineId?: string;
+    copyIntoWorkspace: boolean;
+  }) => invoke<Project>("import_project", input),
+  openProject: (projectId: string) =>
+    invoke<Project>("open_project", { projectId }),
+  updateProject: (input: {
+    id: string;
+    name?: string;
+    engineId?: string;
+    agentProfileId?: string | null;
+    modelId?: string | null;
+    selectedSkills?: string[];
+    archived?: boolean;
+  }) => invoke<Project>("update_project", { input }),
+  duplicateProject: (projectId: string, newName?: string) =>
+    invoke<Project>("duplicate_project", {
+      projectId,
+      newName: newName ?? null,
+    }),
+  createSnapshot: (projectId: string, reason?: string) =>
+    invoke<ProjectSnapshot>("create_snapshot", {
+      projectId,
+      reason: reason ?? null,
+    }),
+  listSnapshots: (projectId: string) =>
+    invoke<ProjectSnapshot[]>("list_snapshots", { projectId }),
+  restoreSnapshot: (projectId: string, snapshotId: string) =>
+    invoke<number>("restore_snapshot", { projectId, snapshotId }),
+
+  // Agents & Models
+  discoverAgents: () => invoke<DiscoveredAgent[]>("discover_agents"),
+  inspectAgentExecutable: (adapterKind: string, executablePath: string) =>
+    invoke<DiscoveredAgent>("inspect_agent_executable", {
+      adapterKind,
+      executablePath,
+    }),
+  listAgentProfiles: () => invoke<AgentProfile[]>("list_agent_profiles"),
+  saveAgentProfile: (input: {
+    id?: string;
+    name: string;
+    adapterKind: string;
+    executablePath?: string | null;
+    args: string[];
+    inputMode: string;
+    modelArgFlag?: string | null;
+    env: Record<string, string>;
+    workingDirOverride?: string | null;
+    timeoutSecs: number;
+    endpointUrl?: string | null;
+    apiKey?: string | null;
+    defaultModel?: string | null;
+    manualModels: string[];
+    isDefault: boolean;
+  }) => invoke<AgentProfile>("save_agent_profile", { input }),
+  deleteAgentProfile: (profileId: string) =>
+    invoke<void>("delete_agent_profile", { profileId }),
+  discoverAgentModels: (profileId: string, refresh = false) =>
+    invoke<ModelDiscoveryResult>("discover_agent_models", {
+      profileId,
+      refresh,
+    }),
+  testAgentConnection: (input: {
+    adapterKind: string;
+    executablePath?: string | null;
+    endpointUrl?: string | null;
+    profileId?: string | null;
+    apiKey?: string | null;
+  }) => invoke<ConnectionTestResult>("test_agent_connection", input),
+  testAgentProjectAccess: (projectId: string) =>
+    invoke<ConnectionTestResult>("test_agent_project_access", { projectId }),
+  listSessions: (projectId: string) =>
+    invoke<ChatSession[]>("list_sessions", { projectId }),
+  createSession: (
+    projectId: string,
+    agentProfileId?: string | null,
+    title?: string
+  ) =>
+    invoke<ChatSession>("create_session", {
+      projectId,
+      agentProfileId: agentProfileId ?? null,
+      title: title ?? null,
+    }),
+  listMessages: (sessionId: string) =>
+    invoke<ChatMessage[]>("list_messages", { sessionId }),
+  runAgentPrompt: (input: {
+    projectId: string;
+    sessionId?: string | null;
+    agentProfileId: string;
+    modelId?: string | null;
+    selectedSkills: string[];
+    prompt: string;
+    attachments: string[];
+    mode: Exclude<TaskMode, "render">;
+    reasoningEffort?: string | null;
+  }) =>
+    invoke<{
+      runId: string;
+      sessionId: string;
+      userMessageId: string;
+      assistantMessageId: string;
+    }>("run_agent_prompt", { input }),
+  cancelAgentRun: (runId: string) =>
+    invoke<boolean>("cancel_agent_run", { runId }),
+
+  resolveAgentApproval: (approvalId: string, accept: boolean) =>
+    invoke<boolean>("resolve_agent_approval", { approvalId, accept }),
+  previewAgentAdapter: (manifest: string) => invoke<object>("preview_agent_adapter", { manifest }),
+  importAgentAdapter: (manifest: string, authorized: boolean) =>
+    invoke<AgentProfile>("import_agent_adapter", { manifest, authorized }),
+  exportAgentAdapter: (profileId: string) => invoke<string>("export_agent_adapter", { profileId }),
+  discoverAntigravityAgents: (profileId?: string) =>
+    invoke<string[]>("discover_antigravity_agents", { profileId }),
+  agentAdapterContract: (profileId: string) =>
+    invoke<{transport: string; capabilities: Record<string, boolean>}>("agent_adapter_contract", { profileId }),
+  discoverDraftModels: (adapterKind: string, executablePath: string, endpointUrl: string, apiKey: string) =>
+    invoke<ModelDiscoveryResult>("discover_draft_models", { adapterKind, executablePath, endpointUrl, apiKey }),
+
+  // Terminal
+  terminalCreateTab: (input: {
+    projectId?: string | null;
+    tabId?: string;
+    title?: string;
+    rows?: number;
+    cols?: number;
+    initialCommand?: string;
+    agentProfileId?: string;
+    agentKind?: string;
+  }) => invoke<TerminalTabInfo>("terminal_create_tab", input),
+  terminalWrite: (tabId: string, data: string) =>
+    invoke<void>("terminal_write", { tabId, data }),
+  terminalResize: (tabId: string, rows: number, cols: number) =>
+    invoke<void>("terminal_resize", { tabId, rows, cols }),
+  terminalCloseTab: (tabId: string) =>
+    invoke<void>("terminal_close_tab", { tabId }),
+  terminalListTabs: () => invoke<TerminalTabInfo[]>("terminal_list_tabs"),
+
+  // Skills
+  listSkills: () => invoke<SkillInfo[]>("list_skills"),
+  listSkillSources: () => invoke<SkillSource[]>("list_skill_sources"),
+  addSkillSource: (path: string) =>
+    invoke<SkillSource>("add_skill_source", { path }),
+  removeSkillSource: (id: string) =>
+    invoke<void>("remove_skill_source", { id }),
+
+  // Engines & Rendering
+  listEngines: () => invoke<EngineStatus[]>("list_engines"),
+  inspectComposition: (projectId: string) =>
+    invoke<CompositionInfo>("inspect_composition", { projectId }),
+  validateProject: (projectId: string) =>
+    invoke<ValidationReport>("validate_project", { projectId }),
+  startRender: (projectId: string, quality: "draft" | "final") =>
+    invoke<RenderJobRecord>("start_render", { projectId, quality }),
+  cancelRender: (jobId: string) =>
+    invoke<boolean>("cancel_render", { jobId }),
+  listRenderJobs: (projectId: string) =>
+    invoke<RenderJobRecord[]>("list_render_jobs", { projectId }),
+  openRenderedFile: (filePath: string) =>
+    invoke<void>("open_rendered_file", { filePath }),
+  openExternalStudio: (engineId: string, projectPath?: string) =>
+    invoke<void>("open_external_studio", {
+      engineId,
+      projectPath: projectPath ?? null,
+    }),
+
+  // Media
+  listProjectMedia: (projectId: string) =>
+    invoke<ProjectMediaItem[]>("list_project_media", { projectId }),
+  importProjectMedia: (projectId: string, sourcePaths: string[]) =>
+    invoke<ProjectMediaItem[]>("import_project_media", {
+      projectId,
+      sourcePaths,
+    }),
+  probeMediaFile: (filePath: string) =>
+    invoke<MediaMetadata>("probe_media_file", { filePath }),
+  getVideoThumbnail: (filePath: string) =>
+    invoke<string>("get_video_thumbnail", { filePath }),
+  revealInFileManager: (projectId: string, relOrAbsPath: string) =>
+    invoke<void>("reveal_in_file_manager", { projectId, relOrAbsPath }),
+  pickLocalPaths: (directoryOnly: boolean) =>
+    invoke<string[]>("pick_local_paths", { directoryOnly }),
+
+  // Timeline
+  getProjectTimeline: (projectId: string) =>
+    invoke<TimelineData>("get_project_timeline", { projectId }),
+  updateTimelineClip: (input: {
+    projectId: string;
+    sourceFile: string;
+    sourceLine: number;
+    newStartSecs: number;
+    newDurationSecs: number;
+    fps: number;
+  }) => invoke<TimelineData>("update_timeline_clip", { input }),
+
+  // Scripts
+  getScriptDoc: (projectId: string) =>
+    invoke<ScriptDoc | null>("get_script_doc", { projectId }),
+  saveScriptDoc: (input: Omit<ScriptDoc, "id" | "updatedAt">) =>
+    invoke<ScriptDoc>("save_script_doc", { input }),
+  exportProductionPackage: (projectId: string) =>
+    invoke<string>("export_production_package", { projectId }),
+
+  // Events
+  onAgentEvent: (cb: (ev: AgentStreamEvent) => void): Promise<UnlistenFn> =>
+    listen<AgentStreamEvent>("agent:event", (e) => cb(e.payload)),
+  onRenderEvent: (cb: (ev: RenderStreamEvent) => void): Promise<UnlistenFn> =>
+    listen<RenderStreamEvent>("render:event", (e) => cb(e.payload)),
+  onTerminalOutput: (
+    cb: (ev: TerminalOutputEvent) => void
+  ): Promise<UnlistenFn> =>
+    listen<TerminalOutputEvent>("terminal:output", (e) => cb(e.payload)),
+  onTerminalExit: (cb: (ev: TerminalExitEvent) => void): Promise<UnlistenFn> =>
+    listen<TerminalExitEvent>("terminal:exit", (e) => cb(e.payload)),
+  onProjectFilesChanged: (
+    cb: (ev: ProjectFilesChangedEvent) => void
+  ): Promise<UnlistenFn> =>
+    listen<ProjectFilesChangedEvent>("project:files-changed", (e) =>
+      cb(e.payload)
+    ),
+};

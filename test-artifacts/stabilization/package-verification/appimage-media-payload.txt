@@ -1,0 +1,4 @@
+-rw-rw-r-- root/root               374 2026-12-20 06:22 squashfs-root/apprun-hooks/linuxdeploy-plugin-gstreamer.sh
+-rw-r--r-- root/root             20849 2026-12-20 06:22 squashfs-root/usr/lib/gstreamer-1.0/libgstapp.so
+-rw-r--r-- root/root            311961 2026-12-20 06:22 squashfs-root/usr/lib/gstreamer-1.0/libgstlibav.so
+-rwxr-xr-x root/root             17865 2026-12-20 06:22 squashfs-root/usr/lib/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner

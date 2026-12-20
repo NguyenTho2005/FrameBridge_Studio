@@ -1,0 +1,190 @@
+{
+  "artifact": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.1.0_amd64.AppImage",
+  "model": "opencode/nemotron-3.5-lightning-free",
+  "steps": {
+    "create_project": {
+      "id": "079f5132-9ef0-440e-8b1b-4c084cd31617",
+      "name": "OpenCode HyperFrames 1.1.0",
+      "root": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0",
+      "engine_id": "hyperframes",
+      "template_id": "vertical-short-hyperframes"
+    },
+    "template_source_sha256": "64369e25beaba9e3a04e29da33ba0fc924da89ff7b5595d3c4eb58659e8901ba",
+    "model_discovered_visible": true,
+    "model_selection_changed_to": "opencode/deepseek-v4.1-flash-free",
+    "model_selected_final": "opencode/nemotron-3.5-lightning-free",
+    "manual_model": {
+      "manual_models": "[\"opencode/manual-qa-model-1.1.0\"]",
+      "project_model": "opencode/manual-qa-model-1.1.0"
+    },
+    "manual_model_ok": true,
+    "selected_skills": [
+      "hyperframes::/home/tho/.agents/skills/hyperframes/SKILL.md"
+    ],
+    "selected_skills_after_deselect": [],
+    "skill_selection_ok": true,
+    "chat": {
+      "status": "completed",
+      "content": "Chào bạn! Tôi là Nemotron, một mô hình ngôn ngữ được tạo ra bởi NVIDIA. Trong môi trường này, tôi đóng vai trò là một AI agent chạy trên nền tảng OpenCode.\n\nTôi có thể giúp bạn với nhiều nhiệm vụ khác nhau - từ viết code, tạo nội dung, giải lý vấn đề, đến nhiều lĩnh vực khác. Tôi có thể hiểu và tạo ra nội dung bằng nhiều ngôn ngữ bao gồm cả tiếng Việt.\n\nBạn cần tôi giúp gì hôm nay?",
+      "changed_files": [],
+      "session_id": "7015beae-1f3f-4e29-b092-ce37096d7e52"
+    },
+    "chat_external_session": "ses_d6d7a7385ffeaEOs425YeDecJN",
+    "continuation": {
+      "status": "completed",
+      "content": "Tôi là Nemotron, một AI agent của NVIDIA trên nền tảng OpenCode, hỗ trợ nhiều tác vụ khác nhau.",
+      "changed_files": [],
+      "session_id": "7015beae-1f3f-4e29-b092-ce37096d7e52"
+    },
+    "continuation_same_session": true,
+    "continuation_external_session": "ses_d6d7a7385ffeaEOs425YeDecJN",
+    "generate": {
+      "status": "completed",
+      "content": "The index.html has been created with all requirements met:\n\n- **Composition root**: `<div id=\"root\" data-composition-id=\"main\" data-width=\"1080\" data-height=\"1920\" data-fps=\"30\" data-duration=\"5\">` with exact data attributes\n- **GSAP script**: Local `assets/gsap-3.14.2.min.js` with preserved integrity hash\n- **Single timeline**: `const tl = gsap.timeline({ paused: true, duration: 5, ease: \"none\" })` — exactly one, no other `gsap.timeline()` calls\n- **All tweens**: `tl.fromTo(...)` with absolute endpoints, no `startAt`, duration/ease come from timeline opts\n- **`window.__timelines.main = tl`**: Assigned at the end\n- **Animated elements**: \n  - `#sun` rises from `y:-100` to `y:1600` (top → horizon)\n  - `#arc1` rotates from `-90°` and slides from `x:-500` \n  - `#arc2` rotates from `90°` and slides from `x:500`\n  - `#arc3` rotates from `180°` and slides from `x:-300`\n- **All elements** have `class=\"clip\"` and stable IDs\n- **Only transform/opacity** properties animated (x, y, rotation, opacity) — no layout properties\n- **5-second duration** across all tweens with linear `ease: \"none\"`",
+      "changed_files": [
+        "index.html"
+      ]
+    },
+    "generate_source_changed": true,
+    "generate_source_sha256": "47b7b0341716281efb3ad94e2be3701d5164baedf7be77a2b736964975132206",
+    "generate_has_pinned_gsap": true,
+    "generate_has_timeline": true,
+    "hyperframes_lint": {
+      "returncode": 0,
+      "stdout_tail": "◆  Linting opencode-hyperframes-1-1-0/index.html\n\n◇  0 errors, 0 warnings\n",
+      "stderr_tail": ""
+    },
+    "render_draft": {
+      "id": "e3a4e140-3a00-40cd-9eb5-6968fed78edd",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/out/draft_20261220_081720_e3a4e140-3a00-40cd-9eb5-6968fed78edd.mp4",
+      "error": null,
+      "quality": "draft"
+    },
+    "draft_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "10334",
+        "bit_rate": "16534"
+      },
+      "sha256": "36dd331be9e943e8c5dd7998e1b14849b86d4b1a538cf7642257f353099189b5"
+    },
+    "draft_frames": {
+      "0.3": {
+        "md5": "6a61ecf795c1f8ccfbf6ae17cde87e71",
+        "mean": 255.0
+      },
+      "1.5": {
+        "md5": "6a61ecf795c1f8ccfbf6ae17cde87e71",
+        "mean": 255.0
+      },
+      "2.8": {
+        "md5": "6a61ecf795c1f8ccfbf6ae17cde87e71",
+        "mean": 255.0
+      },
+      "4.5": {
+        "md5": "6a61ecf795c1f8ccfbf6ae17cde87e71",
+        "mean": 255.0
+      }
+    },
+    "draft_animated": false,
+    "audio_during_playback": "",
+    "seek_ocr_tail": "FrameBridge Studio /Openc de HyperFrames 1.1.0, 88 Dashboard 6 Video studi ® Script Studio © Dark @®EN © Terminal Oo 8 & Projects Lic} © Agent + 1080*1920 30%ps Completea Media & Assets iol} GSAP script: Local assets /gsap- © Refresh Draft [ovo © import 3.14.2.min. js with preserved integrity hash Q Search pre ts. Single timeline: const tl = Q Filter a gsap.timeline({ paused: true, duration: 5, ease: “none\" }) — Archive (0) exactly one, no other gsap. timelLine() Audio Source alls hype frames Alltweens: tl. fromTo(...) with OpenCode HyperF.. absolute endpoints, no startat, video-state json @.e projects/opencode-h 2 os duration/ease come from timeline opts, hypertrames/video state json = t ssigned at the end video-statejson.bak @.e Animated elements: hyper framesivideo-s son. #sun rises fro",
+    "speed_menu_ok": true,
+    "fullscreen_window": [
+      0,
+      0,
+      1500,
+      1000
+    ],
+    "fullscreen_exit_window": [
+      29,
+      57,
+      1440,
+      900
+    ],
+    "edit": {
+      "status": "completed",
+      "content": "All changes applied successfully to `index.html`:\n\n- **Sun color**: `#7DFF6A` bright lime (was `#FFB347` amber)\n- **Arc colors**: `#FF00AA` vivid magenta (was `#34E89E` teal)\n- **Horizon color**: `#3B0A5A` deep violet added as a full‑size `<rect>` behind the elements\n- **Root attributes**: `data-composition-id=\"main\"`, `data-width=\"1080\"`, `data-height=\"1920\"`, `data-fps=\"30\"`, `data-duration=\"5\"` preserved unchanged\n- **GSAP script**: local `assets/gsap-3.14.2.min.js` with original integrity hash preserved\n- **Timeline**: `const tl = gsap.timeline({ paused: true, duration: 5, ease: \"none\" })` unchanged, assigned to `window.__timelines.main`\n- **All timed elements** have `class=\"clip\"` and stable IDs (`#sun`, `#arc1`, `#arc2`, `#arc3`)\n- **Animation only** uses transform/opacity (x, y, rotation, opacity) via GSAP `fromTo()` tweens across the full 5‑second duration\n- No shell commands or external validations used — single `edit`/write operation\nThe composition source has been updated. Here’s a quick recap of the changes made to `index.html`:\n\n| Element | Before | After |\n|---|---|---|\n| Sun fill | `#FFB347` amber | `#7DFF6A` bright lime |\n| Arc strokes | `#34E89E` teal | `#FF00AA` vivid magenta |\n| Horizon | (none) | Full‑size `<rect fill=\"#3B0A5A\" class=\"clip\"/>` deep violet |\n| Root attributes | `data-composition-id=\"main\"` … `data-duration=\"5\"` | Preserved unchanged |\n| GSAP script | local `assets/gsap-3.14.2.min.js` with original integrity | Preserved unchanged |\n| Timeline | `const tl = gsap.timeline({ paused: true, duration: 5, ease: \"none\" })` → `window.__timelines.main = tl` | Unchanged |\n| Element IDs & `class=\"clip\"` | `#sun`, `#arc1‑3` with `class=\"clip\"` | Preserved |\n| Animated properties | transform (x, y, rotation) + opacity only | Preserved; no layout animates |\n\nThe file is ready for FrameBridge to validate and render.",
+      "changed_files": [
+        "index.html"
+      ]
+    },
+    "edit_source_changed": true,
+    "edit_source_sha256": "3800294f32341a15589607b340b3a4e92c738817281968f0727bfec41eb6d315",
+    "edit_contains_requested_colors": true,
+    "hyperframes_lint_after_edit": {
+      "returncode": 0,
+      "stdout_tail": "◆  Linting opencode-hyperframes-1-1-0/index.html\n\n◇  0 errors, 0 warnings\n",
+      "stderr_tail": ""
+    },
+    "render_final": {
+      "id": "8cbf7dfc-85f3-4e5e-a017-e9ce9101b0b4",
+      "status": "completed",
+      "output_path": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/projects/opencode-hyperframes-1-1-0/out/final_20261220_081835_8cbf7dfc-85f3-4e5e-a017-e9ce9101b0b4.mp4",
+      "error": null,
+      "quality": "final"
+    },
+    "final_probe": {
+      "programs": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "13589",
+        "bit_rate": "21742"
+      },
+      "sha256": "99c90c4e1b686d8636ff5570bf266abf00fa77db8ea95ede05d5966851a14d12"
+    },
+    "final_frames": {
+      "0.3": {
+        "md5": "758d4dac263109588d2b75e98415b9bc",
+        "mean": 52.67
+      },
+      "1.5": {
+        "md5": "758d4dac263109588d2b75e98415b9bc",
+        "mean": 52.67
+      },
+      "2.8": {
+        "md5": "758d4dac263109588d2b75e98415b9bc",
+        "mean": 52.67
+      },
+      "4.5": {
+        "md5": "758d4dac263109588d2b75e98415b9bc",
+        "mean": 52.67
+      }
+    },
+    "final_animated": false,
+    "final_differs_visually_from_draft": true,
+    "final_distinct_from_draft": true,
+    "cancellation": {
+      "status": "cancelled",
+      "content": "Agent run cancelled",
+      "leftover_children": []
+    }
+  },
+  "pass": false,
+  "bootstrap_exit": 0,
+  "profile_db": "/tmp/fb110/opencode-hf/profile/data/framebridge-rust-studio/framebridge.db",
+  "mapped_ms": 428,
+  "exit_status": 0
+}

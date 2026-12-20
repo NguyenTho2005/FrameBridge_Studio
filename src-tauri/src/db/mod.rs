@@ -1,0 +1,826 @@
+pub mod migrations;
+pub mod models;
+
+use crate::error::{AppError, AppResult};
+use crate::paths::{AppPaths, SecretStore};
+use chrono::Utc;
+use models::*;
+use rusqlite::{params, Connection, OptionalExtension};
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+pub struct Database {
+    conn: Mutex<Connection>,
+    pub db_path: PathBuf,
+    pub backups_dir: PathBuf,
+}
+
+impl Database {
+    pub fn open(paths: &AppPaths) -> AppResult<Self> {
+        let conn = Connection::open(&paths.db_path)?;
+        migrations::run_migrations(&conn, &paths.db_path, &paths.backups_dir)?;
+
+        let db = Self {
+            conn: Mutex::new(conn),
+            db_path: paths.db_path.clone(),
+            backups_dir: paths.backups_dir.clone(),
+        };
+        db.recover_interrupted_jobs()?;
+        Ok(db)
+    }
+
+    fn lock(&self) -> AppResult<std::sync::MutexGuard<'_, Connection>> {
+        self.conn
+            .lock()
+            .map_err(|_| AppError::Internal("Database mutex poisoned".into()))
+    }
+
+    /// Crash recovery: any agent message or render job left in `running` state
+    /// from an unexpected exit is transitioned to `interrupted`.
+    pub fn recover_interrupted_jobs(&self) -> AppResult<usize> {
+        let conn = self.lock()?;
+        let now = Utc::now().to_rfc3339();
+        let msg_count = conn.execute(
+            "UPDATE messages SET status = 'interrupted' WHERE status IN ('running', 'awaiting_permission')",
+            [],
+        )?;
+        let render_count = conn.execute(
+            "UPDATE render_jobs SET status = 'interrupted', finished_at = COALESCE(finished_at, ?1), error = COALESCE(error, 'Interrupted by unexpected application exit') WHERE status = 'running'",
+            params![now],
+        )?;
+        Ok(msg_count + render_count)
+    }
+
+    pub fn create_backup(&self, label: &str) -> AppResult<String> {
+        let _conn = self.lock()?;
+        fs::create_dir_all(&self.backups_dir)?;
+        let ts = Utc::now().format("%Y%m%dT%H%M%SZ");
+        let clean_label: String = label
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+            .collect();
+        let suffix = if clean_label.is_empty() {
+            "manual".to_string()
+        } else {
+            clean_label
+        };
+        let target = self
+            .backups_dir
+            .join(format!("framebridge_{suffix}_{ts}.db"));
+        fs::copy(&self.db_path, &target)?;
+        Ok(target.to_string_lossy().into_owned())
+    }
+
+    // ---------- Projects ----------
+
+    pub fn list_projects(
+        &self,
+        include_archived: bool,
+        query: Option<&str>,
+    ) -> AppResult<Vec<Project>> {
+        let conn = self.lock()?;
+        let sql = "
+            SELECT id, name, root_path, engine_id, agent_profile_id, model_id,
+                   selected_skills_json, archived, template_id, created_at, updated_at, last_opened_at
+            FROM projects
+            WHERE (?1 = 1 OR archived = 0)
+            ORDER BY last_opened_at DESC, updated_at DESC
+        ";
+        let mut stmt = conn.prepare(sql)?;
+        let rows = stmt.query_map(params![if include_archived { 1 } else { 0 }], |r| {
+            let skills_raw: String = r.get(6)?;
+            let selected_skills: Vec<String> =
+                serde_json::from_str(&skills_raw).unwrap_or_default();
+            Ok(Project {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                root_path: r.get(2)?,
+                engine_id: r.get(3)?,
+                agent_profile_id: r.get(4)?,
+                model_id: r.get(5)?,
+                selected_skills,
+                archived: r.get::<_, i64>(7)? != 0,
+                template_id: r.get(8)?,
+                created_at: r.get(9)?,
+                updated_at: r.get(10)?,
+                last_opened_at: r.get(11)?,
+            })
+        })?;
+
+        let q_lower = query
+            .map(|s| s.trim().to_lowercase())
+            .filter(|s| !s.is_empty());
+        let mut list = Vec::new();
+        for item in rows {
+            let p = item?;
+            if let Some(ref q) = q_lower {
+                if !p.name.to_lowercase().contains(q)
+                    && !p.root_path.to_lowercase().contains(q)
+                    && !p.engine_id.to_lowercase().contains(q)
+                {
+                    continue;
+                }
+            }
+            list.push(p);
+        }
+        Ok(list)
+    }
+
+    pub fn get_project(&self, id: &str) -> AppResult<Option<Project>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, name, root_path, engine_id, agent_profile_id, model_id,
+                    selected_skills_json, archived, template_id, created_at, updated_at, last_opened_at
+             FROM projects WHERE id = ?1",
+            params![id],
+            |r| {
+                let skills_raw: String = r.get(6)?;
+                let selected_skills: Vec<String> =
+                    serde_json::from_str(&skills_raw).unwrap_or_default();
+                Ok(Project {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    root_path: r.get(2)?,
+                    engine_id: r.get(3)?,
+                    agent_profile_id: r.get(4)?,
+                    model_id: r.get(5)?,
+                    selected_skills,
+                    archived: r.get::<_, i64>(7)? != 0,
+                    template_id: r.get(8)?,
+                    created_at: r.get(9)?,
+                    updated_at: r.get(10)?,
+                    last_opened_at: r.get(11)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn get_project_by_root(&self, root_path: &str) -> AppResult<Option<Project>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, name, root_path, engine_id, agent_profile_id, model_id,
+                    selected_skills_json, archived, template_id, created_at, updated_at, last_opened_at
+             FROM projects WHERE root_path = ?1",
+            params![root_path],
+            |r| {
+                let skills_raw: String = r.get(6)?;
+                let selected_skills: Vec<String> =
+                    serde_json::from_str(&skills_raw).unwrap_or_default();
+                Ok(Project {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    root_path: r.get(2)?,
+                    engine_id: r.get(3)?,
+                    agent_profile_id: r.get(4)?,
+                    model_id: r.get(5)?,
+                    selected_skills,
+                    archived: r.get::<_, i64>(7)? != 0,
+                    template_id: r.get(8)?,
+                    created_at: r.get(9)?,
+                    updated_at: r.get(10)?,
+                    last_opened_at: r.get(11)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn insert_project(&self, p: &Project) -> AppResult<()> {
+        let conn = self.lock()?;
+        let skills_json = serde_json::to_string(&p.selected_skills)?;
+        conn.execute(
+            "INSERT INTO projects (id, name, root_path, engine_id, agent_profile_id, model_id,
+                                   selected_skills_json, archived, template_id, created_at, updated_at, last_opened_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+            params![
+                p.id,
+                p.name,
+                p.root_path,
+                p.engine_id,
+                p.agent_profile_id,
+                p.model_id,
+                skills_json,
+                if p.archived { 1 } else { 0 },
+                p.template_id,
+                p.created_at,
+                p.updated_at,
+                p.last_opened_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn update_project(&self, p: &Project) -> AppResult<()> {
+        let conn = self.lock()?;
+        let skills_json = serde_json::to_string(&p.selected_skills)?;
+        conn.execute(
+            "UPDATE projects
+             SET name = ?2, root_path = ?3, engine_id = ?4, agent_profile_id = ?5,
+                 model_id = ?6, selected_skills_json = ?7, archived = ?8,
+                 updated_at = ?9, last_opened_at = ?10
+             WHERE id = ?1",
+            params![
+                p.id,
+                p.name,
+                p.root_path,
+                p.engine_id,
+                p.agent_profile_id,
+                p.model_id,
+                skills_json,
+                if p.archived { 1 } else { 0 },
+                p.updated_at,
+                p.last_opened_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn is_registered_project_path(&self, candidate: &Path) -> AppResult<bool> {
+        let projects = self.list_projects(true, None)?;
+        let Ok(canon_cand) = fs::canonicalize(candidate) else {
+            return Ok(false);
+        };
+        for p in projects {
+            if let Ok(canon_root) = fs::canonicalize(&p.root_path) {
+                if canon_cand == canon_root || canon_cand.starts_with(&canon_root) {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    // ---------- Agent Profiles ----------
+
+    pub fn list_agent_profiles(&self, secrets: &SecretStore) -> AppResult<Vec<AgentProfile>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, name, adapter_kind, executable_path, args_json, input_mode,
+                    model_arg_flag, env_json, working_dir_override, timeout_secs,
+                    endpoint_url, secret_ref, default_model, last_used_model,
+                    manual_models_json, is_default, created_at, updated_at, adapter_options_json
+             FROM agent_profiles
+             ORDER BY is_default DESC, name ASC",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            let args: Vec<String> =
+                serde_json::from_str(&r.get::<_, String>(4)?).unwrap_or_default();
+            let env: BTreeMap<String, String> =
+                serde_json::from_str(&r.get::<_, String>(7)?).unwrap_or_default();
+            let manual_models: Vec<String> =
+                serde_json::from_str(&r.get::<_, String>(14)?).unwrap_or_default();
+            let secret_ref: Option<String> = r.get(11)?;
+            let has_secret = secret_ref
+                .as_deref()
+                .map(|k| secrets.has(k))
+                .unwrap_or(false);
+            Ok(AgentProfile {
+                adapter_options: r
+                    .get::<_, Option<String>>(18)?
+                    .and_then(|value| serde_json::from_str(&value).ok()),
+                id: r.get(0)?,
+                name: r.get(1)?,
+                adapter_kind: r.get(2)?,
+                executable_path: r.get(3)?,
+                args,
+                input_mode: r.get(5)?,
+                model_arg_flag: r.get(6)?,
+                env,
+                working_dir_override: r.get(8)?,
+                timeout_secs: r.get::<_, i64>(9)?.max(10) as u64,
+                endpoint_url: r.get(10)?,
+                secret_ref,
+                has_secret,
+                default_model: r.get(12)?,
+                last_used_model: r.get(13)?,
+                manual_models,
+                is_default: r.get::<_, i64>(15)? != 0,
+                created_at: r.get(16)?,
+                updated_at: r.get(17)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item?);
+        }
+        Ok(out)
+    }
+
+    pub fn get_agent_profile(
+        &self,
+        id: &str,
+        secrets: &SecretStore,
+    ) -> AppResult<Option<AgentProfile>> {
+        let profiles = self.list_agent_profiles(secrets)?;
+        Ok(profiles.into_iter().find(|p| p.id == id))
+    }
+
+    pub fn upsert_agent_profile(&self, profile: &AgentProfile) -> AppResult<()> {
+        let conn = self.lock()?;
+        if profile.is_default {
+            conn.execute("UPDATE agent_profiles SET is_default = 0", [])?;
+        }
+        let args_json = serde_json::to_string(&profile.args)?;
+        let env_json = serde_json::to_string(&profile.env)?;
+        let manual_json = serde_json::to_string(&profile.manual_models)?;
+        conn.execute(
+            "INSERT INTO agent_profiles (
+                id, name, adapter_kind, executable_path, args_json, input_mode,
+                model_arg_flag, env_json, working_dir_override, timeout_secs,
+                endpoint_url, secret_ref, default_model, last_used_model,
+                manual_models_json, is_default, created_at, updated_at, adapter_options_json
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                adapter_kind = excluded.adapter_kind,
+                executable_path = excluded.executable_path,
+                args_json = excluded.args_json,
+                input_mode = excluded.input_mode,
+                model_arg_flag = excluded.model_arg_flag,
+                env_json = excluded.env_json,
+                working_dir_override = excluded.working_dir_override,
+                timeout_secs = excluded.timeout_secs,
+                endpoint_url = excluded.endpoint_url,
+                secret_ref = excluded.secret_ref,
+                default_model = excluded.default_model,
+                last_used_model = excluded.last_used_model,
+                manual_models_json = excluded.manual_models_json,
+                is_default = excluded.is_default,
+                updated_at = excluded.updated_at,
+                adapter_options_json = excluded.adapter_options_json",
+            params![
+                profile.id,
+                profile.name,
+                profile.adapter_kind,
+                profile.executable_path,
+                args_json,
+                profile.input_mode,
+                profile.model_arg_flag,
+                env_json,
+                profile.working_dir_override,
+                profile.timeout_secs as i64,
+                profile.endpoint_url,
+                profile.secret_ref,
+                profile.default_model,
+                profile.last_used_model,
+                manual_json,
+                if profile.is_default { 1 } else { 0 },
+                profile.created_at,
+                profile.updated_at,
+                profile.adapter_options.as_ref().map(serde_json::to_string).transpose()?,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_agent_profile(&self, id: &str, secrets: &SecretStore) -> AppResult<()> {
+        if let Some(p) = self.get_agent_profile(id, secrets)? {
+            if let Some(ref sref) = p.secret_ref {
+                let _ = secrets.delete(sref);
+            }
+        }
+        let conn = self.lock()?;
+        conn.execute("DELETE FROM agent_profiles WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    pub fn update_agent_last_model(&self, profile_id: &str, model_id: &str) -> AppResult<()> {
+        let conn = self.lock()?;
+        let now = Utc::now().to_rfc3339();
+        conn.execute(
+            "UPDATE agent_profiles SET last_used_model = ?2, updated_at = ?3 WHERE id = ?1",
+            params![profile_id, model_id, now],
+        )?;
+        Ok(())
+    }
+
+    // ---------- Sessions & Messages ----------
+
+    pub fn list_sessions(&self, project_id: &str) -> AppResult<Vec<ChatSession>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, agent_profile_id, external_session_id, title, created_at, updated_at
+             FROM sessions WHERE project_id = ?1 ORDER BY updated_at DESC",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| {
+            Ok(ChatSession {
+                id: r.get(0)?,
+                project_id: r.get(1)?,
+                agent_profile_id: r.get(2)?,
+                external_session_id: r.get(3)?,
+                title: r.get(4)?,
+                created_at: r.get(5)?,
+                updated_at: r.get(6)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item?);
+        }
+        Ok(out)
+    }
+
+    pub fn upsert_session(&self, s: &ChatSession) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO sessions (id, project_id, agent_profile_id, external_session_id, title, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT(id) DO UPDATE SET
+               agent_profile_id = excluded.agent_profile_id,
+               external_session_id = COALESCE(excluded.external_session_id, sessions.external_session_id),
+               title = excluded.title,
+               updated_at = excluded.updated_at",
+            params![
+                s.id,
+                s.project_id,
+                s.agent_profile_id,
+                s.external_session_id,
+                s.title,
+                s.created_at,
+                s.updated_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn recent_conversation(
+        &self,
+        session_id: &str,
+        excluding: &str,
+    ) -> AppResult<Vec<(String, String)>> {
+        let conn = self.lock()?;
+        let mut query = conn.prepare(
+            "SELECT role, substr(content, 1, 1500) FROM messages
+             WHERE session_id = ?1 AND id != ?2 AND status = 'completed'
+             AND role IN ('user', 'assistant') ORDER BY created_at DESC LIMIT 6",
+        )?;
+        let mut messages = query
+            .query_map(params![session_id, excluding], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        messages.reverse();
+        Ok(messages)
+    }
+
+    pub fn list_messages(&self, session_id: &str) -> AppResult<Vec<ChatMessage>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, session_id, role, content, attachments_json, status, logs_json, changed_files_json, output_path, created_at
+             FROM messages WHERE session_id = ?1 ORDER BY created_at ASC",
+        )?;
+        let rows = stmt.query_map(params![session_id], |r| {
+            Ok(ChatMessage {
+                id: r.get(0)?,
+                session_id: r.get(1)?,
+                role: r.get(2)?,
+                content: r.get(3)?,
+                attachments: serde_json::from_str(&r.get::<_, String>(4)?).unwrap_or_default(),
+                status: r.get(5)?,
+                logs: serde_json::from_str(&r.get::<_, String>(6)?).unwrap_or_default(),
+                changed_files: serde_json::from_str(&r.get::<_, String>(7)?).unwrap_or_default(),
+                output_path: r.get(8)?,
+                created_at: r.get(9)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item?);
+        }
+        Ok(out)
+    }
+
+    pub fn upsert_message(&self, m: &ChatMessage) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO messages (id, session_id, role, content, attachments_json, status, logs_json, changed_files_json, output_path, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(id) DO UPDATE SET
+               content = excluded.content,
+               status = excluded.status,
+               logs_json = excluded.logs_json,
+               changed_files_json = excluded.changed_files_json,
+               output_path = excluded.output_path",
+            params![
+                m.id,
+                m.session_id,
+                m.role,
+                m.content,
+                serde_json::to_string(&m.attachments)?,
+                m.status,
+                serde_json::to_string(&m.logs)?,
+                serde_json::to_string(&m.changed_files)?,
+                m.output_path,
+                m.created_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    // ---------- Render Jobs ----------
+
+    pub fn upsert_render_job(&self, job: &RenderJobRecord) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO render_jobs (id, project_id, engine_id, quality, entry_file, output_path, status, error, started_at, finished_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(id) DO UPDATE SET
+               output_path = excluded.output_path,
+               status = excluded.status,
+               error = excluded.error,
+               finished_at = excluded.finished_at",
+            params![
+                job.id,
+                job.project_id,
+                job.engine_id,
+                job.quality,
+                job.entry_file,
+                job.output_path,
+                job.status,
+                job.error,
+                job.started_at,
+                job.finished_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_render_jobs(&self, project_id: &str) -> AppResult<Vec<RenderJobRecord>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, engine_id, quality, entry_file, output_path, status, error, started_at, finished_at
+             FROM render_jobs WHERE project_id = ?1 ORDER BY started_at DESC LIMIT 50",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| {
+            Ok(RenderJobRecord {
+                id: r.get(0)?,
+                project_id: r.get(1)?,
+                engine_id: r.get(2)?,
+                quality: r.get(3)?,
+                entry_file: r.get(4)?,
+                output_path: r.get(5)?,
+                status: r.get(6)?,
+                error: r.get(7)?,
+                started_at: r.get(8)?,
+                finished_at: r.get(9)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item?);
+        }
+        Ok(out)
+    }
+
+    // ---------- Snapshots ----------
+
+    pub fn insert_snapshot(&self, snap: &ProjectSnapshot, manifest_json: &str) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO project_snapshots (id, project_id, reason, manifest_json, snapshot_dir, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                snap.id,
+                snap.project_id,
+                snap.reason,
+                manifest_json,
+                snap.snapshot_dir,
+                snap.created_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_snapshots(&self, project_id: &str) -> AppResult<Vec<ProjectSnapshot>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, reason, manifest_json, snapshot_dir, created_at
+             FROM project_snapshots WHERE project_id = ?1 ORDER BY created_at DESC LIMIT 30",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| {
+            let manifest: serde_json::Value =
+                serde_json::from_str(&r.get::<_, String>(3)?).unwrap_or_default();
+            let file_count = manifest
+                .get("files")
+                .and_then(|v| v.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0);
+            Ok(ProjectSnapshot {
+                id: r.get(0)?,
+                project_id: r.get(1)?,
+                reason: r.get(2)?,
+                file_count,
+                snapshot_dir: r.get(4)?,
+                created_at: r.get(5)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item?);
+        }
+        Ok(out)
+    }
+
+    // ---------- Skill Sources ----------
+
+    pub fn list_skill_sources(&self) -> AppResult<Vec<SkillSource>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, path, kind, enabled, created_at FROM skill_sources ORDER BY created_at ASC",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            Ok(SkillSource {
+                id: r.get(0)?,
+                path: r.get(1)?,
+                kind: r.get(2)?,
+                enabled: r.get::<_, i64>(3)? != 0,
+                created_at: r.get(4)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item?);
+        }
+        Ok(out)
+    }
+
+    pub fn add_skill_source(&self, src: &SkillSource) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO skill_sources (id, path, kind, enabled, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(path) DO UPDATE SET enabled = excluded.enabled",
+            params![
+                src.id,
+                src.path,
+                src.kind,
+                if src.enabled { 1 } else { 0 },
+                src.created_at
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn remove_skill_source(&self, id: &str) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute("DELETE FROM skill_sources WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    // ---------- Script Docs ----------
+
+    pub fn get_script_doc(&self, project_id: &str) -> AppResult<Option<ScriptDoc>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, title, language, idea, script_text, scenes_json, storyboard_json, notes, updated_at
+             FROM script_docs WHERE project_id = ?1",
+            params![project_id],
+            |r| {
+                Ok(ScriptDoc {
+                    id: r.get(0)?,
+                    project_id: r.get(1)?,
+                    title: r.get(2)?,
+                    language: r.get(3)?,
+                    idea: r.get(4)?,
+                    script_text: r.get(5)?,
+                    scenes: serde_json::from_str(&r.get::<_, String>(6)?).unwrap_or_default(),
+                    storyboard: serde_json::from_str(&r.get::<_, String>(7)?).unwrap_or_default(),
+                    notes: r.get(8)?,
+                    updated_at: r.get(9)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn upsert_script_doc(&self, doc: &ScriptDoc) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO script_docs (id, project_id, title, language, idea, script_text, scenes_json, storyboard_json, notes, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(project_id) DO UPDATE SET
+               title = excluded.title,
+               language = excluded.language,
+               idea = excluded.idea,
+               script_text = excluded.script_text,
+               scenes_json = excluded.scenes_json,
+               storyboard_json = excluded.storyboard_json,
+               notes = excluded.notes,
+               updated_at = excluded.updated_at",
+            params![
+                doc.id,
+                doc.project_id,
+                doc.title,
+                doc.language,
+                doc.idea,
+                doc.script_text,
+                serde_json::to_string(&doc.scenes)?,
+                serde_json::to_string(&doc.storyboard)?,
+                doc.notes,
+                doc.updated_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    // ---------- App Preferences ----------
+
+    pub fn get_preference(&self, key: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        let raw: Option<String> = conn
+            .query_row(
+                "SELECT value_json FROM app_preferences WHERE key = ?1",
+                params![key],
+                |r| r.get(0),
+            )
+            .optional()?;
+        match raw {
+            Some(s) => Ok(Some(serde_json::from_str(&s)?)),
+            None => Ok(None),
+        }
+    }
+
+    pub fn set_preference(&self, key: &str, value: &serde_json::Value) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO app_preferences (key, value_json, updated_at)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at",
+            params![key, serde_json::to_string(value)?, Utc::now().to_rfc3339()],
+        )?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_paths() -> (PathBuf, AppPaths) {
+        let base = std::env::temp_dir().join(format!("fb_db_test_{}", uuid::Uuid::new_v4()));
+        let paths = AppPaths::from_roots(base.join("data"), base.join("config")).unwrap();
+        (base, paths)
+    }
+
+    #[test]
+    fn migrations_project_crud_and_crash_recovery() {
+        let (base, paths) = temp_paths();
+        let db = Database::open(&paths).unwrap();
+        let now = Utc::now().to_rfc3339();
+
+        let proj_dir = paths.projects_dir.join("demo");
+        fs::create_dir_all(&proj_dir).unwrap();
+
+        let p = Project {
+            id: "p1".into(),
+            name: "Demo Video".into(),
+            root_path: proj_dir.to_string_lossy().into_owned(),
+            engine_id: "hyperframes".into(),
+            agent_profile_id: None,
+            model_id: None,
+            selected_skills: vec!["mech-pixel".into()],
+            archived: false,
+            template_id: Some("blank-hyperframes".into()),
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            last_opened_at: now.clone(),
+        };
+        db.insert_project(&p).unwrap();
+
+        let list = db.list_projects(false, Some("demo")).unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].selected_skills, vec!["mech-pixel".to_string()]);
+
+        // Simulate running render job before crash
+        let job = RenderJobRecord {
+            id: "r1".into(),
+            project_id: "p1".into(),
+            engine_id: "hyperframes".into(),
+            quality: "draft".into(),
+            entry_file: None,
+            output_path: None,
+            status: "running".into(),
+            error: None,
+            started_at: now.clone(),
+            finished_at: None,
+        };
+        db.upsert_render_job(&job).unwrap();
+        drop(db);
+
+        // Reopen DB triggers crash recovery
+        let db2 = Database::open(&paths).unwrap();
+        let jobs = db2.list_render_jobs("p1").unwrap();
+        assert_eq!(jobs[0].status, "interrupted");
+
+        let backup_path = db2.create_backup("unit").unwrap();
+        assert!(Path::new(&backup_path).exists());
+
+        let _ = fs::remove_dir_all(&base);
+    }
+}
