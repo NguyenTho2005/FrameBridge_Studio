@@ -104,3 +104,12 @@ FB_E2E_RESUME=1 FB_E2E_GENERATE=1 cargo test --manifest-path src-tauri/Cargo.tom
 ```
 
 `FB_E2E_MODEL` requests an exact discovered ID. `FB_E2E_TRUST_FIXTURE=1` explicitly trusts only the disposable Gemini test directory. Full native preview and timeline verification used the generated Antigravity output. The test harness declines approval requests during unattended runs.
+
+## Final stabilization update (pass 2, 2026-12-21)
+
+- OpenCode 2.6.5: catalog 591; chat+resume PASS via `opencode/nemotron-3.5-lightning-free`; live HyperFrames generation/validation/draft render PASS (10 s starter duration vs requested 5 s assertion FAIL).
+- Codex 0.178.0: catalog 9; chat/resume PASS; full NLE/RAEA/HyperFrames live workflows and advanced keyframes PASS.
+- Antigravity 1.6.1: catalog 23; chat/resume PASS; 5 s HyperFrames generation/validation/render PASS.
+- Gemini 0.72.1: catalog 6; chat PASS; generation/refinement UNVERIFIED.
+- xKCode 2.5.2: chat BLOCKED by paid-plan entitlement; Claude Code 2.1.337: signed out (BLOCKED).
+- HyperFrames CLI auto-detection fixed (official desktop-bundled agent CLI wrapper); previous BLOCKED status in this historical report is superseded. See `RELEASE_VERIFICATION.md` and `docs/verification/final/agent-verification-matrix.json`.

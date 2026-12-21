@@ -1,0 +1,1439 @@
+{
+  "agent": "gemini",
+  "generatedContextAndSkill": [
+    "Mode: Edit\nActive Project Context:\n{\n  \"aspect\": \"16:9\",\n  \"base_revision\": 2,\n  \"dimensions\": [\n    320,\n    180\n  ],\n  \"duration_us\": 6000000,\n  \"project_id\": \"609df871-6999-422f-a4d9-74864ad7cbb5\",\n  \"protocol\": \"structured_json_plan\",\n  \"tracks\": [\n    {\n      \"clips\": [],\n      \"id\": \"a3b32c44-8bde-48ac-b13d-9e6d63e5f598\",\n      \"kind\": \"text\",\n      \"locked\": false,\n      \"name\": \"Text\"\n    },\n    {\n      \"clips\": [],\n      \"id\": \"b57ff9d8-f4fe-4572-b5ef-925e38820745\",\n      \"kind\": \"overlay\",\n      \"locked\": false,\n      \"name\": \"Video 2\"\n    },\n    {\n      \"clips\": [\n        {\n          \"color\": {\n            \"blacks\": 0.0,\n            \"brightness\": 0.0,\n            \"contrast\": 0.0,\n            \"curves\": {\n              \"b\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ],\n              \"g\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ],\n              \"master\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ],\n              \"r\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ]\n            },\n            \"enabled\": true,\n            \"exposure\": 0.0,\n            \"gain\": {\n              \"b\": 0.0,\n              \"g\": 0.0,\n              \"luma\": 0.0,\n              \"r\": 0.0\n            },\n            \"gamma\": {\n              \"b\": 0.0,\n              \"g\": 0.0,\n              \"luma\": 0.0,\n              \"r\": 0.0\n            },\n            \"highlights\": 0.0,\n            \"hueShiftDeg\": 0.0,\n            \"lift\": {\n              \"b\": 0.0,\n              \"g\": 0.0,\n              \"luma\": 0.0,\n              \"r\": 0.0\n            },\n            \"lutIntensity\": 1.0,\n            \"lutPath\": null,\n            \"saturation\": 1.0,\n            \"shadows\": 0.0,\n            \"sharpen\": 0.0,\n            \"temperature\": 0.0,\n            \"tint\": 0.0,\n            \"vignette\": 0.0,\n            \"whites\": 0.0\n          },\n          \"duration_us\": 6000000,\n          \"effects\": [],\n          \"id\": \"scene\",\n          \"keyframes\": [],\n          \"kind\": \"video\",\n          \"name\": \"Scene\",\n          \"opacity\": 1.0,\n          \"selected\": true,\n          \"speed\": 1.0,\n          \"start_us\": 0,\n          \"transform\": {\n            \"anchorX\": 0.5,\n            \"anchorY\": 0.5,\n            \"rotationDeg\": 0.0,\n            \"scaleX\": 1.0,\n            \"scaleY\": 1.0,\n            \"x\": 0.0,\n            \"y\": 0.0\n          }\n        }\n      ],\n      \"id\": \"18ea6a5f-680b-42b7-a136-f57739bb55fa\",\n      \"kind\": \"video\",\n      \"locked\": false,\n      \"name\": \"Video 1\"\n    },\n    {\n      \"clips\": [],\n      \"id\": \"c84bcce1-9fb9-4e3d-b12d-c912e6c58a86\",\n      \"kind\": \"audio\",\n      \"locked\": false,\n      \"name\": \"Audio\"\n    }\n  ]\n}\n\n# FrameBridge Video Editor Skill (v1.0 · Contextual)\n- Transaction envelope: fenced ```json with `schema_version: \"1.0\"`, `project_id`, `base_revision`, `description`, `operations[]`.\n- Time unit: integer microseconds (`TimeUs`, `1_000_000` = 1s).\n- Chaining: `\"output_ref\": \"alias\"` → `\"$ref:alias\"` (plus automatic `$last_clip` / `$last_track`).\n- Permissions: policy `AllowRoutine`; destructive ops (`delete_clip`, `ripple_delete`, `remove_track`, `export_video`) require explicit user confirmation.\n- Live capabilities: FFmpeg=true, libass UTF-8=true, tracking=false, installed AI models=[none].\n\n## Relevant Operations (32/96)\n- `create_project` (write): Create a new isolated NLE project — {aspect:string, name:string}\n- `set_project_settings` (write): Update canvas dimensions or background color — {height:integer, project_id:string, width:integer}\n- `set_aspect_ratio` (write): Change canvas aspect ratio (16:9, 9:16, 1:1, 4:5, 4:3) — {project_id:string, ratio:string}\n- `add_track` (write): Add a new track — {kind:string, name:string, project_id:string}\n- `remove_track` (destructive): Remove a track and its clips — {project_id:string, track_id:string}\n- `add_clip` (write): Place a clip onto a track — {duration_us:integer, name:string, project_id:string, start_us:integer}\n- `move_clip` (write): Move a clip to a new start timestamp — {clip_id:string, project_id:string, time_us:integer}\n- `split_clip` (write): Split a clip at an exact integer microsecond timestamp — {clip_id:string, project_id:string, time_us:integer}\n- `trim_clip` (write): Trim start/duration of a clip — {clip_id:string, duration_us:integer, project_id:string, time_us:integer}\n- `delete_clip` (destructive): Delete a clip from timeline — {clip_id:string, project_id:string}\n- `duplicate_clip` (write): Duplicate a clip immediately after itself — {clip_id:string, project_id:string}\n- `ripple_delete` (destructive): Delete a clip and close the gap — {clip_id:string, project_id:string}\n- `group_clips` (write): Group multiple clip IDs — {clip_ids:array, project_id:string}\n- `add_marker` (write): Add a timeline marker — {label:string, project_id:string, time_us:integer}\n- `add_transition` (write): Add transition between adjacent video clips — {duration_us:integer, project_id:string, transition_id:string}\n- `apply_color_filter` (write): Apply named color filter preset (cinematic, warm, cool, bw, vintage, vibrant) with optional overrides — {clip_id:string, preset:string, project_id:string}\n- `add_keyframe` (write): Add a clip-relative property keyframe. X and Y are normalized canvas offsets (positive right and down, not pixels); scale is a multiplier; rotation is in degrees; opacity is 0–1. Easing applies to the following segment. — {bezier:array, clip_id:string, easing:linear|hold|easeIn|easeOut|easeInOut|bezier, project_id:string, property:x|y|positionX|positionY|scale|rotation|rotationDeg|opacity|volume, time_us:integer, value:number}\n- `update_keyframe` (write): Move a keyframe or update its value and easing, leaving omitted fields unchanged. — {bezier:array, clip_id:string, easing:linear|hold|easeIn|easeOut|easeInOut|bezier, keyframe_id:string, project_id:string, time_us:integer, value:number}\n- `remove_keyframe` (write): Remove a keyframe by its stable ID. — {clip_id:string, keyframe_id:string, project_id:string}\n- `set_volume` (write): Set clip volume or gain_db — {clip_id:string, gain_db:number, project_id:string}\n- `set_pan` (write): Set stereo pan, from -1 (left) to 1 (right). — {clip_id:string, pan:number, project_id:string}\n- `set_fade` (write): Set clip-relative fade lengths in integer microseconds. — {clip_id:string, fade_in_us:integer, fade_out_us:integer, project_id:string}\n- `normalize_audio` (write): Normalize clips to target LUFS — {clip_id:string, project_id:string, target_lufs:number}\n- `apply_equalizer` (write): Set the three EQ bands in dB. — {clip_id:string, high_db:number, low_db:number, mid_db:number, project_id:string}\n- `apply_compressor` (write): Toggle the clip compressor with its fixed threshold and ratio. — {clip_id:string, enabled:boolean, project_id:string}\n- `reduce_noise` (write): Set amount of local FFT-based audio denoising. — {amount:number, clip_id:string, project_id:string}\n- `adjust_pitch` (write): Adjust pitch in semitones using FFmpeg filters. — {clip_id:string, project_id:string, semitones:number}\n- `detect_beats` (read): Detect beat/onset timestamps via PCM energy flux — {asset_id:string}\n- `detect_silence` (read): Detect silent segments via FFmpeg silencedetect — {asset_id:string}\n- `add_text` (write): Add Vietnamese Unicode styled text clip — {duration_us:integer, project_id:string, text:string, time_us:integer}\n- `create_captions` (write): Create one or more Vietnamese/Unicode caption cues on the Subtitle track — {cues:array, project_id:string, text:string}\n- `enhance_voice` (write): Toggle the clip voice enhancement filter chain. — {clip_id:string, enabled:boolean, project_id:string}\n\nPut operation parameters directly on each object (flat, NOT nested inside `args`):\n```json\n{\"schema_version\":\"1.0\",\"project_id\":\"EXAMPLE_PROJECT_ID\",\"base_revision\":1,\"description\":\"...\",\"operations\":[{\"type\":\"trim_clip\",\"clip_id\":\"c1\",\"start_us\":0,\"duration_us\":4000000},{\"type\":\"set_volume\",\"clip_id\":\"bgm\",\"gain_db\":-12}]}\n```\nIf a transaction fails validation, read `correction_hints` and re-submit with the corrected `base_revision` or `clip_id`.\n\n\nUser Request:\nAnimate the selected clip from 80% scale to 120% over four seconds. At two seconds move it toward the upper right. Rotate it smoothly from 0 to 15 degrees and fade opacity from 0 to 100% during the first 500 milliseconds. Use smooth easing.",
+    "Mode: Edit\nActive Project Context:\n{\n  \"aspect\": \"16:9\",\n  \"base_revision\": 3,\n  \"dimensions\": [\n    320,\n    180\n  ],\n  \"duration_us\": 6000000,\n  \"project_id\": \"609df871-6999-422f-a4d9-74864ad7cbb5\",\n  \"protocol\": \"structured_json_plan\",\n  \"tracks\": [\n    {\n      \"clips\": [],\n      \"id\": \"a3b32c44-8bde-48ac-b13d-9e6d63e5f598\",\n      \"kind\": \"text\",\n      \"locked\": false,\n      \"name\": \"Text\"\n    },\n    {\n      \"clips\": [],\n      \"id\": \"b57ff9d8-f4fe-4572-b5ef-925e38820745\",\n      \"kind\": \"overlay\",\n      \"locked\": false,\n      \"name\": \"Video 2\"\n    },\n    {\n      \"clips\": [\n        {\n          \"color\": {\n            \"blacks\": 0.0,\n            \"brightness\": 0.0,\n            \"contrast\": 0.0,\n            \"curves\": {\n              \"b\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ],\n              \"g\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ],\n              \"master\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ],\n              \"r\": [\n                [\n                  0.0,\n                  0.0\n                ],\n                [\n                  1.0,\n                  1.0\n                ]\n              ]\n            },\n            \"enabled\": true,\n            \"exposure\": 0.0,\n            \"gain\": {\n              \"b\": 0.0,\n              \"g\": 0.0,\n              \"luma\": 0.0,\n              \"r\": 0.0\n            },\n            \"gamma\": {\n              \"b\": 0.0,\n              \"g\": 0.0,\n              \"luma\": 0.0,\n              \"r\": 0.0\n            },\n            \"highlights\": 0.0,\n            \"hueShiftDeg\": 0.0,\n            \"lift\": {\n              \"b\": 0.0,\n              \"g\": 0.0,\n              \"luma\": 0.0,\n              \"r\": 0.0\n            },\n            \"lutIntensity\": 1.0,\n            \"lutPath\": null,\n            \"saturation\": 1.0,\n            \"shadows\": 0.0,\n            \"sharpen\": 0.0,\n            \"temperature\": 0.0,\n            \"tint\": 0.0,\n            \"vignette\": 0.0,\n            \"whites\": 0.0\n          },\n          \"duration_us\": 6000000,\n          \"effects\": [],\n          \"id\": \"scene\",\n          \"keyframes\": [\n            {\n              \"keyframes\": [\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"a12a2108-42ba-49eb-ac8f-d347963704f0\",\n                  \"timeUs\": 0,\n                  \"value\": 0.8\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"dccea868-378e-4fc8-a230-4a055591eb49\",\n                  \"timeUs\": 4000000,\n                  \"value\": 1.2\n                }\n              ],\n              \"loopMode\": \"none\",\n              \"property\": \"scale\"\n            },\n            {\n              \"keyframes\": [\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"19ff2588-0696-4b21-bd19-d5d6a21d9559\",\n                  \"timeUs\": 0,\n                  \"value\": 0.0\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"7136519b-33ca-4a89-8c64-8d14a6a15f7c\",\n                  \"timeUs\": 500000,\n                  \"value\": 1.0\n                }\n              ],\n              \"loopMode\": \"none\",\n              \"property\": \"opacity\"\n            },\n            {\n              \"keyframes\": [\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"6a253cd5-acee-42cf-8cea-3ca9af43c2bd\",\n                  \"timeUs\": 0,\n                  \"value\": 0.0\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"50205714-49ce-4097-acc8-503561bde1cc\",\n                  \"timeUs\": 500000,\n                  \"value\": 15.0\n                }\n              ],\n              \"loopMode\": \"none\",\n              \"property\": \"rotationDeg\"\n            },\n            {\n              \"keyframes\": [\n                {\n                  \"bezier\": null,\n                  \"easing\": \"hold\",\n                  \"id\": \"4735c885-bf39-4b90-a7d6-f3f44385d035\",\n                  \"timeUs\": 0,\n                  \"value\": 0.0\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"93c307f2-595d-4fdc-bb59-ceb3c47e149e\",\n                  \"timeUs\": 2000000,\n                  \"value\": 0.0\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"3d7a5398-7d6b-4793-9112-5bbf0946e8ea\",\n                  \"timeUs\": 4000000,\n                  \"value\": 0.2\n                }\n              ],\n              \"loopMode\": \"none\",\n              \"property\": \"x\"\n            },\n            {\n              \"keyframes\": [\n                {\n                  \"bezier\": null,\n                  \"easing\": \"hold\",\n                  \"id\": \"21bd250b-f1b6-49be-a00b-80c8aa466d85\",\n                  \"timeUs\": 0,\n                  \"value\": 0.0\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"42d8063b-ab13-4a36-a0fa-39e481711659\",\n                  \"timeUs\": 2000000,\n                  \"value\": 0.0\n                },\n                {\n                  \"bezier\": null,\n                  \"easing\": \"easeInOut\",\n                  \"id\": \"d5cac2ff-6f65-46f3-b0d1-7438bdc6ed40\",\n                  \"timeUs\": 4000000,\n                  \"value\": -0.2\n                }\n              ],\n              \"loopMode\": \"none\",\n              \"property\": \"y\"\n            }\n          ],\n          \"kind\": \"video\",\n          \"name\": \"Scene\",\n          \"opacity\": 1.0,\n          \"selected\": true,\n          \"speed\": 1.0,\n          \"start_us\": 0,\n          \"transform\": {\n            \"anchorX\": 0.5,\n            \"anchorY\": 0.5,\n            \"rotationDeg\": 0.0,\n            \"scaleX\": 1.0,\n            \"scaleY\": 1.0,\n            \"x\": 0.0,\n            \"y\": 0.0\n          }\n        }\n      ],\n      \"id\": \"18ea6a5f-680b-42b7-a136-f57739bb55fa\",\n      \"kind\": \"video\",\n      \"locked\": false,\n      \"name\": \"Video 1\"\n    },\n    {\n      \"clips\": [],\n      \"id\": \"c84bcce1-9fb9-4e3d-b12d-c912e6c58a86\",\n      \"kind\": \"audio\",\n      \"locked\": false,\n      \"name\": \"Audio\"\n    }\n  ]\n}\n\n# FrameBridge Video Editor Skill (v1.0 · Contextual)\n- Transaction envelope: fenced ```json with `schema_version: \"1.0\"`, `project_id`, `base_revision`, `description`, `operations[]`.\n- Time unit: integer microseconds (`TimeUs`, `1_000_000` = 1s).\n- Chaining: `\"output_ref\": \"alias\"` → `\"$ref:alias\"` (plus automatic `$last_clip` / `$last_track`).\n- Permissions: policy `AllowRoutine`; destructive ops (`delete_clip`, `ripple_delete`, `remove_track`, `export_video`) require explicit user confirmation.\n- Live capabilities: FFmpeg=true, libass UTF-8=true, tracking=false, installed AI models=[none].\n\n## Relevant Operations (29/96)\n- `create_project` (write): Create a new isolated NLE project — {aspect:string, name:string}\n- `set_project_settings` (write): Update canvas dimensions or background color — {height:integer, project_id:string, width:integer}\n- `set_aspect_ratio` (write): Change canvas aspect ratio (16:9, 9:16, 1:1, 4:5, 4:3) — {project_id:string, ratio:string}\n- `add_track` (write): Add a new track — {kind:string, name:string, project_id:string}\n- `remove_track` (destructive): Remove a track and its clips — {project_id:string, track_id:string}\n- `add_clip` (write): Place a clip onto a track — {duration_us:integer, name:string, project_id:string, start_us:integer}\n- `move_clip` (write): Move a clip to a new start timestamp — {clip_id:string, project_id:string, time_us:integer}\n- `split_clip` (write): Split a clip at an exact integer microsecond timestamp — {clip_id:string, project_id:string, time_us:integer}\n- `trim_clip` (write): Trim start/duration of a clip — {clip_id:string, duration_us:integer, project_id:string, time_us:integer}\n- `delete_clip` (destructive): Delete a clip from timeline — {clip_id:string, project_id:string}\n- `duplicate_clip` (write): Duplicate a clip immediately after itself — {clip_id:string, project_id:string}\n- `ripple_delete` (destructive): Delete a clip and close the gap — {clip_id:string, project_id:string}\n- `group_clips` (write): Group multiple clip IDs — {clip_ids:array, project_id:string}\n- `add_marker` (write): Add a timeline marker — {label:string, project_id:string, time_us:integer}\n- `set_transform` (write): Set clip position, scale, and rotation — {clip_id:string, project_id:string, scale:number, x:number, y:number}\n- `set_opacity` (write): Set clip opacity (0..1) — {clip_id:string, opacity:number, project_id:string}\n- `set_speed` (write): Set constant playback speed (0.1..10) — {clip_id:string, project_id:string, speed:number}\n- `add_effect` (write): Stack an original effect on a clip — {clip_id:string, effect_id:string, intensity:number, project_id:string}\n- `update_effect` (write): Change an effect instance's intensity, enabled flag or position in the stack. — {clip_id:string, effect_instance_id:string, enabled:boolean, index:integer, intensity:number, project_id:string}\n- `remove_effect` (write): Remove an effect instance by its ID. — {clip_id:string, effect_instance_id:string, project_id:string}\n- `add_transition` (write): Add transition between adjacent video clips — {duration_us:integer, project_id:string, transition_id:string}\n- `set_color_grading` (write): Apply color grading values to visual clips — {contrast:number, project_id:string, saturation:number, temperature:number}\n- `apply_color_filter` (write): Apply named color filter preset (cinematic, warm, cool, bw, vintage, vibrant) with optional overrides — {clip_id:string, preset:string, project_id:string}\n- `add_keyframe` (write): Add a clip-relative property keyframe. X and Y are normalized canvas offsets (positive right and down, not pixels); scale is a multiplier; rotation is in degrees; opacity is 0–1. Easing applies to the following segment. — {bezier:array, clip_id:string, easing:linear|hold|easeIn|easeOut|easeInOut|bezier, project_id:string, property:x|y|positionX|positionY|scale|rotation|rotationDeg|opacity|volume, time_us:integer, value:number}\n- `update_keyframe` (write): Move a keyframe or update its value and easing, leaving omitted fields unchanged. — {bezier:array, clip_id:string, easing:linear|hold|easeIn|easeOut|easeInOut|bezier, keyframe_id:string, project_id:string, time_us:integer, value:number}\n- `remove_keyframe` (write): Remove a keyframe by its stable ID. — {clip_id:string, keyframe_id:string, project_id:string}\n- `set_volume` (write): Set clip volume or gain_db — {clip_id:string, gain_db:number, project_id:string}\n- `add_text` (write): Add Vietnamese Unicode styled text clip — {duration_us:integer, project_id:string, text:string, time_us:integer}\n- `create_captions` (write): Create one or more Vietnamese/Unicode caption cues on the Subtitle track — {cues:array, project_id:string, text:string}\n\nPut operation parameters directly on each object (flat, NOT nested inside `args`):\n```json\n{\"schema_version\":\"1.0\",\"project_id\":\"EXAMPLE_PROJECT_ID\",\"base_revision\":1,\"description\":\"...\",\"operations\":[{\"type\":\"trim_clip\",\"clip_id\":\"c1\",\"start_us\":0,\"duration_us\":4000000},{\"type\":\"set_volume\",\"clip_id\":\"bgm\",\"gain_db\":-12}]}\n```\nIf a transaction fails validation, read `correction_hints` and re-submit with the corrected `base_revision` or `clip_id`.\n\n\nUser Request:\nMove the final scale keyframe to 5 seconds, change rotation to minus 10 degrees and keep all other animation properties unchanged."
+  ],
+  "operationResponses": [
+    [
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "scale",
+        "time_us": 0,
+        "type": "add_keyframe",
+        "value": 0.8
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "scale",
+        "time_us": 4000000,
+        "type": "add_keyframe",
+        "value": 1.2
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "opacity",
+        "time_us": 0,
+        "type": "add_keyframe",
+        "value": 0.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "opacity",
+        "time_us": 500000,
+        "type": "add_keyframe",
+        "value": 1.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "rotationDeg",
+        "time_us": 0,
+        "type": "add_keyframe",
+        "value": 0.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "rotationDeg",
+        "time_us": 500000,
+        "type": "add_keyframe",
+        "value": 15.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "hold",
+        "property": "x",
+        "time_us": 0,
+        "type": "add_keyframe",
+        "value": 0.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "x",
+        "time_us": 2000000,
+        "type": "add_keyframe",
+        "value": 0.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "x",
+        "time_us": 4000000,
+        "type": "add_keyframe",
+        "value": 0.2
+      },
+      {
+        "clip_id": "scene",
+        "easing": "hold",
+        "property": "y",
+        "time_us": 0,
+        "type": "add_keyframe",
+        "value": 0.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "y",
+        "time_us": 2000000,
+        "type": "add_keyframe",
+        "value": 0.0
+      },
+      {
+        "clip_id": "scene",
+        "easing": "easeInOut",
+        "property": "y",
+        "time_us": 4000000,
+        "type": "add_keyframe",
+        "value": -0.2
+      }
+    ],
+    [
+      {
+        "clip_id": "scene",
+        "keyframe_id": "dccea868-378e-4fc8-a230-4a055591eb49",
+        "time_us": 5000000,
+        "type": "update_keyframe"
+      },
+      {
+        "clip_id": "scene",
+        "keyframe_id": "50205714-49ce-4097-acc8-503561bde1cc",
+        "type": "update_keyframe",
+        "value": -10.0
+      }
+    ]
+  ],
+  "prompts": [
+    "Animate the selected clip from 80% scale to 120% over four seconds. At two seconds move it toward the upper right. Rotate it smoothly from 0 to 15 degrees and fade opacity from 0 to 100% during the first 500 milliseconds. Use smooth easing.",
+    "Move the final scale keyframe to 5 seconds, change rotation to minus 10 degrees and keep all other animation properties unchanged."
+  ],
+  "protocol": "structured_json_plan",
+  "revisionSequence": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "timelineAfterCheckpointRestore": {
+    "aspectPreset": "16:9",
+    "backgroundColor": "#111111",
+    "compoundSequences": [],
+    "durationUs": 6000000,
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "groups": [],
+    "height": 180,
+    "inPointUs": null,
+    "markers": [],
+    "outPointUs": null,
+    "schemaVersion": 1,
+    "tracks": [
+      {
+        "clips": [],
+        "id": "a3b32c44-8bde-48ac-b13d-9e6d63e5f598",
+        "kind": "text",
+        "locked": false,
+        "muted": false,
+        "name": "Text",
+        "order": 0,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "b57ff9d8-f4fe-4572-b5ef-925e38820745",
+        "kind": "overlay",
+        "locked": false,
+        "muted": false,
+        "name": "Video 2",
+        "order": 1,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [
+          {
+            "assetId": "0e714a60-997c-4ee7-b1f1-786fe4a69971",
+            "audio": {
+              "compressorEnabled": false,
+              "duckingAmountDb": -10.0,
+              "duckingEnabled": false,
+              "eqHighDb": 0.0,
+              "eqLowDb": 0.0,
+              "eqMidDb": 0.0,
+              "fadeInUs": 0,
+              "fadeOutUs": 0,
+              "muted": false,
+              "noiseReduction": 0.0,
+              "normalizeLufs": null,
+              "pan": 0.0,
+              "pitchSemitones": 0.0,
+              "preservePitch": true,
+              "voiceEnhance": false,
+              "volume": 1.0
+            },
+            "blendMode": "normal",
+            "chromaKey": {
+              "colorHex": "#00FF00",
+              "enabled": false,
+              "softness": 0.08,
+              "spillSuppression": 0.3,
+              "tolerance": 0.18
+            },
+            "color": {
+              "blacks": 0.0,
+              "brightness": 0.0,
+              "contrast": 0.0,
+              "curves": {
+                "b": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "g": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "master": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "r": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ]
+              },
+              "enabled": true,
+              "exposure": 0.0,
+              "gain": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "gamma": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "highlights": 0.0,
+              "hueShiftDeg": 0.0,
+              "lift": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "lutIntensity": 1.0,
+              "lutPath": null,
+              "saturation": 1.0,
+              "shadows": 0.0,
+              "sharpen": 0.0,
+              "temperature": 0.0,
+              "tint": 0.0,
+              "vignette": 0.0,
+              "whites": 0.0
+            },
+            "colorTag": null,
+            "compoundId": null,
+            "crop": {
+              "bottom": 0.0,
+              "left": 0.0,
+              "right": 0.0,
+              "top": 0.0
+            },
+            "durationUs": 6000000,
+            "effects": [],
+            "enabled": true,
+            "flipH": false,
+            "flipV": false,
+            "freezeFrameUs": null,
+            "graphic": null,
+            "groupId": null,
+            "id": "scene",
+            "keyframes": [
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "a12a2108-42ba-49eb-ac8f-d347963704f0",
+                    "timeUs": 0,
+                    "value": 0.8
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "dccea868-378e-4fc8-a230-4a055591eb49",
+                    "timeUs": 4000000,
+                    "value": 1.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "19ff2588-0696-4b21-bd19-d5d6a21d9559",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "7136519b-33ca-4a89-8c64-8d14a6a15f7c",
+                    "timeUs": 500000,
+                    "value": 1.0
+                  }
+                ],
+                "loopMode": "none",
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "6a253cd5-acee-42cf-8cea-3ca9af43c2bd",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "50205714-49ce-4097-acc8-503561bde1cc",
+                    "timeUs": 500000,
+                    "value": 15.0
+                  }
+                ],
+                "loopMode": "none",
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "hold",
+                    "id": "4735c885-bf39-4b90-a7d6-f3f44385d035",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "93c307f2-595d-4fdc-bb59-ceb3c47e149e",
+                    "timeUs": 2000000,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "3d7a5398-7d6b-4793-9112-5bbf0946e8ea",
+                    "timeUs": 4000000,
+                    "value": 0.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "x"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "hold",
+                    "id": "21bd250b-f1b6-49be-a00b-80c8aa466d85",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "42d8063b-ab13-4a36-a0fa-39e481711659",
+                    "timeUs": 2000000,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "d5cac2ff-6f65-46f3-b0d1-7438bdc6ed40",
+                    "timeUs": 4000000,
+                    "value": -0.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "y"
+              }
+            ],
+            "kind": "video",
+            "linkedClipId": null,
+            "lumaKey": {
+              "enabled": false,
+              "invert": false,
+              "softness": 0.05,
+              "threshold": 0.08,
+              "tolerance": 0.12
+            },
+            "masks": [],
+            "name": "Scene",
+            "opacity": 1.0,
+            "reverse": false,
+            "sourceInUs": 0,
+            "sourceOutUs": 6000000,
+            "speed": 1.0,
+            "speedRamp": [],
+            "startUs": 0,
+            "subtitles": [],
+            "text": null,
+            "trackMatteClipId": null,
+            "transform": {
+              "anchorX": 0.5,
+              "anchorY": 0.5,
+              "rotationDeg": 0.0,
+              "scaleX": 1.0,
+              "scaleY": 1.0,
+              "x": 0.0,
+              "y": 0.0
+            },
+            "transitionIn": null,
+            "transitionOut": null
+          }
+        ],
+        "id": "18ea6a5f-680b-42b7-a136-f57739bb55fa",
+        "kind": "video",
+        "locked": false,
+        "muted": false,
+        "name": "Video 1",
+        "order": 2,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "c84bcce1-9fb9-4e3d-b12d-c912e6c58a86",
+        "kind": "audio",
+        "locked": false,
+        "muted": false,
+        "name": "Audio",
+        "order": 3,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      }
+    ],
+    "width": 320
+  },
+  "timelineAfterFirst": {
+    "aspectPreset": "16:9",
+    "backgroundColor": "#111111",
+    "compoundSequences": [],
+    "durationUs": 6000000,
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "groups": [],
+    "height": 180,
+    "inPointUs": null,
+    "markers": [],
+    "outPointUs": null,
+    "schemaVersion": 1,
+    "tracks": [
+      {
+        "clips": [],
+        "id": "a3b32c44-8bde-48ac-b13d-9e6d63e5f598",
+        "kind": "text",
+        "locked": false,
+        "muted": false,
+        "name": "Text",
+        "order": 0,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "b57ff9d8-f4fe-4572-b5ef-925e38820745",
+        "kind": "overlay",
+        "locked": false,
+        "muted": false,
+        "name": "Video 2",
+        "order": 1,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [
+          {
+            "assetId": "0e714a60-997c-4ee7-b1f1-786fe4a69971",
+            "audio": {
+              "compressorEnabled": false,
+              "duckingAmountDb": -10.0,
+              "duckingEnabled": false,
+              "eqHighDb": 0.0,
+              "eqLowDb": 0.0,
+              "eqMidDb": 0.0,
+              "fadeInUs": 0,
+              "fadeOutUs": 0,
+              "muted": false,
+              "noiseReduction": 0.0,
+              "normalizeLufs": null,
+              "pan": 0.0,
+              "pitchSemitones": 0.0,
+              "preservePitch": true,
+              "voiceEnhance": false,
+              "volume": 1.0
+            },
+            "blendMode": "normal",
+            "chromaKey": {
+              "colorHex": "#00FF00",
+              "enabled": false,
+              "softness": 0.08,
+              "spillSuppression": 0.3,
+              "tolerance": 0.18
+            },
+            "color": {
+              "blacks": 0.0,
+              "brightness": 0.0,
+              "contrast": 0.0,
+              "curves": {
+                "b": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "g": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "master": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "r": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ]
+              },
+              "enabled": true,
+              "exposure": 0.0,
+              "gain": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "gamma": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "highlights": 0.0,
+              "hueShiftDeg": 0.0,
+              "lift": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "lutIntensity": 1.0,
+              "lutPath": null,
+              "saturation": 1.0,
+              "shadows": 0.0,
+              "sharpen": 0.0,
+              "temperature": 0.0,
+              "tint": 0.0,
+              "vignette": 0.0,
+              "whites": 0.0
+            },
+            "colorTag": null,
+            "compoundId": null,
+            "crop": {
+              "bottom": 0.0,
+              "left": 0.0,
+              "right": 0.0,
+              "top": 0.0
+            },
+            "durationUs": 6000000,
+            "effects": [],
+            "enabled": true,
+            "flipH": false,
+            "flipV": false,
+            "freezeFrameUs": null,
+            "graphic": null,
+            "groupId": null,
+            "id": "scene",
+            "keyframes": [
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "a12a2108-42ba-49eb-ac8f-d347963704f0",
+                    "timeUs": 0,
+                    "value": 0.8
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "dccea868-378e-4fc8-a230-4a055591eb49",
+                    "timeUs": 4000000,
+                    "value": 1.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "19ff2588-0696-4b21-bd19-d5d6a21d9559",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "7136519b-33ca-4a89-8c64-8d14a6a15f7c",
+                    "timeUs": 500000,
+                    "value": 1.0
+                  }
+                ],
+                "loopMode": "none",
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "6a253cd5-acee-42cf-8cea-3ca9af43c2bd",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "50205714-49ce-4097-acc8-503561bde1cc",
+                    "timeUs": 500000,
+                    "value": 15.0
+                  }
+                ],
+                "loopMode": "none",
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "hold",
+                    "id": "4735c885-bf39-4b90-a7d6-f3f44385d035",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "93c307f2-595d-4fdc-bb59-ceb3c47e149e",
+                    "timeUs": 2000000,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "3d7a5398-7d6b-4793-9112-5bbf0946e8ea",
+                    "timeUs": 4000000,
+                    "value": 0.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "x"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "hold",
+                    "id": "21bd250b-f1b6-49be-a00b-80c8aa466d85",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "42d8063b-ab13-4a36-a0fa-39e481711659",
+                    "timeUs": 2000000,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "d5cac2ff-6f65-46f3-b0d1-7438bdc6ed40",
+                    "timeUs": 4000000,
+                    "value": -0.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "y"
+              }
+            ],
+            "kind": "video",
+            "linkedClipId": null,
+            "lumaKey": {
+              "enabled": false,
+              "invert": false,
+              "softness": 0.05,
+              "threshold": 0.08,
+              "tolerance": 0.12
+            },
+            "masks": [],
+            "name": "Scene",
+            "opacity": 1.0,
+            "reverse": false,
+            "sourceInUs": 0,
+            "sourceOutUs": 6000000,
+            "speed": 1.0,
+            "speedRamp": [],
+            "startUs": 0,
+            "subtitles": [],
+            "text": null,
+            "trackMatteClipId": null,
+            "transform": {
+              "anchorX": 0.5,
+              "anchorY": 0.5,
+              "rotationDeg": 0.0,
+              "scaleX": 1.0,
+              "scaleY": 1.0,
+              "x": 0.0,
+              "y": 0.0
+            },
+            "transitionIn": null,
+            "transitionOut": null
+          }
+        ],
+        "id": "18ea6a5f-680b-42b7-a136-f57739bb55fa",
+        "kind": "video",
+        "locked": false,
+        "muted": false,
+        "name": "Video 1",
+        "order": 2,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "c84bcce1-9fb9-4e3d-b12d-c912e6c58a86",
+        "kind": "audio",
+        "locked": false,
+        "muted": false,
+        "name": "Audio",
+        "order": 3,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      }
+    ],
+    "width": 320
+  },
+  "timelineAfterFollowup": {
+    "aspectPreset": "16:9",
+    "backgroundColor": "#111111",
+    "compoundSequences": [],
+    "durationUs": 6000000,
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "groups": [],
+    "height": 180,
+    "inPointUs": null,
+    "markers": [],
+    "outPointUs": null,
+    "schemaVersion": 1,
+    "tracks": [
+      {
+        "clips": [],
+        "id": "a3b32c44-8bde-48ac-b13d-9e6d63e5f598",
+        "kind": "text",
+        "locked": false,
+        "muted": false,
+        "name": "Text",
+        "order": 0,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "b57ff9d8-f4fe-4572-b5ef-925e38820745",
+        "kind": "overlay",
+        "locked": false,
+        "muted": false,
+        "name": "Video 2",
+        "order": 1,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [
+          {
+            "assetId": "0e714a60-997c-4ee7-b1f1-786fe4a69971",
+            "audio": {
+              "compressorEnabled": false,
+              "duckingAmountDb": -10.0,
+              "duckingEnabled": false,
+              "eqHighDb": 0.0,
+              "eqLowDb": 0.0,
+              "eqMidDb": 0.0,
+              "fadeInUs": 0,
+              "fadeOutUs": 0,
+              "muted": false,
+              "noiseReduction": 0.0,
+              "normalizeLufs": null,
+              "pan": 0.0,
+              "pitchSemitones": 0.0,
+              "preservePitch": true,
+              "voiceEnhance": false,
+              "volume": 1.0
+            },
+            "blendMode": "normal",
+            "chromaKey": {
+              "colorHex": "#00FF00",
+              "enabled": false,
+              "softness": 0.08,
+              "spillSuppression": 0.3,
+              "tolerance": 0.18
+            },
+            "color": {
+              "blacks": 0.0,
+              "brightness": 0.0,
+              "contrast": 0.0,
+              "curves": {
+                "b": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "g": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "master": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "r": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ]
+              },
+              "enabled": true,
+              "exposure": 0.0,
+              "gain": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "gamma": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "highlights": 0.0,
+              "hueShiftDeg": 0.0,
+              "lift": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "lutIntensity": 1.0,
+              "lutPath": null,
+              "saturation": 1.0,
+              "shadows": 0.0,
+              "sharpen": 0.0,
+              "temperature": 0.0,
+              "tint": 0.0,
+              "vignette": 0.0,
+              "whites": 0.0
+            },
+            "colorTag": null,
+            "compoundId": null,
+            "crop": {
+              "bottom": 0.0,
+              "left": 0.0,
+              "right": 0.0,
+              "top": 0.0
+            },
+            "durationUs": 6000000,
+            "effects": [],
+            "enabled": true,
+            "flipH": false,
+            "flipV": false,
+            "freezeFrameUs": null,
+            "graphic": null,
+            "groupId": null,
+            "id": "scene",
+            "keyframes": [
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "a12a2108-42ba-49eb-ac8f-d347963704f0",
+                    "timeUs": 0,
+                    "value": 0.8
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "dccea868-378e-4fc8-a230-4a055591eb49",
+                    "timeUs": 5000000,
+                    "value": 1.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "19ff2588-0696-4b21-bd19-d5d6a21d9559",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "7136519b-33ca-4a89-8c64-8d14a6a15f7c",
+                    "timeUs": 500000,
+                    "value": 1.0
+                  }
+                ],
+                "loopMode": "none",
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "6a253cd5-acee-42cf-8cea-3ca9af43c2bd",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "50205714-49ce-4097-acc8-503561bde1cc",
+                    "timeUs": 500000,
+                    "value": -10.0
+                  }
+                ],
+                "loopMode": "none",
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "hold",
+                    "id": "4735c885-bf39-4b90-a7d6-f3f44385d035",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "93c307f2-595d-4fdc-bb59-ceb3c47e149e",
+                    "timeUs": 2000000,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "3d7a5398-7d6b-4793-9112-5bbf0946e8ea",
+                    "timeUs": 4000000,
+                    "value": 0.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "x"
+              },
+              {
+                "keyframes": [
+                  {
+                    "bezier": null,
+                    "easing": "hold",
+                    "id": "21bd250b-f1b6-49be-a00b-80c8aa466d85",
+                    "timeUs": 0,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "42d8063b-ab13-4a36-a0fa-39e481711659",
+                    "timeUs": 2000000,
+                    "value": 0.0
+                  },
+                  {
+                    "bezier": null,
+                    "easing": "easeInOut",
+                    "id": "d5cac2ff-6f65-46f3-b0d1-7438bdc6ed40",
+                    "timeUs": 4000000,
+                    "value": -0.2
+                  }
+                ],
+                "loopMode": "none",
+                "property": "y"
+              }
+            ],
+            "kind": "video",
+            "linkedClipId": null,
+            "lumaKey": {
+              "enabled": false,
+              "invert": false,
+              "softness": 0.05,
+              "threshold": 0.08,
+              "tolerance": 0.12
+            },
+            "masks": [],
+            "name": "Scene",
+            "opacity": 1.0,
+            "reverse": false,
+            "sourceInUs": 0,
+            "sourceOutUs": 6000000,
+            "speed": 1.0,
+            "speedRamp": [],
+            "startUs": 0,
+            "subtitles": [],
+            "text": null,
+            "trackMatteClipId": null,
+            "transform": {
+              "anchorX": 0.5,
+              "anchorY": 0.5,
+              "rotationDeg": 0.0,
+              "scaleX": 1.0,
+              "scaleY": 1.0,
+              "x": 0.0,
+              "y": 0.0
+            },
+            "transitionIn": null,
+            "transitionOut": null
+          }
+        ],
+        "id": "18ea6a5f-680b-42b7-a136-f57739bb55fa",
+        "kind": "video",
+        "locked": false,
+        "muted": false,
+        "name": "Video 1",
+        "order": 2,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "c84bcce1-9fb9-4e3d-b12d-c912e6c58a86",
+        "kind": "audio",
+        "locked": false,
+        "muted": false,
+        "name": "Audio",
+        "order": 3,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      }
+    ],
+    "width": 320
+  },
+  "timelineBefore": {
+    "aspectPreset": "16:9",
+    "backgroundColor": "#111111",
+    "compoundSequences": [],
+    "durationUs": 6000000,
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "groups": [],
+    "height": 180,
+    "inPointUs": null,
+    "markers": [],
+    "outPointUs": null,
+    "schemaVersion": 1,
+    "tracks": [
+      {
+        "clips": [],
+        "id": "a3b32c44-8bde-48ac-b13d-9e6d63e5f598",
+        "kind": "text",
+        "locked": false,
+        "muted": false,
+        "name": "Text",
+        "order": 0,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "b57ff9d8-f4fe-4572-b5ef-925e38820745",
+        "kind": "overlay",
+        "locked": false,
+        "muted": false,
+        "name": "Video 2",
+        "order": 1,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [
+          {
+            "assetId": "0e714a60-997c-4ee7-b1f1-786fe4a69971",
+            "audio": {
+              "compressorEnabled": false,
+              "duckingAmountDb": -10.0,
+              "duckingEnabled": false,
+              "eqHighDb": 0.0,
+              "eqLowDb": 0.0,
+              "eqMidDb": 0.0,
+              "fadeInUs": 0,
+              "fadeOutUs": 0,
+              "muted": false,
+              "noiseReduction": 0.0,
+              "normalizeLufs": null,
+              "pan": 0.0,
+              "pitchSemitones": 0.0,
+              "preservePitch": true,
+              "voiceEnhance": false,
+              "volume": 1.0
+            },
+            "blendMode": "normal",
+            "chromaKey": {
+              "colorHex": "#00FF00",
+              "enabled": false,
+              "softness": 0.08,
+              "spillSuppression": 0.3,
+              "tolerance": 0.18
+            },
+            "color": {
+              "blacks": 0.0,
+              "brightness": 0.0,
+              "contrast": 0.0,
+              "curves": {
+                "b": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "g": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "master": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ],
+                "r": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    1.0
+                  ]
+                ]
+              },
+              "enabled": true,
+              "exposure": 0.0,
+              "gain": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "gamma": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "highlights": 0.0,
+              "hueShiftDeg": 0.0,
+              "lift": {
+                "b": 0.0,
+                "g": 0.0,
+                "luma": 0.0,
+                "r": 0.0
+              },
+              "lutIntensity": 1.0,
+              "lutPath": null,
+              "saturation": 1.0,
+              "shadows": 0.0,
+              "sharpen": 0.0,
+              "temperature": 0.0,
+              "tint": 0.0,
+              "vignette": 0.0,
+              "whites": 0.0
+            },
+            "colorTag": null,
+            "compoundId": null,
+            "crop": {
+              "bottom": 0.0,
+              "left": 0.0,
+              "right": 0.0,
+              "top": 0.0
+            },
+            "durationUs": 6000000,
+            "effects": [],
+            "enabled": true,
+            "flipH": false,
+            "flipV": false,
+            "freezeFrameUs": null,
+            "graphic": null,
+            "groupId": null,
+            "id": "scene",
+            "keyframes": [],
+            "kind": "video",
+            "linkedClipId": null,
+            "lumaKey": {
+              "enabled": false,
+              "invert": false,
+              "softness": 0.05,
+              "threshold": 0.08,
+              "tolerance": 0.12
+            },
+            "masks": [],
+            "name": "Scene",
+            "opacity": 1.0,
+            "reverse": false,
+            "sourceInUs": 0,
+            "sourceOutUs": 6000000,
+            "speed": 1.0,
+            "speedRamp": [],
+            "startUs": 0,
+            "subtitles": [],
+            "text": null,
+            "trackMatteClipId": null,
+            "transform": {
+              "anchorX": 0.5,
+              "anchorY": 0.5,
+              "rotationDeg": 0.0,
+              "scaleX": 1.0,
+              "scaleY": 1.0,
+              "x": 0.0,
+              "y": 0.0
+            },
+            "transitionIn": null,
+            "transitionOut": null
+          }
+        ],
+        "id": "18ea6a5f-680b-42b7-a136-f57739bb55fa",
+        "kind": "video",
+        "locked": false,
+        "muted": false,
+        "name": "Video 1",
+        "order": 2,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "c84bcce1-9fb9-4e3d-b12d-c912e6c58a86",
+        "kind": "audio",
+        "locked": false,
+        "muted": false,
+        "name": "Audio",
+        "order": 3,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      }
+    ],
+    "width": 320
+  },
+  "validation": [
+    {
+      "baseRevision": 2,
+      "correctionHints": [],
+      "currentRevision": 2,
+      "destructiveReasons": [],
+      "diffLines": [
+        "add_keyframe f2ec5f16-540a-44f6-ba78-5926df3c39ef on scene",
+        "add_keyframe 426a43ca-2d54-467d-a0f9-591f1d93af60 on scene",
+        "add_keyframe db01ccbb-732f-4784-b23c-2af6b25b3d0d on scene",
+        "add_keyframe c460c336-f1ca-4868-b5a5-72f896d6eb0d on scene",
+        "add_keyframe 15eb2ffa-c9ea-4907-8379-5ecada4642dc on scene",
+        "add_keyframe d0ac11b5-789f-4568-b025-1dbb203c4383 on scene",
+        "add_keyframe 7f540402-a4f0-4d9c-bf65-5ee1471766f9 on scene",
+        "add_keyframe 8a42939a-f5fc-4e3f-a305-b4c185cff76d on scene",
+        "add_keyframe a194c952-851d-4d25-89cf-91ebe581e474 on scene",
+        "add_keyframe 38bf6483-ee7c-42dc-8803-4b6054865676 on scene",
+        "add_keyframe 607e1d50-b589-45e4-bc28-b8de6ecddf18 on scene",
+        "add_keyframe 5e1f3916-bcbf-404c-b923-231122f9a97d on scene"
+      ],
+      "errors": [],
+      "expectedNextRevision": 3,
+      "requiresConfirmation": false,
+      "resolvedRefs": {},
+      "summary": "Animate clip 'scene' with scale, opacity, rotation, and position keyframes",
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "baseRevision": 3,
+      "correctionHints": [],
+      "currentRevision": 3,
+      "destructiveReasons": [],
+      "diffLines": [
+        "update_keyframe dccea868-378e-4fc8-a230-4a055591eb49 on scene",
+        "update_keyframe 50205714-49ce-4097-acc8-503561bde1cc on scene"
+      ],
+      "errors": [],
+      "expectedNextRevision": 4,
+      "requiresConfirmation": false,
+      "resolvedRefs": {},
+      "summary": "Adjust scale keyframe timing to 5s and rotation value to -10 degrees",
+      "valid": true,
+      "warnings": []
+    }
+  ]
+}

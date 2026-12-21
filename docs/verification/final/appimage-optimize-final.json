@@ -1,0 +1,18 @@
+{
+  "pluginsKept": 64,
+  "pluginsRemoved": 211,
+  "girepositoryRemoved": true,
+  "duplicateLibraryFilesReplacedWithSymlinks": 13,
+  "unneededLibrariesRemoved": 117,
+  "unneededLibraryBytesRemoved": 34345676,
+  "appdirUncompressedBytes": 421378895,
+  "desktopEntry": "usr/share/applications/io.framebridge.ruststudio.desktop",
+  "desktopEntryRenamedFromProductName": true,
+  "rootDesktopSymlink": "io.framebridge.ruststudio.desktop",
+  "metainfoInstalled": true,
+  "inputBytes": 170985976,
+  "outputBytes": 150813176,
+  "bytesSaved": 20172800,
+  "percentReduction": 11.8,
+  "versionCheck": "framebridge-rust-studio 1.3.0"
+}

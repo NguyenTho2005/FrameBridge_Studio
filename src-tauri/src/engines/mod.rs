@@ -214,6 +214,14 @@ impl RenderManager {
             finished_at: None,
         };
         db.upsert_render_job(&job)?;
+        let _ = crate::studio_review::sources::register_render_start(
+            db,
+            &job.project_id,
+            &job.engine_id,
+            &job.quality,
+            &job.id,
+            &root,
+        );
         let (cancel_tx, cancel) = watch::channel(false);
         self.jobs.lock().await.insert(id, cancel_tx);
         Ok(PreparedRender {
@@ -286,6 +294,7 @@ impl RenderManager {
                 job.error = Some(msg.clone());
                 job.finished_at = Some(Utc::now().to_rfc3339());
                 let _ = db.upsert_render_job(&job);
+                let _ = crate::studio_review::sources::update_render_artifact_status(&db, &job);
                 emit(RenderStreamEvent {
                     job_id,
                     project_id,
@@ -422,6 +431,7 @@ impl RenderManager {
         }
 
         db.upsert_render_job(&job)?;
+        let _ = crate::studio_review::sources::update_render_artifact_status(&db, &job);
         emit(RenderStreamEvent {
             job_id: job.id.clone(),
             project_id,

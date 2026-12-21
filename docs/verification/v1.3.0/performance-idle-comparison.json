@@ -1,0 +1,122 @@
+{
+  "v1.2.0": [
+    {
+      "run": 0,
+      "mappedMs": 112,
+      "backendSetupMs": 143,
+      "totalPssMib": 218.47,
+      "processes": 3,
+      "rows": [
+        {
+          "pid": 790642,
+          "name": "framebridge-rus",
+          "pssMib": 80.54,
+          "rssMib": 197.11
+        },
+        {
+          "pid": 790658,
+          "name": "WebKitNetworkPr",
+          "pssMib": 15.15,
+          "rssMib": 48.66
+        },
+        {
+          "pid": 790670,
+          "name": "WebKitWebProces",
+          "pssMib": 122.78,
+          "rssMib": 226.95
+        }
+      ],
+      "frameMetrics": "avg_ms=16.16 p95_ms=17.00 max_ms=19.00 fps=61.9 dropped=0 samples=90",
+      "nleInitialized": false
+    },
+    {
+      "run": 1,
+      "mappedMs": 109,
+      "backendSetupMs": 140,
+      "totalPssMib": 220.09,
+      "processes": 3,
+      "rows": [
+        {
+          "pid": 791116,
+          "name": "framebridge-rus",
+          "pssMib": 80.08,
+          "rssMib": 196.68
+        },
+        {
+          "pid": 791128,
+          "name": "WebKitNetworkPr",
+          "pssMib": 15.15,
+          "rssMib": 48.54
+        },
+        {
+          "pid": 791142,
+          "name": "WebKitWebProces",
+          "pssMib": 124.86,
+          "rssMib": 228.82
+        }
+      ],
+      "frameMetrics": "avg_ms=16.02 p95_ms=17.00 max_ms=21.00 fps=62.4 dropped=1 samples=90",
+      "nleInitialized": false
+    }
+  ],
+  "v1.3.0": [
+    {
+      "run": 0,
+      "mappedMs": 110,
+      "backendSetupMs": 159,
+      "totalPssMib": 218.72,
+      "processes": 3,
+      "rows": [
+        {
+          "pid": 791610,
+          "name": "framebridge-rus",
+          "pssMib": 81.11,
+          "rssMib": 197.86
+        },
+        {
+          "pid": 791623,
+          "name": "WebKitNetworkPr",
+          "pssMib": 15.18,
+          "rssMib": 48.65
+        },
+        {
+          "pid": 791635,
+          "name": "WebKitWebProces",
+          "pssMib": 122.43,
+          "rssMib": 226.36
+        }
+      ],
+      "frameMetrics": "avg_ms=15.99 p95_ms=17.00 max_ms=22.00 fps=62.5 dropped=1 samples=90",
+      "nleInitialized": false
+    },
+    {
+      "run": 1,
+      "mappedMs": 110,
+      "backendSetupMs": 156,
+      "totalPssMib": 221.3,
+      "processes": 3,
+      "rows": [
+        {
+          "pid": 792051,
+          "name": "framebridge-rus",
+          "pssMib": 80.71,
+          "rssMib": 197.4
+        },
+        {
+          "pid": 792063,
+          "name": "WebKitNetworkPr",
+          "pssMib": 15.11,
+          "rssMib": 48.62
+        },
+        {
+          "pid": 792075,
+          "name": "WebKitWebProces",
+          "pssMib": 125.48,
+          "rssMib": 229.64
+        }
+      ],
+      "frameMetrics": "avg_ms=16.02 p95_ms=17.00 max_ms=23.00 fps=62.4 dropped=1 samples=90",
+      "nleInitialized": false
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.3.0_amd64.AppImage",
+  "checks": {
+    "fuse_direct_window_mapped": true,
+    "fuse_graceful_exit_1": true,
+    "appimage_runtime_mounted": true,
+    "project_loaded": true,
+    "play_button_found": true,
+    "hyperframes_preview_frames_changed": true,
+    "preview_seek_changed_frame": true,
+    "fuse_graceful_exit_2": true,
+    "no_panic_ui": true,
+    "packaged_binary_detects_hyperframes_cli": true,
+    "packaged_binary_validation_lint_passed": true,
+    "packaged_binary_hyperframes_draft_render": true
+  },
+  "screenshots": [
+    "fuse-launch.png",
+    "loaded.png",
+    "play-0.png",
+    "play-1.png",
+    "play-2.png",
+    "play-3.png",
+    "after-seek.png"
+  ],
+  "fuse_mapped_ms": 272,
+  "fuse_log_tail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:42:04.003309Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 251 ms\n",
+  "video_region_mean_diffs": [
+    7.746,
+    7.746,
+    7.746,
+    7.746
+  ],
+  "seek_frame_diff": 7.746,
+  "seek_ocr_timecodes": [
+    "00:01.04",
+    "00:02.00"
+  ],
+  "engine_caps_rc": 0,
+  "engine_status": {
+    "cliPath": "/home/tho/.config/HyperFrames/agent-cli/bin/hyperframes",
+    "displayName": "HyperFrames",
+    "id": "hyperframes",
+    "installed": true,
+    "notes": "HyperFrames CLI detected for headless composition rendering.",
+    "studioGuiPath": "/usr/bin/hyperframes",
+    "version": "0.10.28"
+  },
+  "validate_rc": 0,
+  "validation": {
+    "checks": [
+      "Found composition entry: /home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/index.html",
+      "Verified `data-composition-id` attribute.",
+      "HyperFrames lint passed."
+    ],
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  },
+  "render_rc": 0,
+  "render_response": {
+    "artifactId": "srender_55248c39a41d41a1999705acdc96fbff",
+    "job": {
+      "engineId": "hyperframes",
+      "entryFile": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/index.html",
+      "error": null,
+      "finishedAt": "2026-12-21T06:42:23.027372131+00:00",
+      "id": "srender_55248c39a41d41a1999705acdc96fbff",
+      "outputPath": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/out/draft_20261221_064219_srender_55248c39a41d41a1999705acdc96fbff.mp4",
+      "projectId": "cb6896d1-0818-4fb2-8bf4-a6fbe2428583",
+      "quality": "draft",
+      "startedAt": "2026-12-21T06:42:19.666987365+00:00",
+      "status": "completed"
+    }
+  },
+  "artifact": {
+    "createdAt": "2026-12-21T06:42:19.697674016+00:00",
+    "engineId": "hyperframes",
+    "error": null,
+    "finishedAt": "2026-12-21T06:42:23.027372131+00:00",
+    "id": "srender_55248c39a41d41a1999705acdc96fbff",
+    "outputPath": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/out/draft_20261221_064219_srender_55248c39a41d41a1999705acdc96fbff.mp4",
+    "projectId": "cb6896d1-0818-4fb2-8bf4-a6fbe2428583",
+    "quality": "draft",
+    "renderJobId": "srender_55248c39a41d41a1999705acdc96fbff",
+    "sourceDigest": "2b58cae2a140d0e3022f569f0d4330a41979a7c2e1b563ab424e315ab0ca6f06",
+    "sourceRevisionId": "srev_5ee5e6721dcd4dbcb52cd5c5a8cc7461",
+    "status": "completed"
+  },
+  "render_probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "Constrained Baseline",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "width": 640,
+        "height": 360,
+        "coded_width": 640,
+        "coded_height": 360,
+        "closed_captions": 0,
+        "film_grain": 0,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv420p",
+        "level": 30,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "chroma_location": "center",
+        "field_order": "progressive",
+        "refs": 1,
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 24576,
+        "duration": "2.000000",
+        "bit_rate": "29492",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "48",
+        "extradata_size": 43,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "vendor_id": "[0][0][0][0]",
+          "encoder": "Lavc60.31.102 libx264"
+        }
+      }
+    ],
+    "format": {
+      "filename": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/out/draft_20261221_064219_srender_55248c39a41d41a1999705acdc96fbff.mp4",
+      "nb_streams": 1,
+      "nb_programs": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "2.000000",
+      "size": "8752",
+      "bit_rate": "35008",
+      "probe_score": 100,
+      "tags": {
+        "minor_version": "512",
+        "major_brand": "isom",
+        "compatible_brands": "isomiso2avc1mp41",
+        "hyperframes_version": "0.10.28",
+        "hyperframes_renderer": "hyperframes",
+        "encoder": "Lavf60.16.100"
+      }
+    }
+  },
+  "rendered_copy": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/final/fuse-hyperframes-preview/hyperframes-packaged-render.mp4"
+}

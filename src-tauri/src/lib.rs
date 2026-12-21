@@ -7,13 +7,16 @@ pub mod db;
 pub mod engines;
 pub mod error;
 pub mod media_protocol;
+pub mod modality;
 pub mod media_transport;
 pub mod paths;
 pub mod skills;
 pub mod snapshots;
 pub mod state;
+pub mod studio_review;
 pub mod terminal;
 pub mod timeline;
+pub mod video_editor;
 pub mod watcher;
 
 use crate::agents::runner::AgentRunManager;
@@ -72,6 +75,7 @@ pub fn run() {
         watcher: Arc::new(ProjectWatcher::default()),
         start_instant,
         startup_ms: AtomicU64::new(0),
+        nle: Arc::new(video_editor::NleLazyState::new()),
     };
 
     let app = tauri::Builder::default()
@@ -164,6 +168,7 @@ pub fn run() {
             commands::agents::preview_agent_adapter,
             commands::agents::import_agent_adapter,
             commands::agents::export_agent_adapter,
+            commands::agents::agent_model_capabilities,
             // Terminal
             commands::terminal::terminal_create_tab,
             commands::terminal::terminal_write,
@@ -200,6 +205,113 @@ pub fn run() {
             commands::scripts::get_script_doc,
             commands::scripts::save_script_doc,
             commands::scripts::export_production_package,
+            // Independent NLE Video Editor (lazy-initialized on first call)
+            video_editor::commands::nle_get_capabilities,
+            video_editor::commands::nle_get_playback_info,
+            video_editor::commands::nle_suspend_workspace,
+            video_editor::commands::nle_get_catalogs,
+            video_editor::commands::nle_list_projects,
+            video_editor::commands::nle_create_project,
+            video_editor::commands::nle_open_project,
+            video_editor::commands::nle_save_project,
+            video_editor::commands::nle_recover_project,
+            video_editor::commands::nle_duplicate_project,
+            video_editor::commands::nle_archive_project,
+            video_editor::commands::nle_delete_project,
+            video_editor::commands::nle_export_project_bundle,
+            video_editor::commands::nle_import_project_bundle,
+            video_editor::commands::nle_media_url,
+            video_editor::commands::nle_list_assets,
+            video_editor::commands::nle_import_media,
+            video_editor::commands::nle_relink_asset,
+            video_editor::commands::nle_delete_asset,
+            video_editor::commands::nle_get_waveform,
+            video_editor::commands::nle_generate_proxy,
+            video_editor::commands::nle_generate_reverse_clip,
+            video_editor::commands::nle_extract_audio,
+            video_editor::commands::nle_extract_frame,
+            video_editor::commands::nle_transcode_media,
+            video_editor::commands::nle_parse_subtitle_file,
+            video_editor::commands::nle_export_subtitle_file,
+            video_editor::commands::nle_validate_lut,
+            video_editor::commands::nle_detect_silence,
+            video_editor::commands::nle_measure_loudness,
+            video_editor::commands::nle_detect_beats,
+            video_editor::commands::nle_detect_scenes,
+            video_editor::commands::nle_estimate_export_size,
+            video_editor::commands::nle_start_export,
+            video_editor::commands::nle_cancel_export,
+            video_editor::commands::nle_list_render_jobs,
+            video_editor::commands::nle_list_templates,
+            video_editor::commands::nle_save_template,
+            video_editor::commands::nle_delete_template,
+            video_editor::commands::nle_get_performance_settings,
+            video_editor::commands::nle_set_performance_settings,
+            video_editor::commands::nle_get_cache_usage,
+            video_editor::commands::nle_clear_cache,
+            video_editor::commands::nle_list_ai_models,
+            video_editor::commands::nle_plan_agent_edit,
+            video_editor::commands::nle_apply_agent_operations,
+            video_editor::commands::nle_list_plugins,
+            video_editor::commands::nle_install_plugin,
+            video_editor::commands::nle_set_plugin_enabled,
+            video_editor::commands::nle_remove_plugin,
+            video_editor::commands::nle_list_tools,
+            video_editor::commands::nle_invoke_tool,
+            video_editor::commands::nle_validate_transaction,
+            video_editor::commands::nle_preview_transaction,
+            video_editor::commands::nle_apply_transaction,
+            video_editor::commands::nle_list_checkpoints,
+            video_editor::commands::nle_create_checkpoint,
+            video_editor::commands::nle_restore_checkpoint,
+            video_editor::commands::nle_list_agent_sessions,
+            video_editor::commands::nle_list_agent_messages,
+            video_editor::commands::nle_run_agent_edit,
+            video_editor::commands::nle_cancel_agent_edit,
+            video_editor::commands::nle_get_editor_skill,
+            video_editor::commands::nle_get_capability_registry,
+            video_editor::commands::nle_detect_agent_protocols,
+            video_editor::commands::nle_run_agent_onboarding_test,
+            video_editor::commands::nle_get_shortcuts,
+            video_editor::commands::nle_set_shortcuts,
+            video_editor::commands::nle_get_collaboration_status,
+            // NLE AI Visual Review, QA and Self-Refinement
+            video_editor::commands::nle_review_capabilities,
+            video_editor::commands::nle_review_artifact_data_url,
+            video_editor::commands::nle_review_invoke_tool,
+            video_editor::commands::nle_review_run_technical,
+            video_editor::commands::nle_review_run_agent,
+            video_editor::commands::nle_review_list_reports,
+            video_editor::commands::nle_review_get_report,
+            video_editor::commands::nle_review_create_plan,
+            video_editor::commands::nle_review_validate_plan,
+            video_editor::commands::nle_review_apply_plan,
+            video_editor::commands::nle_review_verify_refinement,
+            video_editor::commands::nle_review_revert_refinement,
+            video_editor::commands::nle_review_accept_revision,
+            video_editor::commands::nle_review_list_history,
+            video_editor::commands::nle_review_run_controller,
+            video_editor::commands::nle_review_cancel,
+            video_editor::commands::nle_review_compare_revisions,
+            // Video Studio (HyperFrames / RAEA) AI Visual Review & Source Refinement
+            commands::studio_review::studio_review_capabilities,
+            commands::studio_review::studio_review_artifact_data_url,
+            commands::studio_review::studio_review_invoke_tool,
+            commands::studio_review::studio_review_run_agent,
+            commands::studio_review::studio_review_get_report,
+            commands::studio_review::studio_review_list_reports,
+            commands::studio_review::studio_review_list_artifacts,
+            commands::studio_review::studio_review_list_revisions,
+            commands::studio_review::studio_review_working_source,
+            commands::studio_review::studio_review_list_refinements,
+            commands::studio_review::studio_review_get_refinement,
+            commands::studio_review::studio_review_create_plan,
+            commands::studio_review::studio_review_run_refinement,
+            commands::studio_review::studio_review_run_auto_refinement,
+            commands::studio_review::studio_review_revert,
+            commands::studio_review::studio_review_accept,
+            commands::studio_review::studio_review_source_diff,
+            commands::studio_review::studio_review_cancel,
         ])
         .build(tauri::generate_context!())
         .expect("error while building FrameBridge Studio");
@@ -219,9 +331,11 @@ pub fn run() {
         state.terminals.shutdown_all();
         let agents = Arc::clone(&state.agent_runs);
         let renders = Arc::clone(&state.renders);
+        let nle = Arc::clone(&state.nle);
         tauri::async_runtime::block_on(async {
             let cancelled = agents.cancel_all().await;
             renders.cancel_all().await;
+            nle.shutdown_all().await;
             let wait_ms = if cancelled > 0 { 500 } else { 60 };
             tokio::time::sleep(Duration::from_millis(wait_ms)).await;
         });

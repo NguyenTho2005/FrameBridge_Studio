@@ -1,0 +1,250 @@
+{
+  "agent": {
+    "adapter": "codex",
+    "capabilities": {
+      "adapterKind": "codex",
+      "audioInput": false,
+      "contextWindow": null,
+      "deliveryNote": "Codex CLI forwards PNG/JPG/JPEG/WEBP attachments with `-i <path>`.",
+      "imageDelivery": "image_attachments",
+      "imageInput": true,
+      "liveVerified": false,
+      "localFileAttachments": true,
+      "mediaLimits": {
+        "max_image_bytes": null,
+        "max_images": null
+      },
+      "modelId": "gpt-6.2-sol",
+      "modelImageSupport": "supported",
+      "multipleImages": true,
+      "notes": [
+        "heuristic: model id matches a known vision-capable family",
+        "Codex CLI forwards PNG/JPG/JPEG/WEBP attachments with `-i <path>`."
+      ],
+      "profileId": "codex-live-explorer",
+      "source": "heuristic",
+      "structuredOutput": true,
+      "textInput": true,
+      "toolCalling": true,
+      "videoInput": false
+    },
+    "model": "gpt-6.2-sol"
+  },
+  "generatedAt": "2026-12-21T06:54:07.466673238+00:00",
+  "groundTruth": {
+    "backgroundHex": "0x305070",
+    "backgroundWords": [
+      "blue",
+      "slate",
+      "grey",
+      "gray"
+    ],
+    "injectedDefects": [
+      "clipped title near right/top frame edge"
+    ],
+    "shapeHex": "0xE04A8A",
+    "shapePosition": {
+      "quadrant": 3,
+      "x": 420,
+      "y": 190
+    },
+    "shapeWords": [
+      "pink",
+      "magenta"
+    ],
+    "title": "LIVE REVIEW TITLE"
+  },
+  "observation": {
+    "attachmentsSent": [
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/sheet_0_1958334.jpg",
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_0.jpg",
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_41666.jpg",
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_100000.jpg",
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_1000000.jpg",
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_1500000.jpg",
+      "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_500000.jpg"
+    ],
+    "checks": {
+      "backgroundColorRecognized": true,
+      "readabilityIssueRecognized": true,
+      "shapeOrPositionRecognized": true
+    },
+    "frameArtifact": "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/frame_0.jpg",
+    "limitations": [
+      "Technical analysis measures objective media characteristics (pixels, timing, PCM audio). It does not claim human-level aesthetic taste, narrative quality, or speech intelligibility.",
+      "Typography safe-area findings use timeline text layout metrics, not OCR.",
+      "Confidence values are null: no calibrated confidence source is available.",
+      "Narration intelligibility was not evaluated by a speech model; only PCM loudness/envelope/clipping measurements are reported.",
+      "Reviewer: profile 'Codex Live Verification' adapter 'codex' model 'gpt-6.2-sol'. Capability detection is heuristic (not live-verified). 7 image attachment(s) delivered via image_attachments."
+    ],
+    "reportId": "report_6a9ebce0c8cd462f8fe128d375010202",
+    "reviewerFindings": [
+      {
+        "category": "typography",
+        "classification": "objective",
+        "description": "The right edge crops both lines of the title, leaving the full wording unreadable.",
+        "evidence": [
+          "In all six sampled frames, the first line is visible only as 'LIVE REV' before the right edge.",
+          "The last visible letter of 'TITLE' is cut by the right edge.",
+          "The measured text layout extends beyond the 640 px canvas width."
+        ],
+        "severity": "MAJOR",
+        "suggestedCorrection": "Reduce the title font size and shift the title left until both lines and their shadows fit within the safe area."
+      }
+    ],
+    "timelineRevision": 2,
+    "visualDescription": "all six sampled frames show a solid muted slate-blue background with a bright pink rectangle in the lower-right area. large white uppercase text with a dark outline and shadow sits above the rectangle on two lines. the lower line and its shadow overlap the rectangle's top edge. both lines are clipped at the right edge of the frame.",
+    "visualReviewStatus": "multimodal_completed"
+  },
+  "revert": {
+    "restoredFontSize": 92.0,
+    "status": "reverted"
+  },
+  "selfRefinement": {
+    "beforeExportRevision": 3,
+    "finalExportBytes": 39904,
+    "finalExportPath": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.3.0/nle-live-refined-export.mp4",
+    "outcome": {
+      "cancelled": false,
+      "finalReportId": "report_a7d04397e4054dcdb7c335f4fbd79bc3",
+      "finalRevision": 3,
+      "iterations": 2,
+      "mode": "auto_fix_technical",
+      "projectId": "4073395a-fc9d-4673-8ecf-8bea88cdf8f4",
+      "refinements": [
+        {
+          "acceptedAt": "2026-12-21T06:54:05.562669407+00:00",
+          "afterFrameObservation": {
+            "artifactPath": "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev3-02d10004691becaffff906a5/compare_frame_0.jpg",
+            "artifactSha256": "6d8735bc3f8998a6db0f7245f8808c06bd899f3cc1623ed3c0e8606a48881b69",
+            "cacheHit": true,
+            "frameCount": 1,
+            "frameHeight": 270,
+            "frameTimesUs": [
+              0
+            ],
+            "frameWidth": 480,
+            "id": "obs_6e5fc820b606aa70b259",
+            "mediaKind": "frame",
+            "metadata": {
+              "previewKey": "02d10004691becaffff906a5",
+              "previewRevision": 3
+            },
+            "observationSource": "nle_cached_preview_revision",
+            "observedAt": "2026-12-21T06:54:05.446614899+00:00",
+            "previewQuality": "review_low",
+            "projectId": "4073395a-fc9d-4673-8ecf-8bea88cdf8f4",
+            "rangeEndUs": null,
+            "renderingStatus": "rendered",
+            "resolution": "480x270 (review low-resolution render)",
+            "stale": false,
+            "timelineRevision": 3,
+            "timestampUs": 0
+          },
+          "afterFrameObservationId": "obs_6e5fc820b606aa70b259",
+          "afterReportId": "report_8dffcdeca4a04ea7a0123fb8794267a8",
+          "appliedOperations": [
+            {
+              "clip_id": "title",
+              "font_size": 54.1,
+              "type": "update_text"
+            },
+            {
+              "clip_id": "title",
+              "type": "set_transform",
+              "x": 0.0444,
+              "y": -0.18
+            }
+          ],
+          "automatic": true,
+          "baseCheckpointId": "be92fe54-7492-406c-8546-f0f2c0401a00",
+          "baseRevision": 2,
+          "beforeFrameObservation": {
+            "artifactPath": "/tmp/fb_live_nle_b14be218-ed18-4d02-86b9-d96110d47cb9/cache/reviews/4073395a-fc9d-4673-8ecf-8bea88cdf8f4/rev2-de09e43444e2c91bc099e9ec/compare_frame_0.jpg",
+            "artifactSha256": "84b749433c7a4864ccdb0a7124654e828a6eb8c9147bb390877377086bac3f3a",
+            "cacheHit": true,
+            "frameCount": 1,
+            "frameHeight": 270,
+            "frameTimesUs": [
+              0
+            ],
+            "frameWidth": 480,
+            "id": "obs_35d6d8c817eac017c774",
+            "mediaKind": "frame",
+            "metadata": {
+              "previewKey": "de09e43444e2c91bc099e9ec",
+              "previewRevision": 2
+            },
+            "observationSource": "nle_cached_preview_revision",
+            "observedAt": "2026-12-21T06:54:05.375160015+00:00",
+            "previewQuality": "review_low",
+            "projectId": "4073395a-fc9d-4673-8ecf-8bea88cdf8f4",
+            "rangeEndUs": null,
+            "renderingStatus": "rendered",
+            "resolution": "480x270 (review low-resolution render)",
+            "stale": false,
+            "timelineRevision": 2,
+            "timestampUs": 0
+          },
+          "beforeFrameObservationId": "obs_35d6d8c817eac017c774",
+          "beforeReportId": "report_4952c3cf667d4228a798ebd77c50ad09",
+          "createdAt": "2026-12-21T06:54:03.963342218+00:00",
+          "error": null,
+          "id": "refine_3ec10649a2124e8191b22859dc9c612c",
+          "operationsSignature": "1186558115ca0ca2889ada1c7071177581a212fa58f38d5be7055614a56340d3",
+          "planId": "plan_687ae7ca0de74e97b183f193b512594f",
+          "projectId": "4073395a-fc9d-4673-8ecf-8bea88cdf8f4",
+          "reportId": "report_4952c3cf667d4228a798ebd77c50ad09",
+          "resultRevision": 3,
+          "revertedAt": null,
+          "revertedRevision": null,
+          "status": "accepted",
+          "targetedFindingIds": [
+            "find_c9fd58240046465f8ed3736ea150dd11"
+          ],
+          "updatedAt": "2026-12-21T06:54:05.562674518+00:00",
+          "verification": {
+            "improvementChecks": [
+              {
+                "after": 0.0,
+                "before": 1.0,
+                "improved": true,
+                "name": "text_safe_area_violations",
+                "note": "timeline.textSafeAreaViolations measured before/after (lower is better)"
+              },
+              {
+                "after": 14.370100308641977,
+                "before": 0.0,
+                "improved": true,
+                "name": "rendered_pixels_changed",
+                "note": "Mean absolute pixel difference 14.37/255 at 0.00s (changed pixels ratio 0.172); confirms the rendered result changed, not aesthetic quality"
+              }
+            ],
+            "improvementDetected": true,
+            "newFindingIds": [],
+            "notes": [
+              "Verification compares objective findings and measurements before/after the real timeline revision; it does not prove subjective beauty.",
+              "Targeted keys resolved 1/1; new critical/major findings 0."
+            ],
+            "objectiveVerified": true,
+            "remainingKeys": [],
+            "resolvedKeys": [
+              "text_safe_area:title"
+            ],
+            "targetedFindingIds": [
+              "find_c9fd58240046465f8ed3736ea150dd11"
+            ],
+            "targetedFindingKeys": [
+              "text_safe_area:title"
+            ]
+          }
+        }
+      ],
+      "reportIds": [
+        "report_4952c3cf667d4228a798ebd77c50ad09",
+        "report_a7d04397e4054dcdb7c335f4fbd79bc3"
+      ],
+      "stoppedReason": "targeted_findings_resolved_or_no_plan"
+    }
+  }
+}

@@ -328,6 +328,7 @@ export interface AppInfoPayload {
   projectsDir: string;
   dbPath: string;
   benchRaf?: boolean;
+  videoEditorEnabled?: boolean;
 }
 
 export interface RuntimeMetricsPayload {
@@ -388,4 +389,250 @@ export interface LayoutPreferences {
   reducedMotion: boolean;
   language: "en" | "vi";
   themeMode: ThemeMode;
+}
+
+// ---- Video Studio (HyperFrames / RAEA) AI Visual Review & Source Refinement ----
+export type StudioSeverity = "CRITICAL" | "MAJOR" | "MINOR" | "SUGGESTION";
+
+export interface StudioReviewBudget {
+  maxRefinementIterations: number;
+  maxAgentCalls: number;
+  maxObservedFrames: number;
+  maxReviewMaxEdge: number;
+  maxRuntimeMs: number;
+  maxTempDiskMb: number;
+  maxTokens?: number | null;
+}
+
+export interface StudioObservation {
+  id: string;
+  projectId: string;
+  engineId: string;
+  sourceRevision: string;
+  sourceDigest: string;
+  renderJobId: string | null;
+  renderArtifactId: string;
+  timestampUs: number;
+  rangeEndUs: number | null;
+  resolution: string;
+  frameWidth: number;
+  frameHeight: number;
+  observationType: string;
+  captureStatus: string;
+  observationSource: string;
+  artifactPath: string;
+  artifactSha256: string;
+  previewQuality: string;
+  stale: boolean;
+  observedAt: string;
+  frameTimesUs: number[];
+  frameCount: number;
+  metadata: Record<string, unknown>;
+}
+
+export interface StudioFinding {
+  id: string;
+  key: string | null;
+  projectId: string;
+  engineId: string;
+  sourceRevision: string;
+  renderArtifactId: string;
+  category: string;
+  severity: StudioSeverity;
+  confidence: number | null;
+  classification: string;
+  timestampUs: number | null;
+  rangeStartUs: number | null;
+  rangeEndUs: number | null;
+  observationRefs: string[];
+  description: string;
+  evidence: string[];
+  affectedScene: string | null;
+  sourceFiles: string[];
+  suggestedCorrection: string | null;
+  expectedImpact: string | null;
+  requiredCapabilities: string[];
+  status: string;
+  source: string;
+}
+
+export interface StudioResourceUsage {
+  observedFrames: number;
+  agentCalls: number;
+  rendersRequested: number;
+  elapsedMs: number;
+  tempDiskBytes: number;
+}
+
+export interface StudioQualityReport {
+  reportId: string;
+  schemaVersion: string;
+  projectId: string;
+  engineId: string;
+  sourceRevisionId: string;
+  sourceDigest: string;
+  renderArtifactId: string;
+  createdAt: string;
+  mode: string;
+  visualReviewStatus: string;
+  reviewerProfileId: string | null;
+  reviewerModelId: string | null;
+  observations: StudioObservation[];
+  findings: StudioFinding[];
+  measurements: Record<string, unknown>;
+  limitations: string[];
+  budget: StudioReviewBudget;
+  resourceUsage: StudioResourceUsage;
+  status: string;
+}
+
+export interface StudioImprovementCheck {
+  name: string;
+  before: unknown;
+  after: unknown;
+  improved: boolean;
+  note: string;
+}
+
+export interface StudioVerificationSummary {
+  targetedFindingIds: string[];
+  targetedFindingKeys: string[];
+  resolvedKeys: string[];
+  remainingKeys: string[];
+  newFindingIds: string[];
+  improvementChecks: StudioImprovementCheck[];
+  objectiveVerified: boolean;
+  improvementDetected: boolean;
+  notes: string[];
+}
+
+export interface StudioRefinementPlan {
+  planId: string;
+  projectId: string;
+  engineId: string;
+  baseRevisionId: string;
+  reportId: string;
+  targetFindingIds: string[];
+  targetFindingKeys: string[];
+  correctiveInstructions: string;
+  expectedImpact: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface StudioRefinementRecord {
+  id: string;
+  projectId: string;
+  engineId: string;
+  planId: string;
+  baseRevisionId: string;
+  resultRevisionId: string | null;
+  baseArtifactId: string | null;
+  resultArtifactId: string | null;
+  beforeReportId: string | null;
+  afterReportId: string | null;
+  codingProfileId: string | null;
+  codingModelId: string | null;
+  reviewerProfileId: string | null;
+  reviewerModelId: string | null;
+  changedFiles: string[];
+  sourceDiff: string;
+  validationBefore: Record<string, unknown> | null;
+  validationAfter: Record<string, unknown> | null;
+  verification: StudioVerificationSummary | null;
+  status: string;
+  error: string | null;
+  agentSummary: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revertedAt: string | null;
+  acceptedAt: string | null;
+  automatic: boolean;
+}
+
+export interface StudioRefinementOutcome {
+  projectId: string;
+  engineId: string;
+  mode: string;
+  iterations: number;
+  refinements: StudioRefinementRecord[];
+  stoppedReason: string;
+  finalSourceRevisionId: string | null;
+  finalReportId: string | null;
+  cancelled: boolean;
+}
+
+export interface StudioSourceRevision {
+  id: string;
+  projectId: string;
+  parentId: string | null;
+  label: string;
+  sourceDigest: string;
+  manifest: {
+    snapshotDir?: string;
+    files?: Array<{ path: string; sha256: string; size: number }>;
+    fileCount?: number;
+    totalBytes?: number;
+  };
+  createdAt: string;
+}
+
+export interface StudioRenderArtifactInfo {
+  id: string;
+  projectId: string;
+  engineId: string;
+  quality: string;
+  renderJobId: string | null;
+  outputPath: string | null;
+  sourceRevisionId: string | null;
+  sourceDigest: string;
+  status: string;
+  error: string | null;
+  createdAt: string;
+  finishedAt: string | null;
+}
+
+export interface StudioSourceDiff {
+  fromRevision: string;
+  toRevision: string;
+  changedFiles: Array<{ path: string; change: string; beforeSha256: string | null; afterSha256: string | null }>;
+  diff: string;
+  truncated: boolean;
+}
+
+export interface StudioModelModality {
+  profileId: string;
+  adapterKind: string;
+  modelId: string;
+  textInput: boolean;
+  imageInput: boolean;
+  multipleImages: boolean;
+  videoInput: boolean;
+  audioInput: boolean;
+  toolCalling: boolean;
+  structuredOutput: boolean;
+  localFileAttachments: boolean;
+  contextWindow: number | null;
+  modelImageSupport: string;
+  imageDelivery: string;
+  deliveryNote: string;
+  source: string;
+  liveVerified: boolean;
+  notes: string[];
+}
+
+export interface StudioReviewCapabilitiesPayload {
+  studio: {
+    schemaVersion: string;
+    toolApiVersion: string;
+    engineId: string;
+    engineInstalled: boolean;
+    engineVersion: string | null;
+    ffmpegAvailable: boolean;
+    ffprobeAvailable: boolean;
+    ocrAvailable: boolean;
+    partialRenderSupported: boolean;
+    notes: string[];
+  };
+  model: StudioModelModality | null;
 }

@@ -2,9 +2,9 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
-**Current release: v1.1.0 (2026-12-20).** It integrates existing AI coding agents, animation skills (`SKILL.md`), and external video rendering engines (**HyperFrames** and **RAEA**) without rebuilding their runtimes or modifying their standalone desktop applications. See the [1.1.0 changelog](CHANGELOG.md) and [release notes](docs/RELEASE_1.1.0.md).
+**Current release candidate: v1.3.0 (2026-12-21) — AI Creative Suite, stabilized packages.** Final artifacts: AppImage 150.8 MB / DEB 5.30 MB / RPM 5.33 MB with checksums in `dist-packages/SHA256SUMS` and release assets at [GitHub Releases v1.3.0](https://github.com/NguyenTho2005/FrameBridge_Studio/releases/tag/v1.3.0); optimization details in [docs/PACKAGE_SIZE_OPTIMIZATION.md](docs/PACKAGE_SIZE_OPTIMIZATION.md); verification status and remaining external-account blockers in [docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICATION.md). It integrates existing AI coding agents, animation skills (`SKILL.md`), and external video rendering engines (**HyperFrames** and **RAEA**) without rebuilding their runtimes or modifying their standalone desktop applications. See the [changelog](CHANGELOG.md) and [1.3.0 release notes](docs/RELEASE_1.3.0.md).
 
-The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints `framebridge-rust-studio 1.1.0`; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.
+The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints `framebridge-rust-studio 1.3.0`; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.
 
 ## Design System & Highlights
 
@@ -27,7 +27,7 @@ The executable supports read-only introspection without opening a window: `frame
 
 ## Linux engine and preview setup
 
-FrameBridge looks for the headless HyperFrames CLI on its enriched desktop PATH and in the project’s `node_modules/.bin`. If `/usr/bin/hyperframes` opens HyperFrames Studio, set `FRAMEBRIDGE_HYPERFRAMES_CLI` to the absolute path of an installed headless CLI before launching FrameBridge. RAEA uses the installed `raea` CLI. Keep `ffmpeg`, `ffprobe` and the host GStreamer H.264/AAC decoders available for rendering, output verification, and playback.
+FrameBridge auto-detects the official HyperFrames headless CLI wrapper installed by the desktop package at `~/.config/HyperFrames/agent-cli/bin/hyperframes` (v0.10.28 verified), plus `hyperframes`/`hyperframes-cli` on the enriched PATH, project `node_modules/.bin`, and an explicit `FRAMEBRIDGE_HYPERFRAMES_CLI=/absolute/path` override. `/usr/bin/hyperframes` is the desktop GUI launcher and is never used for rendering. RAEA uses the installed `raea` CLI. The optimized AppImage bundles the verified playback codec set (H.264, AAC, HEVC, AV1, ProRes, VP8/VP9, Opus, Vorbis, MP3, WAV, FLAC, Theora, MP4/MOV/MKV/WebM/Ogg); NLE export uses system `ffmpeg`/`ffprobe`.
 
 Draft and final renders have separate destinations under the project’s `out/` directory. FrameBridge lists a render after it verifies a video stream with FFprobe and publishes the file.
 

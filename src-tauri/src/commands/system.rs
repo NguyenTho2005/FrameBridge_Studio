@@ -18,6 +18,7 @@ pub struct AppInfoPayload {
     pub projects_dir: String,
     pub db_path: String,
     pub bench_raf: bool,
+    pub video_editor_enabled: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -46,6 +47,7 @@ pub fn get_app_info(state: State<'_, AppState>) -> AppInfoPayload {
         projects_dir: state.paths.projects_dir.to_string_lossy().into_owned(),
         db_path: state.paths.db_path.to_string_lossy().into_owned(),
         bench_raf: std::env::var("FRAMEBRIDGE_BENCH_RAF").is_ok(),
+        video_editor_enabled: crate::video_editor::is_video_editor_enabled(),
     }
 }
 

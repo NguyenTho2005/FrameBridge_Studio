@@ -197,6 +197,7 @@ pub fn build_enriched_path() -> String {
             if let Some(home) = dirs::home_dir() {
                 for rel in [
                     ".local/bin",
+                    ".config/HyperFrames/agent-cli/bin",
                     ".cargo/bin",
                     ".bun/bin",
                     ".opencode/bin",

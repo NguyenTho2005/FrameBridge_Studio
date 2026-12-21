@@ -1,0 +1,337 @@
+{
+  "release": "1.3.0-rc",
+  "generatedAt": "2026-12-21T14:00:00Z",
+  "applicationId": "io.framebridge.ruststudio",
+  "executable": "framebridge-rust-studio",
+  "desktopEntry": {
+    "canonicalName": "io.framebridge.ruststudio.desktop",
+    "installedPath": "/usr/share/applications/io.framebridge.ruststudio.desktop",
+    "productName": "FrameBridge Studio",
+    "appStreamMetainfo": "/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml",
+    "validation": "desktop-file-validate clean; appstreamcli validate successful (1 info developer-info-missing)"
+  },
+  "rustReleaseProfile": {
+    "optLevel": "z",
+    "lto": true,
+    "codegenUnits": 1,
+    "strip": "symbols",
+    "panic": "abort",
+    "debug": false
+  },
+  "binary": {
+    "beforeOptimizationOptS": 12796952,
+    "previousPassBytes": 11663800,
+    "finalBytes": 11664376
+  },
+  "artifacts": {
+    "appimage": {
+      "filename": "framebridge-rust-studio_1.3.0_amd64.AppImage",
+      "sha256": "bbe4247e1bea9d27de82b03ac44f865b978a7897ec29d86586408166312741be",
+      "sizeBytes": 150813176,
+      "stockTauriBuildBytes": 170985976
+    },
+    "deb": {
+      "filename": "framebridge-rust-studio_1.3.0_amd64.deb",
+      "sha256": "de245b11f55e0c10f54990e0a48848cc9564780282e438ec9858d0a9fd2c75d4",
+      "sizeBytes": 5297662,
+      "stockTauriBuildBytes": 5490326
+    },
+    "rpm": {
+      "filename": "framebridge-rust-studio-1.3.0-1.x86_64.rpm",
+      "sha256": "ca93bfb73e5066f838be3f1fb420cd849d5305adc9a2938360ee9b638e7b9823",
+      "sizeBytes": 5330849,
+      "stockTauriBuildBytes": 5495126
+    }
+  },
+  "installedSizes": {
+    "debInstalledSizeKb": 11706,
+    "debRpmPayloadBytes": 11909319,
+    "appImageExtractedBytes": 421380083,
+    "appImageExtractedBytesPreOptimizationBaseline": 497388942,
+    "appImageRegularFiles": 908,
+    "appImageGstreamerPluginsKept": 64,
+    "appImageGstreamerPluginsRemoved": 211,
+    "appImageUnneededLibrariesRemoved": 117,
+    "appImageUnneededLibraryBytesRemoved": 34345676,
+    "appImageDuplicateLibraryFilesSymlinked": 13,
+    "appImageGirepositoryRemoved": true,
+    "appImageMetainfoInstalled": true
+  },
+  "nativeSmoke": {
+    "deb": {
+      "studio_project_loaded": true,
+      "studio_review_panel_opened": true,
+      "studio_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard | video stud | @ script studio video editor \u00a9 dark @\u00aeen \u00a9 terminal oo 6 projects lic} \u00a9 ai video agent + 30%ps 16:9 iol} | { media & assets | \u00a9 refresh | & |( bra \u00a9 import al review & auto-refine (> q search projects. \u2018the selected agent receives real rendered frames only when the adapter \u2018and model support image delivery. text-only models never claim visual inspection archive (0) model reviewer agent native review fix... hyperfranes \u2018opencode (opencode) c= + } | deepseek-v4.1-flash 208 coding agent model \u2018opencode (opencode) + } | deepse",
+      "dashboard_loads": true,
+      "script_studio_loads": true,
+      "nle_lazy_runtime_initialized": true,
+      "nle_review_panel_opened": true,
+      "nle_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard & video studio \u00a9 script studio x video edi \u00a9 dark @\u00aeen \u00a9 terminal oo 8 (ones ree oe inspector ) al review & self-refinement o + > 169 ~ |( mode reviewer agent 2 selecta clip on the timeline to i review only local technical (ffmpeg) \u2018dio search media. and edit its properties, jt focus timestamp (5) text no media assets yet 00 import video, audio, images, gif, or subtitles (srt/.vtt/ass) a captions stickers \u2018add media or text clips to start editing 4 a create plan before / after effects @ > budget sampled & findings (0) observations (0) 0) ",
+      "nle_review_panel_vi_opened": true,
+      "nle_review_panel_vi_ocr_sample": "framebridge studio / native review fixture 88 t\u00e9ng quan xu\u00e9ng video kichban | x chinhsira video \u00a9 toi eu \u00a9 terminal oo 8 (nates =) oe xid aldanh gid & ty tinh chinh o + > thuoc tinh 169 > || che ae \u2018agent danh gid g a chon m\u00e9t clip tr\u00e9n timeline d\u00e9 kg thuat cuc b\u00e9 (ffmpeg) im q thudc tinh, | cnia\u00e9nn gis jt thai di\u00e9m cin xem (gy) t vin bin chua c\u00e9 t\u00e9p media video, 4m thanh, gif hodc phu d@ (srt/.vtt/.ass) a phu de dan \u2018tham media hodc van ban d\u00e9 bat dau dung 4 cia a tao k\u00e9 hoach tru\u00e9c /sau @ > ngansach bb ioc phat hi\u00e9n (0) khung hinh a lay heh sira\u00e9nn gia mau (0) ) iu \u2014___ 00:00:00:00 / 00:00:0",
+      "graceful_shutdown": true,
+      "no_panic_in_log": true
+    },
+    "rpm": {
+      "studio_project_loaded": true,
+      "studio_review_panel_opened": true,
+      "studio_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard | video stud | @ script studio video editor \u00a9 dark @\u00aeen \u00a9 terminal oo 6 projects lic} \u00a9 ai video agent + 30%ps 16:9 iol} | { media & assets | \u00a9 refresh | & |( bra \u00a9 import al review & auto-refine (> q search projects. \u2018the selected agent receives real rendered frames only when the adapter \u2018and model support image delivery. text-only models never claim visual inspection archive (0) model reviewer agent native review fix... hyperfranes \u2018opencode (opencode) c= + } | deepseek-v4.1-flash native-rpmifixture-p. 208 coding agent model \u2018opencode (",
+      "dashboard_loads": true,
+      "script_studio_loads": true,
+      "nle_lazy_runtime_initialized": true,
+      "nle_review_panel_opened": true,
+      "nle_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard & video studio \u00a9 script studio x video edi \u00a9 dark @\u00aeen \u00a9 terminal oo 8 (ones ree oe inspector ) al review & self-refinement o + > 169 ~ |( mode reviewer agent 2 selecta clip on the timeline to i review only local technical (ffmpeg) \u2018dio search media. and edit its properties, jt focus timestamp (5) text no media assets yet 00 import video, audio, images, gif, or subtitles (srt/.vtt/ass) a captions stickers \u2018add media or text clips to start editing 4 a create plan before / after effects @ > budget sampled & findings (0) observations (0) 0) ",
+      "nle_review_panel_vi_opened": true,
+      "nle_review_panel_vi_ocr_sample": "framebridge studio / native review fixture 88 t\u00e9ng quan xu\u00e9ng video kichban | x chinhsira video \u00a9 toi eu \u00a9 terminal oo 8 (nates =) oe xid aldanh gid & ty tinh chinh o + > thuoc tinh 169 > || che ae \u2018agent danh gid g a chon m\u00e9t clip tr\u00e9n timeline d\u00e9 kg thuat cuc b\u00e9 (ffmpeg) im q thudc tinh, | cnia\u00e9nn gis jt thai di\u00e9m cin xem (gy) t vin bin chua c\u00e9 t\u00e9p media video, 4m thanh, gif hodc phu d@ (srt/.vtt/.ass) a phu de dan \u2018tham media hodc van ban d\u00e9 bat dau dung 4 cia a tao k\u00e9 hoach tru\u00e9c /sau @ > ngansach bb ioc phat hi\u00e9n (0) khung hinh a lay heh sira\u00e9nn gia mau (0) ) iu \u2014___ 00:00:00:00 / 00:00:0",
+      "graceful_shutdown": true,
+      "no_panic_in_log": true
+    },
+    "appimage": {
+      "studio_project_loaded": true,
+      "studio_review_panel_opened": true,
+      "studio_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard | video stud | @ script studio video editor \u00a9 dark @\u00aeen \u00a9 terminal oo 6 projects lic} \u00a9 ai video agent + 30%ps 16:9 iol} | { media & assets | \u00a9 refresh | & |( bra \u00a9 import al review & auto-refine (> q search projects. \u2018the selected agent receives real rendered frames only when the adapter \u2018and model support image delivery. text-only models never claim visual inspection archive (0) model reviewer agent native review fix... hyperfranes \u2018opencode (opencode) c= + } | deepseek-v4.1-flash native-appimage/fit.. 208 coding agent model \u2018opencode (",
+      "dashboard_loads": true,
+      "script_studio_loads": true,
+      "nle_lazy_runtime_initialized": true,
+      "nle_review_panel_opened": true,
+      "nle_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard & video studio \u00a9 script studio x video edi \u00a9 dark @\u00aeen \u00a9 terminal oo 8 (ones ree oe inspector ) al review & self-refinement o + > 169 ~ |( mode reviewer agent 2 selecta clip on the timeline to i review only local technical (ffmpeg) \u2018dio search media. and edit its properties, jt focus timestamp (5) text no media assets yet 00 import video, audio, images, gif, or subtitles (srt/.vtt/ass) a captions stickers \u2018add media or text clips to start editing 4 a create plan before / after effects @ > budget sampled & findings (0) observations (0) 0) ",
+      "nle_review_panel_vi_opened": true,
+      "nle_review_panel_vi_ocr_sample": "framebridge studio / native review fixture 88 t\u00e9ng quan xu\u00e9ng video kichban | x chinhsira video \u00a9 toi eu \u00a9 terminal oo 8 (nates =) oe xid aldanh gid & ty tinh chinh o + > thuoc tinh 169 > || che ae \u2018agent danh gid g a chon m\u00e9t clip tr\u00e9n timeline d\u00e9 kg thuat cuc b\u00e9 (ffmpeg) im q thudc tinh, | cnia\u00e9nn gis jt thai di\u00e9m cin xem (gy) t vin bin chua c\u00e9 t\u00e9p media video, 4m thanh, gif hodc phu d@ (srt/.vtt/.ass) a phu de dan \u2018tham media hodc van ban d\u00e9 bat dau dung 4 cia a tao k\u00e9 hoach tru\u00e9c /sau @ > ngansach bb ioc phat hi\u00e9n (0) khung hinh a lay heh sira\u00e9nn gia mau (0) ) iu \u2014___ 00:00:00:00 / 00:00:0",
+      "graceful_shutdown": true,
+      "no_panic_in_log": true
+    }
+  },
+  "fuseHyperframes": {
+    "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.3.0_amd64.AppImage",
+    "checks": {
+      "fuse_direct_window_mapped": true,
+      "fuse_graceful_exit_1": true,
+      "appimage_runtime_mounted": true,
+      "project_loaded": true,
+      "play_button_found": true,
+      "hyperframes_preview_frames_changed": true,
+      "preview_seek_changed_frame": true,
+      "fuse_graceful_exit_2": true,
+      "no_panic_ui": true,
+      "packaged_binary_detects_hyperframes_cli": true,
+      "packaged_binary_validation_lint_passed": true,
+      "packaged_binary_hyperframes_draft_render": true
+    },
+    "screenshots": [
+      "fuse-launch.png",
+      "loaded.png",
+      "play-0.png",
+      "play-1.png",
+      "play-2.png",
+      "play-3.png",
+      "after-seek.png"
+    ],
+    "fuse_mapped_ms": 272,
+    "fuse_log_tail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:42:04.003309Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 251 ms\n",
+    "video_region_mean_diffs": [
+      7.746,
+      7.746,
+      7.746,
+      7.746
+    ],
+    "seek_frame_diff": 7.746,
+    "seek_ocr_timecodes": [
+      "00:01.04",
+      "00:02.00"
+    ],
+    "engine_caps_rc": 0,
+    "engine_status": {
+      "cliPath": "/home/tho/.config/HyperFrames/agent-cli/bin/hyperframes",
+      "displayName": "HyperFrames",
+      "id": "hyperframes",
+      "installed": true,
+      "notes": "HyperFrames CLI detected for headless composition rendering.",
+      "studioGuiPath": "/usr/bin/hyperframes",
+      "version": "0.10.28"
+    },
+    "validate_rc": 0,
+    "validation": {
+      "checks": [
+        "Found composition entry: /home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/index.html",
+        "Verified `data-composition-id` attribute.",
+        "HyperFrames lint passed."
+      ],
+      "errors": [],
+      "valid": true,
+      "warnings": []
+    },
+    "render_rc": 0,
+    "render_response": {
+      "artifactId": "srender_55248c39a41d41a1999705acdc96fbff",
+      "job": {
+        "engineId": "hyperframes",
+        "entryFile": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/index.html",
+        "error": null,
+        "finishedAt": "2026-12-21T06:42:23.027372131+00:00",
+        "id": "srender_55248c39a41d41a1999705acdc96fbff",
+        "outputPath": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/out/draft_20261221_064219_srender_55248c39a41d41a1999705acdc96fbff.mp4",
+        "projectId": "cb6896d1-0818-4fb2-8bf4-a6fbe2428583",
+        "quality": "draft",
+        "startedAt": "2026-12-21T06:42:19.666987365+00:00",
+        "status": "completed"
+      }
+    },
+    "artifact": {
+      "createdAt": "2026-12-21T06:42:19.697674016+00:00",
+      "engineId": "hyperframes",
+      "error": null,
+      "finishedAt": "2026-12-21T06:42:23.027372131+00:00",
+      "id": "srender_55248c39a41d41a1999705acdc96fbff",
+      "outputPath": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/out/draft_20261221_064219_srender_55248c39a41d41a1999705acdc96fbff.mp4",
+      "projectId": "cb6896d1-0818-4fb2-8bf4-a6fbe2428583",
+      "quality": "draft",
+      "renderJobId": "srender_55248c39a41d41a1999705acdc96fbff",
+      "sourceDigest": "2b58cae2a140d0e3022f569f0d4330a41979a7c2e1b563ab424e315ab0ca6f06",
+      "sourceRevisionId": "srev_5ee5e6721dcd4dbcb52cd5c5a8cc7461",
+      "status": "completed"
+    },
+    "render_probe": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "Constrained Baseline",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "width": 640,
+          "height": 360,
+          "coded_width": 640,
+          "coded_height": 360,
+          "closed_captions": 0,
+          "film_grain": 0,
+          "has_b_frames": 0,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "16:9",
+          "pix_fmt": "yuv420p",
+          "level": 30,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "color_primaries": "bt709",
+          "chroma_location": "center",
+          "field_order": "progressive",
+          "refs": 1,
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 24576,
+          "duration": "2.000000",
+          "bit_rate": "29492",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "48",
+          "extradata_size": 43,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "vendor_id": "[0][0][0][0]",
+            "encoder": "Lavc60.31.102 libx264"
+          }
+        }
+      ],
+      "format": {
+        "filename": "/home/tho/.hermes/cache/scratch/opencode/fb-fuse-awir95e6/project/out/draft_20261221_064219_srender_55248c39a41d41a1999705acdc96fbff.mp4",
+        "nb_streams": 1,
+        "nb_programs": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "2.000000",
+        "size": "8752",
+        "bit_rate": "35008",
+        "probe_score": 100,
+        "tags": {
+          "minor_version": "512",
+          "major_brand": "isom",
+          "compatible_brands": "isomiso2avc1mp41",
+          "hyperframes_version": "0.10.28",
+          "hyperframes_renderer": "hyperframes",
+          "encoder": "Lavf60.16.100"
+        }
+      }
+    },
+    "rendered_copy": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/final/fuse-hyperframes-preview/hyperframes-packaged-render.mp4"
+  },
+  "desktopLauncher": {
+    "deb": {
+      "gtk_launch_alive": false,
+      "gtk_launch_rc": 0,
+      "window": [
+        "0x00200003  0 1245441 tho-IdeaPad-Gaming-3-15IAH7 FrameBridge Studio \u2014 Rust Edition"
+      ],
+      "found": true,
+      "gtk_launch_log": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:49:36.544446Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 187 ms\n",
+      "screenshot": "deb-launcher.png",
+      "desktop_exec": "Exec=framebridge-rust-studio %U"
+    },
+    "rpm": {
+      "gtk_launch_alive": false,
+      "gtk_launch_rc": 0,
+      "window": [
+        "0x00200003  0 1245900 tho-IdeaPad-Gaming-3-15IAH7 FrameBridge Studio \u2014 Rust Edition"
+      ],
+      "found": true,
+      "gtk_launch_log": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:49:41.117202Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 183 ms\n",
+      "screenshot": "rpm-launcher.png",
+      "desktop_exec": "Exec=framebridge-rust-studio %U"
+    }
+  },
+  "appImageOptimization": {
+    "pluginsKept": 64,
+    "pluginsRemoved": 211,
+    "girepositoryRemoved": true,
+    "duplicateLibraryFilesReplacedWithSymlinks": 13,
+    "unneededLibrariesRemoved": 117,
+    "unneededLibraryBytesRemoved": 34345676,
+    "appdirUncompressedBytes": 421378895,
+    "desktopEntry": "usr/share/applications/io.framebridge.ruststudio.desktop",
+    "desktopEntryRenamedFromProductName": true,
+    "rootDesktopSymlink": "io.framebridge.ruststudio.desktop",
+    "metainfoInstalled": true,
+    "inputBytes": 170985976,
+    "outputBytes": 150813176,
+    "bytesSaved": 20172800,
+    "percentReduction": 11.8,
+    "versionCheck": "framebridge-rust-studio 1.3.0"
+  },
+  "scripts": [
+    "scripts/optimize-appimage.py",
+    "scripts/finalize-linux-packages.py",
+    "scripts/verify-release.sh",
+    "scripts/audit-linux-packages.py",
+    "scripts/verify-multimedia-native.py",
+    "scripts/verify-appimage-playback.py",
+    "scripts/verify-review-native.py"
+  ]
+}

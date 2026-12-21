@@ -1,5 +1,6 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useRef, useState } from "react";
 import type {
+  AgentProfile,
   CompositionInfo,
   MediaMetadata,
   RenderJobRecord,
@@ -10,8 +11,17 @@ import { ResizeHandle } from "../layout/ResizeHandle";
 import { VideoPreview } from "../preview/VideoPreview";
 import { TimelinePanel } from "../timeline/TimelinePanel";
 
+const StudioReviewPanel = lazy(() =>
+  import("./StudioReviewPanel").then((m) => ({ default: m.StudioReviewPanel }))
+);
+
 interface StudioStageProps {
   projectId: string | null;
+  engineId: string | null;
+  language: "en" | "vi";
+  profiles: AgentProfile[];
+  activeProfileId: string | null;
+  selectedModel: string;
   resolvedTheme: "light" | "dark";
   composition: CompositionInfo | null;
   previewVideoPath: string | null;
@@ -42,6 +52,11 @@ interface StudioStageProps {
  */
 export const StudioStage: React.FC<StudioStageProps> = React.memo(({
   projectId,
+  engineId,
+  language,
+  profiles,
+  activeProfileId,
+  selectedModel,
   resolvedTheme,
   composition,
   previewVideoPath,
@@ -63,6 +78,7 @@ export const StudioStage: React.FC<StudioStageProps> = React.memo(({
 }) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
 
   const handleVideoRef = useCallback((el: HTMLVideoElement | null) => {
@@ -98,6 +114,8 @@ export const StudioStage: React.FC<StudioStageProps> = React.memo(({
         onOpenRenderedFile={onOpenRenderedFile}
         onOpenTerminal={onOpenTerminal}
         onNewProject={onNewProject}
+        reviewOpen={showReview}
+        onToggleReview={() => setShowReview((v) => !v)}
       />
 
       <ResizeHandle
@@ -116,6 +134,25 @@ export const StudioStage: React.FC<StudioStageProps> = React.memo(({
         onApplyClipTiming={onApplyClipTiming}
         onSendEditToAgent={onSendEditToAgent}
       />
+
+      {showReview && (
+        <Suspense fallback={null}>
+          <StudioReviewPanel
+            projectId={projectId}
+            engineId={engineId}
+            language={language}
+            previewVideoPath={previewVideoPath}
+            activeRenderJob={activeRenderJob}
+            profiles={profiles}
+            activeProfileId={activeProfileId}
+            selectedModel={selectedModel}
+            currentTime={currentTime}
+            onSeek={handleSeek}
+            onRefreshPreview={onRefreshPreview}
+            onClose={() => setShowReview(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 });

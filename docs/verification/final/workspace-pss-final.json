@@ -1,0 +1,35 @@
+{
+  "videoStudioIdle": {
+    "pssMib": 374.54,
+    "rssMib": 628.7,
+    "processes": 3,
+    "mappedMs": 110
+  },
+  "videoStudioReviewPanel": {
+    "pssMib": 383.15,
+    "rssMib": 639.56,
+    "processes": 3
+  },
+  "scriptStudio": {
+    "pssMib": 309.51,
+    "rssMib": 566.25,
+    "processes": 3
+  },
+  "videoEditor": {
+    "pssMib": 326.81,
+    "rssMib": 584.75,
+    "processes": 3,
+    "nleInitialized": true
+  },
+  "videoEditorReviewPanel": {
+    "pssMib": 315.86,
+    "rssMib": 574.04,
+    "processes": 3
+  },
+  "dashboardAfterLeave": {
+    "pssMib": 316.1,
+    "rssMib": 574.35,
+    "processes": 3
+  },
+  "exit": 0
+}

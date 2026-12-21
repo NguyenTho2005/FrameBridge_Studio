@@ -1,0 +1,194 @@
+{
+  "agentMatrix": [
+    {
+      "agent": "codex",
+      "authStatus": "authenticated",
+      "editTest": {
+        "detail": "Committed 1 op(s) (rev 1→2) and verified clean checkpoint rollback.",
+        "latencyMs": 8202,
+        "responseExcerpt": "```json {   \"schema_version\": \"1.0\",   \"project_id\": \"95495248-a6ee-4913-adf2-b101e5586067\",   \"base_revision\": 1,   \"description\": \"Add the onboarding-verified marker\",   \"operations\": [     {       \"type\": \"add_marker\",       \"project_id\"...",
+        "status": "PASS",
+        "step": "reversible_edit"
+      },
+      "installed": true,
+      "protocol": "structured_json_plan",
+      "readTest": {
+        "detail": "Agent accurately read project_id, revision, and clip metadata.",
+        "latencyMs": 14791,
+        "responseExcerpt": "I’ll check the project files for those three values. Verified in `recovery.fbnle.json`:  ```json {   \"project_id\": \"95495248-a6ee-4913-adf2-b101e5586067\",   \"base_revision\": 1,   \"clip_id\": \"clip-probe-1\" } ```",
+        "status": "PASS",
+        "step": "read_project"
+      },
+      "rollbackVerified": true,
+      "status": "PASS"
+    }
+  ],
+  "generatedAt": "2026-12-20T22:18:38.435423489+00:00",
+  "primaryLiveAgent": "codex",
+  "scenarioA": {
+    "aspectAfter": "9:16",
+    "exportBytes": 359350,
+    "exportPath": "docs/verification/v1.2.0/live-ai-short.mp4",
+    "ffprobe": {
+      "bit_rate": "287480",
+      "duration": "10.000000",
+      "filename": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.2.0/live-ai-short.mp4",
+      "format_long_name": "QuickTime / MOV",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "nb_programs": 0,
+      "nb_streams": 2,
+      "probe_score": 100,
+      "size": "359350",
+      "start_time": "0.000000",
+      "tags": {
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf60.16.100",
+        "major_brand": "isom",
+        "minor_version": "512"
+      }
+    },
+    "projectId": "ea9c65ad-d486-4785-9097-830dcb72a514",
+    "revisionAfterFollowUp": 4,
+    "revisionAfterStep1": 3,
+    "revisionBefore": 2,
+    "txFollowUp": {
+      "base_revision": 3,
+      "description": "Set BGM gain to -16 dB and add the opening title.",
+      "idempotency_key": null,
+      "operations": [
+        {
+          "clip_id": "bgm-a",
+          "gain_db": -16,
+          "type": "set_volume"
+        },
+        {
+          "duration_us": 3000000,
+          "text": "FrameBridge Short",
+          "time_us": 0,
+          "type": "add_text"
+        }
+      ],
+      "project_id": "ea9c65ad-d486-4785-9097-830dcb72a514",
+      "schema_version": "1.0"
+    },
+    "txStep1": {
+      "base_revision": 2,
+      "description": "Create a vertical short with two four-second scenes, a cross dissolve, cinematic color, and a Vietnamese caption.",
+      "idempotency_key": null,
+      "operations": [
+        {
+          "ratio": "9:16",
+          "type": "set_aspect_ratio"
+        },
+        {
+          "clip_id": "clip-a1",
+          "duration_us": 4000000,
+          "start_us": 0,
+          "type": "trim_clip"
+        },
+        {
+          "clip_id": "clip-a2",
+          "duration_us": 4000000,
+          "start_us": 4000000,
+          "type": "trim_clip"
+        },
+        {
+          "clip_id": "clip-a2",
+          "duration_us": 500000,
+          "transition_id": "crossDissolve",
+          "type": "add_transition"
+        },
+        {
+          "clip_id": "clip-a1",
+          "preset": "cinematic",
+          "type": "apply_color_filter"
+        },
+        {
+          "clip_id": "clip-a2",
+          "preset": "cinematic",
+          "type": "apply_color_filter"
+        },
+        {
+          "duration_us": 4000000,
+          "text": "Xin chào Việt Nam",
+          "time_us": 0,
+          "type": "add_subtitle"
+        },
+        {
+          "clip_id": "bgm-a",
+          "gain_db": -12,
+          "type": "set_volume"
+        }
+      ],
+      "project_id": "ea9c65ad-d486-4785-9097-830dcb72a514",
+      "schema_version": "1.0"
+    }
+  },
+  "scenarioB": {
+    "exportBytes": 2566658,
+    "exportPath": "docs/verification/v1.2.0/live-ai-deterministic.mp4",
+    "ffprobe": {
+      "bit_rate": "2053326",
+      "duration": "10.000000",
+      "filename": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.2.0/live-ai-deterministic.mp4",
+      "format_long_name": "QuickTime / MOV",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "nb_programs": 0,
+      "nb_streams": 2,
+      "probe_score": 100,
+      "size": "2566658",
+      "start_time": "0.000000",
+      "tags": {
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf60.16.100",
+        "major_brand": "isom",
+        "minor_version": "512"
+      }
+    },
+    "projectId": "b22832f2-3990-4c31-bf5e-5167fd03affc",
+    "revisionAfter": 3,
+    "revisionAfterUndo": 4,
+    "revisionBefore": 2,
+    "tx": {
+      "base_revision": 2,
+      "description": "Split the first clip, ripple delete its tail, move the second clip to the start, and add a dissolve, music gain, and title.",
+      "idempotency_key": null,
+      "operations": [
+        {
+          "clip_id": "clip-1",
+          "output_ref": "tail",
+          "time_us": 3000000,
+          "type": "split_clip"
+        },
+        {
+          "clip_id": "$ref:tail",
+          "type": "ripple_delete"
+        },
+        {
+          "clip_id": "clip-2",
+          "time_us": 0,
+          "type": "move_clip"
+        },
+        {
+          "clip_id": "clip-2",
+          "duration_us": 1000000,
+          "transition_id": "crossDissolve",
+          "type": "add_transition"
+        },
+        {
+          "clip_id": "bgm-1",
+          "gain_db": -18,
+          "type": "set_volume"
+        },
+        {
+          "duration_us": 3000000,
+          "text": "FrameBridge Test",
+          "time_us": 0,
+          "type": "add_text"
+        }
+      ],
+      "project_id": "b22832f2-3990-4c31-bf5e-5167fd03affc",
+      "schema_version": "1.0"
+    }
+  }
+}

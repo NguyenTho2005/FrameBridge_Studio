@@ -43,6 +43,19 @@ pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand>
         }
     }
 
+    if let Some(options) = &req.profile.adapter_options {
+        if !options.attachment_args.is_empty() {
+            for attachment in &req.attachments {
+                if attachment.trim().is_empty() {
+                    continue;
+                }
+                for template in &options.attachment_args {
+                    args.push(expand_arg(template, &[("{attachment}", attachment)]));
+                }
+            }
+        }
+    }
+
     if let Some((flag, session)) = req
         .profile
         .adapter_options

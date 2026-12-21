@@ -1,0 +1,288 @@
+{
+  "generatedAt": "2026-12-21T14:05:00Z",
+  "mode": "Live agents invoked through FrameBridge adapters/library with real authenticated CLI sessions; no auth/quota bypass.",
+  "agents": [
+    {
+      "agent": "codex",
+      "version": "0.178.0",
+      "auth": "authenticated (ChatGPT login status)",
+      "modelDiscovery": {
+        "status": "PASS",
+        "entries": 9
+      },
+      "chat": {
+        "status": "PASS",
+        "latencySecs": 8.89
+      },
+      "resume": {
+        "status": "PASS"
+      },
+      "skillLoading": {
+        "status": "PASS",
+        "note": "discover_skills + build_skill_prompt_context used in live generation test"
+      },
+      "hyperframesGeneration": {
+        "status": "PASS",
+        "note": "live E2E generated 640x360 2s composition from starter; validation lint passed"
+      },
+      "hyperframesRefinement": {
+        "status": "PASS",
+        "note": "autonomous coding-agent edit #FF00FF\u2192#D651D6, saturation 0.9553\u21920.7061, validated/accepted"
+      },
+      "raeaGeneration": {
+        "status": "UNVERIFIED",
+        "note": "RAEA source refinement from existing RAEA composition PASS (not greenfield generation)"
+      },
+      "raeaRefinement": {
+        "status": "PASS",
+        "note": "saturation 0.9439\u21920.6825, all targets resolved, final MP4, revert"
+      },
+      "nleTimelineEditing": {
+        "status": "PASS",
+        "note": "onboarding read/edit/rollback 22.17s; live NLE review refinement 16.28s"
+      },
+      "advancedEditing": {
+        "status": "PASS",
+        "note": "natural-language keyframes transaction 36.83s"
+      },
+      "multimodalReview": {
+        "status": "PASS",
+        "note": "NLE, RAEA and HyperFrames real image attachments"
+      },
+      "autoSelfRefinement": {
+        "status": "PASS",
+        "note": "NLE, RAEA and HyperFrames controllers accepted verified revisions"
+      },
+      "logs": [
+        "agent-verification/live-hyperframes-run.log",
+        "agent-verification/final-live-nle.log",
+        "agent-verification/final-live-raea.log",
+        "agent-verification/codex-nle-onboarding.log",
+        "agent-verification/codex-nle-advanced.log",
+        "agent-verification/codex.log"
+      ]
+    },
+    {
+      "agent": "opencode",
+      "version": "2.6.5",
+      "auth": "authenticated (configured provider credentials; opencode/nemotron-3.5-lightning-free used)",
+      "modelDiscovery": {
+        "status": "PASS",
+        "entries": 591
+      },
+      "chat": {
+        "status": "PASS",
+        "latencySecs": 6.55
+      },
+      "resume": {
+        "status": "PASS"
+      },
+      "skillLoading": {
+        "status": "PASS",
+        "note": "HyperFrames skill context injected by live generation harness"
+      },
+      "hyperframesGeneration": {
+        "status": "PASS_WITH_ISSUE",
+        "note": "index.html changed, HyperFrames lint valid, draft MP4 rendered (10.0s, 1080x1920, H.264); agent kept starter 10s duration despite requested 5s so test duration assertion failed (exit 101) \u2014 app pipeline worked"
+      },
+      "hyperframesRefinement": {
+        "status": "UNVERIFIED",
+        "note": "not repeated with OpenCode in this pass (Codex verified)"
+      },
+      "raeaGeneration": {
+        "status": "UNVERIFIED"
+      },
+      "raeaRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "nleTimelineEditing": {
+        "status": "UNVERIFIED",
+        "note": "chat/resume and HyperFrames pipeline verified; NLE live flow repeated with Codex"
+      },
+      "advancedEditing": {
+        "status": "UNVERIFIED"
+      },
+      "multimodalReview": {
+        "status": "UNVERIFIED"
+      },
+      "autoSelfRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "logs": [
+        "agent-verification/opencode.log",
+        "agent-verification/opencode-generate.log"
+      ]
+    },
+    {
+      "agent": "agy",
+      "version": "1.6.1",
+      "auth": "authenticated (Google OAuth signed in)",
+      "modelDiscovery": {
+        "status": "PASS",
+        "entries": 23
+      },
+      "chat": {
+        "status": "PASS",
+        "latencySecs": 30.22
+      },
+      "resume": {
+        "status": "PASS"
+      },
+      "skillLoading": {
+        "status": "PASS",
+        "note": "HyperFrames skill context injected by live generation harness"
+      },
+      "hyperframesGeneration": {
+        "status": "PASS",
+        "note": "generated valid 5.0s 1080x1920 30fps H.264 composition, HyperFrames lint passed, draft rendered"
+      },
+      "hyperframesRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "raeaGeneration": {
+        "status": "UNVERIFIED"
+      },
+      "raeaRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "nleTimelineEditing": {
+        "status": "UNVERIFIED"
+      },
+      "advancedEditing": {
+        "status": "UNVERIFIED"
+      },
+      "multimodalReview": {
+        "status": "UNVERIFIED"
+      },
+      "autoSelfRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "logs": [
+        "agent-verification/agy.log",
+        "agent-verification/agy-generate.log"
+      ]
+    },
+    {
+      "agent": "gemini",
+      "version": "0.72.1",
+      "auth": "authenticated (gemini-api-key settings; --skip-trust isolated fixture)",
+      "modelDiscovery": {
+        "status": "PASS",
+        "entries": 6
+      },
+      "chat": {
+        "status": "PASS",
+        "latencySecs": 6.07
+      },
+      "resume": {
+        "status": "UNVERIFIED",
+        "note": "harness only resumes opencode/codex/agy"
+      },
+      "hyperframesGeneration": {
+        "status": "UNVERIFIED"
+      },
+      "hyperframesRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "raeaGeneration": {
+        "status": "UNVERIFIED"
+      },
+      "raeaRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "nleTimelineEditing": {
+        "status": "UNVERIFIED"
+      },
+      "advancedEditing": {
+        "status": "UNVERIFIED"
+      },
+      "multimodalReview": {
+        "status": "UNVERIFIED"
+      },
+      "autoSelfRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "logs": [
+        "agent-verification/gemini.log"
+      ]
+    },
+    {
+      "agent": "xkiro",
+      "version": "xkcode 2.5.2",
+      "auth": "provider configuration present; premium model requires paid plan",
+      "modelDiscovery": {
+        "status": "UNSUPPORTED",
+        "entries": 0
+      },
+      "chat": {
+        "status": "BLOCKED",
+        "error": "ProviderBusinessError: This premium model requires an active paid plan or real deposited balance."
+      },
+      "resume": {
+        "status": "UNVERIFIED"
+      },
+      "hyperframesGeneration": {
+        "status": "BLOCKED"
+      },
+      "raeaRefinement": {
+        "status": "BLOCKED"
+      },
+      "nleTimelineEditing": {
+        "status": "UNVERIFIED"
+      },
+      "advancedEditing": {
+        "status": "UNVERIFIED"
+      },
+      "multimodalReview": {
+        "status": "UNVERIFIED"
+      },
+      "autoSelfRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "logs": [
+        "agent-verification/xkiro.log"
+      ]
+    },
+    {
+      "agent": "claude",
+      "version": "2.1.337",
+      "auth": "signed out (claude auth status loggedIn=false)",
+      "modelDiscovery": {
+        "status": "CONFIG_ONLY",
+        "note": "manual/default model IDs only"
+      },
+      "chat": {
+        "status": "BLOCKED",
+        "error": "not authenticated"
+      },
+      "hyperframesGeneration": {
+        "status": "BLOCKED"
+      },
+      "raeaRefinement": {
+        "status": "BLOCKED"
+      },
+      "nleTimelineEditing": {
+        "status": "UNVERIFIED"
+      },
+      "advancedEditing": {
+        "status": "UNVERIFIED"
+      },
+      "multimodalReview": {
+        "status": "UNVERIFIED"
+      },
+      "autoSelfRefinement": {
+        "status": "UNVERIFIED"
+      },
+      "logs": []
+    }
+  ],
+  "openrouterDirect": {
+    "status": "UNVERIFIED",
+    "note": "OpenCode CLI live calls succeeded through its configured provider/free model; OpenRouter-direct quota/401/402 path was not retested to avoid bypassing provider limits."
+  },
+  "recordingFeatures": {
+    "screen": "UNSUPPORTED (not implemented; capability probe only)",
+    "webcam": "UNSUPPORTED (not implemented; /dev/video0,1 probed only)",
+    "microphone": "UNSUPPORTED (not implemented; PulseAudio sources probed only)"
+  }
+}

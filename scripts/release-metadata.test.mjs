@@ -7,14 +7,15 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relative) => readFileSync(resolve(root, relative), "utf8");
 
 describe("release metadata", () => {
-  test("reports version 1.1.0 and preserves the application identity", () => {
+  test("reports release version 1.3.0 and preserves application identity and v1.2.0/v1.1.0/v1.0.0 history", () => {
     const packageJson = JSON.parse(read("package.json"));
     const tauriConfig = JSON.parse(read("src-tauri/tauri.conf.json"));
     const cargoToml = read("src-tauri/Cargo.toml");
     const cargoLock = read("src-tauri/Cargo.lock");
     const metainfo = read("src-tauri/packaging/io.framebridge.ruststudio.metainfo.xml");
+    const desktopTemplate = read("src-tauri/packaging/io.framebridge.ruststudio.desktop");
 
-    expect(packageJson.version).toBe("1.1.0");
+    expect(packageJson.version).toBe("1.3.0");
     expect(tauriConfig.version).toBe(packageJson.version);
     expect(cargoToml).toMatch(new RegExp(`^version = "${packageJson.version}"$`, "m"));
     expect(cargoLock).toMatch(
@@ -23,9 +24,15 @@ describe("release metadata", () => {
     expect(tauriConfig.identifier).toBe("io.framebridge.ruststudio");
     expect(tauriConfig.mainBinaryName).toBe("framebridge-rust-studio");
 
+    expect(metainfo).toContain('<release version="1.3.0" date="2026-12-21"/>');
+    expect(metainfo).toContain('<release version="1.2.0" date="2026-12-21"/>');
     expect(metainfo).toContain('<release version="1.1.0" date="2026-12-20"/>');
     expect(metainfo).toContain('<release version="1.0.0" date="2026-12-19"/>');
     expect(metainfo).toContain("<id>io.framebridge.ruststudio</id>");
     expect(metainfo).toContain("<binary>framebridge-rust-studio</binary>");
+    expect(metainfo).toContain('<launchable type="desktop-id">io.framebridge.ruststudio.desktop</launchable>');
+    expect(desktopTemplate).toContain("Exec=framebridge-rust-studio %U");
+    expect(desktopTemplate).toContain("Icon=framebridge-rust-studio");
+    expect(desktopTemplate).toContain("StartupWMClass=framebridge-rust-studio");
   });
 });

@@ -1,0 +1,24 @@
+{
+  "deb": {
+    "gtk_launch_alive": false,
+    "gtk_launch_rc": 0,
+    "window": [
+      "0x00200003  0 1245441 tho-IdeaPad-Gaming-3-15IAH7 FrameBridge Studio \u2014 Rust Edition"
+    ],
+    "found": true,
+    "gtk_launch_log": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:49:36.544446Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 187 ms\n",
+    "screenshot": "deb-launcher.png",
+    "desktop_exec": "Exec=framebridge-rust-studio %U"
+  },
+  "rpm": {
+    "gtk_launch_alive": false,
+    "gtk_launch_rc": 0,
+    "window": [
+      "0x00200003  0 1245900 tho-IdeaPad-Gaming-3-15IAH7 FrameBridge Studio \u2014 Rust Edition"
+    ],
+    "found": true,
+    "gtk_launch_log": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:49:41.117202Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 183 ms\n",
+    "screenshot": "rpm-launcher.png",
+    "desktop_exec": "Exec=framebridge-rust-studio %U"
+  }
+}

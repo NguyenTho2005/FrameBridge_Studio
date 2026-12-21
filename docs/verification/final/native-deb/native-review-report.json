@@ -1,0 +1,30 @@
+{
+  "binary": "/home/tho/.hermes/cache/scratch/opencode/final-extract/deb/usr/bin/framebridge-rust-studio",
+  "checks": {
+    "studio_project_loaded": true,
+    "studio_review_panel_opened": true,
+    "studio_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard | video stud | @ script studio video editor \u00a9 dark @\u00aeen \u00a9 terminal oo 6 projects lic} \u00a9 ai video agent + 30%ps 16:9 iol} | { media & assets | \u00a9 refresh | & |( bra \u00a9 import al review & auto-refine (> q search projects. \u2018the selected agent receives real rendered frames only when the adapter \u2018and model support image delivery. text-only models never claim visual inspection archive (0) model reviewer agent native review fix... hyperfranes \u2018opencode (opencode) c= + } | deepseek-v4.1-flash 208 coding agent model \u2018opencode (opencode) + } | deepse",
+    "dashboard_loads": true,
+    "script_studio_loads": true,
+    "nle_lazy_runtime_initialized": true,
+    "nle_review_panel_opened": true,
+    "nle_review_panel_ocr_sample": "framebridge studio / native review fixture 88 dashboard & video studio \u00a9 script studio x video edi \u00a9 dark @\u00aeen \u00a9 terminal oo 8 (ones ree oe inspector ) al review & self-refinement o + > 169 ~ |( mode reviewer agent 2 selecta clip on the timeline to i review only local technical (ffmpeg) \u2018dio search media. and edit its properties, jt focus timestamp (5) text no media assets yet 00 import video, audio, images, gif, or subtitles (srt/.vtt/ass) a captions stickers \u2018add media or text clips to start editing 4 a create plan before / after effects @ > budget sampled & findings (0) observations (0) 0) ",
+    "nle_review_panel_vi_opened": true,
+    "nle_review_panel_vi_ocr_sample": "framebridge studio / native review fixture 88 t\u00e9ng quan xu\u00e9ng video kichban | x chinhsira video \u00a9 toi eu \u00a9 terminal oo 8 (nates =) oe xid aldanh gid & ty tinh chinh o + > thuoc tinh 169 > || che ae \u2018agent danh gid g a chon m\u00e9t clip tr\u00e9n timeline d\u00e9 kg thuat cuc b\u00e9 (ffmpeg) im q thudc tinh, | cnia\u00e9nn gis jt thai di\u00e9m cin xem (gy) t vin bin chua c\u00e9 t\u00e9p media video, 4m thanh, gif hodc phu d@ (srt/.vtt/.ass) a phu de dan \u2018tham media hodc van ban d\u00e9 bat dau dung 4 cia a tao k\u00e9 hoach tru\u00e9c /sau @ > ngansach bb ioc phat hi\u00e9n (0) khung hinh a lay heh sira\u00e9nn gia mau (0) ) iu \u2014___ 00:00:00:00 / 00:00:0",
+    "graceful_shutdown": true,
+    "no_panic_in_log": true
+  },
+  "screenshots": [
+    "01-video-studio-project.png",
+    "02-studio-review-panel-en-dark.png",
+    "03-dashboard.png",
+    "04-script-studio.png",
+    "05-video-editor.png",
+    "06-nle-review-panel-en-dark.png",
+    "07-nle-review-panel-vi-dark.png"
+  ],
+  "mapped_ms": 114,
+  "mapped_ms_with_project": 109,
+  "exit_code": 0,
+  "log_tail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-21T06:38:46.373558Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 181 ms\n2026-12-21T06:39:06.648425Z  INFO framebridge_rust_studio_lib::video_editor: NLE Video Editor runtime lazily initialized\n"
+}

@@ -20,6 +20,11 @@ interface ScriptStudioProps {
   onChangeLanguage: (lang: "en" | "vi") => void;
   onGenerateScriptWithAgent: (prompt: string) => void;
   onTransferToVideoAgent: (approvedPrompt: string) => void;
+  onOpenInVideoEditor?: (payload: {
+    title: string;
+    scriptText: string;
+    scenes: Array<{ title: string; durationSecs: number; narration: string }>;
+  }) => void;
 }
 
 export const ScriptStudio: React.FC<ScriptStudioProps> = ({
@@ -29,6 +34,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   onChangeLanguage,
   onGenerateScriptWithAgent,
   onTransferToVideoAgent,
+  onOpenInVideoEditor,
 }) => {
   const { t } = useI18n();
   const [title, setTitle] = useState("");
@@ -188,6 +194,24 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               <button className="primary" onClick={() => void handleTransfer()}>
                 <ArrowRightCircle size={13} /> {t("scriptSendToAgent")}
               </button>
+              {onOpenInVideoEditor && (
+                <button
+                  className="secondary"
+                  onClick={() =>
+                    onOpenInVideoEditor({
+                      title,
+                      scriptText,
+                      scenes: scenes.map((s) => ({
+                        title: s.title,
+                        durationSecs: s.durationSecs,
+                        narration: s.narration,
+                      })),
+                    })
+                  }
+                >
+                  <ArrowRightCircle size={13} /> {t("openInVideoEditor")}
+                </button>
+              )}
             </div>
           </div>
           {status && <div className="badge ok">{status}</div>}

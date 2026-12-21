@@ -174,9 +174,18 @@ impl HyperFramesAdapter {
                 .is_some_and(|name| name != "HyperFrames")
     }
 
-    fn detect_cli() -> Option<PathBuf> {
-        if let Some(configured) = std::env::var_os("FRAMEBRIDGE_HYPERFRAMES_CLI") {
-            let configured = PathBuf::from(configured);
+    /// Well-known locations where the official HyperFrames desktop package installs
+    /// its bundled headless CLI wrapper (outside the desktop GUI binary in /opt).
+    fn known_cli_candidates_in_home(home: &Path) -> Vec<PathBuf> {
+        vec![
+            home.join(".config/HyperFrames/agent-cli/bin/hyperframes"),
+            home.join(".config/HyperFrames/agent-cli/bin/hyperframes-cli"),
+        ]
+    }
+
+    fn detect_cli_in_home(home: Option<&Path>) -> Option<PathBuf> {
+        let configured = std::env::var_os("FRAMEBRIDGE_HYPERFRAMES_CLI").map(PathBuf::from);
+        if let Some(configured) = configured {
             return configured
                 .is_absolute()
                 .then(|| resolve_executable(&configured.to_string_lossy()))
@@ -193,7 +202,20 @@ impl HyperFramesAdapter {
                 }
             }
         }
+        if let Some(home) = home {
+            for candidate in Self::known_cli_candidates_in_home(home) {
+                if let Some(path) = resolve_executable(&candidate.to_string_lossy())
+                    .filter(|path| Self::is_headless_cli(path))
+                {
+                    return Some(path);
+                }
+            }
+        }
         None
+    }
+
+    fn detect_cli() -> Option<PathBuf> {
+        Self::detect_cli_in_home(dirs::home_dir().as_deref())
     }
 
     fn project_cli(project_dir: &Path) -> Option<PathBuf> {
@@ -595,6 +617,30 @@ mod tests {
         assert!(!rewritten.contains("17EgK73VAdVzp4vuOFGzrdObYrI7KcV8jGwm"));
         assert!(rewritten.contains("ScrollTrigger.min.js"));
         assert!(!second, "normalization must be idempotent");
+    }
+
+    #[test]
+    fn bundled_agent_cli_wrapper_is_discovered_outside_gui_launcher() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = std::env::temp_dir().join(format!("fb_hyperframes_home_{}", uuid::Uuid::new_v4()));
+        let wrapper = root.join(".config/HyperFrames/agent-cli/bin/hyperframes");
+        fs::create_dir_all(wrapper.parent().unwrap()).unwrap();
+        fs::write(&wrapper, "#!/bin/sh\necho hyperframes-cli").unwrap();
+        let mut perms = fs::metadata(&wrapper).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&wrapper, perms).unwrap();
+
+        let candidates = HyperFramesAdapter::known_cli_candidates_in_home(&root);
+        let found = candidates
+            .iter()
+            .find_map(|candidate| resolve_executable(&candidate.to_string_lossy()))
+            .expect("bundled agent CLI wrapper should resolve");
+        let accepted = HyperFramesAdapter::is_headless_cli(&found);
+        let _ = fs::remove_dir_all(&root);
+        assert!(candidates.contains(&wrapper));
+        assert!(accepted, "bundled headless CLI wrapper must not be rejected like the GUI binary");
+        assert_eq!(found, wrapper);
     }
 
     #[test]

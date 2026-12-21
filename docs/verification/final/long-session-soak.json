@@ -1,0 +1,67 @@
+{
+  "cycles": 40,
+  "samples": [
+    {
+      "tag": "start",
+      "pssMib": 377.45,
+      "rssMib": 633.84,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-5",
+      "pssMib": 352.54,
+      "rssMib": 610.81,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-10",
+      "pssMib": 360.34,
+      "rssMib": 618.61,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-15",
+      "pssMib": 380.57,
+      "rssMib": 638.84,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-20",
+      "pssMib": 388.82,
+      "rssMib": 647.09,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-25",
+      "pssMib": 404.85,
+      "rssMib": 663.12,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-30",
+      "pssMib": 416.25,
+      "rssMib": 674.7,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-35",
+      "pssMib": 437.35,
+      "rssMib": 695.8,
+      "processes": 3
+    },
+    {
+      "tag": "cycle-40",
+      "pssMib": 439.33,
+      "rssMib": 697.59,
+      "processes": 3
+    }
+  ],
+  "checks": {
+    "process_alive": true,
+    "no_panic": true,
+    "graceful_exit": true
+  },
+  "mappedMs": 111,
+  "exit": 0,
+  "durationSecs": 144.0
+}

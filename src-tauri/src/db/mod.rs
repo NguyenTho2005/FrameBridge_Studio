@@ -824,3 +824,324 @@ mod tests {
         let _ = fs::remove_dir_all(&base);
     }
 }
+
+// ---------- Studio Review: artifact registry, source revisions, reports, refinements ----------
+
+impl Database {
+    #[allow(clippy::too_many_arguments)]
+    pub fn studio_upsert_artifact(
+        &self,
+        id: &str,
+        project_id: &str,
+        engine_id: &str,
+        quality: &str,
+        render_job_id: Option<&str>,
+        output_path: Option<&str>,
+        source_revision_id: Option<&str>,
+        source_digest: &str,
+        status: &str,
+        created_at: &str,
+        finished_at: Option<&str>,
+    ) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO studio_render_artifacts
+             (id, project_id, engine_id, quality, render_job_id, output_path, source_revision_id, source_digest, status, created_at, finished_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+             ON CONFLICT(id) DO UPDATE SET
+                output_path = COALESCE(excluded.output_path, studio_render_artifacts.output_path),
+                status = excluded.status,
+                finished_at = excluded.finished_at,
+                render_job_id = COALESCE(excluded.render_job_id, studio_render_artifacts.render_job_id)",
+            params![id, project_id, engine_id, quality, render_job_id, output_path, source_revision_id, source_digest, status, created_at, finished_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn studio_update_artifact_status(
+        &self,
+        id: &str,
+        status: &str,
+        output_path: Option<&str>,
+        error: Option<&str>,
+        finished_at: Option<&str>,
+    ) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "UPDATE studio_render_artifacts SET status = ?2, output_path = COALESCE(?3, output_path), error = ?4, finished_at = COALESCE(?5, finished_at) WHERE id = ?1",
+            params![id, status, output_path, error, finished_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn studio_get_artifact(&self, id: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, engine_id, quality, render_job_id, output_path, source_revision_id, source_digest, status, error, created_at, finished_at
+             FROM studio_render_artifacts WHERE id = ?1",
+            params![id],
+            |r| {
+                Ok(serde_json::json!({
+                    "id": r.get::<_, String>(0)?,
+                    "projectId": r.get::<_, String>(1)?,
+                    "engineId": r.get::<_, String>(2)?,
+                    "quality": r.get::<_, String>(3)?,
+                    "renderJobId": r.get::<_, Option<String>>(4)?,
+                    "outputPath": r.get::<_, Option<String>>(5)?,
+                    "sourceRevisionId": r.get::<_, Option<String>>(6)?,
+                    "sourceDigest": r.get::<_, String>(7)?,
+                    "status": r.get::<_, String>(8)?,
+                    "error": r.get::<_, Option<String>>(9)?,
+                    "createdAt": r.get::<_, String>(10)?,
+                    "finishedAt": r.get::<_, Option<String>>(11)?,
+                }))
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn studio_list_artifacts(&self, project_id: &str) -> AppResult<Vec<serde_json::Value>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, engine_id, quality, render_job_id, output_path, source_revision_id, source_digest, status, error, created_at, finished_at
+             FROM studio_render_artifacts WHERE project_id = ?1 ORDER BY created_at DESC LIMIT 100",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| {
+            Ok(serde_json::json!({
+                "id": r.get::<_, String>(0)?,
+                "projectId": r.get::<_, String>(1)?,
+                "engineId": r.get::<_, String>(2)?,
+                "quality": r.get::<_, String>(3)?,
+                "renderJobId": r.get::<_, Option<String>>(4)?,
+                "outputPath": r.get::<_, Option<String>>(5)?,
+                "sourceRevisionId": r.get::<_, Option<String>>(6)?,
+                "sourceDigest": r.get::<_, String>(7)?,
+                "status": r.get::<_, String>(8)?,
+                "error": r.get::<_, Option<String>>(9)?,
+                "createdAt": r.get::<_, String>(10)?,
+                "finishedAt": r.get::<_, Option<String>>(11)?,
+            }))
+        })?;
+        let mut out = Vec::new();
+        for row in rows { out.push(row?); }
+        Ok(out)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn studio_insert_source_revision(
+        &self,
+        id: &str,
+        project_id: &str,
+        parent_id: Option<&str>,
+        label: &str,
+        source_digest: &str,
+        manifest_json: &str,
+        created_at: &str,
+    ) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO studio_source_revisions (id, project_id, parent_id, label, source_digest, manifest_json, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![id, project_id, parent_id, label, source_digest, manifest_json, created_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn studio_get_source_revision(&self, id: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, parent_id, label, source_digest, manifest_json, created_at FROM studio_source_revisions WHERE id = ?1",
+            params![id],
+            |r| {
+                let manifest_raw: String = r.get(5)?;
+                let manifest: serde_json::Value = serde_json::from_str(&manifest_raw).unwrap_or(serde_json::Value::Null);
+                Ok(serde_json::json!({
+                    "id": r.get::<_, String>(0)?,
+                    "projectId": r.get::<_, String>(1)?,
+                    "parentId": r.get::<_, Option<String>>(2)?,
+                    "label": r.get::<_, String>(3)?,
+                    "sourceDigest": r.get::<_, String>(4)?,
+                    "manifest": manifest,
+                    "createdAt": r.get::<_, String>(6)?,
+                }))
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn studio_list_source_revisions(&self, project_id: &str) -> AppResult<Vec<serde_json::Value>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, parent_id, label, source_digest, manifest_json, created_at FROM studio_source_revisions WHERE project_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 100",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| {
+            let manifest_raw: String = r.get(5)?;
+            let manifest: serde_json::Value = serde_json::from_str(&manifest_raw).unwrap_or(serde_json::Value::Null);
+            Ok(serde_json::json!({
+                "id": r.get::<_, String>(0)?,
+                "projectId": r.get::<_, String>(1)?,
+                "parentId": r.get::<_, Option<String>>(2)?,
+                "label": r.get::<_, String>(3)?,
+                "sourceDigest": r.get::<_, String>(4)?,
+                "manifest": manifest,
+                "createdAt": r.get::<_, String>(6)?,
+            }))
+        })?;
+        let mut out = Vec::new();
+        for row in rows { out.push(row?); }
+        Ok(out)
+    }
+
+    pub fn studio_find_revision_by_digest(&self, project_id: &str, digest: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, parent_id, label, source_digest, manifest_json, created_at FROM studio_source_revisions WHERE project_id = ?1 AND source_digest = ?2 ORDER BY created_at DESC, rowid DESC LIMIT 1",
+            params![project_id, digest],
+            |r| {
+                let manifest_raw: String = r.get(5)?;
+                let manifest: serde_json::Value = serde_json::from_str(&manifest_raw).unwrap_or(serde_json::Value::Null);
+                Ok(serde_json::json!({
+                    "id": r.get::<_, String>(0)?,
+                    "projectId": r.get::<_, String>(1)?,
+                    "parentId": r.get::<_, Option<String>>(2)?,
+                    "label": r.get::<_, String>(3)?,
+                    "sourceDigest": r.get::<_, String>(4)?,
+                    "manifest": manifest,
+                    "createdAt": r.get::<_, String>(6)?,
+                }))
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn studio_save_report(
+        &self,
+        id: &str,
+        project_id: &str,
+        engine_id: &str,
+        source_revision_id: Option<&str>,
+        artifact_id: Option<&str>,
+        schema_version: &str,
+        report_json: &str,
+        created_at: &str,
+    ) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT OR REPLACE INTO studio_review_reports (id, project_id, engine_id, source_revision_id, artifact_id, schema_version, report_json, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![id, project_id, engine_id, source_revision_id, artifact_id, schema_version, report_json, created_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn studio_list_reports(&self, project_id: &str) -> AppResult<Vec<serde_json::Value>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT report_json FROM studio_review_reports WHERE project_id = ?1 ORDER BY created_at DESC LIMIT 100",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for row in rows {
+            if let Ok(raw) = row {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) { out.push(val); }
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn studio_get_report(&self, id: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT report_json FROM studio_review_reports WHERE id = ?1",
+            params![id],
+            |r| r.get::<_, String>(0),
+        )
+        .optional()
+        .map_err(AppError::from)
+        .and_then(|opt| match opt {
+            Some(raw) => Ok(Some(serde_json::from_str(&raw)?)),
+            None => Ok(None),
+        })
+    }
+
+    pub fn studio_save_refinement(
+        &self,
+        id: &str,
+        project_id: &str,
+        engine_id: &str,
+        status: &str,
+        record_json: &str,
+        created_at: &str,
+        updated_at: &str,
+    ) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO studio_refinements (id, project_id, engine_id, status, record_json, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT(id) DO UPDATE SET status = excluded.status, record_json = excluded.record_json, updated_at = excluded.updated_at",
+            params![id, project_id, engine_id, status, record_json, created_at, updated_at],
+        )?;
+        Ok(())
+    }
+
+    pub fn studio_list_refinements(&self, project_id: &str) -> AppResult<Vec<serde_json::Value>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT record_json FROM studio_refinements WHERE project_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 100",
+        )?;
+        let rows = stmt.query_map(params![project_id], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for row in rows {
+            if let Ok(raw) = row {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) { out.push(val); }
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn studio_get_refinement(&self, id: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT record_json FROM studio_refinements WHERE id = ?1",
+            params![id],
+            |r| r.get::<_, String>(0),
+        )
+        .optional()
+        .map_err(AppError::from)
+        .and_then(|opt| match opt {
+            Some(raw) => Ok(Some(serde_json::from_str(&raw)?)),
+            None => Ok(None),
+        })
+    }
+}
+
+impl Database {
+    pub fn get_render_job_record(&self, id: &str) -> AppResult<Option<serde_json::Value>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, engine_id, quality, entry_file, output_path, status, error, started_at, finished_at FROM render_jobs WHERE id = ?1",
+            params![id],
+            |r| {
+                Ok(serde_json::json!({
+                    "id": r.get::<_, String>(0)?,
+                    "projectId": r.get::<_, String>(1)?,
+                    "engineId": r.get::<_, String>(2)?,
+                    "quality": r.get::<_, String>(3)?,
+                    "entryFile": r.get::<_, Option<String>>(4)?,
+                    "outputPath": r.get::<_, Option<String>>(5)?,
+                    "status": r.get::<_, String>(6)?,
+                    "error": r.get::<_, Option<String>>(7)?,
+                    "startedAt": r.get::<_, String>(8)?,
+                    "finishedAt": r.get::<_, Option<String>>(9)?,
+                }))
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+}

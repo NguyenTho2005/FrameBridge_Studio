@@ -1,0 +1,50 @@
+# FrameBridge Studio v1.3.0 — Complete Application E2E Report
+
+Date: 2026-12-21. Release candidate; **not** labeled production-ready. Statuses: PASS / FAIL / BLOCKED / UNVERIFIED / UNSUPPORTED.
+
+## 1. Feature inventory & verification status
+
+| Area | Discovered implemented features | GUI | Backend | AI tool | Automated tests | Native E2E this round | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Production Hub (`StudioDashboard`) | project list/search/archive/import/templates/recent outputs/navigation/settings | Yes | Yes | — | existing frontend + e2e | Native OCR smoke loads dashboard PASS | PASS (full per-action matrix inherited from v1.2 suites; not every button re-clicked) |
+| Script Studio | script doc, scenes, storyboard, AI draft, autosave, package export, handoff | Yes | Yes | Existing agent bridge | existing tests | Native OCR smoke loads Script Studio PASS | PASS (regression smoke; detailed v1.2 evidence preserved) |
+| Video Studio (HyperFrames/RAEA) | project lifecycle, agents/models/skills, chat/generate/edit, preview/seek, render/cancel, artifacts, media, terminal | Yes | Yes | Existing adapters + studio review context | 29 frontend + studio tests + live RAEA | Native project load/panel PASS; live RAEA render/refine PASS | PASS (HyperFrames live E2E PASS in stabilization pass 2) |
+| Video Editor (NLE) | projects, media, timeline, transforms, keyframes, speed, masks, effects, colour, audio, text/subtitles, export, checkpoints, AI agent tools, plugins | Yes | Yes | 96 `editor.*` + 29 `review.*` =125 | 60 Rust unit + 28 integration (incl. nle/review) + 29 frontend | Native lazy init + AI Review panel EN/VI PASS | PASS (advanced E2E from prior suite + new review tests) |
+| AI Visual Review (NLE) | observation engine, technical analysis, multimodal reviewer, reports, budget, UI, compare, history | Yes | Yes | 29 `review.*` + MCP/CLI | 6 NLE review tests + live Codex | Native panel open PASS; live visual review PASS | PASS |
+| NLE Self-Refinement | plans, validation, checkpoints, apply, verify, revert, accept, controller, oscillation guard | Yes | Yes | via transactions/review tools | fixture/manual/motion tests + live Codex | Live refine+export+revert PASS | PASS |
+| Studio Visual Review | artifact registry, source snapshots, observations, technical inspect, OCR, audio/motion, multimodal reviewer, reports, UI | Yes | Yes | 32 `studio.*` | 4 studio tests + live RAEA | Native panel open PASS; live RAEA review PASS | PASS for RAEA and HyperFrames live E2E |
+| Studio Source Refinement | plans, coding-agent edits, diffs, engine validation, draft render, verification, revert/accept, controller | Yes | Yes | `studio.*` + existing agents | fake-agent full E2E + live RAEA | Live RAEA full improvement PASS (saturation 0.9439→0.6825, all targeted findings resolved); revert PASS | PASS |
+| Universal Agent Manager | discovery, profiles, models, adapters (CLI/RPC/HTTP/PTY), terminal bridge, custom manifests | Yes | Yes | — | modality 3 tests + existing adapter tests | Codex/OpenCode/Antigravity/Gemini chat PASS; xKCode provider plan blocked; Claude signed out | PASS for verified agents; external blockers noted |
+| Multimodal capability registry | model/adapter capability detection, overrides, custom CLI attachmentArgs | — | Yes | APIs | 3 tests + protocol fixtures | Live detection evidence | PASS |
+| Integrated terminal / PTY | tabs, resize, Ctrl+C, session retention, shutdown | Yes | Yes | — | pty_stream + terminal shutdown tests | — | PASS (automated) |
+| Export/render pipelines | NLE single-FFmpeg multi-format, HyperFrames/RAEA existing render | Yes | Yes | — | export matrix + live NLE export + live RAEA final | Live MP4 exports produced & validated | PASS |
+| Packages | AppImage, DEB, RPM, SHA256SUMS, install scripts/docs | — | — | — | release metadata test, verify-release.sh | Extracted DEB/RPM/AppImage native smoke PASS; FUSE direct launch PASS; launcher PASS; isolated-root upgrade PASS | PASS (system-wide root install UNVERIFIED) |
+
+Totals (this v1.3 increment): new Rust unit/integration tests 13 (60 lib vs 47 prior; integration unchanged except 2 ignored live review tests added); frontend +3 tests (29 vs 26); live E2E tests added 2 (both PASS: NLE full refinement; RAEA review + refinement fully verified on final re-run). Final stabilization default suite: 91 Rust tests + 29 frontend tests = 120 passing automated tests; 7 ignored Rust tests (3 live review executed separately PASS, 4 historical live tests exercised separately as listed in FULL_APPLICATION_REGRESSION.md). See `verification/v1.3.0/` raw evidence.
+
+## 2. Live real-model results
+
+- **Codex `gpt-6.2-sol` NLE**: randomized visual fixture observed with real rendered frames; background colour, shape position and title clipping recognized; technical refinement resolved clipped title, exported valid MP4, accepted revision, reverted restoring original; PASS (`live-nle-review-refinement.json`).
+- **Codex `gpt-6.2-sol` RAEA**: real RAEA draft render observed; magenta background/rectangle/title recognized; coding agent edited `compositions/main.tsx` (`#FF00FF` → `#C64CC6`); RAEA validation passed; mean HSV saturation improved 0.9439→0.6825 (below 0.72 threshold), all targeted findings resolved and accepted; final RAEA MP4 exported; undo restored source — **PASS** on final optimized source re-run (`live-raea-studio-review-refinement.json`).
+- **OpenCode/OpenRouter**: stabilization pass 2 — OpenCode 2.6.5 catalog 591, chat+resume PASS, valid HyperFrames generation/lint/draft render (10 s starter duration vs requested 5 s assertion FAIL); Antigravity catalog 23 chat/resume/generation PASS; Gemini catalog 6 chat PASS; xKCode blocked by provider paid plan; Claude signed out; OpenRouter-direct quota not retested.
+- **HyperFrames live**: stabilization pass 2 — headless CLI wrapper auto-detected (v0.10.28); full live Codex E2E PASS (generation, validation, draft render, preview, multimodal review, refinement, comparison, final MP4, revert).
+
+## 3. Automated / contract test evidence
+
+- Rust default suite (final stabilization pass 2): **91 passed, 0 failed, 7 ignored** (61 lib + 1 main + 5 e2e_acceptance + 1 media_pipeline_regression + 1 media_transport + 11 nle_advanced_contract + 3 nle_agent_onboarding + 1 nle_e2e_acceptance + 6 nle_release_e2e + 1 pty_stream). Live review tests executed separately: 3 passed (NLE, RAEA, HyperFrames); 4 historical live agent tests exercised separately as listed in `FULL_APPLICATION_REGRESSION.md`. Raw log: `docs/verification/final/rust-test-default.log`.
+- Frontend: `pnpm typecheck` PASS; `pnpm test` 13 files / 29 tests PASS; `pnpm build` PASS (lazy ReviewPanel/StudioReviewPanel chunks).
+- Package metadata: `pnpm test` release-metadata asserts 1.3.0 + identity + history.
+- Performance (stabilization pass 2): matched v1.2.0 vs final v1.3.0 idle table (PSS −2.07 MiB cold / +0.62 MiB warm; mapped 110/113 ms vs 111/110 ms; backend setup 158/176 ms vs 155/138 ms; rAF 62.5 fps; NLE unopened false; no NLE DB created). Full details in `PERFORMANCE_BENCHMARKS.md`.
+- Native package UI smoke (final optimized packages, each independently): extracted DEB, extracted RPM and AppImage (`APPIMAGE_EXTRACT_AND_RUN=1`) under Xephyr/metacity — project load, Studio AI Review panel, Dashboard, Script Studio, NLE lazy init + AI Review panel, EN/VI switch, clean exit 0, no panic. Pruned AppImage additionally passed real H.264/AAC playback with decoded video pixels changing and no GStreamer errors. Screenshots/reports in `verification/final/`.
+- Security: project-scoped artifact/project IDs enforced; artifact paths containment checked; only completed NLE export jobs of the same project may be inspected; export API rejects arbitrary paths; source snapshots never include media binaries; prompt content/OCR/rendered text treated as untrusted evidence strings (never executed/used as permissions); no credentials in reports/logs; write operations only through validated transactions or engine-sandboxed coding agents. Existing `security` tests and package secret audit baseline preserved.
+- Release packaging (stabilization pass 2): AppImage 150,813,176 B; DEB 5,297,662 B; RPM 5,330,849 B; checksums verified; `verify-release.sh` PASS; package audit PASS; see `RELEASE_VERIFICATION.md`, `PACKAGE_SIZE_OPTIMIZATION.md`, `DISK_CLEANUP_REPORT.md`.
+
+## 4. Not verified / limitations / unsupported
+
+- HyperFrames live generation/render/review/refinement: **PASS** in final stabilization pass 2 (official agent CLI wrapper auto-detected v0.10.28; live Codex E2E 154.92 s); Mech Pixel live render: **UNVERIFIED** this round (integration unchanged, skill registration tests preserved).
+- Claude Code (signed out) and xKCode (paid-plan entitlement) live calls: **BLOCKED**; Gemini chat PASS, resume/generation UNVERIFIED; OpenCode/Antigravity chat/resume/generation PASS, refinement workflows UNVERIFIED (Codex verified refinement).
+- 2-hour mixed soak, active-review memory ramp, GPU usage, real token accounting aggregation: **UNVERIFIED** (short 144 s workspace-switch soak PASS with no crash; memory 352→439 MiB; Codex CLI usage not aggregated; tokensReported null).
+- System-wide root package install/upgrade (apt/dnf): **UNVERIFIED** (no passwordless sudo; isolated-root dpkg/rpm 1.2.0→1.3.0 upgrades PASS); AppImage direct FUSE mount **PASS** (272 ms mapped); other display resolutions/scaling native screenshots **UNVERIFIED** in final pass (prior v1.2 resolution screenshots preserved).
+- Automatic "Generate + Review + Refine" post-generation continuation in ordinary chat: **UNSUPPORTED** as implemented scope (explicit Improve/Auto-Refine actions provided instead).
+- Some legacy NLE tools remain intentionally unavailable (`available=false`): caption generation/translation, background removal, upscaling, voiceover, tracking, ducking helper, built-in import-subtitle/save-project tool handlers, redo tool; GUI paths/other tools exist as before.
+- No claim of human-level aesthetic judgment: measurable objective checks + labelled model/subjective findings only.

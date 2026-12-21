@@ -4,6 +4,7 @@ pub mod media;
 pub mod projects;
 pub mod scripts;
 pub mod skills;
+pub mod studio_review;
 pub mod system;
 pub mod terminal;
 pub mod timeline;

@@ -8,6 +8,7 @@ import {
   Pause,
   Play,
   RefreshCw,
+  ScanSearch,
   ShieldCheck,
   SkipBack,
   SkipForward,
@@ -43,6 +44,8 @@ interface VideoPreviewProps {
   onOpenRenderedFile: (path: string) => void;
   onOpenTerminal: () => void;
   onNewProject: () => void;
+  reviewOpen?: boolean;
+  onToggleReview?: () => void;
 }
 
 export const VideoPreview: React.FC<VideoPreviewProps> = ({
@@ -65,6 +68,8 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   onOpenRenderedFile,
   onOpenTerminal,
   onNewProject,
+  reviewOpen = false,
+  onToggleReview,
 }) => {
   const { t } = useI18n();
   const stageContainerRef = useRef<HTMLDivElement>(null);
@@ -283,6 +288,20 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           >
             <RefreshCw size={12} /> <span className="preview-compact-label">{t("previewRefreshBtn")}</span>
           </button>
+          {onToggleReview && (
+            <button
+              className="secondary"
+              style={{ padding: "3px 7px", fontSize: 12 }}
+              disabled={!projectId}
+              onClick={onToggleReview}
+              title={t("aiReviewTitle")}
+              aria-label={t("aiReviewTitle")}
+              aria-pressed={reviewOpen}
+              data-testid="studio-review-toggle"
+            >
+              <ScanSearch size={12} /> <span className="preview-compact-label">{t("aiReviewBtn")}</span>
+            </button>
+          )}
 
           <div style={{ width: 98, flexShrink: 0 }}>
             <FlatSelect

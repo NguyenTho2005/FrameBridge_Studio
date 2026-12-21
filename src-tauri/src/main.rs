@@ -8,7 +8,152 @@ fn main() {
         println!("{output}");
         return;
     }
+    if run_nle_cli(&args) {
+        return;
+    }
+    if run_studio_cli(&args) {
+        return;
+    }
     framebridge_rust_studio_lib::run()
+}
+
+fn run_studio_cli(args: &[String]) -> bool {
+    let Some(flag) = args.first().map(String::as_str) else {
+        return false;
+    };
+    if !matches!(flag, "--studio-tools" | "--studio-exec" | "--studio-capabilities" | "--studio-skill") {
+        return false;
+    }
+    let Ok(paths) = framebridge_rust_studio_lib::paths::AppPaths::resolve() else {
+        eprintln!("Failed to resolve FrameBridge AppPaths");
+        std::process::exit(1);
+    };
+    let Ok(db) = framebridge_rust_studio_lib::db::Database::open(&paths) else {
+        eprintln!("Failed to open FrameBridge database");
+        std::process::exit(1);
+    };
+    let paths = std::sync::Arc::new(paths);
+    let db = std::sync::Arc::new(db);
+    let secrets = std::sync::Arc::new(framebridge_rust_studio_lib::paths::SecretStore::new(
+        paths.secrets_path.clone(),
+    ));
+    let ctx = framebridge_rust_studio_lib::studio_review::tools::StudioToolContext {
+        db: std::sync::Arc::clone(&db),
+        paths: std::sync::Arc::clone(&paths),
+        secrets,
+        renders: std::sync::Arc::new(framebridge_rust_studio_lib::engines::RenderManager::default()),
+    };
+    match flag {
+        "--studio-tools" => {
+            let tools = framebridge_rust_studio_lib::studio_review::tools::studio_tool_definitions();
+            println!("{}", serde_json::to_string_pretty(&tools).unwrap_or_default());
+        }
+        "--studio-exec" => {
+            let tool = args.get(1).map(String::as_str).unwrap_or("");
+            let raw_args = args.get(2).map(String::as_str).unwrap_or("{}");
+            let parsed: serde_json::Value = serde_json::from_str(raw_args).unwrap_or_else(|_| serde_json::json!({}));
+            match framebridge_rust_studio_lib::studio_review::tools::invoke_studio_tool(&ctx, tool, &parsed) {
+                Ok(val) => println!("{}", serde_json::to_string_pretty(&val).unwrap_or_default()),
+                Err(e) => {
+                    eprintln!("{}", serde_json::json!({ "error": e.to_string() }));
+                    std::process::exit(1);
+                }
+            }
+        }
+        "--studio-capabilities" => {
+            let project_id = args.get(1).map(String::as_str);
+            let caps = framebridge_rust_studio_lib::studio_review::tools::studio_capabilities(&ctx, project_id);
+            println!("{}", serde_json::to_string_pretty(&caps).unwrap_or_default());
+        }
+        "--studio-skill" => {
+            let tools = framebridge_rust_studio_lib::studio_review::tools::studio_tool_definitions();
+            let caps = framebridge_rust_studio_lib::studio_review::tools::studio_capabilities(&ctx, None);
+            let mut md = String::from("# FrameBridge Video Studio Review Skill (schema 1.0)\n\n");
+            md.push_str("Engine-aware review and source refinement for HyperFrames and RAEA compositions.\n");
+            md.push_str("- Observations come from registered render artifacts only; never call them placeholders. Stale source revisions are labelled.\n");
+            md.push_str("- Source edits are performed by the configured coding agent inside the project directory; NLE timeline commands must NEVER be applied to code-to-video projects.\n");
+            md.push_str("- Text-only models receive measurements only and must never claim visual inspection.\n");
+            md.push_str("- Refinement workflow: capture frames -> inspect/agent review -> create_refinement_plan -> run_refinement (agent edit -> source diff -> engine validation -> draft render -> verification) -> accept or revert. Source revisions exclude media binaries.\n");
+            md.push_str("- Respect installed engine skills and GSAP integrity protections; never bypass validation.\n");
+            md.push_str(&format!("- Studio review tool API version {}. Partial render supported: {}.\n\n", caps.tool_api_version, caps.partial_render_supported));
+            md.push_str("## Tools\n");
+            for t in &tools {
+                md.push_str(&format!(
+                    "- `{}` [{}] {}: {}\n",
+                    t["name"].as_str().unwrap_or(""),
+                    t["permission"].as_str().unwrap_or("read"),
+                    t["description"].as_str().unwrap_or(""),
+                    serde_json::to_string(&t["inputSchema"]).unwrap_or_default()
+                ));
+            }
+            println!("{md}");
+        }
+        _ => return false,
+    }
+    true
+}
+
+fn run_nle_cli(args: &[String]) -> bool {
+    let Some(flag) = args.first().map(String::as_str) else {
+        return false;
+    };
+    if !matches!(flag, "--nle-tools" | "--nle-exec" | "--nle-mcp" | "--nle-capabilities" | "--nle-skill") {
+        return false;
+    }
+    let Ok(app_paths) = framebridge_rust_studio_lib::paths::AppPaths::resolve() else {
+        eprintln!("Failed to resolve FrameBridge AppPaths");
+        std::process::exit(1);
+    };
+    let Ok(nle_paths) = framebridge_rust_studio_lib::video_editor::security::NlePaths::resolve(&app_paths.data_dir) else {
+        eprintln!("Failed to initialize NLE paths");
+        std::process::exit(1);
+    };
+    let Ok(db) = framebridge_rust_studio_lib::video_editor::storage::NleDatabase::open(nle_paths) else {
+        eprintln!("Failed to open NLE database");
+        std::process::exit(1);
+    };
+    match flag {
+        "--nle-tools" => {
+            let tools = framebridge_rust_studio_lib::video_editor::tools::list_tool_definitions(&db);
+            println!("{}", serde_json::to_string_pretty(&tools).unwrap_or_default());
+        }
+        "--nle-exec" => {
+            let tool = args.get(1).map(String::as_str).unwrap_or("");
+            let raw_args = args.get(2).map(String::as_str).unwrap_or("{}");
+            let parsed: serde_json::Value = serde_json::from_str(raw_args).unwrap_or_else(|_| serde_json::json!({}));
+            match framebridge_rust_studio_lib::video_editor::tools::invoke_tool(&db, tool, &parsed) {
+                Ok(val) => println!("{}", serde_json::to_string_pretty(&val).unwrap_or_default()),
+                Err(e) => {
+                    eprintln!("{}", serde_json::json!({ "error": e.to_string() }));
+                    std::process::exit(1);
+                }
+            }
+        }
+        "--nle-mcp" => {
+            framebridge_rust_studio_lib::video_editor::ai::mcp::run_stdio_mcp_server(&db);
+        }
+        "--nle-capabilities" => {
+            let reg = framebridge_rust_studio_lib::video_editor::ai::capability_registry::build_capability_registry(
+                &db,
+                framebridge_rust_studio_lib::video_editor::types::NlePermissionPolicy::ConfirmBeforeApply,
+            );
+            println!("{}", serde_json::to_string_pretty(&reg).unwrap_or_default());
+        }
+        "--nle-skill" => {
+            let raw_tier = args.get(1).map(String::as_str).unwrap_or("full");
+            let tier = framebridge_rust_studio_lib::video_editor::ai::skill_generator::SkillTier::parse(raw_tier);
+            let skill = framebridge_rust_studio_lib::video_editor::ai::skill_generator::generate_editor_skill(
+                &db,
+                tier,
+                None,
+                None,
+                framebridge_rust_studio_lib::video_editor::types::NlePermissionPolicy::ConfirmBeforeApply,
+            );
+            println!("{}", skill.markdown);
+        }
+        _ => return false,
+    }
+    true
 }
 
 fn cli_response(args: &[String]) -> Option<String> {

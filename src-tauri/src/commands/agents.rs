@@ -543,10 +543,16 @@ pub async fn run_agent_prompt(
             build_skill_prompt_context(&selected, &skills, &proj.engine_id)
         };
         let compact_skills: String = skill_context.chars().take(6000).collect();
+        let review_context = crate::studio_review::tools::studio_review_prompt_context(
+            &input.prompt,
+            mode,
+            &proj.engine_id,
+        );
         format!(
             "{instruction} Engine: {}.
 
 {compact_skills}
+{review_context}
 
 {}",
             proj.engine_id, input.prompt
@@ -806,4 +812,22 @@ pub async fn discover_antigravity_agents(
     })
     .await
     .map_err(|error| AppError::Internal(error.to_string()))?
+}
+
+#[tauri::command]
+pub fn agent_model_capabilities(
+    state: State<'_, AppState>,
+    profile_id: String,
+    model_id: Option<String>,
+) -> AppResult<crate::modality::ModelModalityCapability> {
+    let profile = state
+        .db
+        .get_agent_profile(&profile_id, &state.secrets)?
+        .ok_or_else(|| AppError::NotFound(format!("Agent profile '{profile_id}' not found")))?;
+    let overrides = crate::modality::load_capability_overrides(&state.paths.data_dir);
+    Ok(crate::modality::detect_model_capabilities(
+        &profile,
+        model_id.as_deref().unwrap_or(""),
+        overrides.as_ref(),
+    ))
 }

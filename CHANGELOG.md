@@ -5,6 +5,173 @@ Application ID, executable name, SQLite schema version, custom adapter
 manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
+## [1.3.0] - 2026-12-21
+
+### Added
+
+- **NLE AI Visual Review, QA and Self-Refinement (`video_editor/review/`)**:
+  - Real preview observation engine rendering the current timeline through the existing single-FFmpeg
+    composer at bounded low resolution; content-addressed, revision-scoped cache; frames, frame
+    sequences, contact sheets, segments, final-export frame inspection and before/after comparison.
+  - Technical inspection: timeline gaps/overlaps/missing media, text safe-area layout metrics,
+    subtitle timing/overflow, mask feather/bounds, effect/color extremes, keyframe motion jumps,
+    speed-curve abruptness, rendered black frames/exposure/saturation/clipping, mixed-timeline PCM
+    audio clipping/RMS/loudness/envelope/balance, consecutive-frame motion analysis and OCR
+    (tesseract when installed).
+  - Versioned `QualityReport` schema 1.0 with objective/subjective classification, no fabricated
+    confidence or aesthetic scores, honest limitations, resource usage and budgets.
+  - `review.*` Tool API (29 tools) exposed in the `editor.*` registry, CLI bridge (`--nle-exec`,
+    `--nle-tools`, `--nle-skill`, `--nle-mcp`) and MCP; contextual skill routing keeps review tools
+    out of ordinary chat.
+  - Validated refinement plans through the existing `EditorTransaction` API (pre-refinement
+    checkpoints, optimistic revision checks, oscillation guard, atomic apply, re-render verification
+    with metric checks, revert/accept, revision comparison, persisted history).
+  - New transaction operations/tools: `update_text`, `update_subtitle`, `crop`, `freeze_frame`,
+    `reverse_clip`, `apply_lut`, extended `set_transform` (`scale_x/scale_y/anchor`).
+  - NLE collapsible **AI Review** panel (lazy-loaded) with real sampled frames, severity filters,
+    click-to-seek findings, mode/budget controls, before/after side-by-side and split comparison,
+    history, revert/accept, EN/VI and light/dark/system themes.
+- **Model-specific multimodal capability detection (`modality.rs`)**: conservative model-family
+  image heuristics combined with actual adapter attachment transports (OpenCode `-f`, Codex `-i`,
+  xKiro `--attach`, custom CLI `attachmentArgs`), explicit `model-capabilities.json` overrides,
+  text-only fallback that never claims visual inspection, and a new `agent_model_capabilities`
+  command.
+- **Multimodal reviewer adapter for NLE**: real image attachments, structured JSON findings,
+  prompt/response evidence recorded in reports, cancellation, mode A single-agent, dual-agent and
+  technical-only support.
+- **Video Studio (HyperFrames / RAEA) visual review and source refinement (`studio_review/`)**:
+  - Automatic render artifact registry keyed to lightweight source-only snapshots (media binaries,
+    `node_modules`, build outputs, `.git` excluded).
+  - Scene-aware frame/contact-sheet/segment extraction from actual rendered artifacts; engine
+    validation; audio/motion/black-frame/color/OCR analysis; versioned `StudioQualityReport` 1.0.
+  - 32 `studio.*` tools, `--studio-tools` / `--studio-exec` / `--studio-capabilities` /
+    `--studio-skill` CLI bridges, automatic contextual review tool injection for Video Studio.
+  - Engine-aware coding-agent refinement loop: source checkpoint -> agent edits existing source ->
+    source diff -> existing engine validation (GSAP integrity/RAEA check preserved) -> draft render
+    via existing render pipeline -> after review -> targeted verification -> bounded controller,
+    conflict detection, undo/restore/accept.
+  - Lazy-loaded **AI Review & Auto-Refine** panel in Video Studio near preview/render controls with
+    real observations, reviewer/coding agent/model selection, findings, source diff, before/after
+    compare, undo/accept, EN/VI and budget controls.
+- **SQLite schema v3** additive tables for studio render artifacts, source revisions, review reports
+  and refinement records; existing v2 databases are backed up before migration.
+
+### Optimized & stabilized (final release candidate, pass 2)
+
+- Rust release profile `opt-level = "z"` (fat LTO, codegen-units 1, strip symbols, panic abort
+  preserved): release binary 12,796,952 → **11,664,376 B** (−8.85%).
+- AppImage optimizer `scripts/optimize-appimage.py`: keeps a curated **64-plugin** local playback
+  GStreamer subset (H.264/openh264, AAC/faad, **H.265/de265, AV1/aom, ProRes/libgstlibav + full
+  libav closure** and `debugutilsbad`/fakevideosink restored after native regression testing showed
+  black video without them), removes 211 non-playback plugins + GIR typelibs, symlinks 13 duplicate
+  libraries, prunes 117 unreferenced libraries (34,345,676 B), canonicalizes the desktop entry and
+  installs AppStream metainfo, repacks zstd level 22. AppImage 170,985,976 (stock build; baseline
+  RC 171,424,248) → **150,813,176 B** (−11.80% vs stock / −12.02% vs baseline); extracted
+  497,388,942 → **421,380,083 B** (−15.28%).
+- DEB/RPM metadata finalizer `scripts/finalize-linux-packages.py`: canonical desktop entry
+  `io.framebridge.ruststudio.desktop` (matching AppStream launchable), removes legacy
+  `FrameBridge Studio.desktop`, preserves package name `frame-bridge-studio`, dependencies and
+  upgrade path. Final DEB **5,297,662 B** (stock 5,490,326); RPM **5,330,849 B** (stock 5,495,126).
+- Final checksums: AppImage `bbe4247e1bea9d27de82b03ac44f865b978a7897ec29d86586408166312741be`,
+  DEB `de245b11f55e0c10f54990e0a48848cc9564780282e438ec9858d0a9fd2c75d4`, RPM
+  `ca93bfb73e5066f838be3f1fb420cd849d5305adc9a2938360ee9b638e7b9823`.
+- HyperFrames headless CLI recovered without touching GUI `/usr/bin/hyperframes`: auto-detect
+  official desktop-bundled wrapper `~/.config/HyperFrames/agent-cli/bin/hyperframes` (v0.10.28)
+  plus enriched child PATH; live Codex E2E PASS (AI generation → lint validation → draft render →
+  preview → multimodal review → agent source refinement #FF00FF→#D651D6, saturation 0.9553→0.7061
+  → revised render → comparison 37.258 mean abs pixel diff / 91.8% pixels changed → final MP4 →
+  revert).
+- Multimedia regression fixed and audited natively: all 13 requested video format/container fixtures
+  (H.264/AAC, HEVC, AV1, VP8/VP9+Opus, MOV, MKV, WebM, MP4, ProRes, MP3/FLAC/PCM/Vorbis audio in
+  video), 5 audio-only formats, preview, audio playback (PulseAudio streams), native seek,
+  import/probe, thumbnails, waveform, proxy/reverse proxy, frame extraction, software export and
+  real NVENC hardware export PASS; screen/webcam/mic recording UNSUPPORTED (not implemented).
+- Live agent retest: Codex verified all workflows and advanced keyframes; OpenCode 2.6.5 catalog
+  591 + chat/resume + valid HyperFrames generation/lint/draft render (agent kept 10 s starter
+  duration vs requested 5 s); Antigravity 1.6.1 catalog 23 + chat/resume + valid 5 s generation/
+  lint/draft render; Gemini 0.72.1 catalog 6 + chat; xKCode blocked by paid-plan entitlement;
+  Claude Code signed out; OpenRouter-direct quota not retested.
+- Verification: `verify-release.sh` and `audit-linux-packages.py` PASS; DEB/RPM/AppImage native
+  review smokes PASS; AppImage direct FUSE launch PASS; `gtk-launch io.framebridge.ruststudio`
+  launcher PASS for DEB/RPM; isolated-root dpkg/rpm 1.2.0→1.3.0 upgrade PASS; 91 Rust tests + 29
+  frontend tests PASS; short 144 s soak clean with no crash (2-hour soak UNVERIFIED). Details:
+  `docs/PACKAGE_SIZE_OPTIMIZATION.md`, `docs/RELEASE_VERIFICATION.md`.
+
+### Verified
+
+- Live Codex (`gpt-6.2-sol`) NLE: randomized visual review recognized colors/shape/clipping from
+  real frames and completed verified technical refinement + MP4 export + revert (16.28 s).
+- Live Codex RAEA: multimodal review recognized magenta fixture; coding-agent edit
+  `compositions/main.tsx` (`#FF00FF`→`#C64CC6`); saturation 0.9439→0.6825; all targeted findings
+  resolved; final MP4; revert restored source (142.16 s).
+- Live Codex HyperFrames: full generation → validation → draft render → preview → multimodal review
+  → source refinement → revised render → comparison → final MP4 → revert PASS (154.92 s).
+- HyperFrames CLI detection, multimedia pruning parity, desktop metadata identity and isolated
+  package upgrades are verified; external account limits are reported honestly in
+  `docs/RELEASE_VERIFICATION.md`.
+
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- **Independent Professional Video Editor Workspace (NLE)**:
+  - Fourth top-bar workspace tab (`Video Editor` / `Chỉnh sửa Video`) placed
+    immediately after Script Studio, lazy-loaded as its own frontend chunk
+    (`134.25 kB` JS / `38.66 kB` gzip; main bundle `346.03 kB` / `105.79 kB` gzip).
+  - Universal Agent Auto-Onboarding (`AgentCompatibilityWizard.tsx`,
+    `onboarding.rs`), live `UniversalCapabilityRegistry`, and auto-generated
+    versioned Editor Skill (`Minimal` / `Contextual` / `Full`) covering **91**
+    live `editor.*` tools, CLI flags (`--nle-capabilities`, `--nle-skill`),
+    Vietnamese greeting routing fix, `normalize_op` transaction unwrapping, and
+    layout clipping fixes verified in native Xephyr Dark & Light captures.
+  - Verified live `codex` full E2E (Scenario A short + follow-up + Scenario B
+    deterministic `$ref:tail` + undo + real MP4 exports), 63 automated Rust
+    tests, 25 frontend tests, matched `v1.1.0` vs `v1.2.0` idle PSS
+    (`+1.57 MiB` cold / `+0.39 MiB` warm), and `AppImage`/`DEB`/`RPM` packages
+    with `SHA256SUMS` (`5.74 GiB` cache reclaimed post-cleanup).
+  - Completely isolated Rust backend under `src-tauri/src/video_editor/` with
+    lazy `OnceLock` initialization (`NleLazyState`), separate SQLite database
+    (`<data_dir>/video-editor/nle.db`), separate project storage, and separate
+    XDG cache directories (`thumbnails`, `waveforms`, `previews`, `proxies`).
+  - Runtime disable switch `FRAMEBRIDGE_DISABLE_VIDEO_EDITOR=1` (reported via
+    `AppInfoPayload.videoEditorEnabled`) leaving Dashboard, Video Studio, and
+    Script Studio fully operational when disabled.
+  - Integer microsecond (`TimeUs`) timeline engine with rational FPS math,
+    multi-track editing (Video/Overlay/Audio/Text/Subtitle/Sticker/Adjustment),
+    split/trim/ripple/roll/slip/slide edits, snapping, markers, grouping,
+    compound clips, and bounded 200-entry undo/redo history.
+  - Real-time Canvas 2D compositor with bounded HTML5 `<video>`/`<audio>`/`<img>`
+    pool, Web Audio API multi-track mixer (3-band EQ, compressor, pan, fades,
+    master VU meter), before/after color split, Histogram/Waveform/Vectorscope
+    scopes, preview quality (`Full`/`Half`/`Quarter`), snapshot, and fullscreen.
+  - 6 keyframe easing curves (including Newton-Raphson cubic Bezier), loop &
+    ping-pong modes, piecewise speed ramp integration, 15 transitions with clip
+    handle validation, 23 parameterized effects, color grading + `.cube` 3D LUT
+    validation, masks/chroma key/luma key, Vietnamese UTF-8 SRT/VTT/ASS parsing
+    and `libass` burn-in, 7 original vector graphics, and 10 original templates.
+  - Single-FFmpeg `filter_complex` export engine supporting MP4, MOV, WebM, MKV,
+    GIF, audio-only, image sequences, transparent alpha (VP9 / ProRes 4444),
+    runtime HW encoder verification with automatic software fallback, staging
+    directory atomic publish, mandatory `ffprobe` validation, and clean cancel.
+  - Built-in local FFmpeg smart tools (silence detect, scene cut detection, beat
+    detection, LUFS loudness measurement), honest optional AI Model Manager
+    (never auto-downloads or bundles models), narrow versioned Universal Agent
+    command bridge (`NleEditOperation`), and plugin manifest v1 validator.
+  - Optional explicit `"Open in Video Editor"` handoff buttons from Media Panel
+    and Script Studio without sharing mutable state or modifying source files.
+- **Documentation**: `docs/NLE_ARCHITECTURE.md`, `docs/NLE_PROJECT_SCHEMA.md`,
+  `docs/NLE_MEDIA_ENGINE.md`, `docs/NLE_AI_AND_PLUGINS.md`,
+  `docs/NLE_FEATURE_MATRIX.md`, `docs/RELEASE_1.2.0.md`, and
+  `design-system/framebridge-studio/pages/video-editor.md`.
+
+### Preserved
+
+- Application ID (`io.framebridge.ruststudio`), executable name
+  (`framebridge-rust-studio`), XDG paths, existing SQLite database, Video
+  Studio, Script Studio, Production Hub, HyperFrames/RAEA/Mech Pixel engines,
+  Universal Agent Manager, terminal, themes, shortcuts, and v1.1.0 rollback
+  packages.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

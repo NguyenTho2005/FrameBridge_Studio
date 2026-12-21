@@ -30,6 +30,13 @@ import type {
   TimelineData,
   TaskMode,
   ValidationReport,
+  StudioQualityReport,
+  StudioRefinementPlan,
+  StudioRefinementRecord,
+  StudioRefinementOutcome,
+  StudioSourceDiff,
+  StudioReviewCapabilitiesPayload,
+  StudioReviewBudget,
 } from "../types";
 
 export function fbmediaUrl(absPath: string, cacheBust?: string | number): string {
@@ -244,6 +251,81 @@ export const ipc = {
       engineId,
       projectPath: projectPath ?? null,
     }),
+
+  // ---- Video Studio (HyperFrames / RAEA) AI Visual Review & Source Refinement ----
+  studioReviewCapabilities: (projectId?: string | null, profileId?: string | null, modelId?: string | null) =>
+    invoke<StudioReviewCapabilitiesPayload>("studio_review_capabilities", {
+      projectId: projectId ?? null,
+      profileId: profileId ?? null,
+      modelId: modelId ?? null,
+    }),
+  studioReviewArtifactDataUrl: (projectId: string, artifactPath: string) =>
+    invoke<string>("studio_review_artifact_data_url", { projectId, artifactPath }),
+  studioReviewInvokeTool: (toolName: string, args: Record<string, unknown>) =>
+    invoke<unknown>("studio_review_invoke_tool", { toolName, args }),
+  studioReviewRunAgent: (input: {
+    projectId: string;
+    agentProfileId: string;
+    modelId?: string | null;
+    artifactId?: string | null;
+    mode?: string | null;
+    budget?: Partial<StudioReviewBudget> | null;
+    prompt?: string | null;
+    focusTimestampUs?: number | null;
+    allowTextOnly?: boolean;
+  }) => invoke<StudioQualityReport>("studio_review_run_agent", input),
+  studioReviewGetReport: (projectId: string, reportId?: string | null) =>
+    invoke<StudioQualityReport>("studio_review_get_report", { projectId, reportId: reportId ?? null }),
+  studioReviewListReports: (projectId: string) =>
+    invoke<StudioQualityReport[]>("studio_review_list_reports", { projectId }),
+  studioReviewListArtifacts: (projectId: string) =>
+    invoke<Array<Record<string, unknown>>>("studio_review_list_artifacts", { projectId }),
+  studioReviewListRevisions: (projectId: string) =>
+    invoke<Array<Record<string, unknown>>>("studio_review_list_revisions", { projectId }),
+  studioReviewWorkingSource: (projectId: string) =>
+    invoke<Record<string, unknown>>("studio_review_working_source", { projectId }),
+  studioReviewListRefinements: (projectId: string) =>
+    invoke<StudioRefinementRecord[]>("studio_review_list_refinements", { projectId }),
+  studioReviewCreatePlan: (input: {
+    projectId: string;
+    reportId?: string | null;
+    findingIds?: string[] | null;
+    instructions?: string | null;
+  }) => invoke<StudioRefinementPlan>("studio_review_create_plan", input),
+  studioReviewRunRefinement: (input: {
+    projectId: string;
+    planId?: string | null;
+    instructions?: string | null;
+    codingProfileId: string;
+    codingModelId?: string | null;
+    reviewerProfileId?: string | null;
+    reviewerModelId?: string | null;
+    mode?: string | null;
+    autoRender?: boolean | null;
+    budget?: Partial<StudioReviewBudget> | null;
+  }) => invoke<StudioRefinementRecord>("studio_review_run_refinement", input),
+  studioReviewRunAutoRefinement: (input: {
+    projectId: string;
+    instructions?: string | null;
+    codingProfileId: string;
+    codingModelId?: string | null;
+    reviewerProfileId?: string | null;
+    reviewerModelId?: string | null;
+    mode?: string | null;
+    budget?: Partial<StudioReviewBudget> | null;
+  }) => invoke<StudioRefinementOutcome>("studio_review_run_auto_refinement", input),
+  studioReviewRevert: (projectId: string, refinementId: string) =>
+    invoke<StudioRefinementRecord>("studio_review_revert", { projectId, refinementId }),
+  studioReviewAccept: (projectId: string, refinementId: string) =>
+    invoke<StudioRefinementRecord>("studio_review_accept", { projectId, refinementId }),
+  studioReviewSourceDiff: (input: {
+    projectId: string;
+    refinementId?: string | null;
+    fromRevisionId?: string | null;
+    toRevisionId?: string | null;
+  }) => invoke<StudioSourceDiff>("studio_review_source_diff", input),
+  studioReviewCancel: (projectId: string) =>
+    invoke<boolean>("studio_review_cancel", { projectId }),
 
   // Media
   listProjectMedia: (projectId: string) =>

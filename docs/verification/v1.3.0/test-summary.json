@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-21T10:00:00Z",
+  "release": "1.3.0",
+  "rustDefaultSuite": {
+    "command": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "passed": 89,
+    "failed": 0,
+    "ignored": 6,
+    "breakdown": {
+      "lib": 60,
+      "main": 1,
+      "e2e_acceptance": 5,
+      "media_transport": 1,
+      "nle_advanced_contract": 11,
+      "nle_agent_onboarding": 3,
+      "nle_e2e_acceptance": 1,
+      "nle_release_e2e": 6,
+      "pty_stream": 1
+    }
+  },
+  "liveReviewTests": {
+    "command": "cargo test --manifest-path src-tauri/Cargo.toml --test live_review_e2e -- --ignored",
+    "passed": 2,
+    "failed": 0,
+    "tests": [
+      "live_codex_nle_visual_review_and_self_refinement",
+      "live_codex_raea_studio_visual_review_and_source_refinement"
+    ]
+  },
+  "frontend": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "vitestFiles": 13,
+    "vitestTests": 29,
+    "vitestFailed": 0
+  },
+  "release": {
+    "verifyReleaseSh": "PASS",
+    "debExtractedVersion": "framebridge-rust-studio 1.3.0",
+    "appImageExtractRunVersion": "framebridge-rust-studio 1.3.0",
+    "rpmPayloadExtractedVersion": "framebridge-rust-studio 1.3.0",
+    "nativePackageSmoke": "docs/verification/v1.3.0/native-package/native-review-report.json"
+  }
+}

@@ -1,6 +1,7 @@
 import { useMediaStreamUrl } from "../../hooks/useMediaStreamUrl";
 import React, { useMemo, useRef, useState } from "react";
 import {
+  Clapperboard,
   FileCode2,
   Film,
   FolderOpen,
@@ -26,6 +27,7 @@ interface MediaPanelProps {
   onImportFiles: (paths: string[]) => Promise<void>;
   onSelectVideoForPreview: (absPath: string) => void;
   onAttachToAgent: (absPath: string) => void;
+  onOpenInVideoEditor?: (absPath: string) => void;
   onCollapse: () => void;
 }
 
@@ -39,6 +41,7 @@ export const MediaPanel: React.FC<MediaPanelProps> = React.memo(({
   onImportFiles,
   onSelectVideoForPreview,
   onAttachToAgent,
+  onOpenInVideoEditor,
   onCollapse,
 }) => {
   const { t } = useI18n();
@@ -286,6 +289,16 @@ export const MediaPanel: React.FC<MediaPanelProps> = React.memo(({
                     >
                       <Paperclip size={12} />
                     </button>
+                    {onOpenInVideoEditor && (item.category === "video" || item.category === "output" || item.category === "audio" || item.category === "image") && (
+                      <button
+                        className="icon-btn"
+                        title={t("openInVideoEditor")}
+                        aria-label={t("openInVideoEditor")}
+                        onClick={() => onOpenInVideoEditor(item.absPath)}
+                      >
+                        <Clapperboard size={12} />
+                      </button>
+                    )}
                     <button
                       className="icon-btn"
                       title={t("revealInFmTip")}

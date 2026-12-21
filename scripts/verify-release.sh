@@ -24,6 +24,11 @@ assert re.search(rf'^version = "{re.escape(version)}"$', cargo, re.M)
 assert re.search(rf'name = "framebridge-rust-studio"\nversion = "{re.escape(version)}"', lock)
 assert f'<release version="{version}"' in meta
 assert '<id>io.framebridge.ruststudio</id>' in meta
+assert '<launchable type="desktop-id">io.framebridge.ruststudio.desktop</launchable>' in meta
+desktop = pathlib.Path("src-tauri/packaging/io.framebridge.ruststudio.desktop").read_text()
+assert "Exec=framebridge-rust-studio %U" in desktop
+assert "Icon=framebridge-rust-studio" in desktop
+assert "StartupWMClass=framebridge-rust-studio" in desktop
 print("[verify-release] version metadata and application identity: OK")
 PY
 
@@ -46,8 +51,39 @@ test "$DEB_VERSION" = "framebridge-rust-studio $VERSION"
 test "$APPIMAGE_VERSION" = "framebridge-rust-studio $VERSION"
 if command -v 7z >/dev/null 2>&1; then
   7z l "$RPM" 2>/dev/null | grep -q "frame-bridge-studio-${VERSION}-1.x86_64.cpio.gz"
+  7z x -y "$RPM" -o"$TMP/rpmraw" >/dev/null
+  mkdir -p "$TMP/rpm"
+  (cd "$TMP/rpm" && cpio -idm --quiet < "$TMP/rpmraw/frame-bridge-studio-${VERSION}-1.x86_64.cpio")
+  chmod +x "$TMP/rpm/usr/bin/framebridge-rust-studio"
+  RPM_VERSION="$("$TMP/rpm/usr/bin/framebridge-rust-studio" --version)"
+  test "$RPM_VERSION" = "framebridge-rust-studio $VERSION"
+fi
+mkdir -p "$TMP/ai"
+(cd "$TMP/ai" && "$(cd "$ROOT_DIR/dist-packages" && pwd)/$APPIMAGE" --appimage-extract >/dev/null)
+for root in "$TMP/deb" "$TMP/rpm" "$TMP/ai/squashfs-root"; do
+  test -f "$root/usr/share/applications/io.framebridge.ruststudio.desktop"
+  test ! -e "$root/usr/share/applications/FrameBridge Studio.desktop"
+  test -f "$root/usr/share/icons/hicolor/512x512/apps/framebridge-rust-studio.png"
+  test -f "$root/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml"
+  grep -q '^Exec=framebridge-rust-studio %U$' "$root/usr/share/applications/io.framebridge.ruststudio.desktop"
+done
+test -L "$TMP/ai/squashfs-root/io.framebridge.ruststudio.desktop"
+test ! -e "$TMP/ai/squashfs-root/FrameBridge Studio.desktop"
+if command -v desktop-file-validate >/dev/null 2>&1; then
+  desktop-file-validate "$TMP/deb/usr/share/applications/io.framebridge.ruststudio.desktop"
+  desktop-file-validate "$TMP/rpm/usr/share/applications/io.framebridge.ruststudio.desktop"
+  desktop-file-validate "$TMP/ai/squashfs-root/usr/share/applications/io.framebridge.ruststudio.desktop"
+fi
+if command -v appstreamcli >/dev/null 2>&1; then
+  appstreamcli validate --no-net "$TMP/deb/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml" >/dev/null
+  appstreamcli validate --no-net "$TMP/rpm/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml" >/dev/null
+  appstreamcli validate --no-net "$TMP/ai/squashfs-root/usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml" >/dev/null
 fi
 echo "[verify-release] DEB executable: $DEB_VERSION"
 echo "[verify-release] AppImage executable: $APPIMAGE_VERSION"
+if command -v 7z >/dev/null 2>&1; then
+  echo "[verify-release] RPM executable: $RPM_VERSION"
+fi
 echo "[verify-release] RPM archive contains ${VERSION} payload: OK"
+echo "[verify-release] desktop entry and AppStream metadata canonical identity: OK"
 echo "[verify-release] release $VERSION verified"

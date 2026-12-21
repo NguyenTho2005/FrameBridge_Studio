@@ -62,6 +62,11 @@ pub struct AdapterOptions {
     /// Map child environment variable names to variables in the app's environment.
     #[serde(default)]
     pub environment: BTreeMap<String, String>,
+    /// Optional CLI arguments used to forward each attachment path. Use the `{attachment}`
+    /// placeholder (for example `["--image", "{attachment}"]`). When present, a custom CLI
+    /// adapter declares real image attachment transport.
+    #[serde(default)]
+    pub attachment_args: Vec<String>,
     #[serde(default)]
     pub compatible_skills: Vec<String>,
     #[serde(default)]

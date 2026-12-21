@@ -1,0 +1,335 @@
+{
+  "agent": {
+    "adapter": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "beforeAfterComparison": {
+    "afterFrame": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.3.0/hyperframes-live-compare-after.jpg",
+    "beforeFrame": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.3.0/hyperframes-live-compare-before.jpg",
+    "changedPixelRatio": 0.9184156378600823,
+    "fromArtifactId": "srender_5032b64eee324793b0d266ba2fa9e4a5",
+    "maxChannelDiff": 107,
+    "meanAbsolutePixelDiff": 37.25825102880658,
+    "timestampUs": 1000000,
+    "toArtifactId": "67e95aa3-96cf-4837-8cad-08b54ed8378c"
+  },
+  "composition": {
+    "compositionId": "main",
+    "durationSecs": 2.0,
+    "engineId": "hyperframes",
+    "entryFile": "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html",
+    "fps": 24.0,
+    "height": 360,
+    "latestOutputPath": null,
+    "livePreviewUrl": null,
+    "width": 640
+  },
+  "draftRender": {
+    "artifactId": "srender_5032b64eee324793b0d266ba2fa9e4a5",
+    "meta": {
+      "audio": null,
+      "bitRate": 35832,
+      "durationSecs": 2.0,
+      "hasAudio": false,
+      "height": 360,
+      "sizeBytes": 8958,
+      "video": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "codec_type": "video",
+        "duration": "2.000000",
+        "height": 360,
+        "index": 0,
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "width": 640
+    },
+    "outputPath": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.3.0/hyperframes-live-draft.mp4"
+  },
+  "engineId": "hyperframes",
+  "finalExport": {
+    "artifactId": "srender_ccaacfd4f539404c87309076114d6f23",
+    "meta": {
+      "audio": null,
+      "bitRate": 40892,
+      "durationSecs": 2.0,
+      "hasAudio": false,
+      "height": 360,
+      "sizeBytes": 10223,
+      "video": {
+        "avg_frame_rate": "24/1",
+        "codec_name": "h264",
+        "codec_type": "video",
+        "duration": "2.000000",
+        "height": 360,
+        "index": 0,
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "width": 640
+    },
+    "path": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.3.0/hyperframes-live-refined-final.mp4"
+  },
+  "generatedAt": "2026-12-21T05:21:24.774834044+00:00",
+  "generation": {
+    "changedFiles": [
+      "index.html"
+    ],
+    "messageId": "45c598ec-5acd-496d-a799-d48700f269be",
+    "mode": "Generate",
+    "sourceLen": 1553,
+    "status": "completed"
+  },
+  "hyperframesCli": {
+    "path": "/home/tho/.config/HyperFrames/agent-cli/bin/hyperframes",
+    "studioGuiPath": "/usr/bin/hyperframes",
+    "version": "0.10.28"
+  },
+  "multimodalReview": {
+    "attachmentsSent": [
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/sheet_480_0_1900000.jpg",
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/frame_0_480.jpg",
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/frame_250000_480.jpg",
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/frame_1000000_480.jpg",
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/frame_1750000_480.jpg",
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/frame_1900000_480.jpg",
+      "/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/data/studio-review/cache/7a89e88a-8103-4780-b85b-4eee6d816b24/srender_5032b64eee324793b0d266ba2fa9e4a5/frame_500000_480.jpg"
+    ],
+    "reportId": "sreport_7b3e3f11f6c647c7be8788984bcc262b",
+    "reviewerFindings": [
+      {
+        "category": "color",
+        "classification": "objective",
+        "description": "The render exceeds the local saturation threshold, with vivid magenta covering most of the frame.",
+        "evidence": [
+          "The 1.900 s frame (sobs_610bcea7756e20d2c3e7) shows the magenta field filling the canvas behind the gold rectangle and white title.",
+          "The measured mean HSV saturation was 0.955 across five analyzed frames, above the local threshold of 0.72."
+        ],
+        "severity": "MINOR",
+        "sourceFiles": [
+          "index.html"
+        ],
+        "suggestedCorrection": "Reduce the saturation of the magenta background color in index.html and re-render to check the 0.72 threshold."
+      },
+      {
+        "category": "motion",
+        "classification": "objective",
+        "description": "The scene holds nearly still for 1.83 seconds of its 2.00-second duration.",
+        "evidence": [
+          "The standalone frames from 0.000 s through 1.900 s show no visible change in the background, rectangle, or title. The contact sheet (sobs_0ecd7f767d7496506921) shows the same hold.",
+          "At 6 fps, the motion check reported consecutive-frame mean absolute error below 0.0015 during the measured hold from 0 to 1833333 microseconds."
+        ],
+        "severity": "SUGGESTION",
+        "sourceFiles": [
+          "index.html"
+        ],
+        "suggestedCorrection": "If the hold is unintended, add a brief opacity fade to the existing title at the start of the scene in index.html."
+      }
+    ],
+    "visualDescription": "all six standalone frames show a vivid magenta background, a solid mustard-gold rectangle near the upper-left corner, and a bold white uppercase framebridge title centered horizontally in the lower portion. the full title is legible and clear of the frame edges at every sampled timestamp. all six contact-sheet tiles show the same layout, with no visible movement or changes in placement.",
+    "visualReviewStatus": "multimodal_completed"
+  },
+  "refinement": {
+    "changedFiles": [
+      "index.html (modified)"
+    ],
+    "outcome": {
+      "cancelled": false,
+      "engineId": "hyperframes",
+      "finalReportId": "sreport_7b3e3f11f6c647c7be8788984bcc262b",
+      "finalSourceRevisionId": "srev_d1a4cd3d26634e0aa4320c36f2afa99b",
+      "iterations": 1,
+      "mode": "auto_fix_technical",
+      "projectId": "7a89e88a-8103-4780-b85b-4eee6d816b24",
+      "refinements": [
+        {
+          "acceptedAt": "2026-12-21T05:21:21.926303982+00:00",
+          "afterReportId": "sreport_8f4f3d78ac1f425c822a516e9f7db36c",
+          "agentSummary": "I’ll use the HyperFrames skill to check the composition, then adjust the magenta background and verify the rendered saturation.\nThe background change is in place and lint passed. The HyperFrames browser check could not start in this environment, so I’ll try a local browser capture to measure the revised frames.\nChanged only [index.html](/tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html:22), muting the magenta background to `#D651D6`. The gold accent, white title, timeline, and pinned GSAP asset were preserved.\n\nHyperFrames lint passed. The source colors put mean HSV saturation at or below **0.635**, under the **0.72** threshold. The local browser could not launch, so the revised render remains unverified.\n",
+          "automatic": true,
+          "baseArtifactId": "srender_5032b64eee324793b0d266ba2fa9e4a5",
+          "baseRevisionId": "srev_d4cfe78de97c48b79084ff09ca77827b",
+          "beforeReportId": "sreport_7b3e3f11f6c647c7be8788984bcc262b",
+          "changedFiles": [
+            "index.html (modified)"
+          ],
+          "codingModelId": "gpt-6.2-sol",
+          "codingProfileId": "codex-live-coding",
+          "createdAt": "2026-12-21T05:19:43.019845653+00:00",
+          "engineId": "hyperframes",
+          "error": null,
+          "id": "srefine_d4d56b247b404a4c9956eec363c41f4d",
+          "planId": "splan_2c6d68de3f6f49cb9db559880a7c5fd3",
+          "projectId": "7a89e88a-8103-4780-b85b-4eee6d816b24",
+          "resultArtifactId": "67e95aa3-96cf-4837-8cad-08b54ed8378c",
+          "resultRevisionId": "srev_d1a4cd3d26634e0aa4320c36f2afa99b",
+          "revertedAt": null,
+          "reviewerModelId": null,
+          "reviewerProfileId": null,
+          "sourceDiff": "diff --git a/index.html b/index.html\nindex ceea101..96f5d31 100644\n--- a/index.html\n+++ b/index.html\n@@ -19,7 +19,7 @@\n     #bg {\n       position: absolute;\n       inset: 0;\n-      background: #FF00FF;\n+      background: #D651D6;\n     }\n \n     #box {\n",
+          "status": "accepted",
+          "updatedAt": "2026-12-21T05:21:21.926307570+00:00",
+          "validationAfter": {
+            "checks": [
+              "Found composition entry: /tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html",
+              "Verified `data-composition-id` attribute.",
+              "HyperFrames lint passed."
+            ],
+            "errors": [],
+            "valid": true,
+            "warnings": []
+          },
+          "validationBefore": {
+            "checks": [
+              "Found composition entry: /tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html",
+              "Verified `data-composition-id` attribute.",
+              "HyperFrames lint passed."
+            ],
+            "errors": [],
+            "valid": true,
+            "warnings": []
+          },
+          "verification": {
+            "improvementChecks": [
+              {
+                "after": 0.7060620915770717,
+                "before": 0.9553399768979725,
+                "improved": true,
+                "name": "mean_saturation",
+                "note": "visual.meanSaturation measured before/after (lower is better)"
+              },
+              {
+                "after": 37.25825102880658,
+                "before": 0.0,
+                "improved": true,
+                "name": "rendered_pixels_changed",
+                "note": "Mean absolute pixel difference 37.26/255 at 1.90s (changed pixels 0.918); confirms rendered output changed, not aesthetic quality"
+              }
+            ],
+            "improvementDetected": true,
+            "newFindingIds": [],
+            "notes": [
+              "Verification compares objective findings and rendered measurements before/after the actual revised source and render; it does not prove subjective beauty.",
+              "Changed source files: index.html (modified). Validation: valid."
+            ],
+            "objectiveVerified": true,
+            "remainingKeys": [],
+            "resolvedKeys": [
+              "rendered_saturation",
+              "id:sfind_de69f75e5a7549c1bee7a02751ba186c"
+            ],
+            "targetedFindingIds": [
+              "sfind_6868fad4317346d1b19fa8e83c5a9e2d",
+              "sfind_de69f75e5a7549c1bee7a02751ba186c"
+            ],
+            "targetedFindingKeys": [
+              "rendered_saturation",
+              "id:sfind_de69f75e5a7549c1bee7a02751ba186c"
+            ]
+          }
+        }
+      ],
+      "stoppedReason": "iteration_limit_reached"
+    },
+    "revisedArtifactId": "67e95aa3-96cf-4837-8cad-08b54ed8378c",
+    "revisedDraftPath": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.3.0/hyperframes-live-refined-draft.mp4",
+    "saturationAfter": 0.7060620915770717,
+    "saturationBefore": 0.9553399768979723,
+    "sourceDiff": "diff --git a/index.html b/index.html\nindex ceea101..96f5d31 100644\n--- a/index.html\n+++ b/index.html\n@@ -19,7 +19,7 @@\n     #bg {\n       position: absolute;\n       inset: 0;\n-      background: #FF00FF;\n+      background: #D651D6;\n     }\n \n     #box {\n",
+    "validationAfter": {
+      "checks": [
+        "Found composition entry: /tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html",
+        "Verified `data-composition-id` attribute.",
+        "HyperFrames lint passed."
+      ],
+      "errors": [],
+      "valid": true,
+      "warnings": []
+    },
+    "verification": {
+      "improvementChecks": [
+        {
+          "after": 0.7060620915770717,
+          "before": 0.9553399768979725,
+          "improved": true,
+          "name": "mean_saturation",
+          "note": "visual.meanSaturation measured before/after (lower is better)"
+        },
+        {
+          "after": 37.25825102880658,
+          "before": 0.0,
+          "improved": true,
+          "name": "rendered_pixels_changed",
+          "note": "Mean absolute pixel difference 37.26/255 at 1.90s (changed pixels 0.918); confirms rendered output changed, not aesthetic quality"
+        }
+      ],
+      "improvementDetected": true,
+      "newFindingIds": [],
+      "notes": [
+        "Verification compares objective findings and rendered measurements before/after the actual revised source and render; it does not prove subjective beauty.",
+        "Changed source files: index.html (modified). Validation: valid."
+      ],
+      "objectiveVerified": true,
+      "remainingKeys": [],
+      "resolvedKeys": [
+        "rendered_saturation",
+        "id:sfind_de69f75e5a7549c1bee7a02751ba186c"
+      ],
+      "targetedFindingIds": [
+        "sfind_6868fad4317346d1b19fa8e83c5a9e2d",
+        "sfind_de69f75e5a7549c1bee7a02751ba186c"
+      ],
+      "targetedFindingKeys": [
+        "rendered_saturation",
+        "id:sfind_de69f75e5a7549c1bee7a02751ba186c"
+      ]
+    }
+  },
+  "revert": {
+    "sourceRestoredToGenerated": true,
+    "status": "reverted"
+  },
+  "technicalReport": {
+    "findingKeys": [
+      "rendered_saturation",
+      "motion_freeze:0"
+    ],
+    "meanSaturationBefore": 0.9553399768979723,
+    "reportId": "sreport_d75ca59ba890479aa67e7b5045ba1593",
+    "saturationFindingId": "sfind_6868fad4317346d1b19fa8e83c5a9e2d",
+    "sourceRevisionId": "srev_d4cfe78de97c48b79084ff09ca77827b",
+    "validation": {
+      "checks": [
+        "Found composition entry: /tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html",
+        "Verified `data-composition-id` attribute.",
+        "HyperFrames lint passed."
+      ],
+      "errors": [],
+      "valid": true,
+      "warnings": []
+    },
+    "visual": {
+      "blackFrameRatio": 0.0,
+      "contactSheetObservationId": "sobs_0ecd7f767d7496506921",
+      "framesSampled": 5,
+      "highlightClipRatio": 0.022108024691358027,
+      "lumaRange": 2.2766884540392773e-6,
+      "meanContrast": 0.14989878374380045,
+      "meanLuma": 0.31082923068320467,
+      "meanSaturation": 0.9553399768979723,
+      "saturationRange": 0.000013625783824799953,
+      "shadowClipRatio": 0.0
+    }
+  },
+  "validation": {
+    "checks": [
+      "Found composition entry: /tmp/fb_live_hf_5743382f-cbd6-4fbf-a005-f0aae53dfce7/project/index.html",
+      "Verified `data-composition-id` attribute.",
+      "HyperFrames lint passed."
+    ],
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  }
+}

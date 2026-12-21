@@ -1,0 +1,270 @@
+{
+  "appimage_fuse": {
+    "exit": 0,
+    "stdout": "framebridge-rust-studio 1.2.0",
+    "stderr": ""
+  },
+  "appimage_cli_bridge": {
+    "version": "framebridge-rust-studio 1.2.0",
+    "tools_exit": 0,
+    "tool_count": 91,
+    "caps_exit": 0,
+    "skill_exit": 0,
+    "skill_chars": 2464
+  },
+  "bench_v1_1_0_cold": {
+    "label": "v110-cold",
+    "mapped_ms": 100,
+    "backend_setup_ms": 141,
+    "total_pss_mib": 215.09,
+    "rust_pss_mib": 78.83,
+    "webkit_pss_mib": 136.26,
+    "frame_metrics": "avg_ms=16.03 p95_ms=17.00 max_ms=21.00 fps=62.4 dropped=1 samples=90",
+    "nle_initialized": false,
+    "nle_db_exists": false,
+    "tree": [
+      {
+        "pid": 344231,
+        "name": "framebridge-rus",
+        "pss_mib": 78.83
+      },
+      {
+        "pid": 344257,
+        "name": "WebKitNetworkPr",
+        "pss_mib": 15.11
+      },
+      {
+        "pid": 344269,
+        "name": "WebKitWebProces",
+        "pss_mib": 121.16
+      }
+    ]
+  },
+  "bench_v1_1_0_warm": {
+    "label": "v110-warm",
+    "mapped_ms": 100,
+    "backend_setup_ms": 132,
+    "total_pss_mib": 215.91,
+    "rust_pss_mib": 79.09,
+    "webkit_pss_mib": 136.82,
+    "frame_metrics": "avg_ms=16.22 p95_ms=17.00 max_ms=17.00 fps=61.6 dropped=0 samples=90",
+    "nle_initialized": false,
+    "nle_db_exists": false,
+    "tree": [
+      {
+        "pid": 344671,
+        "name": "framebridge-rus",
+        "pss_mib": 79.09
+      },
+      {
+        "pid": 344682,
+        "name": "WebKitNetworkPr",
+        "pss_mib": 15.09
+      },
+      {
+        "pid": 344694,
+        "name": "WebKitWebProces",
+        "pss_mib": 121.73
+      }
+    ]
+  },
+  "bench_v1_2_0_cold": {
+    "label": "v120-cold",
+    "mapped_ms": 96,
+    "backend_setup_ms": 155,
+    "total_pss_mib": 216.66,
+    "rust_pss_mib": 79.21,
+    "webkit_pss_mib": 137.44,
+    "frame_metrics": "avg_ms=16.06 p95_ms=17.00 max_ms=23.00 fps=62.3 dropped=1 samples=90",
+    "nle_initialized": false,
+    "nle_db_exists": false,
+    "tree": [
+      {
+        "pid": 345081,
+        "name": "framebridge-rus",
+        "pss_mib": 79.21
+      },
+      {
+        "pid": 345092,
+        "name": "WebKitNetworkPr",
+        "pss_mib": 15.08
+      },
+      {
+        "pid": 345104,
+        "name": "WebKitWebProces",
+        "pss_mib": 122.36
+      }
+    ]
+  },
+  "bench_v1_2_0_warm": {
+    "label": "v120-warm",
+    "mapped_ms": 96,
+    "backend_setup_ms": 148,
+    "total_pss_mib": 216.3,
+    "rust_pss_mib": 79.63,
+    "webkit_pss_mib": 136.67,
+    "frame_metrics": "avg_ms=16.26 p95_ms=17.00 max_ms=17.00 fps=61.5 dropped=0 samples=90",
+    "nle_initialized": false,
+    "nle_db_exists": false,
+    "tree": [
+      {
+        "pid": 345448,
+        "name": "framebridge-rus",
+        "pss_mib": 79.63
+      },
+      {
+        "pid": 345459,
+        "name": "WebKitNetworkPr",
+        "pss_mib": 15.14
+      },
+      {
+        "pid": 345471,
+        "name": "WebKitWebProces",
+        "pss_mib": 121.53
+      }
+    ]
+  },
+  "rpm_native_launch": {
+    "label": "v120-rpm",
+    "mapped_ms": 96,
+    "backend_setup_ms": 151,
+    "total_pss_mib": 215.99,
+    "rust_pss_mib": 79.74,
+    "webkit_pss_mib": 136.25,
+    "frame_metrics": "avg_ms=16.07 p95_ms=17.00 max_ms=24.00 fps=62.2 dropped=1 samples=90",
+    "nle_initialized": false,
+    "nle_db_exists": false,
+    "tree": [
+      {
+        "pid": 345772,
+        "name": "framebridge-rus",
+        "pss_mib": 79.74
+      },
+      {
+        "pid": 345783,
+        "name": "WebKitNetworkPr",
+        "pss_mib": 15.06
+      },
+      {
+        "pid": 345794,
+        "name": "WebKitWebProces",
+        "pss_mib": 121.19
+      }
+    ]
+  },
+  "appimage_native_launch": {
+    "label": "v120-appimage",
+    "mapped_ms": 380,
+    "backend_setup_ms": 157,
+    "total_pss_mib": 251.7,
+    "rust_pss_mib": 94.58,
+    "webkit_pss_mib": 157.13,
+    "frame_metrics": null,
+    "nle_initialized": false,
+    "nle_db_exists": false,
+    "tree": [
+      {
+        "pid": 346120,
+        "name": "framebridge-rus",
+        "pss_mib": 1.48
+      },
+      {
+        "pid": 346128,
+        "name": "framebridge-rus",
+        "pss_mib": 93.09
+      },
+      {
+        "pid": 346146,
+        "name": "WebKitNetworkPr",
+        "pss_mib": 22.35
+      },
+      {
+        "pid": 346157,
+        "name": "WebKitWebProces",
+        "pss_mib": 134.78
+      }
+    ]
+  },
+  "disable_switch": {
+    "ok": true,
+    "nle_initialized": false,
+    "nle_db_exists": false
+  },
+  "workspace_switch_50": {
+    "cycle_1": {
+      "total_pss_mib": 210.51,
+      "rust_pss_mib": 76.08,
+      "webkit_pss_mib": 134.43
+    },
+    "cycle_10": {
+      "total_pss_mib": 209.67,
+      "rust_pss_mib": 75.96,
+      "webkit_pss_mib": 133.72
+    },
+    "cycle_25": {
+      "total_pss_mib": 209.87,
+      "rust_pss_mib": 75.99,
+      "webkit_pss_mib": 133.88
+    },
+    "cycle_50": {
+      "total_pss_mib": 210.25,
+      "rust_pss_mib": 76.0,
+      "webkit_pss_mib": 134.25
+    },
+    "after_leave": {
+      "total_pss_mib": 210.22,
+      "rust_pss_mib": 75.97,
+      "webkit_pss_mib": 134.25
+    }
+  },
+  "interactive_real": {
+    "1500x1000_dark_light_stress50": {
+      "nle_initialized": true,
+      "win_pos": [
+        29,
+        57,
+        1440
+      ],
+      "nle_x": 835.4000000000001,
+      "workspace_switch_50_real": {
+        "cycle_1": {
+          "total_pss_mib": 238.24,
+          "rust_pss_mib": 84.04,
+          "webkit_pss_mib": 154.2
+        },
+        "cycle_10": {
+          "total_pss_mib": 324.05,
+          "rust_pss_mib": 84.2,
+          "webkit_pss_mib": 155.79
+        },
+        "cycle_25": {
+          "total_pss_mib": 329.13,
+          "rust_pss_mib": 84.21,
+          "webkit_pss_mib": 158.33
+        },
+        "cycle_50": {
+          "total_pss_mib": 289.61,
+          "rust_pss_mib": 84.28,
+          "webkit_pss_mib": 169.46
+        },
+        "after_leave": {
+          "total_pss_mib": 365.71,
+          "rust_pss_mib": 84.26,
+          "webkit_pss_mib": 175.15
+        }
+      }
+    },
+    "1280x720": {
+      "nle_initialized": true,
+      "nle_x": 716.8000000000001
+    },
+    "1366x768": {
+      "nle_initialized": true,
+      "nle_x": 764.96
+    },
+    "1920x1080": {
+      "nle_initialized": true,
+      "nle_x": 1045.4
+    }
+  }
+}

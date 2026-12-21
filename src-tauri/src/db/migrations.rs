@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 2;
+pub const CURRENT_SCHEMA_VERSION: i64 = 3;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
     conn.execute_batch(
@@ -167,6 +167,67 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         migration.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
             rusqlite::params![2i64, Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
+
+    if current < 3 {
+        // v3: Video Studio (HyperFrames/RAEA) render artifact registry, source revision
+        // snapshots, review reports and refinement records. Engine-independent review data.
+        let migration = conn.unchecked_transaction()?;
+        migration.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS studio_render_artifacts (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                engine_id TEXT NOT NULL,
+                quality TEXT NOT NULL,
+                render_job_id TEXT,
+                output_path TEXT,
+                source_revision_id TEXT,
+                source_digest TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL,
+                error TEXT,
+                created_at TEXT NOT NULL,
+                finished_at TEXT
+            );
+            CREATE TABLE IF NOT EXISTS studio_source_revisions (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                parent_id TEXT,
+                label TEXT NOT NULL,
+                source_digest TEXT NOT NULL,
+                manifest_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS studio_review_reports (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                engine_id TEXT NOT NULL,
+                source_revision_id TEXT,
+                artifact_id TEXT,
+                schema_version TEXT NOT NULL,
+                report_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS studio_refinements (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                engine_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_studio_artifacts_project ON studio_render_artifacts(project_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_studio_revisions_project ON studio_source_revisions(project_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_studio_reports_project ON studio_review_reports(project_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_studio_refinements_project ON studio_refinements(project_id, created_at DESC);
+            "
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![3i64, Utc::now().to_rfc3339()],
         )?;
         migration.commit()?;
     }

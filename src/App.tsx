@@ -20,6 +20,7 @@ import {
   PanelLeftOpen,
   Bot,
   PanelRightOpen,
+  Scissors,
   Settings,
   Sun,
   TerminalSquare,
@@ -75,6 +76,12 @@ const ScriptStudio = lazy(() =>
   }))
 );
 
+const VideoEditorWorkspace = lazy(() =>
+  import("./features/video-editor/pages/VideoEditorWorkspace").then((m) => ({
+    default: m.VideoEditorWorkspace,
+  }))
+);
+
 const AddAgentWizard = lazy(() => import("./components/agent/AddAgentWizard").then(
   ({ AddAgentWizard }) => ({ default: AddAgentWizard })
 ));
@@ -118,8 +125,17 @@ const StudioWorkspace: React.FC<{
   });
 
   const [workspaceTab, setWorkspaceTab] = useState<
-    "dashboard" | "studio" | "script"
+    "dashboard" | "studio" | "script" | "editor"
   >("studio");
+  const [editorHandoff, setEditorHandoff] = useState<{
+    id: string;
+    kind: "asset" | "script";
+    assetPath?: string;
+    title?: string;
+    scriptText?: string;
+    scenes?: Array<{ title: string; durationSecs: number; narration: string }>;
+  } | null>(null);
+  const [nleExportCount, setNleExportCount] = useState(0);
   const [beginProjectSelection] = useState(createLatestRequest);
   const [beginProjectLoad] = useState(createLatestRequest);
   const [beginVideoProbe] = useState(createLatestRequest);
@@ -863,6 +879,22 @@ const StudioWorkspace: React.FC<{
             >
               <FileText size={13} /> {t("tabScriptStudio")}
             </button>
+            {appInfo?.videoEditorEnabled !== false && (
+              <button
+                className={`workspace-tab ${
+                  workspaceTab === "editor" ? "active" : ""
+                }`}
+                aria-pressed={workspaceTab === "editor"}
+                onClick={() => setWorkspaceTab("editor")}
+              >
+                <Scissors size={13} /> {t("tabVideoEditor")}
+                {nleExportCount > 0 && (
+                  <span className="badge info" style={{ marginLeft: 4, padding: "0 4px", fontSize: 9 }}>
+                    {nleExportCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         </div>
 
@@ -957,7 +989,7 @@ const StudioWorkspace: React.FC<{
       {projectLoadError && <div className="project-load-error" role="alert">{t("projectLoadError")}</div>}
       {/* Main Content */}
       <div className={`studio-body ${workspaceTab === "studio" ? "video-workspace" : "secondary-workspace"}`}>
-        <AnimatedPresence open={layout.sidebarOpen}>
+        <AnimatedPresence open={layout.sidebarOpen && workspaceTab !== "editor"}>
             <ProjectSidebar
               projects={projects}
               activeProjectId={activeProject?.id ?? null}
@@ -1039,6 +1071,29 @@ const StudioWorkspace: React.FC<{
                 setPrefillPrompt(approved);
                 setWorkspaceTab("studio");
               }}
+              onOpenInVideoEditor={
+                appInfo?.videoEditorEnabled !== false
+                  ? (payload) => {
+                      setEditorHandoff({ id: crypto.randomUUID(), kind: "script", ...payload });
+                      setWorkspaceTab("editor");
+                    }
+                  : undefined
+              }
+            />
+          </Suspense>
+        ) : workspaceTab === "editor" && appInfo?.videoEditorEnabled !== false ? (
+          <Suspense
+            fallback={
+              <div style={{ flex: 1, padding: 24 }} className="muted">
+                {t("workspaceLoading")}
+              </div>
+            }
+          >
+            <VideoEditorWorkspace
+              language={layout.language}
+              handoff={editorHandoff}
+              onClearHandoff={() => setEditorHandoff(null)}
+              onBackgroundExportCount={setNleExportCount}
             />
           </Suspense>
         ) : (
@@ -1166,6 +1221,11 @@ const StudioWorkspace: React.FC<{
             <StudioStage
               key={activeProjectId ?? "empty"}
               projectId={activeProject?.id ?? null}
+              engineId={activeProject?.engineId ?? null}
+              language={layout.language}
+              profiles={profiles}
+              activeProfileId={activeProfileId}
+              selectedModel={selectedModel}
               resolvedTheme={resolvedTheme}
               composition={composition}
               previewVideoPath={previewVideoPath}
@@ -1223,6 +1283,14 @@ const StudioWorkspace: React.FC<{
                     setAttachments((prev) =>
                       Array.from(new Set([...prev, absPath]))
                     )
+                  }
+                  onOpenInVideoEditor={
+                    appInfo?.videoEditorEnabled !== false
+                      ? (absPath) => {
+                          setEditorHandoff({ id: crypto.randomUUID(), kind: "asset", assetPath: absPath });
+                          setWorkspaceTab("editor");
+                        }
+                      : undefined
                   }
                   onCollapse={() => updateLayout({ mediaOpen: false })}
                 />
