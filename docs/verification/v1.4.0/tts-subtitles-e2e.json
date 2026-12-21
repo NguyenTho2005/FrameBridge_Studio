@@ -1,0 +1,147 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri/target/release/framebridge-rust-studio",
+  "checks": {
+    "cli_tts_tools": {
+      "status": "PASS",
+      "count": 27
+    },
+    "cli_tts_skill": {
+      "status": "PASS"
+    },
+    "mcp_tts_bridge": {
+      "status": "PASS",
+      "toolsCount": 152
+    },
+    "zerotts_host_discovery": {
+      "status": "BLOCKED",
+      "discoveredStatus": "not_installed",
+      "detail": "No local ZeroTTS executable, process, or configured endpoint found on this machine. Skill reference exists at /home/tho/.agents/skills/coded-diorama-shorts/scripts/generate_voice_sync.py (expects an external server). Configure executable path, project directory, or local API URL manually."
+    },
+    "edge_tts_discovery": {
+      "status": "PASS",
+      "executable": "/home/tho/.local/bin/edge-tts"
+    },
+    "fixture_a_srt_parse": {
+      "status": "PASS",
+      "events": 5,
+      "encoding": "utf-8"
+    },
+    "fixture_b_ass_parse_and_preserve": {
+      "status": "PASS",
+      "events": 5,
+      "duplicatesDetected": 1,
+      "drawingsDetected": 1,
+      "spokenLines": [
+        "Chào mừng bạn đến!",
+        "Công nghệ đang thay đổi",
+        "Trí tuệ nhân tạo giúp tiết kiệm thời gian."
+      ]
+    },
+    "fixture_d_invalid_rejected": {
+      "status": "PASS",
+      "error": "{\"error\":\"Validation failed: No valid srt subtitle cues found. Details: Line 2: invalid timestamp '00:00:99,000 --> badtime'.\"}"
+    },
+    "custom_cli_manifest_no_rebuild": {
+      "status": "PASS",
+      "durationMs": 2080,
+      "meanDb": -29.1,
+      "maxDb": -26.1
+    },
+    "security_subtitle_shell_injection": {
+      "status": "PASS",
+      "markerCreated": false
+    },
+    "live_edge_tts_srt_mode_b": {
+      "status": "PASS",
+      "voice": "vi-VN-HoaiMyNeural",
+      "alignmentMode": "vtt_cue",
+      "totalDurationMs": 19112,
+      "segments": 5,
+      "elapsedMs": 6643.4,
+      "audioQuality": {
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "durationSecs": 19.112,
+        "exists": true,
+        "isClipped": false,
+        "isSilent": false,
+        "issues": [],
+        "maxVolumeDb": -3.2,
+        "meanVolumeDb": -19.0,
+        "ok": true,
+        "path": "/tmp/fb-e2e-out-tts/edge_srt_mode_b/voiceover.wav",
+        "sampleRate": 24000,
+        "sizeBytes": 917454,
+        "startTimeSecs": 0.0,
+        "validFormat": true
+      }
+    },
+    "live_edge_tts_ass_mode_b": {
+      "status": "PASS",
+      "voice": "vi-VN-NamMinhNeural",
+      "spokenSegments": 3,
+      "skippedEvents": 2,
+      "totalDurationMs": 10416,
+      "audioQuality": {
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "durationSecs": 10.416,
+        "exists": true,
+        "isClipped": false,
+        "isSilent": false,
+        "issues": [],
+        "maxVolumeDb": -3.8,
+        "meanVolumeDb": -21.9,
+        "ok": true,
+        "path": "/tmp/fb-e2e-out-tts/edge_ass_mode_b/voiceover.wav",
+        "sampleRate": 24000,
+        "sizeBytes": 500046,
+        "startTimeSecs": 0.0,
+        "validFormat": true
+      }
+    },
+    "ass_libass_burn_in_mp4": {
+      "status": "PASS",
+      "outputMp4": "/tmp/fb-e2e-out-tts/ass_edge_narrated_final.mp4",
+      "validation": {
+        "audioCodec": "aac",
+        "audioDurationSecs": 10.416,
+        "audioQuality": {
+          "channels": 1,
+          "codec": "aac",
+          "durationSecs": 10.416,
+          "exists": true,
+          "isClipped": false,
+          "isSilent": false,
+          "issues": [],
+          "maxVolumeDb": -3.8,
+          "meanVolumeDb": -22.0,
+          "ok": true,
+          "path": "/tmp/fb-e2e-out-tts/ass_edge_narrated_final.mp4",
+          "sampleRate": 24000,
+          "sizeBytes": 158062,
+          "startTimeSecs": 0.0,
+          "validFormat": true
+        },
+        "audioStartSecs": 0.0,
+        "durationSecs": 10.416,
+        "hasAudio": true,
+        "hasVideo": true,
+        "height": 1920,
+        "issues": [],
+        "ok": true,
+        "path": "/tmp/fb-e2e-out-tts/ass_edge_narrated_final.mp4",
+        "videoCodec": "h264",
+        "width": 1080
+      },
+      "frames": [
+        "/tmp/fb-e2e-out-tts/frame_hero_pos.png",
+        "/tmp/fb-e2e-out-tts/frame_accent_move.png",
+        "/tmp/fb-e2e-out-tts/frame_final_cue.png"
+      ]
+    }
+  },
+  "metrics": {
+    "srt_import_cli_ms": 27.0
+  }
+}

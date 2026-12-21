@@ -1120,6 +1120,207 @@ impl Database {
 }
 
 impl Database {
+    // ---------- Universal TTS Providers & Voiceover Settings ----------
+
+    pub fn list_tts_providers(
+        &self,
+        secrets: &SecretStore,
+    ) -> AppResult<Vec<crate::tts::types::TtsProviderConfig>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, name, provider_type, schema_version, config_json, secret_ref, is_default, enabled, created_at, updated_at
+             FROM tts_providers
+             ORDER BY is_default DESC, name ASC",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            let id: String = r.get(0)?;
+            let name: String = r.get(1)?;
+            let provider_type: String = r.get(2)?;
+            let schema_version: String = r.get(3)?;
+            let config_json: String = r.get(4)?;
+            let secret_ref: Option<String> = r.get(5)?;
+            let is_default = r.get::<_, i64>(6)? != 0;
+            let enabled = r.get::<_, i64>(7)? != 0;
+            let created_at: String = r.get(8)?;
+            let updated_at: String = r.get(9)?;
+            let mut cfg: crate::tts::types::TtsProviderConfig =
+                serde_json::from_str(&config_json).unwrap_or_else(|_| {
+                    crate::tts::types::TtsProviderConfig {
+                        id: id.clone(),
+                        name: name.clone(),
+                        provider_type: provider_type.clone(),
+                        schema_version: schema_version.clone(),
+                        endpoint_url: None,
+                        executable_path: None,
+                        working_dir: None,
+                        args_template: vec![],
+                        voice_list_args: vec![],
+                        model_path: None,
+                        start_command: vec![],
+                        stop_command: vec![],
+                        start_stop_approved: false,
+                        external_transfer_approved: false,
+                        voice_clone_consent: false,
+                        timeout_secs: 120,
+                        default_voice: None,
+                        default_language: "vi-VN".into(),
+                        output_format: "wav".into(),
+                        extra_headers: BTreeMap::new(),
+                        auth_header: None,
+                        secret_ref: secret_ref.clone(),
+                        has_secret: false,
+                        is_default,
+                        enabled,
+                        created_at: created_at.clone(),
+                        updated_at: updated_at.clone(),
+                    }
+                });
+            cfg.id = id;
+            cfg.name = name;
+            cfg.provider_type = provider_type;
+            cfg.schema_version = schema_version;
+            cfg.has_secret = secret_ref.as_deref().is_some_and(|k| secrets.has(k));
+            cfg.secret_ref = secret_ref;
+            cfg.is_default = is_default;
+            cfg.enabled = enabled;
+            cfg.created_at = created_at;
+            cfg.updated_at = updated_at;
+            Ok(cfg)
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
+
+    pub fn get_tts_provider(
+        &self,
+        id: &str,
+        secrets: &SecretStore,
+    ) -> AppResult<Option<crate::tts::types::TtsProviderConfig>> {
+        Ok(self.list_tts_providers(secrets)?.into_iter().find(|p| p.id == id))
+    }
+
+    pub fn upsert_tts_provider(&self, cfg: &crate::tts::types::TtsProviderConfig) -> AppResult<()> {
+        let conn = self.lock()?;
+        if cfg.is_default {
+            conn.execute("UPDATE tts_providers SET is_default = 0 WHERE id != ?1", params![cfg.id])?;
+        }
+        let config_json = serde_json::to_string(cfg)?;
+        conn.execute(
+            "INSERT INTO tts_providers (id, name, provider_type, schema_version, config_json, secret_ref, is_default, enabled, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(id) DO UPDATE SET
+               name = excluded.name,
+               provider_type = excluded.provider_type,
+               schema_version = excluded.schema_version,
+               config_json = excluded.config_json,
+               secret_ref = excluded.secret_ref,
+               is_default = excluded.is_default,
+               enabled = excluded.enabled,
+               updated_at = excluded.updated_at",
+            params![
+                cfg.id,
+                cfg.name,
+                cfg.provider_type,
+                cfg.schema_version,
+                config_json,
+                cfg.secret_ref,
+                if cfg.is_default { 1 } else { 0 },
+                if cfg.enabled { 1 } else { 0 },
+                cfg.created_at,
+                cfg.updated_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_tts_provider(&self, id: &str, secrets: &SecretStore) -> AppResult<()> {
+        let existing = self.get_tts_provider(id, secrets)?;
+        let conn = self.lock()?;
+        conn.execute("DELETE FROM tts_providers WHERE id = ?1", params![id])?;
+        drop(conn);
+        if let Some(sref) = existing.and_then(|p| p.secret_ref) {
+            let _ = secrets.delete(&sref);
+        }
+        Ok(())
+    }
+
+    pub fn get_project_voiceover_settings(
+        &self,
+        project_id: &str,
+    ) -> AppResult<Option<ProjectVoiceoverSettings>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT project_id, enabled, provider_id, voice_id, language, speed, pitch, volume,
+                    target_duration_secs, auto_subtitles, sync_animations, timing_mode, output_format, updated_at
+             FROM project_voiceover_settings WHERE project_id = ?1",
+            params![project_id],
+            |r| {
+                Ok(ProjectVoiceoverSettings {
+                    project_id: r.get(0)?,
+                    enabled: r.get::<_, i64>(1)? != 0,
+                    provider_id: r.get(2)?,
+                    voice_id: r.get(3)?,
+                    language: r.get(4)?,
+                    speed: r.get(5)?,
+                    pitch: r.get(6)?,
+                    volume: r.get(7)?,
+                    target_duration_secs: r.get(8)?,
+                    auto_subtitles: r.get::<_, i64>(9)? != 0,
+                    sync_animations: r.get::<_, i64>(10)? != 0,
+                    timing_mode: r.get(11)?,
+                    output_format: r.get(12)?,
+                    updated_at: r.get(13)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn save_project_voiceover_settings(&self, s: &ProjectVoiceoverSettings) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO project_voiceover_settings (
+                project_id, enabled, provider_id, voice_id, language, speed, pitch, volume,
+                target_duration_secs, auto_subtitles, sync_animations, timing_mode, output_format, updated_at
+             ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)
+             ON CONFLICT(project_id) DO UPDATE SET
+                enabled = excluded.enabled,
+                provider_id = excluded.provider_id,
+                voice_id = excluded.voice_id,
+                language = excluded.language,
+                speed = excluded.speed,
+                pitch = excluded.pitch,
+                volume = excluded.volume,
+                target_duration_secs = excluded.target_duration_secs,
+                auto_subtitles = excluded.auto_subtitles,
+                sync_animations = excluded.sync_animations,
+                timing_mode = excluded.timing_mode,
+                output_format = excluded.output_format,
+                updated_at = excluded.updated_at",
+            params![
+                s.project_id,
+                if s.enabled { 1 } else { 0 },
+                s.provider_id,
+                s.voice_id,
+                s.language,
+                s.speed,
+                s.pitch,
+                s.volume,
+                s.target_duration_secs,
+                if s.auto_subtitles { 1 } else { 0 },
+                if s.sync_animations { 1 } else { 0 },
+                s.timing_mode,
+                s.output_format,
+                s.updated_at,
+            ],
+        )?;
+        Ok(())
+    }
+
     pub fn get_render_job_record(&self, id: &str) -> AppResult<Option<serde_json::Value>> {
         let conn = self.lock()?;
         conn.query_row(

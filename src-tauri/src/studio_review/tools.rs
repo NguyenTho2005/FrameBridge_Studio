@@ -91,6 +91,8 @@ pub fn studio_tool_definitions() -> Vec<Value> {
         json!({ "name": "studio.accept_revision", "version": "1.0", "category": "workflow", "permission": "write", "description": "Accept a verified studio refinement revision", "inputSchema": obj(pid_plus(json!({ "refinement_id": { "type": "string" } })), vec!["project_id", "refinement_id"]) }),
         json!({ "name": "studio.get_refinements", "version": "1.0", "category": "workflow", "permission": "read", "description": "List studio refinement history", "inputSchema": obj(pid_plus(json!({})), vec!["project_id"]) }),
         json!({ "name": "studio.cancel_review", "version": "1.0", "category": "workflow", "permission": "write", "description": "Cancel active studio review/refinement for the project", "inputSchema": obj(pid_plus(json!({})), vec!["project_id"]) }),
+        json!({ "name": "studio.attach_voiceover", "version": "1.0", "category": "voiceover", "permission": "write", "description": "Validate and copy a narration audio file into <project>/assets/voiceover/ and return relative reference + audio quality report", "inputSchema": obj(pid_plus(json!({ "audio_path": { "type": "string" }, "filename": { "type": "string" } })), vec!["project_id", "audio_path"]) }),
+        json!({ "name": "studio.burn_subtitles_post", "version": "1.0", "category": "voiceover", "permission": "write", "description": "Burn an ASS/SRT subtitle file into a rendered HyperFrames/RAEA MP4 via FFmpeg libass into a new output file without modifying source compositions or original video", "inputSchema": obj(pid_plus(json!({ "video_path": { "type": "string" }, "subtitle_path": { "type": "string" }, "output_path": { "type": "string" }, "intentional_silent": { "type": "boolean" } })), vec!["project_id", "video_path", "subtitle_path"]) }),
     ]
 }
 
@@ -491,6 +493,74 @@ pub fn invoke_studio_tool(ctx: &StudioToolContext, name: &str, args: &Value) -> 
         "studio.cancel_review" => {
             let cancelled = cancel_studio_review(&project_id);
             Ok(json!({ "projectId": project_id, "cancelled": cancelled }))
+        }
+        "studio.attach_voiceover" => {
+            let proj = studio_project(&ctx.db, &project_id)?;
+            let src = Path::new(args.get("audio_path").and_then(|v| v.as_str()).unwrap_or(""));
+            if !src.is_file() {
+                return Err(AppError::NotFound(format!("Audio file not found: {}", src.display())));
+            }
+            let report = crate::tts::audio_validate::validate_audio_file(src);
+            if !report.ok {
+                return Err(AppError::Validation(format!("Voiceover failed audio validation: {}", report.issues.join("; "))));
+            }
+            let vo_dir = Path::new(&proj.root_path).join("assets/voiceover");
+            fs::create_dir_all(&vo_dir)?;
+            let fname = args
+                .get("filename")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.trim().is_empty() && !s.contains(['/', '\\']))
+                .map(String::from)
+                .or_else(|| src.file_name().and_then(|n| n.to_str()).map(String::from))
+                .unwrap_or_else(|| "narration.wav".into());
+            let dest = vo_dir.join(&fname);
+            if fs::canonicalize(src).ok() != fs::canonicalize(&dest).ok() {
+                fs::copy(src, &dest)?;
+            }
+            Ok(json!({
+                "relativePath": format!("assets/voiceover/{fname}"),
+                "absolutePath": dest.to_string_lossy(),
+                "durationSecs": report.duration_secs,
+                "quality": report,
+            }))
+        }
+        "studio.burn_subtitles_post" => {
+            let proj = studio_project(&ctx.db, &project_id)?;
+            let video = Path::new(args.get("video_path").and_then(|v| v.as_str()).unwrap_or(""));
+            let sub = Path::new(args.get("subtitle_path").and_then(|v| v.as_str()).unwrap_or(""));
+            if !video.is_file() {
+                return Err(AppError::NotFound(format!("Video file not found: {}", video.display())));
+            }
+            if !sub.is_file() {
+                return Err(AppError::NotFound(format!("Subtitle file not found: {}", sub.display())));
+            }
+            let ffmpeg = resolve_executable("ffmpeg")
+                .ok_or_else(|| AppError::Unavailable("ffmpeg required for libass subtitle burn-in".into()))?;
+            let out_dir = Path::new(&proj.root_path).join("out");
+            fs::create_dir_all(&out_dir)?;
+            let out_path = args
+                .get("output_path")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| out_dir.join(format!("subtitled_{}.mp4", chrono::Utc::now().format("%Y%m%d_%H%M%S"))));
+            if fs::canonicalize(video).ok() == fs::canonicalize(&out_path).ok() {
+                return Err(AppError::Validation("Refusing to overwrite original video file.".into()));
+            }
+            let escaped = crate::video_editor::security::escape_ffmpeg_filter_path(sub);
+            let out = std::process::Command::new(ffmpeg)
+                .args(["-v", "error", "-y", "-i"])
+                .arg(video)
+                .args(["-vf", &format!("ass=filename='{escaped}'"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart"])
+                .arg(&out_path)
+                .stdin(Stdio::null())
+                .output()?;
+            if !out.status.success() {
+                return Err(AppError::Process(format!("Subtitle burn-in failed: {}", String::from_utf8_lossy(&out.stderr).trim())));
+            }
+            let intentional_silent = args.get("intentional_silent").and_then(|v| v.as_bool()).unwrap_or(false);
+            let validation = crate::tts::audio_validate::validate_narrated_video(&out_path, intentional_silent)?;
+            Ok(json!({ "outputPath": out_path.to_string_lossy(), "validation": validation }))
         }
         "studio.get_capabilities" => Ok(serde_json::to_value(studio_capabilities(ctx, Some(&project_id)))?),
         other => Err(AppError::NotFound(format!("Unknown studio review tool: {other}"))),

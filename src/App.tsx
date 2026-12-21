@@ -1,3 +1,5 @@
+import { attachmentError, finishAttachmentSubmission, useAttachmentDraft, type AttachmentDraft } from "./components/attachments/attachmentState";
+import { enableAttachmentTiming } from "./components/attachments/attachmentTiming";
 import type { TerminalAgentLaunch } from "./components/terminal/TerminalDrawer";
 import { AnimatedPresence } from "./components/ui/AnimatedPresence";
 import { AboutDialog } from "./components/ui/AboutDialog";
@@ -168,7 +170,6 @@ const StudioWorkspace: React.FC<{
 
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
-  const [taskMode, setTaskMode] = useState<TaskMode>("chat");
   const [agentRuns, setAgentRuns] = useState<Parameters<typeof updateAgentRuns>[0]>(() => new Map());
   const [agentLaunch, setAgentLaunch] = useState<TerminalAgentLaunch | null>(null);
   const [agentError, setAgentError] = useState("");
@@ -180,11 +181,22 @@ const StudioWorkspace: React.FC<{
   const activeRunId = activeRun?.runId ?? null;
   const approval = activeRun?.approval ?? null;
   const [activeStatus, setActiveStatus] = useState<string | null>(null);
-  const [attachments, setAttachments] = useState<string[]>([]);
+  const pendingDraftRuns = useRef(new Map<string, { key: string; prompt: string; paths: string[]; runId?: string; completion?: AgentStreamEvent }>());
   const [prefillPrompt, setPrefillPrompt] = useState<string | null>(null);
 
   const [composition, setComposition] = useState<CompositionInfo | null>(null);
   const [mediaItems, setMediaItems] = useState<ProjectMediaItem[]>([]);
+  const refreshAttachmentMedia = useCallback((id: string) => {
+    if (projectIdRef.current !== id) return;
+    void ipc.listProjectMedia(id).then((items) => {
+      if (projectIdRef.current === id) setMediaItems(items);
+    }).catch(() => {});
+  }, []);
+  const studioDraft = useAttachmentDraft({
+    projectId: workspaceTab === "studio" ? activeProject?.id ?? null : null,
+    projectKind: "studio", surface: "video",
+  }, refreshAttachmentMedia);
+
   const [previewVideoPath, setPreviewVideoPath] = useState<string | null>(null);
   const previewPathRef = useRef<string | null>(null);
   const [previewMeta, setPreviewMeta] = useState<MediaMetadata | null>(null);
@@ -202,7 +214,7 @@ const StudioWorkspace: React.FC<{
   const [showAbout, setShowAbout] = useState(false);
   const [appInfo, setAppInfo] = useState<AppInfoPayload | null>(null);
   const [settingsTab, setSettingsTab] = useState<
-    "agents" | "skills" | "engines" | "storage" | "telemetry"
+    "agents" | "skills" | "engines" | "voice" | "storage" | "telemetry"
   >("agents");
 
   // Sync CSS layout variables from persisted layout
@@ -418,6 +430,7 @@ const StudioWorkspace: React.FC<{
       .getAppInfo()
       .then((info) => {
         if (cancelled || !info.benchRaf) return;
+        enableAttachmentTiming();
         timerId = window.setTimeout(() => {
           const deltas: number[] = [];
           let last = performance.now();
@@ -526,6 +539,17 @@ const StudioWorkspace: React.FC<{
       if (event.status === "connected" || event.approvalId || isFinalAgentStatus(event.status)) {
         setAgentRuns((runs) => updateAgentRuns(runs, event));
       }
+      const pending = pendingDraftRuns.current.get(event.projectId);
+      if (pending && event.status === "connected" && !pending.runId) pending.runId = event.runId;
+      if (pending && isFinalAgentStatus(event.status)) {
+        if (!pending.runId) pending.completion = event;
+        if (pending.runId === event.runId) {
+          const success = event.status === "completed";
+          finishAttachmentSubmission(pending.key, success, pending.prompt, pending.paths);
+          pendingDraftRuns.current.delete(event.projectId);
+          if (!success && ownsProject(event.projectId)) setAgentError(event.error ?? event.status);
+        }
+      }
       if (!ownsProject(event.projectId)) return;
       events.push(event);
       if (!frame) frame = requestAnimationFrame(flushAgentEvents);
@@ -599,7 +623,6 @@ const StudioWorkspace: React.FC<{
           setMessages([]);
           setActiveStatus(null);
           setAgentError("");
-          setAttachments([]);
           setRenderLogs([]);
           setActiveRenderJob(null);
           setComposition(null);
@@ -712,42 +735,63 @@ const StudioWorkspace: React.FC<{
     [activeProject]
   );
 
-  const handleSendPrompt = useCallback(
-    async (prompt: string, mode: Exclude<TaskMode, "render">, reasoningEffort?: string) => {
-      if (!activeProject || !activeProfileId) return;
-      setActiveStatus("connected");
-      setAgentError("");
-      try {
+  const handleSendPrompt = async (
+    prompt: string,
+    mode: Exclude<TaskMode, "render">,
+    reasoningEffort?: string,
+    draft: AttachmentDraft = studioDraft,
+    retryPaths?: string[],
+  ) => {
+    if (!activeProject || !activeProfileId || pendingDraftRuns.current.has(activeProject.id)) return false;
+    if (!retryPaths && !draft.beginSubmission()) return false;
+    const id = activeProject.id;
+    const pending = { key: retryPaths ? "" : draft.key, prompt, paths: retryPaths ?? draft.paths, runId: undefined as string | undefined, completion: undefined as AgentStreamEvent | undefined };
+    pendingDraftRuns.current.set(id, pending);
+    setActiveStatus("connected");
+    setAgentError("");
+    try {
       const res = await ipc.runAgentPrompt({
-        projectId: activeProject.id,
+        projectId: id,
         sessionId: activeSessionId,
         agentProfileId: activeProfileId,
         modelId: selectedModel || null,
         selectedSkills: activeProject.selectedSkills,
         prompt,
-        attachments,
+        attachments: pending.paths,
+        attachmentNames: retryPaths ? undefined : draft.originalNames,
         mode,
         reasoningEffort,
       });
-      if (projectIdRef.current !== activeProject.id) return;
-      activeSessionRef.current = res.sessionId;
-      setActiveSessionId(res.sessionId);
-      setAttachments([]);
-      const [sessList, msgList] = await Promise.all([
-        ipc.listSessions(activeProject.id),
-        ipc.listMessages(res.sessionId),
-      ]);
-      if (projectIdRef.current !== activeProject.id) return;
-      setSessions(sessList);
-      setMessages(msgList);
-      } catch (error) {
-        if (projectIdRef.current !== activeProject.id) return;
-        setActiveStatus("failed");
-        setAgentError(String(error));
+      pending.runId = res.runId;
+      if (pending.completion?.runId === res.runId) {
+        const success = pending.completion.status === "completed";
+        finishAttachmentSubmission(pending.key, success, prompt, pending.paths);
+        pendingDraftRuns.current.delete(id);
+        if (!success && projectIdRef.current === id) setAgentError(pending.completion.error ?? pending.completion.status);
       }
-    },
-    [activeProfileId, activeProject, activeSessionId, attachments, selectedModel]
-  );
+      if (projectIdRef.current === id) {
+        activeSessionRef.current = res.sessionId;
+        setActiveSessionId(res.sessionId);
+        void Promise.all([ipc.listSessions(id), ipc.listMessages(res.sessionId)]).then(([sessList, msgList]) => {
+          if (projectIdRef.current !== id || activeSessionRef.current !== res.sessionId) return;
+          setSessions(sessList);
+          setMessages(msgList);
+        }).catch(() => {});
+      }
+      return true;
+    } catch (error) {
+      pendingDraftRuns.current.delete(id);
+      if (!retryPaths) {
+        draft.finishSubmission(false, prompt, pending.paths);
+        draft.setError(attachmentError(error));
+      }
+      if (projectIdRef.current === id) {
+        setActiveStatus("failed");
+        setAgentError(attachmentError(error));
+      }
+      return false;
+    }
+  };
 
   const handleStartRender = useCallback(
     async (quality: "draft" | "final") => {
@@ -1062,11 +1106,10 @@ const StudioWorkspace: React.FC<{
               language={layout.language}
               hasActiveAgent={!!activeProfileId}
               onChangeLanguage={(language) => updateLayout({ language })}
-              onGenerateScriptWithAgent={(p) => {
-                setWorkspaceTab("studio");
-                setTaskMode("plan");
-                void handleSendPrompt(p, "plan");
+              onGenerateScriptWithAgent={async (p, draft) => {
+                if (await handleSendPrompt(p, "plan", undefined, draft)) setWorkspaceTab("studio");
               }}
+              onAttachmentImported={refreshAttachmentMedia}
               onTransferToVideoAgent={(approved) => {
                 setPrefillPrompt(approved);
                 setWorkspaceTab("studio");
@@ -1114,7 +1157,9 @@ const StudioWorkspace: React.FC<{
               messages={messages}
               activeRunId={activeRunId}
               activeStatus={activeStatus}
-              attachments={attachments}
+              attachmentDraft={studioDraft}
+              language={layout.language}
+              composerVisible={layout.agentOpen}
               prefillPrompt={prefillPrompt}
               onClearPrefill={() => setPrefillPrompt(null)}
               onChangeEngine={(e) => void handleChangeEngine(e)}
@@ -1159,23 +1204,8 @@ const StudioWorkspace: React.FC<{
                 setActiveSessionId(s.id);
                 setMessages([]);
               }}
-              onRemoveAttachment={(p) =>
-                setAttachments((prev) => prev.filter((x) => x !== p))
-              }
-              onPickAttachment={async () => {
-                try {
-                  const picked = await ipc.pickLocalPaths(false);
-                  if (picked.length > 0) {
-                    setAttachments((prev) =>
-                      Array.from(new Set([...prev, ...picked]))
-                    );
-                  }
-                } catch {
-                  // user can attach from Media Panel
-                }
-              }}
-              taskMode={taskMode}
-              onSelectTaskMode={setTaskMode}
+              taskMode={(studioDraft.preferences.mode as TaskMode | undefined) ?? "chat"}
+              onSelectTaskMode={(mode) => studioDraft.setPreference("mode", mode)}
               approval={approval}
               onApproval={(accept) => {
                 if (approval && activeProjectId) {
@@ -1196,7 +1226,8 @@ const StudioWorkspace: React.FC<{
                 const lastUser = [...messages]
                   .reverse()
                   .find((m) => m.role === "user");
-                if (lastUser && taskMode !== "render") void handleSendPrompt(lastUser.content, taskMode);
+                const mode = (studioDraft.preferences.mode as TaskMode | undefined) ?? "chat";
+                if (lastUser && mode !== "render") void handleSendPrompt(lastUser.content, mode, undefined, studioDraft, lastUser.attachments);
               }}
               onOpenTerminal={() => {
                 const profile = profiles.find((p) => p.id === activeProfileId);
@@ -1279,11 +1310,7 @@ const StudioWorkspace: React.FC<{
                     setMediaItems(await ipc.listProjectMedia(activeProject.id));
                   }}
                   onSelectVideoForPreview={selectPreview}
-                  onAttachToAgent={(absPath) =>
-                    setAttachments((prev) =>
-                      Array.from(new Set([...prev, absPath]))
-                    )
-                  }
+                  onAttachToAgent={(absPath) => studioDraft.addPaths([absPath])}
                   onOpenInVideoEditor={
                     appInfo?.videoEditorEnabled !== false
                       ? (absPath) => {

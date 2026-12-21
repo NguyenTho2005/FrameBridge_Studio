@@ -1,0 +1,74 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri/target/release/framebridge-rust-studio",
+  "cases": {
+    "aeri_h264_noaudio": {
+      "case": "aeri_h264_noaudio",
+      "engine": "hyperframes",
+      "src": "/home/tho/VIDEO-EDITOR/export/video1/aeri/out/draft_20261221_152902_d63c5ff0-235a-4bb5-8e16-b8cca7570a8d.mp4",
+      "checks": {
+        "loaded_ok": true,
+        "unable_to_play_banner": false,
+        "unable_to_play_after_click": false,
+        "frames_advanced": true,
+        "no_panic": true,
+        "no_not_negotiated": true
+      },
+      "meanPixelDiffs": [
+        3.565,
+        17.563
+      ],
+      "gstLogTail": [
+        "libEGL warning: DRI3 error: Could not get DRI3 device",
+        "libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+        "0:00:00.450045237 \u001b[34m2236959\u001b[00m 0x71b128000b70 \u001b[33;01mWARN   \u001b[00m \u001b[00m           vadisplay gstvadisplay.c:401:gst_va_display_initialize:<vadisplaydrm1>\u001b[00m vaInitialize: unknown libva error"
+      ],
+      "status": "PASS"
+    },
+    "hyperframes_h264_aac": {
+      "case": "hyperframes_h264_aac",
+      "engine": "hyperframes",
+      "src": "/tmp/fb-e2e-out-engines/hyperframes_narrated.mp4",
+      "checks": {
+        "loaded_ok": true,
+        "unable_to_play_banner": false,
+        "unable_to_play_after_click": false,
+        "frames_advanced": true,
+        "no_panic": true,
+        "no_not_negotiated": true
+      },
+      "meanPixelDiffs": [
+        1.601,
+        1.601
+      ],
+      "gstLogTail": [
+        "libEGL warning: DRI3 error: Could not get DRI3 device",
+        "libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+        "0:00:00.416759971 \u001b[33m2237936\u001b[00m 0x74a1cc000dd0 \u001b[33;01mWARN   \u001b[00m \u001b[00m           vadisplay gstvadisplay.c:401:gst_va_display_initialize:<vadisplaydrm1>\u001b[00m vaInitialize: unknown libva error"
+      ],
+      "status": "PASS"
+    },
+    "raea_h264_opus": {
+      "case": "raea_h264_opus",
+      "engine": "raea",
+      "src": "/tmp/fb-e2e-out-engines/raea_narrated.mp4",
+      "checks": {
+        "loaded_ok": true,
+        "unable_to_play_banner": false,
+        "unable_to_play_after_click": false,
+        "frames_advanced": false,
+        "no_panic": true,
+        "no_not_negotiated": true
+      },
+      "meanPixelDiffs": [
+        0.317,
+        0.317
+      ],
+      "gstLogTail": [
+        "libEGL warning: DRI3 error: Could not get DRI3 device",
+        "libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+        "0:00:00.478721329 \u001b[31m2239878\u001b[00m 0x7b10a4000dd0 \u001b[33;01mWARN   \u001b[00m \u001b[00m           vadisplay gstvadisplay.c:401:gst_va_display_initialize:<vadisplaydrm1>\u001b[00m vaInitialize: unknown libva error"
+      ],
+      "status": "FAIL"
+    }
+  }
+}

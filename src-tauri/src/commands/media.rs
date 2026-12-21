@@ -47,9 +47,12 @@ fn collect_media_items(root: &Path, dir: &Path, out: &mut Vec<ProjectMediaItem>)
         return;
     };
     for entry in entries.flatten() {
+        let Ok(kind) = entry.file_type() else { continue };
+        if kind.is_symlink() { continue; }
         let p = entry.path();
         let name = entry.file_name().to_string_lossy().into_owned();
-        if p.is_dir() {
+        if dir.ends_with("assets/attachments") && name.starts_with('.') { continue; }
+        if kind.is_dir() {
             if (dir == root.join("out") && name.starts_with(".render-")) || matches!(
                 name.as_str(),
                 ".git" | "node_modules" | "target" | ".cache" | ".next"
@@ -57,7 +60,7 @@ fn collect_media_items(root: &Path, dir: &Path, out: &mut Vec<ProjectMediaItem>)
                 continue;
             }
             collect_media_items(root, &p, out);
-        } else if p.is_file() {
+        } else if kind.is_file() {
             let Ok(meta) = fs::metadata(&p) else {
                 continue;
             };
@@ -72,9 +75,14 @@ fn collect_media_items(root: &Path, dir: &Path, out: &mut Vec<ProjectMediaItem>)
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
                 .map(|d| d.as_millis())
                 .unwrap_or(0);
+            let display_name = if dir.ends_with("assets/attachments") {
+                crate::attachments::asset_display_name(&name).to_owned()
+            } else {
+                name
+            };
             out.push(ProjectMediaItem {
                 id: rel.clone(),
-                name,
+                name: display_name,
                 rel_path: rel,
                 abs_path: p.to_string_lossy().into_owned(),
                 category,

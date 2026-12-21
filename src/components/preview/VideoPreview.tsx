@@ -80,6 +80,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   const [muted, setMuted] = useState(false);
   const [quality, setQuality] = useState<"draft" | "final">("draft");
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [posterUrl, setPosterUrl] = useState<string | undefined>(undefined);
   const [showSandboxLive, setShowSandboxLive] = useState(false);
 
@@ -175,7 +176,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     }
   };
 
-  const { url: srcUrl, unavailable: streamUnavailable } = useMediaStreamUrl(videoPath, previewCacheBust);
+  const { url: srcUrl, unavailable: streamUnavailable } = useMediaStreamUrl(videoPath, previewCacheBust + retryCount * 10000);
   const isRendering = activeRenderJob?.status === "running";
   const renderState = activeRenderJob?.status;
   const renderLabel = renderState === "running" ? t("statusRendering")
@@ -414,7 +415,14 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               onPlay={() => onPlayStateChange(true)}
               onPause={() => onPlayStateChange(false)}
               onEnded={() => onPlayStateChange(false)}
-              onError={() => setVideoError(t("previewCodecError"))}
+              onError={(e) => {
+                const err = e.currentTarget.error;
+                const codeLabel = err
+                  ? ` (code ${err.code}${err.message ? `: ${err.message}` : ""})`
+                  : "";
+                console.error("VideoPreview playback error", { srcUrl, code: err?.code, message: err?.message });
+                setVideoError(`${t("previewCodecError")}${codeLabel}`);
+              }}
             />
 
           </div>
@@ -471,10 +479,22 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
       {(videoError || streamUnavailable) && !showSandboxLive && (
         <div className="preview-error" role="status">
           <span>{videoError ?? t("previewCodecError")}</span>
-          {videoPath && <button className="secondary" onClick={() => onOpenRenderedFile(videoPath)}
-            aria-label={t("previewOpenSystemPlayer")} title={t("previewOpenSystemPlayer")}>
-            <ExternalLink size={13} /> <span className="preview-error-action">{t("previewOpenSystemPlayer")}</span>
-          </button>}
+          <div className="row" style={{ gap: 6 }}>
+            <button
+              className="secondary"
+              onClick={() => {
+                setVideoError(null);
+                setRetryCount((n) => n + 1);
+                onRefreshPreview();
+              }}
+            >
+              <RefreshCw size={13} /> {t("previewRefreshBtn")}
+            </button>
+            {videoPath && <button className="secondary" onClick={() => onOpenRenderedFile(videoPath)}
+              aria-label={t("previewOpenSystemPlayer")} title={t("previewOpenSystemPlayer")}>
+              <ExternalLink size={13} /> <span className="preview-error-action">{t("previewOpenSystemPlayer")}</span>
+            </button>}
+          </div>
         </div>
       )}
 

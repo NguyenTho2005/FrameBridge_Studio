@@ -8,3 +8,4 @@ pub mod studio_review;
 pub mod system;
 pub mod terminal;
 pub mod timeline;
+pub mod tts;

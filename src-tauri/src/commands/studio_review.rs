@@ -4,7 +4,7 @@ use crate::state::AppState;
 use crate::studio_review::analysis::{get_report, latest_report, list_reports};
 use crate::studio_review::refine::{
     accept_studio_revision, create_studio_refinement_plan, get_refinement, list_refinements,
-    revert_studio_refinement, revision_source_diff, run_studio_agent_review,
+    revert_studio_refinement, revision_source_diff, run_studio_agent_review_with_attachments,
     run_studio_refinement, run_studio_refinement_controller,
 };
 use crate::studio_review::sources::{describe_working_source, source_diff};
@@ -86,13 +86,20 @@ pub async fn studio_review_run_agent(
     prompt: Option<String>,
     focus_timestamp_us: Option<i64>,
     allow_text_only: Option<bool>,
+    attachments: Option<Vec<String>>,
+    attachment_names: Option<std::collections::HashMap<String, String>>,
 ) -> AppResult<StudioQualityReport> {
     let profile = state
         .db
         .get_agent_profile(&agent_profile_id, &state.secrets)?
         .ok_or_else(|| AppError::NotFound("Agent profile not found".into()))?;
+    let delivery = crate::attachments::prepare_delivery(
+        &state, crate::attachments::AttachmentWorkspace::Studio, &project_id,
+        attachments.unwrap_or_default(), attachment_names.unwrap_or_default(),
+        Some(&profile), model_id.as_deref(),
+    ).await?;
     let cancel = begin_studio_review(&project_id);
-    run_studio_agent_review(
+    run_studio_agent_review_with_attachments(
         Arc::clone(&state.db),
         Arc::clone(&state.paths),
         Arc::clone(&state.secrets),
@@ -106,6 +113,7 @@ pub async fn studio_review_run_agent(
         focus_timestamp_us,
         allow_text_only.unwrap_or(false),
         cancel,
+        Some(delivery),
     )
     .await
 }

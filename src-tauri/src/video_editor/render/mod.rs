@@ -272,6 +272,7 @@ pub fn build_ffmpeg_command_args(
     let mut cur_v_label = "base0".to_string();
     let mut v_step = 0usize;
     let mut audio_labels: Vec<String> = Vec::new();
+    let mut duck_flags: Vec<bool> = Vec::new();
     let mut a_step = 0usize;
 
     // Order visual tracks from bottom (highest order) to top (lowest order)
@@ -398,6 +399,7 @@ pub fn build_ffmpeg_command_args(
                 let albl = format!("ac{a_step}");
                 filter_parts.push(format!("[{my_idx}:a]{}[{albl}]", a_filters.join(",")));
                 audio_labels.push(format!("[{albl}]"));
+                duck_flags.push(clip.audio.ducking_enabled);
             }
         }
     }
@@ -430,10 +432,48 @@ pub fn build_ffmpeg_command_args(
         cur_v_label = trimmed;
     }
 
-    // Audio mixdown
+    // Audio mixdown (with optional sidechain ducking for music clips under narration)
     let mut final_audio_label = if audio_enc.is_some() && !audio_labels.is_empty() {
         if audio_labels.len() == 1 {
             Some(audio_labels[0].clone())
+        } else if duck_flags.iter().any(|&d| d) && duck_flags.iter().any(|&d| !d) {
+            let mut voice_lbls = Vec::new();
+            let mut music_lbls = Vec::new();
+            for (lbl, is_music) in audio_labels.iter().zip(duck_flags.iter()) {
+                if *is_music {
+                    music_lbls.push(lbl.clone());
+                } else {
+                    voice_lbls.push(lbl.clone());
+                }
+            }
+            let voice_bus = if voice_lbls.len() == 1 {
+                voice_lbls[0].clone()
+            } else {
+                filter_parts.push(format!(
+                    "{}amix=inputs={}:duration=longest:dropout_transition=0:normalize=0[avoice_bus]",
+                    voice_lbls.join(""),
+                    voice_lbls.len()
+                ));
+                "[avoice_bus]".into()
+            };
+            let music_bus = if music_lbls.len() == 1 {
+                music_lbls[0].clone()
+            } else {
+                filter_parts.push(format!(
+                    "{}amix=inputs={}:duration=longest:dropout_transition=0:normalize=0[amusic_bus]",
+                    music_lbls.join(""),
+                    music_lbls.len()
+                ));
+                "[amusic_bus]".into()
+            };
+            filter_parts.push(format!("{voice_bus}asplit=2[avoice_sc][avoice_out]"));
+            filter_parts.push(format!(
+                "{music_bus}[avoice_sc]sidechaincompress=threshold=0.04:ratio=6:attack=40:release=320[amusic_ducked]"
+            ));
+            filter_parts.push(format!(
+                "[avoice_out][amusic_ducked]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0,atrim=0:{total_secs:.3}[amixed]"
+            ));
+            Some("[amixed]".into())
         } else {
             let n = audio_labels.len();
             filter_parts.push(format!(

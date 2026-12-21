@@ -1,0 +1,49 @@
+{
+  "session": "X11 / Xephyr",
+  "checks": {
+    "liveGeneratedAssetRender": "PASS"
+  },
+  "latencyMs": {
+    "liveGeneratedAssetRender": 69609
+  },
+  "generationAgentResponse": [
+    "I\u2019ll keep the supplied image visible for all five seconds and animate a short title over it.Created the five-second vertical **Green Light** animation in [index.html](/tmp/framebridge-attachments-live-hf-starter/fixture-project/index.html). It preserves the starter\u2019s composition dimensions and duration, inserts the attached image directly into the composition root at runtime, and keeps it full-screen throughout. The title slides in and fades out using the pinned local GSAP script, with the paused timeline registered at `window.__timelines.main`.\n\nNo render or validation was run, as requested.",
+    "completed"
+  ],
+  "compositionValidation": {
+    "checks": [
+      "Found composition entry: /tmp/framebridge-attachments-live-hf-starter/fixture-project/index.html",
+      "Verified `data-composition-id` attribute.",
+      "HyperFrames lint passed."
+    ],
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  },
+  "render": {
+    "artifactId": "srender_f3efb3cf0e5147f39eb8f4fa8a7d6f29",
+    "job": {
+      "engineId": "hyperframes",
+      "entryFile": "/tmp/framebridge-attachments-live-hf-starter/fixture-project/index.html",
+      "error": null,
+      "finishedAt": "2026-12-21T21:01:21.010066633+00:00",
+      "id": "srender_f3efb3cf0e5147f39eb8f4fa8a7d6f29",
+      "outputPath": "/tmp/framebridge-attachments-live-hf-starter/fixture-project/out/draft_20261221_210116_srender_f3efb3cf0e5147f39eb8f4fa8a7d6f29.mp4",
+      "projectId": "ba7a657d-f211-4584-a130-26ec745c3e1a",
+      "quality": "draft",
+      "startedAt": "2026-12-21T21:01:16.616067809+00:00",
+      "status": "completed"
+    }
+  },
+  "attachedGraphicPixelFraction": 0.9584418402777778,
+  "resources": {
+    "liveGeneratedAssetRender": {
+      "cpuPercent": 3.72,
+      "processTreePssKiB": 216547
+    }
+  },
+  "frameSamples": [
+    "phase=startup avg_ms=15.73 p95_ms=17.00 max_ms=20.00 fps=63.6 dropped=0 samples=90",
+    "phase=clipboard-ready avg_ms=15.71 p95_ms=17.00 max_ms=17.00 fps=63.7 dropped=0 samples=24"
+  ]
+}

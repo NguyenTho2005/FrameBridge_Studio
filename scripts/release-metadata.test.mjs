@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relative) => readFileSync(resolve(root, relative), "utf8");
 
 describe("release metadata", () => {
-  test("reports release version 1.3.0 and preserves application identity and v1.2.0/v1.1.0/v1.0.0 history", () => {
+  test("reports release version 1.4.0 and preserves application identity and prior release history", () => {
     const packageJson = JSON.parse(read("package.json"));
     const tauriConfig = JSON.parse(read("src-tauri/tauri.conf.json"));
     const cargoToml = read("src-tauri/Cargo.toml");
@@ -15,7 +15,9 @@ describe("release metadata", () => {
     const metainfo = read("src-tauri/packaging/io.framebridge.ruststudio.metainfo.xml");
     const desktopTemplate = read("src-tauri/packaging/io.framebridge.ruststudio.desktop");
 
-    expect(packageJson.version).toBe("1.3.0");
+    expect(packageJson.version).toBe("1.4.0");
+    expect(metainfo).toContain('<release version="1.4.0" date="2026-12-22"/>');
+    expect(metainfo).toContain('<release version="1.3.1" date="2026-12-21"/>');
     expect(tauriConfig.version).toBe(packageJson.version);
     expect(cargoToml).toMatch(new RegExp(`^version = "${packageJson.version}"$`, "m"));
     expect(cargoLock).toMatch(

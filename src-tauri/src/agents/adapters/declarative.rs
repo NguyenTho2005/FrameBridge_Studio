@@ -93,6 +93,7 @@ fn expand(value: &mut Value, request: &AgentInvocationRequest) {
                 "{session}" => json!(request.external_session_id),
                 "{prompt}" => json!(request.prompt),
                 "{project_dir}" => json!(request.project_dir),
+                "{attachments}" => json!(request.attachments),
                 _ => return,
             }
         }

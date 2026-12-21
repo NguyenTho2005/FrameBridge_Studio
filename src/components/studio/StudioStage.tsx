@@ -10,6 +10,7 @@ import type {
 import { ResizeHandle } from "../layout/ResizeHandle";
 import { VideoPreview } from "../preview/VideoPreview";
 import { TimelinePanel } from "../timeline/TimelinePanel";
+import { CompactVoiceBar } from "../tts/CompactVoiceBar";
 
 const StudioReviewPanel = lazy(() =>
   import("./StudioReviewPanel").then((m) => ({ default: m.StudioReviewPanel }))
@@ -134,6 +135,14 @@ export const StudioStage: React.FC<StudioStageProps> = React.memo(({
         onApplyClipTiming={onApplyClipTiming}
         onSendEditToAgent={onSendEditToAgent}
       />
+
+      {projectId && (
+        <CompactVoiceBar
+          projectId={projectId}
+          getText={() => ""}
+          onVoiceGenerated={() => onRefreshPreview()}
+        />
+      )}
 
       {showReview && (
         <Suspense fallback={null}>

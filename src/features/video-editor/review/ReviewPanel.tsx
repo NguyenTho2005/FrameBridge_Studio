@@ -1,3 +1,5 @@
+import { AttachmentComposer, pickChatAttachments } from "../../../components/attachments/AttachmentComposer";
+import { useAttachmentDraft } from "../../../components/attachments/attachmentState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -127,7 +129,8 @@ export const ReviewPanel: React.FC<ReviewPanelProps> = ({
   const [caps, setCaps] = useState<ReviewCapabilities | null>(null);
   const [allowTextOnly, setAllowTextOnly] = useState(false);
   const [focusSecs, setFocusSecs] = useState<string>("");
-  const [prompt, setPrompt] = useState("");
+  const draft = useAttachmentDraft({ projectId: project.id, projectKind: "editor", surface: "nle-review" });
+  const { prompt, setPrompt } = draft;
   const [report, setReport] = useState<QualityReport | null>(null);
   const [reports, setReports] = useState<ReportSummary[]>([]);
   const [history, setHistory] = useState<RefinementRecord[]>([]);
@@ -272,7 +275,10 @@ export const ReviewPanel: React.FC<ReviewPanelProps> = ({
         setError(nleT(lang, "reviewLocalPlannerNote"));
         return;
       }
-      const r = await nleIpc.reviewRunAgent({
+      if (!draft.beginSubmission()) return;
+      let r: Awaited<ReturnType<typeof nleIpc.reviewRunAgent>>;
+      try {
+        r = await nleIpc.reviewRunAgent({
         projectId: project.id,
         agentProfileId: profileId,
         modelId: modelId || null,
@@ -281,7 +287,14 @@ export const ReviewPanel: React.FC<ReviewPanelProps> = ({
         prompt: prompt.trim() || null,
         focusTimestampUs: focusTimestampUs(),
         allowTextOnly,
+        attachments: draft.paths,
+        attachmentNames: draft.originalNames,
       });
+        draft.finishSubmission(r.visualReviewStatus !== "multimodal_failed", prompt, draft.paths);
+      } catch (error) {
+        draft.finishSubmission(false, prompt, draft.paths);
+        throw error;
+      }
       applyReport(r);
       setStatus(
         `${r.visualReviewStatus} · ${r.findings.length} finding(s) · rev ${r.timelineRevision}`
@@ -669,6 +682,7 @@ export const ReviewPanel: React.FC<ReviewPanelProps> = ({
             </div>
           )}
           {profileId && (
+            <AttachmentComposer draft={draft} lang={lang} enabled={!busy}>
             <textarea
               className="nle-review-prompt"
               value={prompt}
@@ -677,6 +691,11 @@ export const ReviewPanel: React.FC<ReviewPanelProps> = ({
               rows={2}
               aria-label={nleT(lang, "reviewAgentReview")}
             />
+              <button type="button" className="nle-btn-secondary" disabled={!!busy}
+                onClick={() => void pickChatAttachments(draft)}>
+                {lang === "vi" ? "Đính kèm cho AI Review" : "Attach to AI Review"}
+              </button>
+            </AttachmentComposer>
           )}
 
           <div className="nle-review-actions">
@@ -702,7 +721,7 @@ export const ReviewPanel: React.FC<ReviewPanelProps> = ({
             </button>
             <button
               className="nle-btn-secondary"
-              disabled={!!busy}
+              disabled={!!busy || draft.blocked || draft.busy}
               onClick={() => void runAgentReview("review_only")}
               title={profileId ? nleT(lang, "reviewAgentReview") : nleT(lang, "reviewLocalPlannerNote")}
             >

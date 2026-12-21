@@ -496,7 +496,30 @@ pub struct SubtitleWord {
     pub end_us: TimeUs,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct AssDocumentMeta {
+    #[serde(default)]
+    pub source_format: String, // "srt" | "vtt" | "ass" | "ssa"
+    #[serde(default)]
+    pub script_info_raw: String,
+    #[serde(default)]
+    pub play_res_x: Option<u32>,
+    #[serde(default)]
+    pub play_res_y: Option<u32>,
+    #[serde(default)]
+    pub styles_raw: String,
+    #[serde(default)]
+    pub style_names: Vec<String>,
+    #[serde(default)]
+    pub raw_ass_source: Option<String>,
+    #[serde(default)]
+    pub missing_fonts: Vec<String>,
+    #[serde(default)]
+    pub fallback_font: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SubtitleCue {
     pub id: String,
@@ -505,6 +528,32 @@ pub struct SubtitleCue {
     pub text: String,
     pub speaker: Option<String>,
     pub words: Vec<SubtitleWord>,
+    #[serde(default)]
+    pub layer: i32,
+    #[serde(default)]
+    pub style_name: Option<String>,
+    #[serde(default)]
+    pub raw_ass_text: Option<String>,
+    #[serde(default)]
+    pub ass_override_prefix: Option<String>,
+    #[serde(default)]
+    pub margin_l: i32,
+    #[serde(default)]
+    pub margin_r: i32,
+    #[serde(default)]
+    pub margin_v: i32,
+    #[serde(default)]
+    pub effect: Option<String>,
+    #[serde(default)]
+    pub is_drawing: bool,
+    #[serde(default)]
+    pub is_duplicate_layer: bool,
+    #[serde(default)]
+    pub spoken_text: Option<String>,
+    #[serde(default)]
+    pub timing_source: Option<String>,
+    #[serde(default)]
+    pub has_karaoke_tags: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -552,6 +601,8 @@ pub struct NleClip {
     pub audio: AudioSettings,
     pub text: Option<TextStyle>,
     pub subtitles: Vec<SubtitleCue>,
+    #[serde(default)]
+    pub ass_meta: Option<AssDocumentMeta>,
     pub graphic: Option<GraphicElement>,
     pub linked_clip_id: Option<String>,
     pub group_id: Option<String>,
@@ -604,6 +655,7 @@ impl NleClip {
             audio: AudioSettings::default(),
             text: None,
             subtitles: Vec::new(),
+            ass_meta: None,
             graphic: None,
             linked_clip_id: None,
             group_id: None,
@@ -1095,6 +1147,8 @@ pub struct NleAgentMessage {
     pub role: String, // "user" | "assistant" | "system"
     pub mode: String,
     pub content: String,
+    #[serde(default)]
+    pub attachments: Vec<String>,
     pub transaction_json: Option<String>,
     pub status: String, // "running" | "completed" | "failed" | "cancelled"
     pub created_at: String,

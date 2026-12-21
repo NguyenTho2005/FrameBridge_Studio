@@ -357,6 +357,28 @@ pub async fn run_studio_agent_review(
     allow_text_only: bool,
     cancel: Arc<AtomicBool>,
 ) -> AppResult<StudioQualityReport> {
+    run_studio_agent_review_with_attachments(
+        db, paths, secrets, profile, model_id, project_id, artifact_id, budget, mode, user_prompt, focus_timestamp_us, allow_text_only, cancel, None,
+    ).await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn run_studio_agent_review_with_attachments(
+    db: Arc<Database>,
+    paths: Arc<AppPaths>,
+    secrets: Arc<SecretStore>,
+    profile: AgentProfile,
+    model_id: Option<String>,
+    project_id: String,
+    artifact_id: Option<String>,
+    budget: StudioReviewBudget,
+    mode: String,
+    user_prompt: Option<String>,
+    focus_timestamp_us: Option<i64>,
+    allow_text_only: bool,
+    cancel: Arc<AtomicBool>,
+    selected: Option<crate::attachments::AttachmentDelivery>,
+) -> AppResult<StudioQualityReport> {
     let started = Instant::now();
     studio_check_cancel(Some(cancel.as_ref()))?;
     let project = studio_project(&db, &project_id)?;
@@ -401,6 +423,12 @@ pub async fn run_studio_agent_review(
         cap.adapter_kind, cap.image_delivery, cap.model_image_support, cap.image_input, cap.source, cap.live_verified
     );
     let prompt = build_studio_review_prompt(&project, &artifact, &baseline, &images, visual, &capability_note, user_prompt.as_deref());
+    let mut prompt = prompt;
+    let mut input_attachments = attachments.clone();
+    if let Some(selected) = selected {
+        prompt.push_str(&selected.context);
+        input_attachments.extend(selected.native_paths);
+    }
     let raw = invoke_agent_once(
         TaskMode::Review,
         profile.clone(),
@@ -408,7 +436,7 @@ pub async fn run_studio_agent_review(
         PathBuf::from(&project.root_path),
         prompt.clone(),
         model_id.clone(),
-        if visual { attachments.clone() } else { vec![] },
+        input_attachments,
         Arc::clone(&cancel),
     )
     .await;

@@ -582,8 +582,93 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 {nleT(lang, "exportVtt")}
               </button>
             </div>
-            {clip.subtitles.map((cue) => (
-              <div key={cue.id} className="nle-field">
+            <div className="nle-grid-2">
+              <button
+                className="nle-btn-ghost"
+                onClick={() => {
+                  const meta = clip.assMeta;
+                  const fmtTime = (us: number) => {
+                    const cs = Math.max(0, Math.floor(us / 10_000));
+                    const h = Math.floor(cs / 360_000);
+                    const m = Math.floor((cs % 360_000) / 6_000);
+                    const s = Math.floor((cs % 6_000) / 100);
+                    const c = cs % 100;
+                    const p = (n: number) => String(n).padStart(2, "0");
+                    return `${h}:${p(m)}:${p(s)}.${p(c)}`;
+                  };
+                  const info = meta?.scriptInfoRaw?.trim() || "ScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nScaledBorderAndShadow: yes";
+                  const styles = meta?.stylesRaw?.trim() || "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Noto Sans,48,&H00FFFFFF,&H0049FFD5,&H00171717,&H99000000,-1,0,0,0,100,100,0,0,1,2.5,1.5,2,36,36,72,1";
+                  const events = clip.subtitles.map((cue) => {
+                    const st = cue.styleName ?? "Default";
+                    const name = cue.speaker ?? "";
+                    const body = cue.rawAssText ?? `${cue.assOverridePrefix ?? ""}${cue.text.replace(/\n/g, "\\N")}`;
+                    return `Dialogue: ${cue.layer ?? 0},${fmtTime(cue.startUs)},${fmtTime(cue.endUs)},${st},${name},${cue.marginL ?? 0},${cue.marginR ?? 0},${cue.marginV ?? 0},${cue.effect ?? ""},${body}`;
+                  }).join("\n");
+                  const ass = `[Script Info]\n${info}\n\n[V4+ Styles]\n${styles}\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n${events}\n`;
+                  const blob = new Blob([ass], { type: "text/x-ssa;charset=utf-8" });
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(blob);
+                  a.download = "subtitles.ass";
+                  a.click();
+                  URL.revokeObjectURL(a.href);
+                }}
+              >
+                Export ASS
+              </button>
+              <div style={{ display: "flex", gap: 3 }}>
+                <button
+                  className="nle-btn-ghost"
+                  style={{ flex: 1, padding: "2px 4px", fontSize: 10 }}
+                  title="Shift all cues -100ms"
+                  onClick={() =>
+                    onUpdateClip({
+                      subtitles: clip.subtitles.map((c) => ({
+                        ...c,
+                        startUs: Math.max(0, c.startUs - 100_000),
+                        endUs: Math.max(100_000, c.endUs - 100_000),
+                      })),
+                    })
+                  }
+                >
+                  -0.1s
+                </button>
+                <button
+                  className="nle-btn-ghost"
+                  style={{ flex: 1, padding: "2px 4px", fontSize: 10 }}
+                  title="Shift all cues +100ms"
+                  onClick={() =>
+                    onUpdateClip({
+                      subtitles: clip.subtitles.map((c) => ({
+                        ...c,
+                        startUs: c.startUs + 100_000,
+                        endUs: c.endUs + 100_000,
+                      })),
+                    })
+                  }
+                >
+                  +0.1s
+                </button>
+              </div>
+            </div>
+            {clip.subtitles.map((cue, idx) => (
+              <div key={cue.id} className="nle-asset-card" style={{ flexDirection: "column", alignItems: "stretch", gap: 4 }}>
+                <div className="nle-field-row" style={{ fontSize: 10, fontFamily: "var(--font-mono)" }}>
+                  <span>#{idx + 1} · {(cue.startUs / 1_000_000).toFixed(2)}s → {(cue.endUs / 1_000_000).toFixed(2)}s</span>
+                  <div style={{ display: "flex", gap: 3 }}>
+                    {cue.styleName && <span className="nle-chip">{cue.styleName}</span>}
+                    {cue.isDrawing && <span className="nle-chip warn">draw</span>}
+                    {cue.isDuplicateLayer && <span className="nle-chip warn">dup</span>}
+                    <button
+                      className="nle-icon-btn"
+                      title="Delete cue"
+                      onClick={() =>
+                        onUpdateClip({ subtitles: clip.subtitles.filter((c) => c.id !== cue.id) })
+                      }
+                    >
+                      <Trash2 size={10} />
+                    </button>
+                  </div>
+                </div>
                 <input
                   type="text"
                   value={cue.text}

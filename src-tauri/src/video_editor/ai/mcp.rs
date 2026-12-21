@@ -25,7 +25,7 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
             }
         })),
         "tools/list" => {
-            let tools: Vec<serde_json::Value> = list_tool_definitions(db)
+            let mut tools: Vec<serde_json::Value> = list_tool_definitions(db)
                 .into_iter()
                 .map(|t| {
                     json!({
@@ -35,13 +35,40 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
                     })
                 })
                 .collect();
+            tools.extend(crate::tts::tools::tts_and_subtitle_tool_definitions());
             Ok(json!({ "tools": tools }))
         }
         "tools/call" => {
             let params = req.get("params").cloned().unwrap_or(json!({}));
             let tool_name = params.get("name").and_then(|v| v.as_str()).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
-            match invoke_tool(db, tool_name, &args) {
+            let call_res = if tool_name.starts_with("tts.") || tool_name.starts_with("subtitle.") {
+                let app_paths = crate::paths::AppPaths::resolve().or_else(|_| {
+                    let base = db.paths.root_data_dir.parent().unwrap_or(&db.paths.root_data_dir);
+                    crate::paths::AppPaths::from_roots(base.to_path_buf(), base.join("config"))
+                });
+                match app_paths {
+                    Ok(app_paths) => {
+                        let paths = std::sync::Arc::new(app_paths);
+                        match crate::db::Database::open(&paths) {
+                            Ok(app_db) => {
+                                let ctx = crate::tts::tools::TtsToolContext {
+                                    db: std::sync::Arc::new(app_db),
+                                    secrets: std::sync::Arc::new(crate::paths::SecretStore::new(paths.secrets_path.clone())),
+                                    tts: std::sync::Arc::new(crate::tts::TtsManager::new(&paths.data_dir)),
+                                    paths,
+                                };
+                                crate::tts::tools::invoke_tts_or_subtitle_tool(&ctx, tool_name, &args)
+                            }
+                            Err(e) => Err(e),
+                        }
+                    }
+                    Err(e) => Err(e),
+                }
+            } else {
+                invoke_tool(db, tool_name, &args)
+            };
+            match call_res {
                 Ok(val) => Ok(json!({
                     "content": [{ "type": "text", "text": serde_json::to_string_pretty(&val).unwrap_or_default() }],
                     "isError": false
@@ -97,6 +124,12 @@ mod tests {
         let call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"editor.list_effects","arguments":{}}}"#).unwrap();
         assert_eq!(call["result"]["isError"], false);
         assert!(call["result"]["content"][0]["text"].as_str().unwrap().contains("gaussianBlur"));
+
+        assert!(tools.iter().any(|t| t["name"] == "tts.list_providers"));
+        assert!(tools.iter().any(|t| t["name"] == "subtitle.extract_spoken_text"));
+        let tts_call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"subtitle.extract_spoken_text","arguments":{"text":"{\\pos(10,20)\\kf40}Xin {\\c&H00FFFF&}chào"}}}"#).unwrap();
+        assert_eq!(tts_call["result"]["isError"], false, "tts_call={tts_call}");
+        assert!(tts_call["result"]["content"][0]["text"].as_str().unwrap().contains("Xin chào"));
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

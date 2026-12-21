@@ -1,6 +1,8 @@
 use super::{AgentInvocationRequest, ParsedAgentLine};
 use crate::error::{AppError, AppResult};
 use crate::paths::SecretStore;
+use base64::Engine;
+use tokio::io::AsyncReadExt;
 use serde_json::{json, Value};
 use std::time::Duration;
 
@@ -69,7 +71,32 @@ pub async fn run_http_completion(
         .iter()
         .map(|(role, content)| json!({"role":role,"content":content}))
         .collect();
-    messages.push(json!({"role":"user","content":request.prompt}));
+    let mut content = json!(request.prompt);
+    if profile.adapter_options.as_ref().is_some_and(|opts| opts.http_image_input) && !request.attachments.is_empty() {
+        const LIMIT: usize = 12 * 1024 * 1024;
+        let mut remaining = LIMIT;
+        let mut parts = vec![json!({"type":"text","text":request.prompt})];
+        for attachment in &request.attachments {
+            let mime = match std::path::Path::new(attachment).extension().and_then(|ext| ext.to_str())
+                .map(str::to_ascii_lowercase).as_deref() {
+                Some("png") => "image/png",
+                Some("jpg" | "jpeg") => "image/jpeg",
+                Some("webp") => "image/webp",
+                _ => continue,
+            };
+            let file = tokio::fs::File::open(attachment).await?;
+            let mut bytes = Vec::new();
+            file.take(remaining as u64 + 1).read_to_end(&mut bytes).await?;
+            if bytes.len() > remaining {
+                return Err(AppError::Validation("The HTTP agent's selected images exceed the 12 MiB limit".into()));
+            }
+            remaining -= bytes.len();
+            let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+            parts.push(json!({"type":"image_url","image_url":{"url":format!("data:{mime};base64,{encoded}")}}));
+        }
+        content = json!(parts);
+    }
+    messages.push(json!({"role":"user","content":content}));
     let mut req = client.post(url).json(&json!({
         "model": model, "messages": messages, "stream":stream
     }));

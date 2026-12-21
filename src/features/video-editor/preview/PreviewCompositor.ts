@@ -378,7 +378,15 @@ export class PreviewCompositor {
         } else if (clip.kind === "subtitle") {
           const activeCue = clip.subtitles.find((c) => relUs >= c.startUs && relUs <= c.endUs);
           if (activeCue) {
-            this.drawSubtitleCue(ctx, clip, activeCue.text, cw, ch);
+            this.drawSubtitleCue(
+              ctx,
+              clip,
+              activeCue.text,
+              cw,
+              ch,
+              relUs - activeCue.startUs,
+              activeCue.words
+            );
           }
         }
       }
@@ -576,7 +584,9 @@ export class PreviewCompositor {
     clip: NleClip,
     text: string,
     cw: number,
-    ch: number
+    ch: number,
+    relCueUs?: TimeUs,
+    words?: Array<{ text: string; startUs: TimeUs; endUs: TimeUs }>
   ): void {
     const scaleRatio = ch / 1080;
     const fontPx = Math.max(14, (clip.text?.fontSize ?? 44) * scaleRatio);
@@ -593,6 +603,27 @@ export class PreviewCompositor {
 
     ctx.fillStyle = "rgba(17,17,17,0.72)";
     ctx.fillRect(cw / 2 - maxW / 2 - padX, baseY - lines.length * lh - padY, maxW + padX * 2, lines.length * lh + padY * 2);
+
+    // Real word-level karaoke highlighting when verified word timestamps exist
+    if (words && words.length > 0 && relCueUs !== undefined && clip.text?.animationPreset === "karaoke") {
+      const joinedWidth = words.reduce((acc, w, idx) => acc + ctx.measureText(w.text + (idx < words.length - 1 ? " " : "")).width, 0);
+      let cursorX = cw / 2 - joinedWidth / 2;
+      ctx.textAlign = "left";
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        const seg = w.text + (i < words.length - 1 ? " " : "");
+        const active = relCueUs >= w.startUs && relCueUs <= w.endUs;
+        const spoken = relCueUs > w.endUs;
+        ctx.strokeStyle = "#171717";
+        ctx.lineWidth = 3 * scaleRatio;
+        ctx.strokeText(seg, cursorX, baseY);
+        ctx.fillStyle = active ? "#D5FF49" : spoken ? "#E8FF91" : clip.text?.color ?? "#FFFCF4";
+        ctx.fillText(seg, cursorX, baseY);
+        cursorX += ctx.measureText(seg).width;
+      }
+      ctx.restore();
+      return;
+    }
 
     ctx.fillStyle = clip.text?.color ?? "#FFFCF4";
     ctx.strokeStyle = "#171717";

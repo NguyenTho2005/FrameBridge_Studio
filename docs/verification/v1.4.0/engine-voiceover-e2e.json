@@ -1,0 +1,75 @@
+{
+  "hyperframes": {
+    "lintOk": true,
+    "renderOk": true,
+    "renderStderr": "Checking browser...\nBrowser: cache\n[INFO] streaming-encode gate {\"renderJobId\":\"1c258161-7a61-41fc-86e1-51f00337cc48\",\"enabled\":true,\"reason\":\"parallel_forced\",\"configFlag\":true,\"durationCapEnabled\":false,\"outputFormat\":\"mp4\",\"workerCount\":5,\"durationSeconds\":6,\"maxDurationSeconds\":240}\n",
+    "validation": {
+      "audioCodec": "aac",
+      "audioDurationSecs": 6.0,
+      "audioQuality": {
+        "channels": 2,
+        "codec": "aac",
+        "durationSecs": 6.0,
+        "exists": true,
+        "isClipped": false,
+        "isSilent": false,
+        "issues": [],
+        "maxVolumeDb": -3.7,
+        "meanVolumeDb": -18.7,
+        "ok": true,
+        "path": "/tmp/fb-e2e-out-engines/hyperframes_narrated.mp4",
+        "sampleRate": 48000,
+        "sizeBytes": 286131,
+        "startTimeSecs": 0.0,
+        "validFormat": true
+      },
+      "audioStartSecs": 0.0,
+      "durationSecs": 6.0,
+      "hasAudio": true,
+      "hasVideo": true,
+      "height": 1920,
+      "issues": [],
+      "ok": true,
+      "path": "/tmp/fb-e2e-out-engines/hyperframes_narrated.mp4",
+      "videoCodec": "h264",
+      "width": 1080
+    }
+  },
+  "raea": {
+    "checkOk": true,
+    "checkStderr": "",
+    "renderOk": false,
+    "renderStderr": ":bEnableFrameSkip = 0,bitrate can't be controlled for RC_QUALITY_MODE,RC_BITRATE_MODE and RC_TIMESTAMP_MODE without enabling skip frame.\nraea: warn  font-missing: font \"Inter\" not found: drawn in Noto Sans (fix: load it with @font-face (a staticFile font), install it, or name a family that's there)\n",
+    "validation": {
+      "audioCodec": "opus",
+      "audioDurationSecs": 6.0,
+      "audioQuality": {
+        "channels": 2,
+        "codec": "opus",
+        "durationSecs": 6.0,
+        "exists": true,
+        "isClipped": false,
+        "isSilent": false,
+        "issues": [],
+        "maxVolumeDb": -2.5,
+        "meanVolumeDb": -17.6,
+        "ok": true,
+        "path": "/tmp/fb-e2e-out-engines/raea_narrated.mp4",
+        "sampleRate": 48000,
+        "sizeBytes": 2704129,
+        "startTimeSecs": 0.0,
+        "validFormat": true
+      },
+      "audioStartSecs": 0.0,
+      "durationSecs": 6.0,
+      "hasAudio": true,
+      "hasVideo": true,
+      "height": 1920,
+      "issues": [],
+      "ok": true,
+      "path": "/tmp/fb-e2e-out-engines/raea_narrated.mp4",
+      "videoCodec": "h264",
+      "width": 1080
+    }
+  }
+}

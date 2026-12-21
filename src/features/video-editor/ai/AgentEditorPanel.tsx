@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { AttachmentComposer, pickChatAttachments } from "../../../components/attachments/AttachmentComposer";
+import { attachmentError, useAttachmentDraft } from "../../../components/attachments/attachmentState";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Bot,
   Check,
@@ -34,6 +36,7 @@ interface AgentEditorPanelProps {
   selectedClipIds: Set<string>;
   onProjectMutated: (nextProject: NleProject) => void;
   onClose: () => void;
+  onAttachmentImported: (id: string) => void;
 }
 
 const MODES: Array<{ id: NleAgentMode; label: string; labelVi: string }> = [
@@ -61,18 +64,25 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
   selectedClipIds,
   onProjectMutated,
   onClose,
+  onAttachmentImported,
 }) => {
   const [profiles, setProfiles] = useState<Array<{ id: string; name: string; adapterKind: string; defaultModel: string | null }>>([]);
-  const [profileId, setProfileId] = useState<string>("local-planner");
+  const draft = useAttachmentDraft({ projectId: project.id, projectKind: "editor", surface: "nle" }, onAttachmentImported);
+  const profileId = draft.preferences.profileId ?? "local-planner";
+  const setProfileId = (value: string) => draft.setPreference("profileId", value);
   const [models, setModels] = useState<Array<{ id: string; name: string }>>([]);
-  const [modelId, setModelId] = useState<string>("");
-  const [mode, setMode] = useState<NleAgentMode>("edit");
+  const modelId = draft.preferences["model:" + profileId] ?? "";
+  const setModelId = (value: string) => draft.setPreference("model:" + profileId, value);
+  const mode = (draft.preferences.mode as NleAgentMode | undefined) ?? "edit";
+  const setMode = (value: NleAgentMode) => draft.setPreference("mode", value);
   const [policy, setPolicy] = useState<NlePermissionPolicy>("confirm_before_apply");
   const [includeTimeline, setIncludeTimeline] = useState(true);
   const [includeMedia, setIncludeMedia] = useState(true);
   const [includeMarkers, setIncludeMarkers] = useState(true);
-  const [attachments, setAttachments] = useState<string[]>([]);
-  const [prompt, setPrompt] = useState("");
+  const { prompt, setPrompt } = draft;
+  const runDraft = useRef<{ id?: string; text: string; paths: string[] } | null>(null);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<NleAgentMessage[]>([]);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -100,18 +110,20 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
 
   useEffect(() => {
     void nleIpc.detectAgentProtocols(profileId).then(setCompat).catch(() => setCompat(null));
+    let current = true;
     if (profileId === "local-planner") {
       setModels([]);
-      setModelId("");
       return;
     }
     void nleIpc
       .discoverHostAgentModels(profileId)
       .then((res) => {
+        if (!current) return;
         setModels(res.models ?? []);
-        setModelId(res.models?.[0]?.id ?? "");
+        if (!draftRef.current.preferences["model:" + profileId]) setModelId(res.models?.[0]?.id ?? "");
       })
-      .catch(() => setModels([]));
+      .catch(() => { if (current) setModels([]); });
+    return () => { current = false; };
   }, [profileId]);
 
   useEffect(() => {
@@ -128,9 +140,10 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
 
   useEffect(() => {
     let unlisten: (() => void) | null = null;
+    let alive = true;
     void nleIpc
       .onAgentStream((evt) => {
-        if (evt.projectId !== project.id) return;
+        if (!alive || evt.projectId !== project.id) return;
         setMessages((prev) => {
           const idx = prev.findIndex((m) => m.id === evt.messageId);
           if (idx === -1) {
@@ -160,6 +173,8 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
 
         if (evt.status !== "running") {
           setActiveRunId(null);
+          const sent = runDraft.current;
+          if (sent && (!sent.id || sent.id === evt.runId)) runDraft.current = null;
           if (evt.appliedRevision) {
             void nleIpc.openProject(project.id).then((fresh) => {
               onProjectMutated(fresh);
@@ -184,9 +199,10 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
         }
       })
       .then((fn) => {
-        unlisten = fn;
+        if (alive) unlisten = fn; else fn();
       });
     return () => {
+      alive = false;
       if (unlisten) unlisten();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -194,39 +210,45 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
 
   const handleSend = async (textOverride?: string) => {
     const content = (textOverride ?? prompt).trim();
-    if (!content || activeRunId) return;
+    if (!content || activeRunId || !draft.beginSubmission()) return;
+    const sent = { text: content, paths: draft.paths, id: undefined as string | undefined };
+    runDraft.current = sent;
     setStatusNote(null);
     setPendingTx(null);
-    const [runId, sid] = await nleIpc.runAgentEdit({
-      projectId: project.id,
-      sessionId,
-      agentProfileId: profileId,
-      modelId: modelId || null,
-      mode,
-      policy,
-      prompt: content,
-      includeTimeline,
-      selectedClipIds: Array.from(selectedClipIds),
-      includeMedia,
-      includeMarkers,
-      attachments,
-    });
-    setActiveRunId(runId);
-    setSessionId(sid);
-    setPrompt("");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `local-u-${Date.now()}`,
-        sessionId: sid,
-        role: "user",
+    let dispose: (() => void) | undefined;
+    try {
+      // Keep the draft settlement listener through workspace switches until this request ends.
+      dispose = await nleIpc.onAgentStream((event) => {
+        if (event.projectId !== project.id || event.status === "running" || (sent.id && sent.id !== event.runId)) return;
+        draft.finishSubmission(event.status === "completed", sent.text, sent.paths);
+        dispose?.();
+      });
+      const [runId, sid] = await nleIpc.runAgentEdit({
+        projectId: project.id,
+        sessionId,
+        agentProfileId: profileId,
+        modelId: modelId || null,
         mode,
-        content,
-        transactionJson: null,
-        status: "completed",
-        createdAt: new Date().toISOString(),
-      },
-    ]);
+        policy,
+        prompt: content,
+        includeTimeline,
+        selectedClipIds: Array.from(selectedClipIds),
+        includeMedia,
+        includeMarkers,
+        attachments: sent.paths,
+        attachmentNames: draft.originalNames,
+      });
+      sent.id = runId;
+      if (runDraft.current === sent) setActiveRunId(runId);
+      setSessionId(sid);
+      const stored = await nleIpc.listAgentMessages(sid);
+      setMessages(stored);
+    } catch (error) {
+      dispose?.();
+      runDraft.current = null;
+      draft.finishSubmission(false, content, sent.paths);
+      setStatusNote(attachmentError(error));
+    }
   };
 
   const handleApplyPending = async () => {
@@ -479,7 +501,7 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
       </div>
 
       {/* Composer */}
-      <div style={{ flexShrink: 0, padding: 8, borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 6 }}>
+      <AttachmentComposer draft={draft} lang={lang} enabled className="nle-attachment-composer">
         <textarea
           rows={2}
           value={prompt}
@@ -496,25 +518,24 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
         <div className="nle-field-row">
           <button
             className="nle-btn-ghost"
-            onClick={async () => {
-              const picked = await nleIpc.pickPaths(false).catch(() => []);
-              if (picked.length) setAttachments((prev) => [...prev, ...picked]);
-            }}
-            title="Attach file context"
+            onClick={() => void pickChatAttachments(draft)}
+            disabled={draft.busy}
+            title={lang === "vi" ? "Đính kèm tệp" : "Attach files"}
+            aria-label={lang === "vi" ? "Đính kèm tệp" : "Attach files"}
           >
-            <Paperclip size={12} /> {attachments.length > 0 ? attachments.length : ""}
+            <Paperclip size={12} aria-hidden />
           </button>
           {activeRunId ? (
             <button className="nle-btn-secondary" onClick={() => void nleIpc.cancelAgentEdit(activeRunId)}>
               <Square size={11} /> Stop
             </button>
           ) : (
-            <button className="nle-btn-primary" disabled={!prompt.trim()} onClick={() => void handleSend()}>
+            <button className="nle-btn-primary" disabled={!prompt.trim() || draft.blocked || draft.busy} onClick={() => void handleSend()}>
               <Send size={11} /> Send
             </button>
           )}
         </div>
-      </div>
+      </AttachmentComposer>
 
       {showWizard && (
         <AgentCompatibilityWizard

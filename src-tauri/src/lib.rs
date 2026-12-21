@@ -2,6 +2,7 @@ pub const NAME: &str = env!("CARGO_PKG_NAME");
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub mod agents;
+mod attachments;
 pub mod commands;
 pub mod db;
 pub mod engines;
@@ -16,6 +17,7 @@ pub mod state;
 pub mod studio_review;
 pub mod terminal;
 pub mod timeline;
+pub mod tts;
 pub mod video_editor;
 pub mod watcher;
 
@@ -52,6 +54,17 @@ pub fn run() {
         std::env::remove_var("PYTHONPATH");
     }
 
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GST_PLUGIN_FEATURE_RANK").is_none() {
+        // Prevent GStreamer NVIDIA CUDA decoders from emitting memory:CUDAMemory
+        // when libnvrtc is unavailable on desktop Linux, avoiding WebKitGTK <conv2>
+        // caps-transform errors during preview. FFmpeg NVENC export is unaffected.
+        std::env::set_var(
+            "GST_PLUGIN_FEATURE_RANK",
+            "nvh264dec:NONE,nvh265dec:NONE,nvav1dec:NONE,nvvp8dec:NONE,nvvp9dec:NONE",
+        );
+    }
+
     let _ = tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -63,6 +76,7 @@ pub fn run() {
     let db = Arc::new(Database::open(&paths).expect("Failed to initialize SQLite database"));
     let secrets = Arc::new(SecretStore::new(paths.secrets_path.clone()));
     let engines = Arc::new(EngineRegistry::load(&paths.custom_engines_dir));
+    let tts = Arc::new(crate::tts::TtsManager::new(&paths.data_dir));
 
     let app_state = AppState {
         paths,
@@ -76,6 +90,7 @@ pub fn run() {
         start_instant,
         startup_ms: AtomicU64::new(0),
         nle: Arc::new(video_editor::NleLazyState::new()),
+        tts,
     };
 
     let app = tauri::Builder::default()
@@ -191,6 +206,11 @@ pub fn run() {
             commands::engines::open_external_studio,
             // Media
             media_transport::media_stream_url,
+            attachments::import_chat_attachment,
+            attachments::paste_chat_attachment,
+            attachments::import_webview_clipboard_image,
+            attachments::cancel_attachment_import,
+            attachments::chat_attachment_thumbnail,
             commands::media::list_project_media,
             commands::media::import_project_media,
             commands::media::probe_media_file,
@@ -232,7 +252,35 @@ pub fn run() {
             video_editor::commands::nle_extract_frame,
             video_editor::commands::nle_transcode_media,
             video_editor::commands::nle_parse_subtitle_file,
+            video_editor::commands::nle_import_subtitle_file,
+            video_editor::commands::nle_import_subtitle_text,
+            video_editor::commands::nle_read_clipboard_subtitle,
+            video_editor::commands::nle_generate_voice_from_subtitles,
+            video_editor::commands::nle_burn_subtitles_and_voice,
             video_editor::commands::nle_export_subtitle_file,
+            // Universal TTS Manager (on-demand; zero startup model loading)
+            commands::tts::tts_discover_providers,
+            commands::tts::tts_list_providers,
+            commands::tts::tts_save_provider,
+            commands::tts::tts_delete_provider,
+            commands::tts::tts_import_provider_manifest,
+            commands::tts::tts_export_provider_manifest,
+            commands::tts::tts_test_connection,
+            commands::tts::tts_get_capabilities,
+            commands::tts::tts_list_voices,
+            commands::tts::tts_list_languages,
+            commands::tts::tts_preview_voice,
+            commands::tts::tts_generate_audio,
+            commands::tts::tts_generate_from_subtitles,
+            commands::tts::tts_get_job_status,
+            commands::tts::tts_cancel_job,
+            commands::tts::tts_validate_audio,
+            commands::tts::tts_validate_video_audio,
+            commands::tts::tts_start_service,
+            commands::tts::tts_stop_service,
+            commands::tts::tts_get_project_settings,
+            commands::tts::tts_save_project_settings,
+            commands::tts::tts_generate_project_voiceover,
             video_editor::commands::nle_validate_lut,
             video_editor::commands::nle_detect_silence,
             video_editor::commands::nle_measure_loudness,
@@ -332,10 +380,12 @@ pub fn run() {
         let agents = Arc::clone(&state.agent_runs);
         let renders = Arc::clone(&state.renders);
         let nle = Arc::clone(&state.nle);
+        let tts = Arc::clone(&state.tts);
         tauri::async_runtime::block_on(async {
             let cancelled = agents.cancel_all().await;
             renders.cancel_all().await;
             nle.shutdown_all().await;
+            tts.shutdown_all().await;
             let wait_ms = if cancelled > 0 { 500 } else { 60 };
             tokio::time::sleep(Duration::from_millis(wait_ms)).await;
         });

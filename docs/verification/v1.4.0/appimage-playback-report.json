@@ -1,0 +1,54 @@
+{
+  "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.4.0_amd64.AppImage",
+  "checks": {
+    "project_and_output_loaded": true,
+    "video_frames_changed_during_playback": true,
+    "timecode_advanced": true,
+    "no_gstreamer_errors": true,
+    "no_panic": true,
+    "graceful_shutdown": true
+  },
+  "screenshots": [
+    "loaded.png",
+    "playing-0.png",
+    "playing-1.png",
+    "playing-2.png",
+    "playing-3.png",
+    "playing-4.png",
+    "playing-5.png",
+    "playing-6.png",
+    "played.png"
+  ],
+  "playbackLog": "\u001b[2m2026-12-21T22:22:34.745234Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\n\u001b[2m2026-12-21T22:22:34.851679Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 129 ms\n",
+  "timecodeSamples": [
+    [
+      "00:00:01",
+      "00:04.00"
+    ],
+    [
+      "00:04.00"
+    ],
+    [
+      "00:04.00"
+    ],
+    [
+      "00:04.00"
+    ],
+    [
+      "00:04.00"
+    ],
+    [
+      "00:04.00"
+    ]
+  ],
+  "videoRegionMeanPixelDiffs": [
+    14.846,
+    17.493
+  ],
+  "log_tail": "\u001b[2m2026-12-21T22:22:34.745234Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\n\u001b[2m2026-12-21T22:22:34.851679Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 129 ms\n",
+  "exit_code": 0,
+  "window": {
+    "width": 1440,
+    "height": 828
+  }
+}

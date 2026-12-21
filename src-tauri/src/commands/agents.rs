@@ -54,6 +54,8 @@ pub struct RunAgentPromptInput {
     pub selected_skills: Vec<String>,
     pub prompt: String,
     pub attachments: Vec<String>,
+    #[serde(default)]
+    pub attachment_names: std::collections::HashMap<String, String>,
     pub mode: Option<TaskMode>,
     pub reasoning_effort: Option<String>,
     #[serde(default)]
@@ -440,6 +442,10 @@ pub async fn run_agent_prompt(
     }
 
     let lease = state.agent_runs.claim_project(&proj.id)?;
+    let delivery = crate::attachments::prepare_delivery(
+        &state, crate::attachments::AttachmentWorkspace::Studio, &proj.id,
+        input.attachments, input.attachment_names, Some(&profile), input.model_id.as_deref(),
+    ).await?;
     let now = Utc::now().to_rfc3339();
     let session = if let Some(ref sid) = input.session_id {
         let sessions = state.db.list_sessions(&proj.id)?;
@@ -481,7 +487,7 @@ pub async fn run_agent_prompt(
         session_id: session.id.clone(),
         role: "user".into(),
         content: input.prompt.clone(),
-        attachments: input.attachments.clone(),
+        attachments: delivery.paths.clone(),
         status: "completed".into(),
         logs: vec![],
         changed_files: vec![],
@@ -510,7 +516,7 @@ pub async fn run_agent_prompt(
     } else {
         TaskMode::Chat
     });
-    let full_prompt = if mode.uses_project_context() {
+    let mut full_prompt = if mode.uses_project_context() {
         let instruction = match mode {
             TaskMode::Plan => "Plan the video. Keep project files unchanged.",
             TaskMode::Review => "Review the existing video source and report findings. Keep project files unchanged.",
@@ -561,6 +567,17 @@ pub async fn run_agent_prompt(
         input.prompt.clone()
     };
 
+    full_prompt.push_str(&delivery.context);
+    if let Some(tts_hint) = crate::tts::tools::build_selective_tts_prompt_hint(
+        &state.db,
+        &state.paths,
+        &state.secrets,
+        &proj.id,
+        &input.prompt,
+        &delivery.paths,
+    ) {
+        full_prompt.push_str(&tts_hint);
+    }
     let run_id = uuid::Uuid::new_v4().to_string();
     let db = Arc::clone(&state.db);
     let paths = Arc::clone(&state.paths);
@@ -584,7 +601,7 @@ pub async fn run_agent_prompt(
             full_prompt,
             model_id: input.model_id,
             reasoning_effort: input.reasoning_effort,
-            attachments: input.attachments,
+            attachments: delivery.native_paths,
             mode,
         };
         let failure_context = (

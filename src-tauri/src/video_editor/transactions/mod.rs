@@ -672,8 +672,7 @@ fn execute_operations_on_clone(
                                 start_us: 0,
                                 end_us: clip.duration_us,
                                 text: text.chars().take(2000).collect(),
-                                speaker: None,
-                                words: Vec::new(),
+                                ..Default::default()
                             });
                         }
                     }
@@ -925,8 +924,7 @@ fn execute_operations_on_clone(
                             start_us: 0,
                             end_us: dur_us,
                             text,
-                            speaker: None,
-                            words: Vec::new(),
+                            ..Default::default()
                         });
                         if let Some(tr) = tl.tracks.iter_mut().find(|t| matches!(t.kind, TrackKind::Subtitle | TrackKind::Text)) {
                             tr.clips.push(clip);

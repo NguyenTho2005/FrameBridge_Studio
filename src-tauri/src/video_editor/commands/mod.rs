@@ -13,7 +13,10 @@ use crate::video_editor::playback::PlaybackEngineInfo;
 use crate::video_editor::plugins::install_plugin_from_dir;
 use crate::video_editor::project::resolution_for_aspect;
 use crate::video_editor::proxy::{generate_proxy, generate_reverse_proxy};
-use crate::video_editor::subtitles::{export_srt, export_vtt, parse_ass, parse_srt, parse_vtt};
+use crate::video_editor::subtitles::{
+    export_ass, export_srt, export_vtt, parse_ass, parse_srt, parse_subtitle_content,
+    parse_subtitle_text, parse_vtt, SubtitleParseReport,
+};
 use crate::video_editor::transitions::{TransitionSpec, TRANSITION_CATALOG};
 use crate::video_editor::types::{
     NleAgentEditPlan, NleAiModelStatus, NleCacheUsage, NleCapabilities, NleEditOperation,
@@ -380,14 +383,276 @@ pub fn nle_export_subtitle_file(
     cues: Vec<SubtitleCue>,
     format: String,
     dest_path: String,
+    ass_meta: Option<crate::video_editor::types::AssDocumentMeta>,
+    width: Option<u32>,
+    height: Option<u32>,
+    use_verified_karaoke: Option<bool>,
 ) -> AppResult<String> {
     let _ = state.nle.get_or_init(&state.paths.data_dir)?;
     let content = match format.to_ascii_lowercase().as_str() {
         "vtt" => export_vtt(&cues),
+        "ass" | "ssa" => export_ass(
+            &cues,
+            ass_meta.as_ref(),
+            width.unwrap_or(1920),
+            height.unwrap_or(1080),
+            use_verified_karaoke.unwrap_or(false),
+        ),
         _ => export_srt(&cues),
     };
     std::fs::write(&dest_path, content)?;
     Ok(dest_path)
+}
+
+#[tauri::command]
+pub fn nle_import_subtitle_file(
+    state: State<'_, AppState>,
+    file_path: String,
+) -> AppResult<SubtitleParseReport> {
+    let _ = state.nle.get_or_init(&state.paths.data_dir)?;
+    let p = Path::new(&file_path);
+    if !p.is_file() {
+        return Err(AppError::NotFound(format!("Subtitle file not found: {file_path}")));
+    }
+    let meta = std::fs::metadata(p)?;
+    if meta.len() > 16 * 1024 * 1024 {
+        return Err(AppError::Validation("Subtitle file exceeds 16 MiB limit.".into()));
+    }
+    let bytes = std::fs::read(p)?;
+    parse_subtitle_content(&bytes, p.file_name().and_then(|n| n.to_str()))
+}
+
+#[tauri::command]
+pub fn nle_import_subtitle_text(
+    state: State<'_, AppState>,
+    text: String,
+    filename_hint: Option<String>,
+) -> AppResult<SubtitleParseReport> {
+    let _ = state.nle.get_or_init(&state.paths.data_dir)?;
+    if text.len() > 8 * 1024 * 1024 {
+        return Err(AppError::Validation("Subtitle text exceeds 8 MiB limit.".into()));
+    }
+    parse_subtitle_text(&text, filename_hint.as_deref())
+}
+
+#[tauri::command]
+pub async fn nle_read_clipboard_subtitle(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> AppResult<serde_json::Value> {
+    let _ = state.nle.get_or_init(&state.paths.data_dir)?;
+    #[cfg(target_os = "linux")]
+    {
+        let offer = crate::attachments::read_clipboard_for_subtitle(&app).await?;
+        match offer {
+            crate::attachments::ClipboardAttachment::Paths { paths } => {
+                let mut reports = Vec::new();
+                let mut errors = Vec::new();
+                for raw in paths {
+                    let p = Path::new(&raw);
+                    if !p.is_file() {
+                        continue;
+                    }
+                    match std::fs::read(p).map_err(AppError::from).and_then(|b| {
+                        parse_subtitle_content(&b, p.file_name().and_then(|n| n.to_str()))
+                    }) {
+                        Ok(rep) => reports.push(serde_json::json!({
+                            "sourcePath": raw,
+                            "filename": p.file_name().and_then(|n| n.to_str()).unwrap_or("subtitle"),
+                            "report": rep,
+                        })),
+                        Err(e) => errors.push(format!("{}: {e}", raw)),
+                    }
+                }
+                if reports.is_empty() && !errors.is_empty() {
+                    return Err(AppError::Validation(errors.join("; ")));
+                }
+                return Ok(serde_json::json!({ "kind": "files", "items": reports, "errors": errors }));
+            }
+            crate::attachments::ClipboardAttachment::Text { text } => {
+                let rep = parse_subtitle_text(&text, None)?;
+                return Ok(serde_json::json!({ "kind": "text", "report": rep }));
+            }
+            _ => return Ok(serde_json::json!({ "kind": "empty" })),
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = app;
+        Ok(serde_json::json!({ "kind": "empty" }))
+    }
+}
+
+#[tauri::command]
+pub async fn nle_generate_voice_from_subtitles(
+    state: State<'_, AppState>,
+    project_id: String,
+    provider_id: String,
+    voice_id: Option<String>,
+    language: Option<String>,
+    speed: Option<f64>,
+    pitch: Option<f64>,
+    volume: Option<f64>,
+    timing_mode: String,
+    min_gap_ms: Option<i64>,
+    selected_cue_ids: Option<Vec<String>>,
+    include_duplicate_layers: Option<bool>,
+    output_format: Option<String>,
+    cues: Vec<SubtitleCue>,
+    ass_meta: Option<crate::video_editor::types::AssDocumentMeta>,
+    bypass_cache: Option<bool>,
+) -> AppResult<serde_json::Value> {
+    let rt = state.nle.get_or_init(&state.paths.data_dir)?;
+    let proj = rt
+        .db
+        .get_project(&project_id)?
+        .ok_or_else(|| AppError::NotFound(format!("Project '{project_id}' not found")))?;
+    let cfg = state
+        .db
+        .get_tts_provider(&provider_id, &state.secrets)?
+        .or_else(|| crate::tts::discovery::load_manifest_config_by_id(&state.paths.config_dir, &provider_id))
+        .or_else(|| {
+            state.tts.discover(&state.paths.config_dir).into_iter()
+                .find(|d| d.id == provider_id || d.provider_type == provider_id)
+                .map(|d| crate::tts::types::TtsProviderConfig {
+                    id: d.id, name: d.name, provider_type: d.provider_type,
+                    schema_version: crate::tts::types::TTS_MANIFEST_SCHEMA_VERSION.into(),
+                    endpoint_url: d.endpoint_url, executable_path: d.executable_path,
+                    working_dir: d.working_dir, args_template: vec![], voice_list_args: vec![],
+                    model_path: d.model_path, start_command: vec![], stop_command: vec![],
+                    start_stop_approved: false, external_transfer_approved: false,
+                    voice_clone_consent: false, timeout_secs: 120, default_voice: None,
+                    default_language: "vi-VN".into(), output_format: "wav".into(),
+                    extra_headers: Default::default(), auth_header: None, secret_ref: None,
+                    has_secret: false, is_default: false, enabled: true,
+                    created_at: Utc::now().to_rfc3339(), updated_at: Utc::now().to_rfc3339(),
+                })
+        })
+        .ok_or_else(|| AppError::NotFound(format!("TTS provider '{provider_id}' not found")))?;
+
+    let proj_dir = rt.paths.project_dir(&project_id)?;
+    let out_dir = proj_dir
+        .join("voiceover")
+        .join(format!("run_{}", Utc::now().format("%Y%m%d_%H%M%S")));
+    let req = crate::tts::sub_to_voice::SubtitleToVoiceRequest {
+        provider_id: cfg.id.clone(),
+        voice_id,
+        language,
+        speed,
+        pitch,
+        volume,
+        timing_mode,
+        min_gap_ms: min_gap_ms.unwrap_or(200),
+        selected_cue_ids: selected_cue_ids.unwrap_or_default(),
+        include_duplicate_layers: include_duplicate_layers.unwrap_or(false),
+        output_dir: out_dir.to_string_lossy().into_owned(),
+        output_format,
+        cues,
+        ass_meta,
+        width: Some(proj.width),
+        height: Some(proj.height),
+        bypass_cache: bypass_cache.unwrap_or(false),
+    };
+    let result = crate::tts::sub_to_voice::generate_voice_from_subtitles(
+        &state.tts,
+        &cfg,
+        &state.secrets,
+        &req,
+    )
+    .await?;
+
+    // Register combined & per-segment audio files as real editable NLE assets with waveforms
+    let combined_asset = probe_and_build_asset(
+        &project_id,
+        Path::new(&result.combined_audio_path),
+        false,
+        "voiceover",
+        &rt.paths,
+    )?;
+    rt.db.upsert_asset(&combined_asset)?;
+    rt.allowlist.allow(Path::new(&combined_asset.source_path));
+    if let Some(ref wf) = combined_asset.waveform_path {
+        rt.allowlist.allow(Path::new(wf));
+    }
+
+    let mut seg_assets = Vec::new();
+    for seg in &result.segments {
+        if let Ok(a) = probe_and_build_asset(&project_id, Path::new(&seg.audio_path), false, "voiceover-segments", &rt.paths) {
+            let _ = rt.db.upsert_asset(&a);
+            rt.allowlist.allow(Path::new(&a.source_path));
+            if let Some(ref wf) = a.waveform_path {
+                rt.allowlist.allow(Path::new(wf));
+            }
+            seg_assets.push(a);
+        }
+    }
+
+    Ok(serde_json::json!({
+        "result": result,
+        "combinedAsset": combined_asset,
+        "segmentAssets": seg_assets,
+    }))
+}
+
+#[tauri::command]
+pub async fn nle_burn_subtitles_and_voice(
+    state: State<'_, AppState>,
+    project_id: String,
+    output_path: String,
+    burn_subtitles: Option<bool>,
+) -> AppResult<serde_json::Value> {
+    let rt = state.nle.get_or_init(&state.paths.data_dir)?;
+    let proj = rt
+        .db
+        .get_project(&project_id)?
+        .ok_or_else(|| AppError::NotFound(format!("Project '{project_id}' not found")))?;
+    let req = NleRenderRequest {
+        project_id: project_id.clone(),
+        output_path: output_path.clone(),
+        format: "mp4".into(),
+        video_codec: "h264".into(),
+        audio_codec: Some("aac".into()),
+        width: proj.width,
+        height: proj.height,
+        fps: proj.fps,
+        video_bitrate_kbps: None,
+        crf: Some(20),
+        audio_bitrate_kbps: Some(192),
+        preset: "medium".into(),
+        use_hardware: false,
+        transparent_alpha: false,
+        burn_subtitles: burn_subtitles.unwrap_or(true),
+        range_start_us: None,
+        range_end_us: None,
+    };
+    let job = rt
+        .render_queue
+        .start_export(None, rt.db.clone(), rt.paths.clone(), req)
+        .await?;
+    // Wait boundedly for burn-in render completion so UI/tools receive verified MP4 report.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(300);
+    loop {
+        tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        if let Ok(jobs) = rt.db.list_render_jobs(Some(&project_id)) {
+            if let Some(j) = jobs.into_iter().find(|x| x.id == job.id) {
+                if j.status == "completed" {
+                    let report = crate::tts::audio_validate::validate_narrated_video(
+                        Path::new(&output_path),
+                        false,
+                    )?;
+                    return Ok(serde_json::json!({ "job": j, "validation": report }));
+                }
+                if j.status == "failed" || j.status == "cancelled" {
+                    return Err(AppError::Process(
+                        j.error.unwrap_or_else(|| format!("Render {}", j.status)),
+                    ));
+                }
+            }
+        }
+        if std::time::Instant::now() >= deadline {
+            return Err(AppError::Process("Burn-in export timed out after 300s.".into()));
+        }
+    }
 }
 
 #[tauri::command]
@@ -743,24 +1008,32 @@ pub async fn nle_run_agent_edit(
     include_media: bool,
     include_markers: bool,
     attachments: Vec<String>,
+    attachment_names: Option<std::collections::HashMap<String, String>>,
 ) -> AppResult<(String, String)> {
     let rt = state.nle.get_or_init(&state.paths.data_dir)?;
     let proj = rt
         .db
         .get_project(&project_id)?
         .ok_or_else(|| AppError::NotFound("Project not found".into()))?;
-    let sid = match session_id {
-        Some(s) if !s.trim().is_empty() => s,
-        _ => {
-            let title: String = prompt.chars().take(40).collect();
-            rt.db
-                .create_agent_session(&project_id, agent_profile_id.as_deref(), &title)?
-                .id
-        }
-    };
     let profile = match agent_profile_id.as_deref() {
         Some("local-planner") | None => None,
-        Some(pid) => state.db.get_agent_profile(pid, &state.secrets)?,
+        Some(pid) => Some(state.db.get_agent_profile(pid, &state.secrets)?
+            .ok_or_else(|| AppError::NotFound("Agent profile not found".into()))?),
+    };
+    if profile.is_none() && !attachments.is_empty() {
+        return Err(AppError::Validation("Select a configured agent to send attachments. The local planner works with the timeline only.".into()));
+    }
+    let lease = state.agent_runs.claim_project(&format!("nle:{project_id}"))?;
+    let delivery = crate::attachments::prepare_delivery(
+        &state, crate::attachments::AttachmentWorkspace::Editor, &project_id, attachments,
+        attachment_names.unwrap_or_default(), profile.as_ref(), model_id.as_deref(),
+    ).await?;
+    let sid = match session_id {
+        Some(s) if rt.db.list_agent_sessions(&project_id)?.iter().any(|session| session.id == s) => s,
+        _ => {
+            let title: String = prompt.chars().take(40).collect();
+            rt.db.create_agent_session(&project_id, agent_profile_id.as_deref(), &title)?.id
+        }
     };
     let compat = crate::video_editor::ai::onboarding::detect_agent_editing_protocols(
         profile.as_ref(),
@@ -776,7 +1049,7 @@ pub async fn nle_run_agent_edit(
     } else {
         Vec::new()
     };
-    let full_prompt = crate::video_editor::ai::agent_orchestrator::build_auto_skill_nle_prompt(
+    let mut full_prompt = crate::video_editor::ai::agent_orchestrator::build_auto_skill_nle_prompt(
         &rt.db,
         &proj,
         mode,
@@ -789,6 +1062,7 @@ pub async fn nle_run_agent_edit(
         include_markers,
         &media_summary,
     );
+    full_prompt.push_str(&delivery.context);
     let run_id = crate::video_editor::ai::agent_orchestrator::run_agent_edit_job(
         app,
         rt.db.clone(),
@@ -802,7 +1076,8 @@ pub async fn nle_run_agent_edit(
         policy,
         prompt,
         full_prompt,
-        attachments,
+        delivery,
+        lease,
     )
     .await?;
     Ok((run_id, sid))
@@ -1028,15 +1303,22 @@ pub async fn nle_review_run_agent(
     prompt: Option<String>,
     focus_timestamp_us: Option<i64>,
     allow_text_only: Option<bool>,
+    attachments: Option<Vec<String>>,
+    attachment_names: Option<std::collections::HashMap<String, String>>,
 ) -> AppResult<crate::video_editor::review::QualityReport> {
     let rt = state.nle.get_or_init(&state.paths.data_dir)?;
     let profile = state
         .db
         .get_agent_profile(&agent_profile_id, &state.secrets)?
         .ok_or_else(|| AppError::NotFound("Agent profile not found".into()))?;
+    let delivery = crate::attachments::prepare_delivery(
+        &state, crate::attachments::AttachmentWorkspace::Editor, &project_id,
+        attachments.unwrap_or_default(), attachment_names.unwrap_or_default(),
+        Some(&profile), model_id.as_deref(),
+    ).await?;
     let flag = crate::video_editor::review::begin_review(&project_id);
     let budget = crate::video_editor::review::ReviewBudget::from_value(budget.as_ref());
-    crate::video_editor::review::agent_review::run_agent_review(
+    crate::video_editor::review::agent_review::run_agent_review_with_attachments(
         std::sync::Arc::clone(&rt.db),
         std::sync::Arc::clone(&state.secrets),
         profile,
@@ -1049,6 +1331,7 @@ pub async fn nle_review_run_agent(
         focus_timestamp_us,
         allow_text_only.unwrap_or(false),
         flag,
+        Some(delivery),
     )
     .await
 }

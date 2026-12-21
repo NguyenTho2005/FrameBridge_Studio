@@ -339,7 +339,8 @@ pub async fn run_agent_edit_job(
     policy: NlePermissionPolicy,
     user_prompt: String,
     full_prompt: String,
-    attachments: Vec<String>,
+    delivery: crate::attachments::AttachmentDelivery,
+    lease: crate::agents::runner::AgentProjectLease,
 ) -> AppResult<String> {
     let run_id = uuid::Uuid::new_v4().to_string();
     let user_msg_id = uuid::Uuid::new_v4().to_string();
@@ -353,6 +354,7 @@ pub async fn run_agent_edit_job(
         role: "user".into(),
         mode: mode_str.clone(),
         content: user_prompt.clone(),
+        attachments: delivery.paths,
         transaction_json: None,
         status: "completed".into(),
         created_at: now.clone(),
@@ -363,6 +365,7 @@ pub async fn run_agent_edit_job(
         role: "assistant".into(),
         mode: mode_str.clone(),
         content: String::new(),
+        attachments: vec![],
         transaction_json: None,
         status: "running".into(),
         created_at: now,
@@ -373,6 +376,7 @@ pub async fn run_agent_edit_job(
 
     let run_id_ret = run_id.clone();
     tokio::spawn(async move {
+        let _lease = lease;
         let emit = |evt: NleAgentStreamEvent| {
             let _ = app.emit("nle:agent-stream", evt);
         };
@@ -404,7 +408,7 @@ pub async fn run_agent_edit_job(
                     history: Vec::new(),
                     model_id,
                     reasoning_effort: None,
-                    attachments,
+                    attachments: delivery.native_paths,
                     external_session_id: None,
                     prompt_file_path: None,
                 };
@@ -437,6 +441,17 @@ pub async fn run_agent_edit_job(
                     } else if let Some(e) = http_err {
                         err_msg = Some(e);
                     }
+                    extracted_tx = extract_transaction_from_text(&text_out);
+                } else if prof.adapter_kind == "custom_rpc" {
+                    let result = crate::agents::adapters::declarative::run(&req, &mut cancel_rx, &mut |parsed| {
+                        match parsed {
+                            ParsedAgentLine::TextDelta(delta) | ParsedAgentLine::AssistantMessage(delta) => text_out.push_str(&delta),
+                            ParsedAgentLine::Error(error) => err_msg = Some(error),
+                            _ => {}
+                        }
+                    }).await;
+                    if let Err(error) = result { err_msg = Some(error.to_string()); }
+                    cancelled = *cancel_rx.borrow();
                     extracted_tx = extract_transaction_from_text(&text_out);
                 } else {
                 match build_cli_command(&req) {
@@ -508,7 +523,11 @@ pub async fn run_agent_edit_job(
                                         }
                                     }
                                 }
-                                let _ = child.wait().await;
+                                if let Ok(status) = child.wait().await {
+                                    if !cancelled && !status.success() && err_msg.is_none() {
+                                        err_msg = Some(format!("Agent exited with {status}"));
+                                    }
+                                }
                                 extracted_tx = extract_transaction_from_text(&text_out);
                             }
                             Err(e) => err_msg = Some(format!("Failed to launch agent: {e}")),
@@ -557,6 +576,7 @@ pub async fn run_agent_edit_job(
             role: "assistant".into(),
             mode: mode_str,
             content: text_out.clone(),
+            attachments: vec![],
             transaction_json: tx_json_str.clone(),
             status: final_status.into(),
             created_at: Utc::now().to_rfc3339(),

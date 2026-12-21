@@ -42,6 +42,7 @@ interface LeftResourceRailProps {
   onGenerateProxy: (assetId: string) => void;
   onAddTextClip: (content: string) => void;
   onAddSubtitleClip: () => void;
+  subtitlePanel?: React.ReactNode;
   onAddGraphic: (g: OriginalGraphicItem) => void;
   onApplyTransition: (transitionId: string, durationUs: number) => void;
   onApplyEffect: (effectId: string, intensity: number) => void;
@@ -70,6 +71,7 @@ export const LeftResourceRail: React.FC<LeftResourceRailProps> = ({
   onGenerateProxy,
   onAddTextClip,
   onAddSubtitleClip,
+  subtitlePanel,
   onAddGraphic,
   onApplyTransition,
   onApplyEffect,
@@ -206,15 +208,19 @@ export const LeftResourceRail: React.FC<LeftResourceRailProps> = ({
         )}
 
         {activeTab === "captions" && (
-          <>
-            <div className="nle-section-title">{nleT(lang, "railCaptions")}</div>
-            <button className="nle-btn-primary" onClick={onAddSubtitleClip}>
-              <Plus size={12} /> {nleT(lang, "addSubtitleClip")}
-            </button>
-            <p className="muted" style={{ fontSize: 11 }}>
-              Supports UTF-8 Vietnamese SRT, VTT, and ASS import/export and real libass burn-in.
-            </p>
-          </>
+          subtitlePanel ? (
+            <>{subtitlePanel}</>
+          ) : (
+            <>
+              <div className="nle-section-title">{nleT(lang, "railCaptions")}</div>
+              <button className="nle-btn-primary" onClick={onAddSubtitleClip}>
+                <Plus size={12} /> {nleT(lang, "addSubtitleClip")}
+              </button>
+              <p className="muted" style={{ fontSize: 11 }}>
+                Supports UTF-8 Vietnamese SRT, VTT, and ASS import/export and real libass burn-in.
+              </p>
+            </>
+          )
         )}
 
         {activeTab === "stickers" && (

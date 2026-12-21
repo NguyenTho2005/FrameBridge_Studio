@@ -53,6 +53,7 @@ pub fn get_app_info(state: State<'_, AppState>) -> AppInfoPayload {
 
 #[tauri::command]
 pub fn report_frame_metrics(
+    phase: Option<String>,
     avg_ms: f64,
     p95_ms: f64,
     max_ms: f64,
@@ -60,8 +61,9 @@ pub fn report_frame_metrics(
     dropped: u32,
     samples: u32,
 ) {
+    let phase = phase.as_deref().unwrap_or("startup");
     tracing::info!(
-        "fb_raf_metrics avg_ms={avg_ms:.2} p95_ms={p95_ms:.2} max_ms={max_ms:.2} fps={fps:.1} dropped={dropped} samples={samples}"
+        "fb_raf_metrics phase={phase} avg_ms={avg_ms:.2} p95_ms={p95_ms:.2} max_ms={max_ms:.2} fps={fps:.1} dropped={dropped} samples={samples}"
     );
 }
 

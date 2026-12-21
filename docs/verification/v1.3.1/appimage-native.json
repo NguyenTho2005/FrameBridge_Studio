@@ -1,0 +1,73 @@
+{
+  "session": "X11 / Xephyr",
+  "checks": {
+    "systemTextPaste": "PASS",
+    "systemScreenshotPaste": "PASS",
+    "workspaceDraftSwitch": "PASS",
+    "nemoClipboardFileReference": "PASS",
+    "nemoNativeMixedDrop": "PASS",
+    "dropOutsideComposer": "PASS",
+    "agentAttachmentDelivery": "PASS",
+    "unsupportedFileDrop": "PASS"
+  },
+  "latencyMs": {
+    "systemTextPaste": 2668,
+    "systemScreenshotPaste": 3247,
+    "workspaceDraftSwitch": 3024,
+    "nemoClipboardFileReference": 5047,
+    "nemoNativeMixedDrop": 5478,
+    "dropOutsideComposer": 4660,
+    "agentAttachmentDelivery": 7731,
+    "unsupportedFileDrop": 5548
+  },
+  "resources": {
+    "systemTextPaste": {
+      "cpuPercent": 11.99,
+      "processTreePssKiB": 256993
+    },
+    "systemScreenshotPaste": {
+      "cpuPercent": 9.55,
+      "processTreePssKiB": 262222
+    },
+    "workspaceDraftSwitch": {
+      "cpuPercent": 12.9,
+      "processTreePssKiB": 266398
+    },
+    "nemoClipboardFileReference": {
+      "cpuPercent": 9.91,
+      "processTreePssKiB": 273664
+    },
+    "nemoNativeMixedDrop": {
+      "cpuPercent": 15.52,
+      "processTreePssKiB": 328710
+    },
+    "dropOutsideComposer": {
+      "cpuPercent": 2.79,
+      "processTreePssKiB": 281642
+    },
+    "agentAttachmentDelivery": {
+      "cpuPercent": 26.65,
+      "processTreePssKiB": 319916
+    },
+    "unsupportedFileDrop": {
+      "cpuPercent": 9.73,
+      "processTreePssKiB": 290951
+    }
+  },
+  "frameSamples": [
+    "phase=startup avg_ms=15.58 p95_ms=17.00 max_ms=25.00 fps=64.2 dropped=1 samples=90",
+    "phase=clipboard-ready avg_ms=15.25 p95_ms=17.00 max_ms=17.00 fps=65.6 dropped=0 samples=24",
+    "phase=clipboard-ready avg_ms=16.04 p95_ms=17.00 max_ms=17.00 fps=62.3 dropped=0 samples=24",
+    "phase=insert-batch avg_ms=15.71 p95_ms=18.00 max_ms=19.00 fps=63.7 dropped=0 samples=24",
+    "phase=drag-enter avg_ms=14.79 p95_ms=20.00 max_ms=23.00 fps=67.6 dropped=1 samples=24",
+    "phase=drop avg_ms=15.42 p95_ms=19.00 max_ms=19.00 fps=64.9 dropped=0 samples=24",
+    "phase=clipboard-ready avg_ms=15.25 p95_ms=17.00 max_ms=17.00 fps=65.6 dropped=0 samples=24",
+    "phase=drag-enter avg_ms=14.75 p95_ms=17.00 max_ms=17.00 fps=67.8 dropped=0 samples=24"
+  ],
+  "randomizedVisionExpected": [
+    "red",
+    "square",
+    "2"
+  ],
+  "agentResponse": "The second image shows two bright red squares, side by side on a white background."
+}

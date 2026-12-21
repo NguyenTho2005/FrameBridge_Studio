@@ -1,9 +1,12 @@
+import { AttachmentComposer, pickChatAttachments } from "../attachments/AttachmentComposer";
+import { useAttachmentDraft, type AttachmentDraft } from "../attachments/attachmentState";
 import React, { useEffect, useState } from "react";
 import {
   ArrowRightCircle,
   BookOpen,
   Download,
   Plus,
+  Paperclip,
   Save,
   Sparkles,
   Trash2,
@@ -12,13 +15,15 @@ import { useI18n } from "../../i18n/I18nContext";
 import { ipc } from "../../lib/ipc";
 import type { Project, ScriptScene, StoryboardCard } from "../../types";
 import { FlatSelect } from "../ui/Select";
+import { CompactVoiceBar } from "../tts/CompactVoiceBar";
 
 interface ScriptStudioProps {
   project: Project | null;
   language: "en" | "vi";
   hasActiveAgent: boolean;
   onChangeLanguage: (lang: "en" | "vi") => void;
-  onGenerateScriptWithAgent: (prompt: string) => void;
+  onGenerateScriptWithAgent: (prompt: string, draft: AttachmentDraft) => Promise<void>;
+  onAttachmentImported: (id: string) => void;
   onTransferToVideoAgent: (approvedPrompt: string) => void;
   onOpenInVideoEditor?: (payload: {
     title: string;
@@ -33,12 +38,21 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   hasActiveAgent,
   onChangeLanguage,
   onGenerateScriptWithAgent,
+  onAttachmentImported,
   onTransferToVideoAgent,
   onOpenInVideoEditor,
 }) => {
   const { t } = useI18n();
   const [title, setTitle] = useState("");
-  const [idea, setIdea] = useState("");
+  const [savedIdea, setSavedIdea] = useState("");
+  const attachmentDraft = useAttachmentDraft({
+    projectId: project?.id ?? null, projectKind: "studio", surface: "script",
+  }, onAttachmentImported);
+  const idea = attachmentDraft.preferences.hasIdea === "yes" ? attachmentDraft.prompt : savedIdea;
+  const setIdea = (text: string) => {
+    attachmentDraft.setPreference("hasIdea", "yes");
+    attachmentDraft.setPrompt(text);
+  };
   const [scriptText, setScriptText] = useState("");
   const [scenes, setScenes] = useState<ScriptScene[]>([]);
   const [storyboard, setStoryboard] = useState<StoryboardCard[]>([]);
@@ -47,24 +61,27 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
 
   useEffect(() => {
     if (!project) return;
+    let current = true;
     void ipc.getScriptDoc(project.id).then((doc) => {
+      if (!current) return;
       if (doc) {
         setTitle(doc.title);
-        setIdea(doc.idea);
+        setSavedIdea(doc.idea);
         setScriptText(doc.scriptText);
         setScenes(doc.scenes);
         setStoryboard(doc.storyboard);
         setNotes(doc.notes);
       } else {
         setTitle(project.name);
-        setIdea("");
+        setSavedIdea("");
         setScriptText("");
         setScenes([]);
         setStoryboard([]);
         setNotes("");
       }
-    });
-  }, [project]);
+    }).catch(() => {});
+    return () => { current = false; };
+  }, [project?.id]);
 
   if (!project) {
     return (
@@ -174,12 +191,13 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               </div>
               <button
                 className="secondary"
-                disabled={!hasActiveAgent}
+                disabled={!hasActiveAgent || attachmentDraft.blocked || attachmentDraft.busy}
                 onClick={() =>
                   onGenerateScriptWithAgent(
                     `Write a structured ${
                       language === "vi" ? "Vietnamese" : "English"
-                    } video script and scene breakdown (without editing source files yet) for: Title="${title}", Idea="${idea}".`
+                    } video script and scene breakdown (without editing source files yet) for: Title="${title}", Idea="${idea}".`,
+                    attachmentDraft,
                   )
                 }
               >
@@ -226,14 +244,16 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
-          <div className="field">
-            <label>{t("scriptIdeaLabel")}</label>
-            <input
-              type="text"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-            />
-          </div>
+          <AttachmentComposer draft={attachmentDraft} enabled={Boolean(project)} lang={language} className="field">
+            <label htmlFor="script-idea">{t("scriptIdeaLabel")}</label>
+            <input id="script-idea" data-chat-prompt type="text" value={idea} onChange={(event) => setIdea(event.target.value)} />
+            <div className="row">
+              <button type="button" className="secondary" disabled={attachmentDraft.busy}
+                onClick={() => void pickChatAttachments(attachmentDraft)}>
+                <Paperclip size={13} aria-hidden /> {t("attachFileTip")}
+              </button>
+            </div>
+          </AttachmentComposer>
         </div>
 
         <div className="bento-card bento-col-6">
@@ -257,6 +277,16 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               onChange={(e) => setScriptText(e.target.value)}
             />
           </div>
+          <CompactVoiceBar
+            projectId={project.id}
+            getText={() =>
+              scriptText.trim() || scenes.map((s) => s.narration).filter(Boolean).join("\n")
+            }
+            onVoiceGenerated={(audioPath, durationMs) => {
+              setStatus(`Voiceover saved (${(durationMs / 1000).toFixed(2)}s): ${audioPath}`);
+              onAttachmentImported(project.id);
+            }}
+          />
         </div>
 
         <div className="bento-card bento-col-12">

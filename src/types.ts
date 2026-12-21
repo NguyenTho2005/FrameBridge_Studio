@@ -636,3 +636,142 @@ export interface StudioReviewCapabilitiesPayload {
   };
   model: StudioModelModality | null;
 }
+
+// ---------- Universal TTS Manager ----------
+
+export interface TtsCapabilities {
+  installed: boolean;
+  running: boolean;
+  supportsVoiceDiscovery: boolean;
+  supportsLanguageDiscovery: boolean;
+  supportsModelDiscovery: boolean;
+  supportsVietnamese: boolean;
+  supportsSpeed: boolean;
+  supportsPitch: boolean;
+  supportsVolume: boolean;
+  supportsTimestamps: boolean;
+  timestampSource: string;
+  supportsStreaming: boolean;
+  supportsCancellation: boolean;
+  supportsServiceControl: boolean;
+  requiresNetwork: boolean;
+  outputFormats: string[];
+  notes: string[];
+}
+
+export interface TtsProviderConfig {
+  id: string;
+  name: string;
+  providerType: string;
+  schemaVersion: string;
+  endpointUrl: string | null;
+  executablePath: string | null;
+  workingDir: string | null;
+  argsTemplate: string[];
+  voiceListArgs: string[];
+  modelPath: string | null;
+  startCommand: string[];
+  stopCommand: string[];
+  startStopApproved: boolean;
+  externalTransferApproved: boolean;
+  voiceCloneConsent: boolean;
+  timeoutSecs: number;
+  defaultVoice: string | null;
+  defaultLanguage: string;
+  outputFormat: string;
+  extraHeaders: Record<string, string>;
+  authHeader: string | null;
+  secretRef: string | null;
+  hasSecret: boolean;
+  isDefault: boolean;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TtsDiscoveredProvider {
+  id: string;
+  name: string;
+  providerType: string;
+  status: string;
+  executablePath: string | null;
+  endpointUrl: string | null;
+  workingDir: string | null;
+  modelPath: string | null;
+  detail: string;
+  capabilities: TtsCapabilities;
+}
+
+export interface TtsVoice {
+  id: string;
+  name: string;
+  language: string;
+  gender: string | null;
+  style: string | null;
+  local: boolean;
+}
+
+export interface TtsConnectionTestResult {
+  ok: boolean;
+  status: string;
+  message: string;
+  latencyMs: number;
+  capabilities: TtsCapabilities;
+  voicesCount: number;
+}
+
+export interface TtsWordTiming {
+  word: string;
+  startMs: number;
+  endMs: number;
+  timingSource: string;
+}
+
+export interface AudioQualityReport {
+  path: string;
+  exists: boolean;
+  sizeBytes: number;
+  validFormat: boolean;
+  codec: string | null;
+  sampleRate: number | null;
+  channels: number | null;
+  durationSecs: number;
+  meanVolumeDb: number | null;
+  maxVolumeDb: number | null;
+  isSilent: boolean;
+  isClipped: boolean;
+  startTimeSecs: number;
+  ok: boolean;
+  issues: string[];
+}
+
+export interface TtsSynthesisResult {
+  jobId: string;
+  providerId: string;
+  providerName: string;
+  voiceId: string;
+  audioPath: string;
+  format: string;
+  durationMs: number;
+  cached: boolean;
+  timingSource: string;
+  words: TtsWordTiming[];
+  quality: AudioQualityReport;
+}
+
+export interface ProjectVoiceoverSettings {
+  projectId: string;
+  enabled: boolean;
+  providerId: string | null;
+  voiceId: string | null;
+  language: string;
+  speed: number;
+  pitch: number;
+  volume: number;
+  targetDurationSecs: number | null;
+  autoSubtitles: boolean;
+  syncAnimations: boolean;
+  timingMode: "preserve_subtitle" | "voice_driven" | "hybrid";
+  outputFormat: string;
+  updatedAt: string;
+}

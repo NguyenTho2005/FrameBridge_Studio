@@ -1109,7 +1109,7 @@ mod tests {
         let mut sub = NleClip::new_basic("s1".into(), "Subs".into(), ClipKind::Subtitle, None, 0, 2_000_000);
         sub.text = Some(TextStyle { font_size: 90.0, ..TextStyle::default() });
         sub.subtitles.push(crate::video_editor::types::SubtitleCue {
-            id: "cue1".into(), start_us: 0, end_us: 2_500_000, text: "Xin chào Việt Nam".into(), speaker: None, words: vec![],
+            id: "cue1".into(), start_us: 0, end_us: 2_500_000, text: "Xin chào Việt Nam".into(), ..Default::default()
         });
         tl.tracks[1].clips.push(sub);
         tl.tracks[2].clips.push(vclip);

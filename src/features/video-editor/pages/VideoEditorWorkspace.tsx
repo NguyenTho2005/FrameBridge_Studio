@@ -3,6 +3,7 @@ import { Bot, Command, Download, FolderPlus, Redo2, Save, ScanSearch, Settings, 
 import { AgentEditorPanel } from "../ai/AgentEditorPanel";
 import { CommandPaletteModal, type PaletteCommand } from "../components/CommandPaletteModal";
 import { LeftResourceRail } from "../components/LeftResourceRail";
+import { SubtitleStudioPanel, type GeneratedVoiceBundle } from "../subtitles/SubtitleStudioPanel";
 import { NleSettingsModal } from "../components/NleSettingsModal";
 import "../components/video-editor.css";
 import type { FilterPreset } from "../effects/catalog";
@@ -76,6 +77,9 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
   const [project, setProject] = useState<NleProject | null>(null);
   const [timeline, setTimeline] = useState<NleTimeline | null>(null);
   const [assets, setAssets] = useState<NleMediaAsset[]>([]);
+  const attachmentProject = useRef<string | undefined>(undefined);
+  attachmentProject.current = project?.id;
+
   const [waveforms, setWaveforms] = useState<Map<string, number[]>>(() => new Map());
   const [templates, setTemplates] = useState<NleTemplate[]>([]);
   const [caps, setCaps] = useState<NleCapabilities | null>(null);
@@ -643,6 +647,88 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
             commitTimeline(recomputeDuration(next));
             setSelectedClipIds(new Set([clip.id]));
           }}
+          subtitlePanel={
+            <SubtitleStudioPanel
+              lang={language}
+              projectId={project.id}
+              activeCues={
+                selectedClip?.kind === "subtitle"
+                  ? selectedClip.subtitles
+                  : timeline.tracks.flatMap((tr) => tr.clips).find((c) => c.kind === "subtitle")?.subtitles ?? []
+              }
+              activeAssMeta={
+                selectedClip?.kind === "subtitle"
+                  ? selectedClip.assMeta ?? null
+                  : timeline.tracks.flatMap((tr) => tr.clips).find((c) => c.kind === "subtitle")?.assMeta ?? null
+              }
+              nleIpc={nleIpc}
+              onAddEmptySubtitle={() => {
+                const next = structuredClone(timeline);
+                const trIdx = findPreferredTrackIndex(next, ["subtitle", "text"]);
+                const clip = createDefaultClip("subtitle", "Subtitles", 0, Math.max(5_000_000, timeline.durationUs));
+                clip.subtitles = [
+                  { id: crypto.randomUUID(), startUs: 0, endUs: 2_500_000, text: "Xin chào Việt Nam!", speaker: null, words: [] },
+                ];
+                next.tracks[trIdx].clips.push(clip);
+                commitTimeline(recomputeDuration(next));
+                setSelectedClipIds(new Set([clip.id]));
+              }}
+              onImportReport={(rep, sourceName) => {
+                const next = structuredClone(timeline);
+                const trIdx = findPreferredTrackIndex(next, ["subtitle", "text"]);
+                const dur = Math.max(1_000_000, rep.totalDurationUs || 5_000_000);
+                const clip = createDefaultClip("subtitle", sourceName, 0, dur);
+                clip.subtitles = rep.cues;
+                clip.assMeta = rep.assMeta;
+                next.tracks[trIdx].clips.push(clip);
+                commitTimeline(recomputeDuration(next));
+                setSelectedClipIds(new Set([clip.id]));
+                setAiStatusMsg(`Imported ${rep.format.toUpperCase()} (${rep.eventCount} cues)`);
+              }}
+              onVoiceGenerated={(bundle: GeneratedVoiceBundle) => {
+                setAssets((prev) => {
+                  const seen = new Set(prev.map((a) => a.id));
+                  const add = [bundle.combinedAsset, ...bundle.segmentAssets].filter((a) => !seen.has(a.id));
+                  return [...add, ...prev];
+                });
+                const next = structuredClone(timeline);
+                const subClip = next.tracks.flatMap((tr) => tr.clips).find((c) => c.kind === "subtitle");
+                if (subClip) {
+                  subClip.subtitles = bundle.updatedCues;
+                  const maxEnd = bundle.updatedCues.reduce((m, c) => Math.max(m, c.endUs), subClip.durationUs);
+                  subClip.durationUs = Math.max(subClip.durationUs, maxEnd);
+                }
+                const audioIdx = findPreferredTrackIndex(next, ["audio"]);
+                const audioTr = next.tracks[audioIdx];
+                if (bundle.placement === "combined") {
+                  const aClip = createDefaultClip(
+                    "audio",
+                    "Voiceover (Combined)",
+                    0,
+                    Math.max(500_000, bundle.combinedAsset.durationUs),
+                    bundle.combinedAsset.id
+                  );
+                  audioTr.clips.push(aClip);
+                } else {
+                  bundle.segments.forEach((seg, idx) => {
+                    const segAsset = bundle.segmentAssets[idx];
+                    if (!segAsset) return;
+                    const dur = Math.max(200_000, segAsset.durationUs || seg.alignedEndUs - seg.alignedStartUs);
+                    const aClip = createDefaultClip("audio", `VO ${idx + 1}: ${seg.spokenText.slice(0, 18)}`, seg.alignedStartUs, dur, segAsset.id);
+                    audioTr.clips.push(aClip);
+                  });
+                }
+                commitTimeline(recomputeDuration(next));
+                setAiStatusMsg(`Voiceover added (${bundle.alignmentMode})`);
+              }}
+              onBurnSubtitlesAndVoice={async () => {
+                const safeName = project.name.replace(/[^a-zA-Z0-9_-]+/g, "_") || "video";
+                const outPath = `/tmp/framebridge_burn_${safeName}_${Date.now()}.mp4`;
+                const res = await nleIpc.burnSubtitlesAndVoice(project.id, outPath, true);
+                setAiStatusMsg(`Burned MP4 exported & verified: ${res.job.outputPath}`);
+              }}
+            />
+          }
           onAddGraphic={(g: OriginalGraphicItem) => {
             const next = structuredClone(timeline);
             const trIdx = findPreferredTrackIndex(next, ["overlay", "sticker", "video"]);
@@ -796,6 +882,13 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
 
         {showAiPanel && (
           <AgentEditorPanel
+            key={project.id}
+            onAttachmentImported={(id) => {
+              if (attachmentProject.current !== id) return;
+              void nleIpc.listAssets(id).then((items) => {
+                if (attachmentProject.current === id) setAssets(items);
+              }).catch(() => {});
+            }}
             lang={language}
             project={project}
             selectedClipIds={selectedClipIds}

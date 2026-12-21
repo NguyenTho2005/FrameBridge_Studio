@@ -37,6 +37,14 @@ import type {
   StudioSourceDiff,
   StudioReviewCapabilitiesPayload,
   StudioReviewBudget,
+  TtsCapabilities,
+  TtsConnectionTestResult,
+  TtsDiscoveredProvider,
+  TtsProviderConfig,
+  TtsSynthesisResult,
+  TtsVoice,
+  AudioQualityReport,
+  ProjectVoiceoverSettings,
 } from "../types";
 
 export function fbmediaUrl(absPath: string, cacheBust?: string | number): string {
@@ -60,6 +68,7 @@ export const ipc = {
     invoke<string>("create_db_backup", { label: label ?? null }),
   getRuntimeMetrics: () => invoke<RuntimeMetricsPayload>("get_runtime_metrics"),
   reportFrameMetrics: (metrics: {
+    phase?: string;
     avgMs: number;
     p95Ms: number;
     maxMs: number;
@@ -180,6 +189,7 @@ export const ipc = {
     selectedSkills: string[];
     prompt: string;
     attachments: string[];
+    attachmentNames?: Record<string, string>;
     mode: Exclude<TaskMode, "render">;
     reasoningEffort?: string | null;
   }) =>
@@ -273,6 +283,8 @@ export const ipc = {
     prompt?: string | null;
     focusTimestampUs?: number | null;
     allowTextOnly?: boolean;
+    attachments?: string[];
+    attachmentNames?: Record<string, string>;
   }) => invoke<StudioQualityReport>("studio_review_run_agent", input),
   studioReviewGetReport: (projectId: string, reportId?: string | null) =>
     invoke<StudioQualityReport>("studio_review_get_report", { projectId, reportId: reportId ?? null }),
@@ -363,6 +375,73 @@ export const ipc = {
     invoke<ScriptDoc>("save_script_doc", { input }),
   exportProductionPackage: (projectId: string) =>
     invoke<string>("export_production_package", { projectId }),
+
+  // Universal TTS Manager
+  ttsDiscoverProviders: () => invoke<TtsDiscoveredProvider[]>("tts_discover_providers"),
+  ttsListProviders: () => invoke<TtsProviderConfig[]>("tts_list_providers"),
+  ttsSaveProvider: (input: {
+    id?: string | null;
+    name: string;
+    providerType: string;
+    endpointUrl?: string | null;
+    executablePath?: string | null;
+    workingDir?: string | null;
+    argsTemplate?: string[];
+    voiceListArgs?: string[];
+    modelPath?: string | null;
+    startCommand?: string[];
+    stopCommand?: string[];
+    startStopApproved?: boolean;
+    externalTransferApproved?: boolean;
+    voiceCloneConsent?: boolean;
+    timeoutSecs?: number;
+    defaultVoice?: string | null;
+    defaultLanguage?: string;
+    outputFormat?: string;
+    authHeader?: string | null;
+    apiKey?: string | null;
+    isDefault?: boolean;
+    enabled?: boolean;
+  }) => invoke<TtsProviderConfig>("tts_save_provider", { input }),
+  ttsDeleteProvider: (providerId: string) => invoke<void>("tts_delete_provider", { providerId }),
+  ttsImportProviderManifest: (manifestJson: string, saveToConfigDir = true) =>
+    invoke<TtsProviderConfig>("tts_import_provider_manifest", { manifestJson, saveToConfigDir }),
+  ttsExportProviderManifest: (providerId: string) =>
+    invoke<string>("tts_export_provider_manifest", { providerId }),
+  ttsTestConnection: (providerId: string) =>
+    invoke<TtsConnectionTestResult>("tts_test_connection", { providerId }),
+  ttsGetCapabilities: (providerId: string) =>
+    invoke<TtsCapabilities>("tts_get_capabilities", { providerId }),
+  ttsListVoices: (providerId: string) => invoke<TtsVoice[]>("tts_list_voices", { providerId }),
+  ttsListLanguages: (providerId: string) => invoke<string[]>("tts_list_languages", { providerId }),
+  ttsPreviewVoice: (input: {
+    providerId: string;
+    voiceId?: string | null;
+    language?: string | null;
+    text?: string | null;
+    speed?: number | null;
+    pitch?: number | null;
+    volume?: number | null;
+  }) => invoke<TtsSynthesisResult>("tts_preview_voice", input),
+  ttsGenerateProjectVoiceover: (input: {
+    projectId: string;
+    providerId: string;
+    text: string;
+    voiceId?: string | null;
+    language?: string | null;
+    speed?: number | null;
+    pitch?: number | null;
+    volume?: number | null;
+    outputFormat?: string | null;
+  }) => invoke<TtsSynthesisResult>("tts_generate_project_voiceover", input),
+  ttsCancelJob: (jobId: string) => invoke<boolean>("tts_cancel_job", { jobId }),
+  ttsValidateAudio: (path: string) => invoke<AudioQualityReport>("tts_validate_audio", { path }),
+  ttsStartService: (providerId: string) => invoke<string>("tts_start_service", { providerId }),
+  ttsStopService: (providerId: string) => invoke<string>("tts_stop_service", { providerId }),
+  ttsGetProjectSettings: (projectId: string) =>
+    invoke<ProjectVoiceoverSettings>("tts_get_project_settings", { projectId }),
+  ttsSaveProjectSettings: (settings: ProjectVoiceoverSettings) =>
+    invoke<ProjectVoiceoverSettings>("tts_save_project_settings", { settings }),
 
   // Events
   onAgentEvent: (cb: (ev: AgentStreamEvent) => void): Promise<UnlistenFn> =>

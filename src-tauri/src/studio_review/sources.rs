@@ -114,7 +114,7 @@ fn walk_source_files(
         }
         let name = entry.file_name().to_string_lossy().into_owned();
         if meta.is_dir() {
-            if name.starts_with('.') || SKIP_DIRS.contains(&name.as_str()) {
+            if name.starts_with('.') || SKIP_DIRS.contains(&name.as_str()) || p == root.join("assets/attachments") {
                 continue;
             }
             walk_source_files(root, &p, out, total_bytes)?;

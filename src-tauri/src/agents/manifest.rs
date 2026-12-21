@@ -53,6 +53,9 @@ pub struct AdapterOptions {
     pub models_args: Vec<String>,
     pub models_path: Option<String>,
     pub completion_path: Option<String>,
+    /// Opt in to OpenAI-compatible image_url parts for selected raster images.
+    #[serde(default)]
+    pub http_image_input: bool,
     pub session_arg: Option<String>,
     pub model_arg: Option<String>,
     pub working_directory: Option<String>,

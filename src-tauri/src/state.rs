@@ -20,4 +20,5 @@ pub struct AppState {
     pub start_instant: Instant,
     pub startup_ms: AtomicU64,
     pub nle: Arc<crate::video_editor::NleLazyState>,
+    pub tts: Arc<crate::tts::TtsManager>,
 }

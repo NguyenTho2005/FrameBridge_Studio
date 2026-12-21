@@ -478,6 +478,27 @@ pub async fn run_agent_review(
     allow_text_only: bool,
     cancel: Arc<AtomicBool>,
 ) -> AppResult<QualityReport> {
+    run_agent_review_with_attachments(
+        db, secrets, profile, model_id, project_id, app_data_dir, budget, mode, user_prompt, focus_timestamp_us, allow_text_only, cancel, None,
+    ).await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn run_agent_review_with_attachments(
+    db: Arc<NleDatabase>,
+    secrets: Arc<SecretStore>,
+    profile: AgentProfile,
+    model_id: Option<String>,
+    project_id: String,
+    app_data_dir: PathBuf,
+    budget: ReviewBudget,
+    mode: String,
+    user_prompt: Option<String>,
+    focus_timestamp_us: Option<i64>,
+    allow_text_only: bool,
+    cancel: Arc<AtomicBool>,
+    selected: Option<crate::attachments::AttachmentDelivery>,
+) -> AppResult<QualityReport> {
     let started = std::time::Instant::now();
     let project = project_or_not_found(&db, &project_id)?;
     let assets = db.list_assets(&project_id)?;
@@ -539,6 +560,12 @@ pub async fn run_agent_review(
     }
     let attachments: Vec<String> = images.iter().map(|(_, p)| p.clone()).collect();
     let prompt = build_review_prompt(&project, &baseline, &observations, &images, visual, &cap, user_prompt.as_deref(), &budget);
+    let mut prompt = prompt;
+    let mut input_attachments = attachments.clone();
+    if let Some(selected) = selected {
+        prompt.push_str(&selected.context);
+        input_attachments.extend(selected.native_paths);
+    }
     let project_dir = db.paths.project_dir(&project.id)?;
     let req = AgentInvocationRequest {
         profile: profile.clone(),
@@ -548,7 +575,7 @@ pub async fn run_agent_review(
         history: vec![],
         model_id: model_id.clone(),
         reasoning_effort: None,
-        attachments: if visual { attachments.clone() } else { vec![] },
+        attachments: input_attachments,
         external_session_id: None,
         prompt_file_path: None,
     };

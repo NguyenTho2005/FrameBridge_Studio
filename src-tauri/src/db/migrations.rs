@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 3;
+pub const CURRENT_SCHEMA_VERSION: i64 = 4;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
     conn.execute_batch(
@@ -228,6 +228,49 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         migration.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
             rusqlite::params![3i64, Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
+
+    if current < 4 {
+        // v4: Universal TTS Manager provider configurations & per-project voiceover settings.
+        let migration = conn.unchecked_transaction()?;
+        migration.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS tts_providers (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                provider_type TEXT NOT NULL,
+                schema_version TEXT NOT NULL DEFAULT '1.0',
+                config_json TEXT NOT NULL DEFAULT '{}',
+                secret_ref TEXT,
+                is_default INTEGER NOT NULL DEFAULT 0,
+                enabled INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS project_voiceover_settings (
+                project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+                enabled INTEGER NOT NULL DEFAULT 0,
+                provider_id TEXT,
+                voice_id TEXT,
+                language TEXT NOT NULL DEFAULT 'vi-VN',
+                speed REAL NOT NULL DEFAULT 1.0,
+                pitch REAL NOT NULL DEFAULT 0.0,
+                volume REAL NOT NULL DEFAULT 1.0,
+                target_duration_secs REAL,
+                auto_subtitles INTEGER NOT NULL DEFAULT 1,
+                sync_animations INTEGER NOT NULL DEFAULT 1,
+                timing_mode TEXT NOT NULL DEFAULT 'voice_driven',
+                output_format TEXT NOT NULL DEFAULT 'wav',
+                updated_at TEXT NOT NULL
+            );
+            ",
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![4i64, Utc::now().to_rfc3339()],
         )?;
         migration.commit()?;
     }

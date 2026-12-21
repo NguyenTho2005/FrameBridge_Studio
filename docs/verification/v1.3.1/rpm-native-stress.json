@@ -1,0 +1,85 @@
+{
+  "session": "X11 / Xephyr",
+  "checks": {
+    "systemTextPaste": "PASS",
+    "systemScreenshotPaste": "PASS",
+    "workspaceDraftSwitch": "PASS",
+    "nemoClipboardFileReference": "PASS",
+    "nemoNativeMixedDrop": "PASS",
+    "dropOutsideComposer": "PASS",
+    "agentAttachmentDelivery": "PASS",
+    "largeVideoDropAndRemove": "PASS",
+    "cancelActiveVideoImport": "PASS",
+    "unsupportedFileDrop": "PASS"
+  },
+  "latencyMs": {
+    "systemTextPaste": 2443,
+    "systemScreenshotPaste": 3403,
+    "workspaceDraftSwitch": 2781,
+    "nemoClipboardFileReference": 4886,
+    "nemoNativeMixedDrop": 5523,
+    "dropOutsideComposer": 4696,
+    "agentAttachmentDelivery": 1355,
+    "largeVideoDropAndRemove": 6596,
+    "cancelActiveVideoImport": 8080,
+    "unsupportedFileDrop": 5477
+  },
+  "resources": {
+    "systemTextPaste": {
+      "cpuPercent": 11.05,
+      "processTreePssKiB": 175820
+    },
+    "systemScreenshotPaste": {
+      "cpuPercent": 9.99,
+      "processTreePssKiB": 177594
+    },
+    "workspaceDraftSwitch": {
+      "cpuPercent": 14.38,
+      "processTreePssKiB": 182627
+    },
+    "nemoClipboardFileReference": {
+      "cpuPercent": 9.42,
+      "processTreePssKiB": 207839
+    },
+    "nemoNativeMixedDrop": {
+      "cpuPercent": 16.84,
+      "processTreePssKiB": 270920
+    },
+    "dropOutsideComposer": {
+      "cpuPercent": 3.41,
+      "processTreePssKiB": 220760
+    },
+    "agentAttachmentDelivery": {
+      "cpuPercent": 48.7,
+      "processTreePssKiB": 236041
+    },
+    "largeVideoDropAndRemove": {
+      "cpuPercent": 27.14,
+      "processTreePssKiB": 226022
+    },
+    "cancelActiveVideoImport": {
+      "cpuPercent": 12.62,
+      "processTreePssKiB": 219644
+    },
+    "unsupportedFileDrop": {
+      "cpuPercent": 7.49,
+      "processTreePssKiB": 218716
+    }
+  },
+  "frameSamples": [
+    "phase=startup avg_ms=15.60 p95_ms=17.00 max_ms=17.00 fps=64.1 dropped=0 samples=90",
+    "phase=clipboard-ready avg_ms=16.42 p95_ms=24.00 max_ms=24.00 fps=60.9 dropped=4 samples=24",
+    "phase=clipboard-ready avg_ms=15.92 p95_ms=17.00 max_ms=17.00 fps=62.8 dropped=0 samples=24",
+    "phase=insert-batch avg_ms=15.62 p95_ms=17.00 max_ms=21.00 fps=64.0 dropped=1 samples=24",
+    "phase=drag-enter avg_ms=14.79 p95_ms=19.00 max_ms=19.00 fps=67.6 dropped=0 samples=24",
+    "phase=drop avg_ms=16.08 p95_ms=19.00 max_ms=23.00 fps=62.2 dropped=1 samples=24",
+    "phase=drag-enter avg_ms=14.08 p95_ms=17.00 max_ms=18.00 fps=71.0 dropped=0 samples=24",
+    "phase=thumbnail-ready avg_ms=14.92 p95_ms=17.00 max_ms=17.00 fps=67.0 dropped=0 samples=24",
+    "phase=remove avg_ms=14.79 p95_ms=17.00 max_ms=17.00 fps=67.6 dropped=0 samples=24",
+    "phase=drag-enter avg_ms=13.37 p95_ms=18.00 max_ms=18.00 fps=74.8 dropped=0 samples=24",
+    "phase=remove avg_ms=14.88 p95_ms=17.00 max_ms=17.00 fps=67.2 dropped=0 samples=24",
+    "phase=drag-enter avg_ms=14.83 p95_ms=17.00 max_ms=17.00 fps=67.4 dropped=0 samples=24"
+  ],
+  "agentResponse": "Attachment transport fixture verified 6 readable files\n",
+  "largeFilePublishMs": 1053
+}

@@ -1,0 +1,110 @@
+.chat-attachment-surface {
+  position: relative;
+  min-width: 0;
+  flex-shrink: 0;
+  border-radius: 12px;
+  transition: box-shadow 160ms ease;
+}
+.chat-attachment-surface[data-file-drag="true"] {
+  box-shadow: 0 0 0 2px var(--accent), 3px 3px 0 var(--border-strong);
+}
+.chat-attachment-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--accent));
+  color: var(--text-primary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.chat-attachment-overlay > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  transform: scale(.97);
+  transition: transform 160ms ease-out;
+}
+.chat-attachment-overlay small { flex-basis: 100%; text-align: center; }
+.chat-attachment-surface[data-file-drag="true"] .chat-attachment-overlay { opacity: .97; }
+.chat-attachment-surface[data-file-drag="true"] .chat-attachment-overlay > div { transform: scale(1); }
+.chat-attachment-tray { min-width: 0; padding: 4px 4px 0; }
+.chat-attachment-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+.chat-attachment-clear { font-size: inherit; min-height: 26px; }
+.chat-attachment-list {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 2px 0 4px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.chat-attachment-card {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  min-width: 152px;
+  max-width: 235px;
+  height: 46px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  box-shadow: 2px 2px 0 var(--border);
+  animation: chat-attachment-in 180ms ease-out both;
+}
+.chat-attachment-card[data-state="removing"] { animation: chat-attachment-out 140ms ease-in both; pointer-events: none; }
+.chat-attachment-visual {
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 5px;
+  background: var(--bg-root);
+}
+.chat-attachment-visual img { width: 100%; height: 100%; object-fit: cover; animation: chat-attachment-in 170ms ease-out both; }
+.chat-attachment-copy { display: grid; flex: 1; min-width: 0; font-size: 10px; color: var(--text-secondary); }
+.chat-attachment-copy span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-attachment-name { font-size: 11px; font-weight: 650; color: var(--text-primary); }
+.chat-attachment-icon { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 28px; padding: 0; }
+.chat-attachment-icon, .chat-attachment-visual, .chat-attachment-clear { transition: transform 115ms ease, background-color 115ms ease; }
+.chat-attachment-icon:active, .chat-attachment-visual:active, .chat-attachment-clear:active { transform: translate(1px, 1px); }
+.chat-attachment-surface button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chat-attachment-error { font-size: 11px; padding: 2px 4px; margin: 0; }
+.chat-attachment-preview {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--border-strong);
+  max-width: min(580px, 90vw);
+  padding: 14px;
+}
+.chat-attachment-preview::backdrop { background: #0008; }
+.chat-attachment-preview-heading { display: flex; align-items: center; gap: 14px; justify-content: space-between; overflow-wrap: anywhere; }
+.chat-attachment-preview img { display: block; max-width: 100%; width: 360px; max-height: 45vh; object-fit: contain; margin: 12px auto; }
+@keyframes chat-attachment-in { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes chat-attachment-out { to { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-attachment-surface, .chat-attachment-surface * { animation: none !important; transition: none !important; }
+}
+
+.nle-attachment-composer {
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

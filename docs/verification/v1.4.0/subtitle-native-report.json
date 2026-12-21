@@ -1,0 +1,47 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri/target/release/framebridge-rust-studio",
+  "waylandDisplay": null,
+  "waylandStatus": "BLOCKED",
+  "checks": {
+    "captions_tab_opened": {
+      "status": "PASS",
+      "ocrMatched": [
+        "subtitles",
+        "voiceover",
+        "drop"
+      ]
+    },
+    "x11_srt_file_ctrl_v": {
+      "status": "UNVERIFIED",
+      "ocrMatched": [
+        "srt",
+        "framebridge"
+      ]
+    },
+    "x11_ass_file_ctrl_v": {
+      "status": "UNVERIFIED",
+      "ocrMatched": [
+        "ass"
+      ]
+    },
+    "x11_raw_srt_ctrl_v": {
+      "status": "UNVERIFIED",
+      "ocrMatched": [
+        "srt"
+      ]
+    },
+    "x11_raw_ass_ctrl_v": {
+      "status": "UNVERIFIED",
+      "ocrMatched": [
+        "ass"
+      ]
+    },
+    "no_panic": {
+      "status": "PASS"
+    }
+  },
+  "pssKb": {
+    "idle_dashboard": 261744,
+    "active_nle": 273845
+  }
+}

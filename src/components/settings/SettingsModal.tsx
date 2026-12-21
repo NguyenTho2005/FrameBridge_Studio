@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import {
   Activity,
   Bot,
@@ -7,11 +7,16 @@ import {
   FolderPlus,
   Gauge,
   History,
+  Mic,
   Plus,
   RotateCcw,
   Sparkles,
   Trash2,
 } from "lucide-react";
+
+const VoiceSettingsTab = lazy(() =>
+  import("./VoiceSettingsTab").then((m) => ({ default: m.VoiceSettingsTab }))
+);
 import { useI18n } from "../../i18n/I18nContext";
 import { ipc } from "../../lib/ipc";
 import type {
@@ -29,7 +34,7 @@ import type {
 import { FlatSelect } from "../ui/Select";
 
 interface SettingsModalProps {
-  initialTab?: "agents" | "skills" | "engines" | "storage" | "telemetry";
+  initialTab?: "agents" | "skills" | "engines" | "voice" | "storage" | "telemetry";
   activeProject: Project | null;
   profiles: AgentProfile[];
   engines: EngineStatus[];
@@ -61,7 +66,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { t } = useI18n();
   const [tab, setTab] = useState<
-    "agents" | "skills" | "engines" | "storage" | "telemetry"
+    "agents" | "skills" | "engines" | "voice" | "storage" | "telemetry"
   >(initialTab);
   const [appInfo, setAppInfo] = useState<AppInfoPayload | null>(null);
   const [metrics, setMetrics] = useState<RuntimeMetricsPayload | null>(null);
@@ -175,6 +180,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               ["agents", t("settingsTabAgents"), Bot],
               ["skills", t("settingsTabSkills"), Sparkles],
               ["engines", t("settingsTabEngines"), ExternalLink],
+              ["voice", t("settingsTabVoice"), Mic],
               ["storage", t("settingsTabStorage"), DatabaseBackup],
               ["telemetry", t("settingsTabPerf"), Activity],
             ] as const
@@ -477,6 +483,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               )}
             </div>
+          )}
+
+          {tab === "voice" && (
+            <Suspense fallback={<div className="muted">Loading Voice / TTS...</div>}>
+              <VoiceSettingsTab />
+            </Suspense>
           )}
 
           {tab === "telemetry" && (

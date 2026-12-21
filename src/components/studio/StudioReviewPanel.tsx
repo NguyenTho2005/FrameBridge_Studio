@@ -1,3 +1,5 @@
+import { AttachmentComposer, pickChatAttachments } from "../attachments/AttachmentComposer";
+import { useAttachmentDraft } from "../attachments/attachmentState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -270,7 +272,8 @@ export const StudioReviewPanel: React.FC<StudioReviewPanelProps> = ({
     mode: "side" | "split";
     split: number;
   } | null>(null);
-  const [prompt, setPrompt] = useState("");
+  const draft = useAttachmentDraft({ projectId, projectKind: "studio", surface: "studio-review" });
+  const { prompt, setPrompt } = draft;
   const [reviewerProfileId, setReviewerProfileId] = useState<string>(activeProfileId ?? "");
   const [reviewerModels, setReviewerModels] = useState<Array<{ id: string; name: string }>>([]);
   const [reviewerModelId, setReviewerModelId] = useState<string>(selectedModel || "");
@@ -487,7 +490,10 @@ export const StudioReviewPanel: React.FC<StudioReviewPanelProps> = ({
         return;
       }
       const aid = pickArtifactId("preview") ?? pickArtifactId("draft");
-      const r = await ipc.studioReviewRunAgent({
+      if (!draft.beginSubmission()) return;
+      let r: Awaited<ReturnType<typeof ipc.studioReviewRunAgent>>;
+      try {
+        r = await ipc.studioReviewRunAgent({
         projectId,
         agentProfileId: reviewerProfileId,
         modelId: reviewerModelId || null,
@@ -497,7 +503,14 @@ export const StudioReviewPanel: React.FC<StudioReviewPanelProps> = ({
         prompt: prompt.trim() || null,
         focusTimestampUs: Math.round(currentTime * 1_000_000),
         allowTextOnly,
+        attachments: draft.paths,
+        attachmentNames: draft.originalNames,
       });
+        draft.finishSubmission(r.visualReviewStatus !== "multimodal_failed", prompt, draft.paths);
+      } catch (error) {
+        draft.finishSubmission(false, prompt, draft.paths);
+        throw error;
+      }
       setReport(r);
       setTab("findings");
       await refreshAll();
@@ -805,6 +818,7 @@ export const StudioReviewPanel: React.FC<StudioReviewPanelProps> = ({
               )}
             </div>
           )}
+          <AttachmentComposer draft={draft} lang={language} enabled={!!projectId && !busy}>
           <textarea
             className="studio-review-prompt"
             rows={2}
@@ -813,6 +827,11 @@ export const StudioReviewPanel: React.FC<StudioReviewPanelProps> = ({
             placeholder={T("promptPlaceholder")}
             aria-label={T("prompt")}
           />
+            <button type="button" className="secondary" disabled={!projectId || !!busy}
+              onClick={() => void pickChatAttachments(draft)}>
+              {language === "vi" ? "Đính kèm cho AI Review" : "Attach to AI Review"}
+            </button>
+          </AttachmentComposer>
 
           <div className="studio-review-actions">
             <button className="secondary" disabled={!!busy || !projectId} onClick={() => void reviewDraft()}>
@@ -827,7 +846,7 @@ export const StudioReviewPanel: React.FC<StudioReviewPanelProps> = ({
             <button className="secondary" disabled={!!busy || !projectId} onClick={() => void reviewFinal()}>
               <Images size={12} /> {T("reviewFinal")}
             </button>
-            <button className="secondary" disabled={!!busy || !projectId} onClick={() => void runMultimodal()}>
+            <button className="secondary" disabled={!!busy || !projectId || draft.blocked || draft.busy} onClick={() => void runMultimodal()}>
               <Eye size={12} /> {T("multimodal")}
             </button>
             <button className="secondary" disabled={!!busy || !report} onClick={() => void createPlan()}>

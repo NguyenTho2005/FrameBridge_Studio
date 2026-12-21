@@ -105,8 +105,92 @@ export const nleIpc = {
 
   parseSubtitleFile: (filePath: string) =>
     invoke<SubtitleCue[]>("nle_parse_subtitle_file", { filePath }),
-  exportSubtitleFile: (cues: SubtitleCue[], format: "srt" | "vtt", destPath: string) =>
-    invoke<string>("nle_export_subtitle_file", { cues, format, destPath }),
+  importSubtitleFile: (filePath: string) =>
+    invoke<import("../types").SubtitleParseReport>("nle_import_subtitle_file", { filePath }),
+  importSubtitleText: (text: string, filenameHint?: string) =>
+    invoke<import("../types").SubtitleParseReport>("nle_import_subtitle_text", {
+      text,
+      filenameHint: filenameHint ?? null,
+    }),
+  readClipboardSubtitle: () =>
+    invoke<
+      | { kind: "files"; items: Array<{ sourcePath: string; filename: string; report: import("../types").SubtitleParseReport }>; errors: string[] }
+      | { kind: "text"; report: import("../types").SubtitleParseReport }
+      | { kind: "empty" }
+    >("nle_read_clipboard_subtitle"),
+  generateVoiceFromSubtitles: (input: {
+    projectId: string;
+    providerId: string;
+    voiceId?: string | null;
+    language?: string | null;
+    speed?: number | null;
+    pitch?: number | null;
+    volume?: number | null;
+    timingMode: "preserve_subtitle" | "voice_driven" | "hybrid";
+    minGapMs?: number;
+    selectedCueIds?: string[];
+    includeDuplicateLayers?: boolean;
+    outputFormat?: "wav" | "mp3";
+    cues: SubtitleCue[];
+    assMeta?: import("../types").AssDocumentMeta | null;
+    bypassCache?: boolean;
+  }) =>
+    invoke<{
+      result: {
+        jobId: string;
+        providerId: string;
+        voiceId: string;
+        timingMode: string;
+        alignmentMode: string;
+        combinedAudioPath: string;
+        synchronizedSrtPath: string;
+        synchronizedAssPath: string;
+        totalDurationMs: number;
+        segments: Array<{
+          cueId: string;
+          index: number;
+          spokenText: string;
+          audioPath: string;
+          alignedStartUs: TimeUs;
+          alignedEndUs: TimeUs;
+          finalDurationMs: number;
+          appliedSpeedRatio: number;
+          cached: boolean;
+          timingSource: string;
+          warning: string | null;
+        }>;
+        updatedCues: SubtitleCue[];
+        skippedEventIds: string[];
+        warnings: string[];
+        audioQuality: { ok: boolean; isSilent: boolean; isClipped: boolean; durationSecs: number; issues: string[] };
+      };
+      combinedAsset: NleMediaAsset;
+      segmentAssets: NleMediaAsset[];
+    }>("nle_generate_voice_from_subtitles", input),
+  burnSubtitlesAndVoice: (projectId: string, outputPath: string, burnSubtitles = true) =>
+    invoke<{ job: NleRenderJob; validation: Record<string, unknown> }>("nle_burn_subtitles_and_voice", {
+      projectId,
+      outputPath,
+      burnSubtitles,
+    }),
+  exportSubtitleFile: (
+    cues: SubtitleCue[],
+    format: "srt" | "vtt" | "ass",
+    destPath: string,
+    assMeta?: import("../types").AssDocumentMeta | null,
+    width?: number,
+    height?: number,
+    useVerifiedKaraoke = false
+  ) =>
+    invoke<string>("nle_export_subtitle_file", {
+      cues,
+      format,
+      destPath,
+      assMeta: assMeta ?? null,
+      width: width ?? null,
+      height: height ?? null,
+      useVerifiedKaraoke,
+    }),
   validateLut: (filePath: string) =>
     invoke<[string | null, number]>("nle_validate_lut", { filePath }),
 
@@ -203,6 +287,7 @@ export const nleIpc = {
     includeMedia: boolean;
     includeMarkers: boolean;
     attachments: string[];
+    attachmentNames?: Record<string, string>;
   }) => invoke<[string, string]>("nle_run_agent_edit", input),
   cancelAgentEdit: (runId: string) => invoke<boolean>("nle_cancel_agent_edit", { runId }),
   getShortcuts: () => invoke<Record<string, string>>("nle_get_shortcuts"),
@@ -287,6 +372,8 @@ export const nleIpc = {
     prompt?: string | null;
     focusTimestampUs?: number | null;
     allowTextOnly?: boolean;
+    attachments?: string[];
+    attachmentNames?: Record<string, string>;
   }) => invoke<QualityReport>("nle_review_run_agent", input),
   reviewListReports: (projectId: string) =>
     invoke<ReportSummary[]>("nle_review_list_reports", { projectId }),

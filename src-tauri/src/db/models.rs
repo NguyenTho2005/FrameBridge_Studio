@@ -143,3 +143,22 @@ pub struct ScriptDoc {
     pub notes: String,
     pub updated_at: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectVoiceoverSettings {
+    pub project_id: String,
+    pub enabled: bool,
+    pub provider_id: Option<String>,
+    pub voice_id: Option<String>,
+    pub language: String,
+    pub speed: f64,
+    pub pitch: f64,
+    pub volume: f64,
+    pub target_duration_secs: Option<f64>,
+    pub auto_subtitles: bool,
+    pub sync_animations: bool,
+    pub timing_mode: String,
+    pub output_format: String,
+    pub updated_at: String,
+}

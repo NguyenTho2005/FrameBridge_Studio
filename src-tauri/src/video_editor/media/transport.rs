@@ -79,8 +79,8 @@ impl NleMediaTransport {
                         service_fn(|req| async { Ok::<_, Infallible>(server.serve(req).await) });
                     let _ = http1::Builder::new()
                         .timer(TokioTimer::new())
-                        .header_read_timeout(Duration::from_secs(5))
-                        .keep_alive(false)
+                        .header_read_timeout(Duration::from_secs(10))
+                        .keep_alive(true)
                         .serve_connection(TokioIo::new(socket), service)
                         .await;
                 });

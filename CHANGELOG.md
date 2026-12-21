@@ -5,6 +5,24 @@ Application ID, executable name, SQLite schema version, custom adapter
 manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
+
+## 1.4.0 — 2026-12-22
+
+- Added lightweight **Universal TTS Manager** (`src-tauri/src/tts/`) with zero bundled model weights, lazy on-demand initialization, SQLite schema v4 (`tts_providers`, `project_voiceover_settings`), SHA-256 audio caching, bounded concurrency (max 2 workers), cancellation, `SecretStore` credential isolation, and honest local provider discovery (ZeroTTS, Edge TTS, Piper, Kokoro, Custom CLI/HTTP, Skill manifests).
+- Added versioned provider manifest import/export (`<config_dir>/tts-providers/*.json`) so compatible providers work without recompiling FrameBridge.
+- Added **direct subtitle clipboard paste (`Ctrl+V`), raw SRT/ASS text paste, and native drag-and-drop** (`SubtitleStudioPanel.tsx`) with content-based format detection, UTF-8/BOM/UTF-16 decoding, line-level errors, and automatic timeline clip creation.
+- Upgraded ASS parser & `libass` burn-in pipeline to preserve `[Script Info]`, `PlayResX`/`PlayResY`, `[V4+ Styles]`, event layers, override tags (`\pos`, `\move`, `\fad`, `\kf`, etc.), drawing/duplicate-layer detection, and `fc-list` missing-font fallback without mutating original ASS files.
+- Added **Subtitle-to-Voice engine** (`sub_to_voice.rs`) supporting Timing Modes A/B/C (bounded pitch-preserving `atempo`), clean spoken-text extraction (no spoken ASS tags/duplicates), real FFprobe/`volumedetect` non-silence validation, synchronized SRT/ASS export, and honest alignment reporting (`alignment_mode`).
+- Integrated **Voice Studio UI** (`VoiceSettingsTab.tsx`, `CompactVoiceBar.tsx`) across Settings, Script Studio, Video Studio, and NLE Video Editor with EN/VI localization, Light/Dark/System themes, and Soft Neo-Brutalism design tokens.
+- Added 27 versioned `tts.*`/`subtitle.*` AI agent tools, CLI bridges (`--tts-tools`, `--tts-exec`, `--tts-skill`), MCP routing (152 tools), selective prompt hints, `studio.attach_voiceover` / `studio.burn_subtitles_post`, NLE `sidechaincompress` music ducking, and `nle_burn_subtitles_and_voice`.
+- Hardened `media_transport.rs` and `video_editor/media/transport.rs` (HTTP/1.1 keep-alive, CORS/`Cross-Origin-Resource-Policy`, OPTIONS preflight, 32 permits) and surfaced real `HTMLMediaElement.error` diagnostics with Retry in `VideoPreview.tsx`.
+
+## 1.3.1 — 2026-12-21
+
+- Added native clipboard image and file-reference paste, external file-manager drops, and a shared attachment tray for studio, script, editor, and review prompts.
+- Added scoped draft storage, bounded background import, project-relative asset references, NLE linked-media registration, and selected-attachment manifests.
+- Added declared HTTP image-part delivery and JSON-RPC attachment parameters for custom adapters.
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

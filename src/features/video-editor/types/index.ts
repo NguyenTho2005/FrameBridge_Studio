@@ -219,6 +219,18 @@ export interface SubtitleWord {
   endUs: TimeUs;
 }
 
+export interface AssDocumentMeta {
+  sourceFormat: string;
+  scriptInfoRaw: string;
+  playResX: number | null;
+  playResY: number | null;
+  stylesRaw: string;
+  styleNames: string[];
+  rawAssSource: string | null;
+  missingFonts: string[];
+  fallbackFont: string;
+}
+
 export interface SubtitleCue {
   id: string;
   startUs: TimeUs;
@@ -226,6 +238,33 @@ export interface SubtitleCue {
   text: string;
   speaker: string | null;
   words: SubtitleWord[];
+  layer?: number;
+  styleName?: string | null;
+  rawAssText?: string | null;
+  assOverridePrefix?: string | null;
+  marginL?: number;
+  marginR?: number;
+  marginV?: number;
+  effect?: string | null;
+  isDrawing?: boolean;
+  isDuplicateLayer?: boolean;
+  spokenText?: string | null;
+  timingSource?: string | null;
+  hasKaraokeTags?: boolean;
+}
+
+export interface SubtitleParseReport {
+  format: string;
+  encoding: string;
+  cues: SubtitleCue[];
+  assMeta: AssDocumentMeta | null;
+  eventCount: number;
+  totalDurationUs: TimeUs;
+  overlappingCount: number;
+  drawingCount: number;
+  duplicateLayerCount: number;
+  karaokeCount: number;
+  warnings: string[];
 }
 
 export interface GraphicElement {
@@ -269,6 +308,7 @@ export interface NleClip {
   audio: AudioSettings;
   text: TextStyle | null;
   subtitles: SubtitleCue[];
+  assMeta?: AssDocumentMeta | null;
   graphic: GraphicElement | null;
   linkedClipId: string | null;
   groupId: string | null;

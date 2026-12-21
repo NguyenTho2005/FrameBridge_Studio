@@ -149,6 +149,7 @@ impl NleDatabase {
                 mode TEXT NOT NULL,
                 content TEXT NOT NULL,
                 transaction_json TEXT,
+                attachments_json TEXT NOT NULL DEFAULT '[]',
                 status TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 FOREIGN KEY(session_id) REFERENCES nle_agent_sessions(id) ON DELETE CASCADE
@@ -168,6 +169,14 @@ impl NleDatabase {
                 [],
             )?;
         }
+        let has_agent_attachments = conn.prepare("PRAGMA table_info(nle_agent_messages)")?
+            .query_map([], |row| row.get::<_, String>(1))?
+            .filter_map(Result::ok)
+            .any(|column| column == "attachments_json");
+        if !has_agent_attachments {
+            conn.execute("ALTER TABLE nle_agent_messages ADD COLUMN attachments_json TEXT NOT NULL DEFAULT '[]'", [])?;
+        }
+
 
         let now = Utc::now().to_rfc3339();
         conn.execute(
@@ -882,9 +891,9 @@ impl NleDatabase {
     pub fn add_agent_message(&self, msg: &NleAgentMessage) -> AppResult<()> {
         let conn = self.lock()?;
         conn.execute(
-            "INSERT OR REPLACE INTO nle_agent_messages(id, session_id, role, mode, content, transaction_json, status, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-            params![msg.id, msg.session_id, msg.role, msg.mode, msg.content, msg.transaction_json, msg.status, msg.created_at],
+            "INSERT OR REPLACE INTO nle_agent_messages(id, session_id, role, mode, content, transaction_json, status, created_at, attachments_json)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![msg.id, msg.session_id, msg.role, msg.mode, msg.content, msg.transaction_json, msg.status, msg.created_at, serde_json::to_string(&msg.attachments)?],
         )?;
         conn.execute(
             "UPDATE nle_agent_sessions SET updated_at = ?1 WHERE id = ?2",
@@ -896,7 +905,7 @@ impl NleDatabase {
     pub fn list_agent_messages(&self, session_id: &str) -> AppResult<Vec<NleAgentMessage>> {
         let conn = self.lock()?;
         let mut stmt = conn.prepare(
-            "SELECT id, session_id, role, mode, content, transaction_json, status, created_at
+            "SELECT id, session_id, role, mode, content, transaction_json, status, created_at, attachments_json
              FROM nle_agent_messages WHERE session_id = ?1 ORDER BY created_at ASC LIMIT 200",
         )?;
         let rows = stmt.query_map(params![session_id], |r| {
@@ -907,6 +916,7 @@ impl NleDatabase {
                 mode: r.get(3)?,
                 content: r.get(4)?,
                 transaction_json: r.get(5)?,
+                attachments: serde_json::from_str(&r.get::<_, String>(8)?).unwrap_or_default(),
                 status: r.get(6)?,
                 created_at: r.get(7)?,
             })

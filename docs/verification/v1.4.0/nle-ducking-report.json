@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "filter": "sidechaincompress=threshold=0.04:ratio=6:attack=40:release=320",
+  "musicIdleMeanDb": -31.1,
+  "musicDuringSpeechMeanDb": -34.8,
+  "duckingReductionDb": 3.7,
+  "finalMixPeakDb": -3.9,
+  "isClipped": false
+}

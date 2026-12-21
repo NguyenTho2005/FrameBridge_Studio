@@ -1,0 +1,22 @@
+{
+  "session": "X11 / Xephyr",
+  "checks": {
+    "scriptStudioDocumentDelivery": "PASS"
+  },
+  "latencyMs": {
+    "scriptStudioDocumentDelivery": 25954
+  },
+  "documentMarker": "FBR-300f6c01",
+  "agentResponse": "I\u2019ll read the attachment and use the HyperFrames skill to plan the script and scenes. I\u2019ll leave the project files unchanged.# Attachment Fixture\n\n**Engine** HyperFrames \u00b7 **Runtime** 15 seconds \u00b7 **Format** 1920 \u00d7 1080 at 30 fps\n\nA paper boat drifts past a dark lighthouse. One sweep of light guides it through a narrow harbor entrance.\n\n| Time | Scene | Narrator | Visual and sound cues |\n|---|---|---|---|\n| 00:00\u201300:04 | Launch | FBR-300f6c01 | The launch phrase appears in white over a dark sea as the narrator reads it. A folded paper boat drifts into view on the last syllable. |\n| 00:04\u201300:09 | The rocks | \u201cThe tide carried a paper boat toward the rocks.\u201d | The boat turns broadside. Two rock silhouettes emerge ahead as the sound of water grows louder. |\n| 00:09\u201300:15 | Safe harbor | \u201cThe lighthouse blinked once. There was a way through.\u201d | A warm beam sweeps across the water and reveals the gap. The boat slips into the harbor. Fade in **Attachment Fixture** and hold it for the final two seconds. |\n\nThe narrator opens with the exact phrase from `assets/attachments/25deb021698308e3911e36bbc59cb19a-script-notes.txt`. Project files are unchanged.",
+  "resources": {
+    "scriptStudioDocumentDelivery": {
+      "cpuPercent": 13.95,
+      "processTreePssKiB": 210844
+    }
+  },
+  "frameSamples": [
+    "phase=startup avg_ms=15.23 p95_ms=17.00 max_ms=20.00 fps=65.6 dropped=0 samples=90",
+    "phase=drag-enter avg_ms=10.71 p95_ms=16.00 max_ms=16.00 fps=93.4 dropped=0 samples=24",
+    "phase=drop avg_ms=13.92 p95_ms=17.00 max_ms=17.00 fps=71.9 dropped=0 samples=24"
+  ]
+}

@@ -1,3 +1,5 @@
+import { AttachmentComposer, pickChatAttachments } from "../attachments/AttachmentComposer";
+import type { AttachmentDraft } from "../attachments/attachmentState";
 import { AgentMarkdown } from "./AgentMarkdown";
 import type { TaskMode } from "../../types";
 import { FloatingMenu } from "../ui/FloatingMenu";
@@ -23,7 +25,6 @@ import {
   Square,
   TerminalSquare,
   Wrench,
-  X,
 } from "lucide-react";
 import { useI18n } from "../../i18n/I18nContext";
 import type { TranslationKey } from "../../i18n/translations";
@@ -53,7 +54,9 @@ interface AgentPanelProps {
   messages: ChatMessage[];
   activeRunId: string | null;
   activeStatus: string | null;
-  attachments: string[];
+  attachmentDraft: AttachmentDraft;
+  language: "en" | "vi";
+  composerVisible: boolean;
   prefillPrompt?: string | null;
   onClearPrefill?: () => void;
   onChangeEngine: (engineId: string) => void;
@@ -67,8 +70,6 @@ interface AgentPanelProps {
   onToggleSkill: (skillId: string) => void;
   onSelectSession: (sessionId: string) => void;
   onNewSession: () => void;
-  onRemoveAttachment: (path: string) => void;
-  onPickAttachment: () => void;
   onSendPrompt: (prompt: string, mode: TaskMode, effort?: string) => void;
   taskMode: TaskMode;
   onSelectTaskMode: (mode: TaskMode) => void;
@@ -114,7 +115,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   messages,
   activeRunId,
   activeStatus,
-  attachments,
+  attachmentDraft,
+  language,
+  composerVisible,
   prefillPrompt,
   onClearPrefill,
   onChangeEngine,
@@ -128,8 +131,6 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   onToggleSkill,
   onSelectSession,
   onNewSession,
-  onRemoveAttachment,
-  onPickAttachment,
   onSendPrompt,
   taskMode,
   onSelectTaskMode,
@@ -140,8 +141,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   onOpenTerminal,
 }) => {
   const { t } = useI18n();
-  const [prompt, setPrompt] = useState("");
-  const [effort, setEffort] = useState("");
+  const { prompt, setPrompt } = attachmentDraft;
+  const effort = attachmentDraft.preferences.effort ?? "";
+  const setEffort = (value: string) => attachmentDraft.setPreference("effort", value);
   const [manualModelInput, setManualModelInput] = useState("");
   const [skillsOpen, setSkillsOpen] = useState(false);
   const skillsPresent = useExitPresence(skillsOpen, 160);
@@ -157,7 +159,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
       setPrompt(prefillPrompt);
       onClearPrefill?.();
     }
-  }, [prefillPrompt, onClearPrefill]);
+  }, [prefillPrompt, onClearPrefill, setPrompt]);
 
   useEffect(() => {
     if (listRef.current) {
@@ -264,9 +266,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!project || activeRunId || (taskMode !== "render" && (!prompt.trim() || !activeProfileId || terminalOnly))) return;
+    if (!project || activeRunId || (taskMode !== "render" && (!prompt.trim() || !activeProfileId || terminalOnly || attachmentDraft.blocked || attachmentDraft.busy))) return;
     onSendPrompt(prompt.trim(), taskMode, availableEfforts.includes(effort) ? effort : undefined);
-    if (taskMode !== "render") setPrompt("");
   };
 
   const statusMeta = activeStatus
@@ -593,22 +594,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
           <button type="button" onClick={() => onApproval(false)}>{t("agentDecline")}</button>
         </div>
       </div>}
-      <form onSubmit={handleSubmit} className="composer-card">
-          {attachments.length > 0 && (
-            <div className="row" style={{ flexWrap: "wrap", gap: 4 }}>
-              {attachments.map((att) => (
-                <span key={att} className="badge info" style={{ fontSize: 10.5 }}>
-                  {att.split("/").pop()}
-                  <X
-                    size={11}
-                    style={{ cursor: "pointer" }}
-                    onClick={() => onRemoveAttachment(att)}
-                  />
-                </span>
-              ))}
-            </div>
-          )}
-
+      <AttachmentComposer draft={attachmentDraft} lang={language} enabled={Boolean(project) && composerVisible}
+        className="composer-card" onSubmit={handleSubmit}>
           <textarea
             rows={2}
             className="composer-textarea"
@@ -862,8 +849,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               <button
                 type="button"
                 className="icon-btn ghost-btn"
-                disabled={!project}
-                onClick={onPickAttachment}
+                disabled={!project || attachmentDraft.busy}
+                onClick={() => void pickChatAttachments(attachmentDraft)}
                 title={t("attachFileTip")}
                 aria-label={t("attachFileTip")}
               >
@@ -908,13 +895,13 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                 type="submit"
                 className="primary"
                 style={{ minHeight: 28, padding: "3px 11px", fontSize: 12 }}
-                disabled={!project || (taskMode !== "render" && (!activeProfileId || terminalOnly || !prompt.trim()))}
+                disabled={!project || (taskMode !== "render" && (!activeProfileId || terminalOnly || !prompt.trim() || attachmentDraft.blocked || attachmentDraft.busy))}
               >
                 <Send size={12} /> {t(taskMode === "render" ? "taskRender" : taskMode === "generate" ? "generateBtn" : "sendAgentPrompt")}
               </button>
             )}
           </div>
-        </form>
+        </AttachmentComposer>
       </div>
     </section>
   );

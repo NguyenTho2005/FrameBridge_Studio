@@ -1,0 +1,48 @@
+{
+  "session": "X11 / Xephyr",
+  "checks": {
+    "liveGeneratedAssetRender": "PASS"
+  },
+  "latencyMs": {
+    "liveGeneratedAssetRender": 101670
+  },
+  "generationAgentResponse": [
+    "I\u2019ll use the raea skill to create and verify a five-second vertical composition with the attached image visible behind the animated title.I\u2019ll work in `fixture-project` and use \u201cGREEN SIGNAL\u201d as the title. The installed raea CLI rejects the fixture\u2019s brief format, so I\u2019ll verify the composition directly.Created [compositions/main.tsx](/tmp/framebridge-attachments-live-raea/fixture-project/compositions/main.tsx) with the animated title \u201cGREEN SIGNAL\u201d over the full-screen attachment, using its exact project-relative path.\n\nVerified the raea render is 5 seconds at 360 \u00d7 640 and 30 fps, with the background visible on all 150 frames.",
+    "completed"
+  ],
+  "compositionValidation": {
+    "checks": [
+      "Found RAEA composition: /tmp/framebridge-attachments-live-raea/fixture-project/compositions/main.tsx",
+      "RAEA check passed."
+    ],
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  },
+  "render": {
+    "artifactId": "srender_07a77c618a174c2f852f72ef384bdaf4",
+    "job": {
+      "engineId": "raea",
+      "entryFile": "/tmp/framebridge-attachments-live-raea/fixture-project/compositions/main.tsx",
+      "error": null,
+      "finishedAt": "2026-12-21T20:35:24.248868825+00:00",
+      "id": "srender_07a77c618a174c2f852f72ef384bdaf4",
+      "outputPath": "/tmp/framebridge-attachments-live-raea/fixture-project/out/draft_20261221_203522_srender_07a77c618a174c2f852f72ef384bdaf4.mp4",
+      "projectId": "90233b1d-0e3a-4f74-8e3b-d8e6ecd27b15",
+      "quality": "draft",
+      "startedAt": "2026-12-21T20:35:22.135282346+00:00",
+      "status": "completed"
+    }
+  },
+  "attachedGraphicPixelFraction": 0.9520399305555556,
+  "resources": {
+    "liveGeneratedAssetRender": {
+      "cpuPercent": 8.65,
+      "processTreePssKiB": 221872
+    }
+  },
+  "frameSamples": [
+    "phase=startup avg_ms=16.11 p95_ms=17.00 max_ms=49.00 fps=62.1 dropped=2 samples=90",
+    "phase=clipboard-ready avg_ms=15.83 p95_ms=21.00 max_ms=25.00 fps=63.2 dropped=2 samples=24"
+  ]
+}

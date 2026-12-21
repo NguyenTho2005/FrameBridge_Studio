@@ -2,9 +2,9 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
-**Current release candidate: v1.3.0 (2026-12-21) — AI Creative Suite, stabilized packages.** Final artifacts: AppImage 150.8 MB / DEB 5.30 MB / RPM 5.33 MB with checksums in `dist-packages/SHA256SUMS` and release assets at [GitHub Releases v1.3.0](https://github.com/NguyenTho2005/FrameBridge_Studio/releases/tag/v1.3.0); optimization details in [docs/PACKAGE_SIZE_OPTIMIZATION.md](docs/PACKAGE_SIZE_OPTIMIZATION.md); verification status and remaining external-account blockers in [docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICATION.md). It integrates existing AI coding agents, animation skills (`SKILL.md`), and external video rendering engines (**HyperFrames** and **RAEA**) without rebuilding their runtimes or modifying their standalone desktop applications. See the [changelog](CHANGELOG.md) and [1.3.0 release notes](docs/RELEASE_1.3.0.md).
+**Current version: v1.4.0 (2026-12-22).** Adds the lightweight Universal TTS Manager (with Edge TTS live verification, honest ZeroTTS local discovery, and versioned custom provider manifests), direct subtitle clipboard paste / raw SRT & ASS paste / native drag-and-drop, ASS fidelity preservation & `libass` burn-in, Subtitle-to-Voice (Modes A/B/C), NLE music ducking, and 27 `tts.*`/`subtitle.*` AI agent tools. See [release verification](docs/RELEASE_VERIFICATION.md) and the [changelog](CHANGELOG.md). Prior v1.3.1 [chat attachments](docs/CHAT_ATTACHMENTS.md) and v1.3.0 [release notes](docs/RELEASE_1.3.0.md) remain preserved.
 
-The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints `framebridge-rust-studio 1.3.0`; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.
+The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints `framebridge-rust-studio 1.4.0`; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.
 
 ## Design System & Highlights
 

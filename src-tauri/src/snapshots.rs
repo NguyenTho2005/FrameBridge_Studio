@@ -50,7 +50,7 @@ fn walk_files(root: &Path, dir: &Path, out: &mut BTreeMap<String, (String, u64)>
             continue;
         };
         if kind.is_dir() {
-            if IGNORED_DIRS.contains(&name_str.as_ref()) {
+            if IGNORED_DIRS.contains(&name_str.as_ref()) || path == root.join("assets/attachments") {
                 continue;
             }
             walk_files(root, &path, out);
