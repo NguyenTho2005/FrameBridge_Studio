@@ -1,0 +1,46 @@
+[
+  {
+    "agent": "opencode",
+    "executable": "/home/tho/.local/bin/opencode",
+    "status": "BLOCKED",
+    "reason": "timed out after 45s"
+  },
+  {
+    "agent": "codex",
+    "executable": "/home/tho/.nvm/versions/node/v24.20.0/bin/codex",
+    "exit_code": 0,
+    "elapsed_ms": 5351,
+    "status": "PASS",
+    "output_tail": "22T01:03:19.151388Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=node_repl tool=\"turn_ended\"\n2026-12-22T01:03:19.151427Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=cua_repl (environment local) tool=\"turn_ended\"\ntokens used\n8,678"
+  },
+  {
+    "agent": "claude",
+    "executable": "/home/tho/.local/bin/claude",
+    "exit_code": 1,
+    "elapsed_ms": 1195,
+    "status": "BLOCKED",
+    "output_tail": "Not logged in \u00b7 Please run /login"
+  },
+  {
+    "agent": "gemini",
+    "executable": "/home/tho/.local/bin/gemini",
+    "status": "BLOCKED",
+    "reason": "timed out after 45s"
+  },
+  {
+    "agent": "agy",
+    "executable": "/home/tho/.local/bin/agy",
+    "exit_code": 0,
+    "elapsed_ms": 9062,
+    "status": "PASS",
+    "output_tail": "OK"
+  },
+  {
+    "agent": "xkcode",
+    "executable": "/home/tho/.xkcode/bin/xkcode",
+    "exit_code": 1,
+    "elapsed_ms": 3645,
+    "status": "BLOCKED",
+    "output_tail": "download-options': 'noopen',\n    'x-frame-options': 'SAMEORIGIN, SAMEORIGIN',\n    'x-permitted-cross-domain-policies': 'none',\n    'x-xss-protection': '0, 1; mode=block'\n  },\n  responseStatus: 403,\n  statusCode: undefined\n}\nError: Turn execution failed (traceId: 569f31ff-855f-4d08-a73c-e5e3a5c51169)"
+  }
+]

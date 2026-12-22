@@ -385,6 +385,7 @@ async fn list_edge_tts_voices(cfg: &TtsProviderConfig) -> AppResult<Vec<TtsVoice
         Command::new(bin)
             .arg("--list-voices")
             .stdin(Stdio::null())
+            .kill_on_drop(true)
             .output(),
     )
     .await
@@ -495,7 +496,7 @@ async fn list_cli_voices(cfg: &TtsProviderConfig) -> AppResult<Vec<TtsVoice>> {
         .and_then(|e| resolve_executable(e).or_else(|| Path::new(e).is_file().then(|| PathBuf::from(e))))
         .ok_or_else(|| AppError::Unavailable("CLI executable not found".into()))?;
     let mut cmd = Command::new(exe);
-    cmd.args(&cfg.voice_list_args).stdin(Stdio::null());
+    cmd.args(&cfg.voice_list_args).stdin(Stdio::null()).kill_on_drop(true);
     if let Some(ref wd) = cfg.working_dir.as_ref().filter(|w| !w.trim().is_empty()) {
         cmd.current_dir(wd);
     }

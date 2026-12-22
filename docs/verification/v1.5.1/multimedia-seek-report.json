@@ -1,0 +1,20 @@
+{
+  "app": "/tmp/fb-mm-ext/squashfs-root",
+  "display": 159,
+  "results": {
+    "seek": {
+      "seekClickedAt": [
+        804,
+        595
+      ],
+      "videoFrameChanged": true,
+      "frameMeanDiff": 20.621,
+      "timeBefore": "FrameBridge Studio / MM Auci ture 88 Dashboard \u00a9 Script Studio X Video Editor lt Audio Studio \u00a9 Dark @\u00aeEN \u00a9 Terminal Oo 8 & Projects Lc} \u00a9 Al Video Agent + 320%180 2afps 16:9 (MPapreview) Media & Asse",
+      "timeAfter": [
+        "00:01.05",
+        "00:00.15"
+      ],
+      "exitCode": 0
+    }
+  }
+}

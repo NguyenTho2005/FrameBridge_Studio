@@ -117,7 +117,7 @@ function IntroCard() {{
   const f = useCurrentFrame();
   const opacity = interpolate(f, [0, 15], [0, 1], {{ extrapolateLeft: "clamp", extrapolateRight: "clamp" }});
   return (
-    <AbsoluteFill style={{{{ background: "#090d16", color: "#f8fafc", justifyContent: "center", alignItems: "center", fontSize: 72 }}}}>
+    <AbsoluteFill style={{{{ background: "#090d16", color: "#f8fafc", justifyContent: "center", alignItems: "center", fontSize: 72, fontFamily: '"Noto Sans", sans-serif' }}}}>
       <span style={{{{ opacity }}}}>FrameBridge RAEA</span>
     </AbsoluteFill>
   );
@@ -317,5 +317,15 @@ mod tests {
             Some(300.0)
         );
         assert_eq!(composition_number(source, tag, "fps"), None);
+    }
+
+    #[test]
+    fn starter_template_uses_noto_sans_instead_of_inter() {
+        let tmp = std::env::temp_dir().join(format!("fb_raea_font_{}", uuid::Uuid::new_v4()));
+        RaeaAdapter.init_project(&tmp, "blank-raea").unwrap();
+        let src = fs::read_to_string(tmp.join("compositions/main.tsx")).unwrap();
+        assert!(src.contains("Noto Sans"), "expected explicit Noto Sans fontFamily");
+        assert!(!src.contains("Inter"), "must not reference missing Inter font");
+        let _ = fs::remove_dir_all(&tmp);
     }
 }

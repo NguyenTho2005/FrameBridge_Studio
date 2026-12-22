@@ -1,0 +1,26 @@
+{
+  "version": "1.4.0",
+  "capturedAt": "2026-12-22T06:18:00+07:00",
+  "host": {
+    "os": "Linux 6.14.0-37-generic x86_64 (Ubuntu 24.04)",
+    "cpuCores": 16,
+    "ramTotalGiB": 15,
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU (4096 MiB VRAM, 3756 MiB free)",
+    "python": "3.12.3",
+    "node": "v24.20.0",
+    "edgeTts": "7.3.1",
+    "diskAvailGB": 70
+  },
+  "repoSizeBeforeTargetBuild": "547M",
+  "repoSizeWithDebugTests": "4.1G",
+  "distPackages140": {
+    "appimageBytes": 151128568,
+    "debBytes": 5641694,
+    "rpmBytes": 5677608
+  },
+  "vitestBaseline": {
+    "testFiles": 14,
+    "tests": 32,
+    "status": "PASS"
+  }
+}

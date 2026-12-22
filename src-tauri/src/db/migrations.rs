@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 4;
+pub const CURRENT_SCHEMA_VERSION: i64 = 5;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
     conn.execute_batch(
@@ -271,6 +271,92 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         migration.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
             rusqlite::params![4i64, Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
+
+    if current < 5 {
+        // v5: Audio Studio — managed models, shared workspace refs, voice library, audio assets & settings.
+        let migration = conn.unchecked_transaction()?;
+        migration.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS audio_models (
+                id TEXT PRIMARY KEY,
+                engine_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                version TEXT NOT NULL,
+                revision TEXT NOT NULL,
+                model_type TEXT NOT NULL,
+                source_kind TEXT NOT NULL,
+                install_path TEXT NOT NULL,
+                canonical_path TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL DEFAULT 0,
+                sha256_manifest_json TEXT NOT NULL DEFAULT '{}',
+                license TEXT NOT NULL DEFAULT '',
+                commercial_ok INTEGER,
+                source_repo TEXT,
+                status TEXT NOT NULL DEFAULT 'ready',
+                metadata_json TEXT NOT NULL DEFAULT '{}',
+                installed_at TEXT NOT NULL,
+                last_used_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS audio_model_refs (
+                model_id TEXT NOT NULL REFERENCES audio_models(id) ON DELETE CASCADE,
+                workspace_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (model_id, workspace_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS audio_voices (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                engine_id TEXT NOT NULL,
+                compatible_models_json TEXT NOT NULL DEFAULT '[]',
+                language TEXT NOT NULL DEFAULT 'vi-VN',
+                voice_type TEXT NOT NULL DEFAULT 'preset',
+                reference_audio_path TEXT,
+                managed_reference INTEGER NOT NULL DEFAULT 0,
+                preview_audio_path TEXT,
+                description TEXT NOT NULL DEFAULT '',
+                tags_json TEXT NOT NULL DEFAULT '[]',
+                preset_params_json TEXT NOT NULL DEFAULT '{}',
+                favorite INTEGER NOT NULL DEFAULT 0,
+                is_default INTEGER NOT NULL DEFAULT 0,
+                storage_bytes INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                last_used_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS audio_assets (
+                id TEXT PRIMARY KEY,
+                project_id TEXT,
+                name TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                engine_id TEXT,
+                model_id TEXT,
+                voice_id TEXT,
+                duration_ms INTEGER NOT NULL DEFAULT 0,
+                format TEXT NOT NULL DEFAULT 'wav',
+                size_bytes INTEGER NOT NULL DEFAULT 0,
+                metadata_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS audio_settings (
+                key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_audio_assets_created ON audio_assets(created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_audio_voices_engine ON audio_voices(engine_id, name ASC);
+            ",
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![5i64, Utc::now().to_rfc3339()],
         )?;
         migration.commit()?;
     }

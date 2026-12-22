@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-22T03:13:22Z",
+  "agents": {
+    "codex": {
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_s": 112.6,
+      "output_mp4": {
+        "exists": true,
+        "size_bytes": 864208,
+        "duration_s": 4.8,
+        "video_codec": "h264",
+        "video_res": "1920x1080",
+        "audio_codec": "aac",
+        "mean_volume_db": -19.3,
+        "non_silent": true
+      },
+      "stdout_tail": "i thi\u1ec7u **FrameBridge Studio** d\u00e0i **4,8 gi\u00e2y** \u1edf \u0111\u1ed9 ph\u00e2n gi\u1ea3i 1080p, v\u1edbi gi\u1ecdng ti\u1ebfng Vi\u1ec7t m\u1eb7c \u0111\u1ecbnh **Ho\u00e0i My** v\u00e0 ph\u1ee5 \u0111\u1ec1 \u0111\u1ed3ng b\u1ed9 theo m\u1ed1c th\u1eddi gian c\u1ee7a l\u1eddi \u0111\u1ecdc.\n\n`tts.validate_narrated_video` x\u00e1c nh\u1eadn t\u1ec7p c\u00f3 \u00e2m thanh AAC, kh\u00f4ng im l\u1eb7ng v\u00e0 kh\u00f4ng b\u1ecb c\u1eaft \u0111\u1ec9nh.\n\n[Xem video out/final.mp4](/tmp/fb-nl-e2e-1vo69dme/proj_codex/out/final.mp4) \u00b7 [M\u00e3 ngu\u1ed3n HTML](/tmp/fb-nl-e2e-1vo69dme/proj_codex/index.html)",
+      "stderr_tail": "2T03:15:12.324153Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=node_repl tool=\"turn_ended\"\n2026-12-22T03:15:12.324226Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=cua_repl (environment local) tool=\"turn_ended\"\ntokens used\n42,923"
+    },
+    "agy": {
+      "status": "BLOCKED",
+      "reason": "timeout 180s",
+      "output_mp4": {
+        "exists": false
+      }
+    }
+  }
+}

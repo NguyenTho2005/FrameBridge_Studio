@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "label": "1366x768-s1",
+      "size": "1366x768",
+      "env": {},
+      "screenshots": [
+        "1366x768-s1-dark-dashboard.png",
+        "1366x768-s1-dark-audio.png",
+        "1366x768-s1-light-audio.png"
+      ],
+      "alive": true,
+      "no_panic": true,
+      "no_gst_scanner_warning": true,
+      "exit_code": 0
+    },
+    {
+      "label": "2560x1440-s1",
+      "size": "2560x1440",
+      "env": {},
+      "screenshots": [
+        "2560x1440-s1-dark-dashboard.png",
+        "2560x1440-s1-dark-audio.png"
+      ],
+      "alive": true,
+      "no_panic": true,
+      "no_gst_scanner_warning": true,
+      "exit_code": 0
+    },
+    {
+      "label": "1440x900-dpi125",
+      "size": "1440x900",
+      "env": {
+        "GDK_DPI_SCALE": "1.25"
+      },
+      "screenshots": [
+        "1440x900-dpi125-dark-dashboard.png",
+        "1440x900-dpi125-dark-audio.png"
+      ],
+      "alive": true,
+      "no_panic": true,
+      "no_gst_scanner_warning": true,
+      "exit_code": 0
+    },
+    {
+      "label": "1440x900-dpi150",
+      "size": "1440x900",
+      "env": {
+        "GDK_DPI_SCALE": "1.5"
+      },
+      "screenshots": [
+        "1440x900-dpi150-dark-dashboard.png",
+        "1440x900-dpi150-dark-audio.png",
+        "1440x900-dpi150-light-audio.png"
+      ],
+      "alive": true,
+      "no_panic": true,
+      "no_gst_scanner_warning": true,
+      "exit_code": 0
+    }
+  ],
+  "checks": {
+    "all_alive": true,
+    "all_no_panic": true,
+    "all_no_gst_scanner_warning": true
+  }
+}

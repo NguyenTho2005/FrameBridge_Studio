@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight, Bot, Clapperboard, Cpu, FileText, Film, FolderInput, FolderPlus, Sparkles,
+  ArrowRight, AudioLines, Bot, Clapperboard, Cpu, FileText, Film, FolderInput, FolderPlus, Sparkles,
 } from "lucide-react";
 import { useI18n } from "../../i18n/I18nContext";
 import { fbmediaUrl, ipc } from "../../lib/ipc";
@@ -17,6 +17,7 @@ interface StudioDashboardProps {
   onImportProject: () => void;
   onOpenStudio: () => void;
   onOpenScript: () => void;
+  onOpenAudio: () => void;
   onOpenSettings: (tab: "agents" | "skills" | "engines") => void;
 }
 
@@ -59,7 +60,7 @@ function ProjectThumbnail({ output }: { output: RenderJobRecord | undefined }) {
 
 export function StudioDashboard({
   projects, templates, engines, skills, onSelectProject, onCreateFromTemplate,
-  onOpenNewProject, onImportProject, onOpenStudio, onOpenScript, onOpenSettings,
+  onOpenNewProject, onImportProject, onOpenStudio, onOpenScript, onOpenAudio, onOpenSettings,
 }: StudioDashboardProps) {
   const { t } = useI18n();
   const recent = useMemo(() => projects.filter((project) => !project.archived).slice(0, 6), [projects]);
@@ -95,13 +96,27 @@ export function StudioDashboard({
         <section className="bento-card bento-col-4 dashboard-output">
           <h2 className="row"><Film size={16} />{t("dashRecentOutputs")}</h2>
           {outputs.length === 0 && <p className="muted">{t("dashNoOutputs")}</p>}
-          {outputs.slice(0, 4).map((job) => (
-            <button key={job.id} className="secondary" title={job.outputPath ?? undefined}
-              onClick={() => { if (job.outputPath) void ipc.openRenderedFile(job.outputPath).catch(() => {}); }}>
-              <span className="ellipsis">{job.outputPath?.split("/").pop()}</span>
-              <ArrowRight size={14} style={{ flexShrink: 0 }} />
-            </button>
-          ))}
+          {outputs.slice(0, 4).map((job) => {
+            const filename = job.outputPath?.split("/").pop() ?? job.id;
+            const proj = projects.find((p) => p.id === job.projectId);
+            return (
+              <button
+                key={job.id}
+                className="dashboard-output-card"
+                title={job.outputPath ?? undefined}
+                onClick={() => { if (job.outputPath) void ipc.openRenderedFile(job.outputPath).catch(() => {}); }}
+              >
+                <span className="dashboard-output-icon" aria-hidden="true"><Film size={15} /></span>
+                <span className="dashboard-output-meta">
+                  <span className="dashboard-output-name">{filename}</span>
+                  <span className="dashboard-output-sub mono">
+                    {proj?.name ? `${proj.name} · ` : ""}{job.quality.toUpperCase()}
+                  </span>
+                </span>
+                <ArrowRight size={14} style={{ flexShrink: 0 }} />
+              </button>
+            );
+          })}
         </section>
 
         <section className="bento-card bento-col-8">
@@ -133,6 +148,7 @@ export function StudioDashboard({
           <h2>{t("dashShortcuts")}</h2>
           <button className="secondary" onClick={onOpenStudio}><Clapperboard size={15} />{t("dashOpenStudio")}</button>
           <button className="secondary" onClick={onOpenScript}><FileText size={15} />{t("dashOpenScript")}</button>
+          <button className="secondary" onClick={onOpenAudio}><AudioLines size={15} />{t("tabAudioStudio")}</button>
           <button className="secondary" onClick={() => onOpenSettings("agents")}><Bot size={15} />{t("dashManageAgents")}</button>
           <button className="secondary" onClick={() => onOpenSettings("skills")}><Sparkles size={15} />{t("dashConfigureSkills")} ({skills.length})</button>
         </section>

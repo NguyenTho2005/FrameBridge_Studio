@@ -775,3 +775,307 @@ export interface ProjectVoiceoverSettings {
   outputFormat: string;
   updatedAt: string;
 }
+
+// ---------- Audio Studio v1.5.0 ----------
+
+export interface AudioEngineCapabilities {
+  tts: boolean;
+  stt: boolean;
+  voiceCloning: boolean;
+  voiceDesign: boolean;
+  voiceConversion: boolean;
+  forcedAlignment: boolean;
+  audioEnhancement: boolean;
+  dubbing: boolean;
+  musicGeneration: boolean;
+  vietnameseTts: boolean;
+  englishTts: boolean;
+  multiSpeaker: boolean;
+  timestamps: boolean;
+  streaming: boolean;
+  speedControl: boolean;
+  pitchControl: boolean;
+  emotionControl: boolean;
+  offline: boolean;
+  cpu: boolean;
+  cuda: boolean;
+  vulkan: boolean;
+  rocm: boolean;
+}
+
+export interface AudioCatalogModel {
+  id: string;
+  engineId: string;
+  engineName: string;
+  name: string;
+  version: string;
+  revision: string;
+  modelType: string;
+  description: string;
+  supportedLanguages: string[];
+  capabilities: AudioEngineCapabilities;
+  downloadSizeBytes: number;
+  installedSizeBytes: number;
+  tempDiskRequiredBytes: number;
+  runtimeDepSizeBytes: number;
+  estimatedRamMb: number | null;
+  estimatedVramMb: number | null;
+  minVramMb: number | null;
+  cpuCompatible: boolean;
+  gpuCompatible: boolean;
+  compatibilityNote: string;
+  license: string;
+  commercialOk: boolean | null;
+  sourceRepo: string;
+  modelSource: string;
+  hfRepoId: string | null;
+  requiredRuntime: string | null;
+  status: string;
+  availableUpdateVersion: string | null;
+  lastUsedAt: string | null;
+  storageLocation: string | null;
+  sourceKind: string | null;
+  workspaceRefs: string[];
+  isDefault: boolean;
+  runtimeInstalled: boolean;
+  errorMessage: string | null;
+}
+
+export interface DownloadPreflightReport {
+  modelId: string;
+  modelName: string;
+  alreadyInstalled: boolean;
+  runtimeName: string | null;
+  runtimeAlreadyInstalled: boolean;
+  downloadBytes: number;
+  installedBytes: number;
+  tempSpaceBytes: number;
+  runtimeBytes: number;
+  totalRequiredBytes: number;
+  availableDiskBytes: number;
+  diskOk: boolean;
+  hardwareOk: boolean;
+  hardwareWarnings: string[];
+  license: string;
+  commercialOk: boolean | null;
+  sourceRepo: string;
+  storageDir: string;
+  canProceed: boolean;
+  blockReason: string | null;
+}
+
+export interface ModelDownloadProgress {
+  modelId: string;
+  status: string;
+  downloadedBytes: number;
+  totalBytes: number;
+  speedBytesPerSec: number;
+  etaSecs: number | null;
+  currentFile: string;
+  progress: number;
+  message: string;
+  error: string | null;
+}
+
+export interface ModelDeletePreview {
+  modelId: string;
+  name: string;
+  installPath: string;
+  sourceKind: string;
+  logicalSizeBytes: number;
+  reclaimableBytes: number;
+  activeJobs: number;
+  isLoaded: boolean;
+  workspaceRefs: string[];
+  sharedWithOtherWorkspaces: boolean;
+  isExternalLink: boolean;
+  notes: string[];
+}
+
+export interface ModelDeleteResult {
+  modelId: string;
+  deletedFiles: boolean;
+  unlinkedOnly: boolean;
+  previousBytes: number;
+  remainingBytes: number;
+  reclaimedBytes: number;
+  preservedUserAssets: boolean;
+  remainingRefs: string[];
+  message: string;
+}
+
+export interface ActiveWorkerInfo {
+  modelId: string;
+  engineId: string;
+  pid: number | null;
+  state: string;
+  device: string;
+  rssMb: number;
+  pssMb: number;
+  loadTimeMs: number;
+  lastGenMs: number | null;
+  idleSecs: number;
+}
+
+export interface HardwareStatus {
+  cpuModel: string;
+  cpuCores: number;
+  cpuUsagePct: number | null;
+  ramTotalBytes: number;
+  ramAvailableBytes: number;
+  processRssBytes: number;
+  processPssBytes: number;
+  gpuName: string | null;
+  vramTotalMb: number | null;
+  vramUsedMb: number | null;
+  vramFreeMb: number | null;
+  gpuUtilizationPct: number | null;
+  cudaDetected: boolean;
+  cudaRuntimeReady: boolean;
+  vulkanDetected: boolean;
+  rocmDetected: boolean;
+  availableAccelerators: string[];
+  activeWorkers: ActiveWorkerInfo[];
+  memoryPolicy: string;
+  idleTimeoutSecs: number;
+}
+
+export interface StorageEntry {
+  id: string;
+  label: string;
+  category: string;
+  path: string;
+  sizeBytes: number;
+  reclaimableBytes: number;
+  isUserData: boolean;
+}
+
+export interface StorageBreakdown {
+  storageRoot: string;
+  cacheRoot: string;
+  appInstalledBytes: number;
+  modelWeightsBytes: number;
+  runtimesBytes: number;
+  voicesBytes: number;
+  generatedAudioBytes: number;
+  downloadCacheBytes: number;
+  partialDownloadsBytes: number;
+  oldRevisionsBytes: number;
+  waveformCacheBytes: number;
+  temporaryBytes: number;
+  logsBytes: number;
+  totalManagedBytes: number;
+  totalReclaimableBytes: number;
+  availableDiskBytes: number;
+  entries: StorageEntry[];
+}
+
+export interface CleanupReport {
+  dryRun: boolean;
+  categories: string[];
+  removedItems: number;
+  reclaimableBytes: number;
+  reclaimedBytes: number;
+  details: string[];
+}
+
+export interface AudioVoiceProfile {
+  id: string;
+  name: string;
+  engineId: string;
+  compatibleModels: string[];
+  language: string;
+  voiceType: string;
+  referenceAudioPath: string | null;
+  managedReference: boolean;
+  previewAudioPath: string | null;
+  description: string;
+  tags: string[];
+  presetParams: Record<string, unknown>;
+  favorite: boolean;
+  isDefault: boolean;
+  storageBytes: number;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface AudioAssetRecord {
+  id: string;
+  projectId: string | null;
+  name: string;
+  kind: string;
+  filePath: string;
+  engineId: string | null;
+  modelId: string | null;
+  voiceId: string | null;
+  durationMs: number;
+  format: string;
+  sizeBytes: number;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface AudioAnalysisReport {
+  path: string;
+  durationSecs: number;
+  codec: string | null;
+  sampleRate: number | null;
+  channels: number | null;
+  sizeBytes: number;
+  meanVolumeDb: number | null;
+  maxVolumeDb: number | null;
+  integratedLufs: number | null;
+  loudnessRange: number | null;
+  truePeakDb: number | null;
+  isSilent: boolean;
+  isClipped: boolean;
+  silenceSegments: Array<{ startSecs: number; endSecs: number; durationSecs: number }>;
+  waveformPeaks: number[];
+  issues: string[];
+}
+
+export interface SttWord {
+  word: string;
+  startSecs: number;
+  endSecs: number;
+  probability: number | null;
+}
+
+export interface SttSegment {
+  id: number;
+  startSecs: number;
+  endSecs: number;
+  text: string;
+  words: SttWord[];
+}
+
+export interface SttTranscriptionResult {
+  sourcePath: string;
+  modelId: string;
+  language: string;
+  durationSecs: number;
+  elapsedMs: number;
+  timingSource: string;
+  fullText: string;
+  segments: SttSegment[];
+}
+
+export interface CustomAudioEngineManifest {
+  schemaVersion: string;
+  id: string;
+  name: string;
+  version: string;
+  engineKind: string;
+  transport: string;
+  executablePath: string | null;
+  endpointUrl: string | null;
+  modelDir: string | null;
+  argsTemplate: string[];
+  healthCheckArgs: string[];
+  env: Record<string, string>;
+  timeoutSecs: number;
+  capabilities: string[];
+  deviceSupport: string[];
+  cancellationSupported: boolean;
+  notes: string;
+}

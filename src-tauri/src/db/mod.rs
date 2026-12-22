@@ -1,3 +1,4 @@
+pub mod audio;
 pub mod migrations;
 pub mod models;
 

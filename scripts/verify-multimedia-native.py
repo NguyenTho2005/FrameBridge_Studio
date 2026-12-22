@@ -305,7 +305,7 @@ def test_seek(app_path: pathlib.Path, fixture: pathlib.Path, out_dir: pathlib.Pa
             # Find the white seek thumb in the preview transport slider row.
             white = (im[:, :, 0] > 200) & (im[:, :, 1] > 200) & (im[:, :, 2] > 200)
             yy, xx = np.mgrid[0:hh, 0:ww]
-            region = white & (xx > ww * 0.44) & (xx < ww * 0.56) & (yy > hh * 0.68) & (yy < hh * 0.75)
+            region = white & (xx > ww * 0.44) & (xx < ww * 0.56) & (yy > hh * 0.63) & (yy < hh * 0.75)
             ys, xs = np.where(region)
             if len(xs) == 0:
                 raise RuntimeError("seek thumb not found")

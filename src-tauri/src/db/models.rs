@@ -162,3 +162,66 @@ pub struct ProjectVoiceoverSettings {
     pub output_format: String,
     pub updated_at: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioModelRecord {
+    pub id: String,
+    pub engine_id: String,
+    pub name: String,
+    pub version: String,
+    pub revision: String,
+    pub model_type: String,
+    pub source_kind: String, // "managed" | "linked" | "copied"
+    pub install_path: String,
+    pub canonical_path: String,
+    pub size_bytes: u64,
+    pub sha256_manifest_json: String,
+    pub license: String,
+    pub commercial_ok: Option<bool>,
+    pub source_repo: Option<String>,
+    pub status: String,
+    pub metadata_json: String,
+    pub installed_at: String,
+    pub last_used_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioVoiceProfile {
+    pub id: String,
+    pub name: String,
+    pub engine_id: String,
+    pub compatible_models: Vec<String>,
+    pub language: String,
+    pub voice_type: String, // "preset" | "cloned" | "designed" | "imported"
+    pub reference_audio_path: Option<String>,
+    pub managed_reference: bool,
+    pub preview_audio_path: Option<String>,
+    pub description: String,
+    pub tags: Vec<String>,
+    pub preset_params: serde_json::Value,
+    pub favorite: bool,
+    pub is_default: bool,
+    pub storage_bytes: u64,
+    pub created_at: String,
+    pub last_used_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioAssetRecord {
+    pub id: String,
+    pub project_id: Option<String>,
+    pub name: String,
+    pub kind: String, // "generated" | "imported" | "edited" | "dubbed" | "sfx" | "music"
+    pub file_path: String,
+    pub engine_id: Option<String>,
+    pub model_id: Option<String>,
+    pub voice_id: Option<String>,
+    pub duration_ms: i64,
+    pub format: String,
+    pub size_bytes: u64,
+    pub metadata: serde_json::Value,
+    pub created_at: String,
+}

@@ -1,4 +1,5 @@
 pub mod agents;
+pub mod audio_studio;
 pub mod engines;
 pub mod media;
 pub mod projects;

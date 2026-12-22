@@ -1,0 +1,74 @@
+{
+  "timestamp": "2026-12-22T01:09:47Z",
+  "results": {
+    "tts_bridge_vi": {
+      "status": "PASS",
+      "exit_code": 0,
+      "audio": {
+        "exists": true,
+        "size_bytes": 216654,
+        "duration_s": 4.51,
+        "video_codec": null,
+        "video_res": null,
+        "audio_codec": "pcm_s16le",
+        "audio_sample_rate": "24000",
+        "mean_volume_db": -18.6,
+        "max_volume_db": -4.6,
+        "non_silent": true
+      },
+      "stderr_tail": ""
+    },
+    "live_agent_audio_discovery": {
+      "codex": {
+        "status": "PASS",
+        "exit_code": 0,
+        "stdout_tail": "29 PASS",
+        "stderr_tail": "ager: MCP tool call failed during startup server=node_repl tool=\"turn_ended\"\n2026-12-22T01:10:05.065478Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=cua_repl (environment local) tool=\"turn_ended\"\ntokens used\n12,324"
+      },
+      "agy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "stdout_tail": "29 PASS",
+        "stderr_tail": ""
+      }
+    },
+    "hyperframes_narrated_mp4": {
+      "status": "PASS",
+      "render_exit_code": 0,
+      "raw_had_audio": true,
+      "output": {
+        "exists": true,
+        "size_bytes": 108475,
+        "duration_s": 4.54,
+        "video_codec": "h264",
+        "video_res": "640x360",
+        "audio_codec": "aac",
+        "audio_sample_rate": "48000",
+        "mean_volume_db": -18.7,
+        "max_volume_db": -4.6,
+        "non_silent": true
+      }
+    },
+    "raea_narrated_mp4": {
+      "status": "FAIL",
+      "render_exit_code": 1,
+      "tail": "keys.json] [--layers] [--stage WxH] [--10bit] [--aov] [--alpha [--alpha-codec prores|hevc|rle|png]] [--kbps N | --quality draft|high|master|0..1] [--clay] [--despite CHECK WHY]   (also: --lite --comps)\n       raea render EDIT.tsx --review DIR [--frame N]   (fixed cameras hero, front, right, top, iso, low in colour and clay: DIR/colour.png, clay.png, review.json)\n       raea render PAGE.html -o OUT.mp4|OUT.png|DIR [--at A,B] [--alpha]   (an HTML composition)\n       raea render --bundle NAME.comp.js -o OUT.png|DIR [--dir DIR] [--frame N]   (a bundle from raea bundle, as render_bundle draws it)\n\n"
+    },
+    "nle_ducked_narrated_mp4": {
+      "status": "PASS",
+      "duck_exit_code": 0,
+      "output": {
+        "exists": true,
+        "size_bytes": 475453,
+        "duration_s": 4.51,
+        "video_codec": "h264",
+        "video_res": "640x360",
+        "audio_codec": "aac",
+        "audio_sample_rate": "48000",
+        "mean_volume_db": -21.4,
+        "max_volume_db": -7.3,
+        "non_silent": true
+      }
+    }
+  }
+}

@@ -6,6 +6,37 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.5.1 — 2026-12-22 (Stable Release Gate)
+
+### Fixes & Verification
+- Added **shared voice discovery cache & single-flight deduplication** in `TtsManager` (`discovery_sem = 2`, configurable `FRAMEBRIDGE_VOICE_CACHE_TTL_SECS` default `300s`, invalidation on save/delete/import, manual Refresh Voices button in `TtsView.tsx`, `.kill_on_drop(true)` on CLI discovery probes, `SecretStore: Clone`).
+- Cached static hardware accelerator probes (`nvidia-smi`/`vulkaninfo`/`rocm-smi`/CUDA) for `15s` inside `spawn_blocking`, invalidated on model download/delete/force-refresh while keeping `/proc` RAM/PSS reads live.
+- Fixed AppImage `apprun-hooks/linuxdeploy-plugin-gstreamer.sh` so `APPDIR` resolves before exporting `GST_PLUGIN_SCANNER_1_0`/`GST_PLUGIN_SCANNER` — **0 `GST_PLUGIN_SCANNER` warnings** with all **64** GStreamer plugins preserved.
+- Verified **stress plateau** (`100` switches + `100` Audio toggles + `30` refreshes + PTY): peak PSS dropped from `1,159.43 MiB` (`19` procs) to `390.14 MiB` (`5` procs), plateauing flat at `312.31 MiB` (`4` procs, `0 edge-tts` orphans).
+- Completed real **30-minute soak test** (`245.72 → 302.93 MiB`, max `313.87 MiB`, flat `3` procs, `72 → 76` FDs, `0` panics, `0` `GST_PLUGIN_SCANNER` warnings).
+- Verified **19/19** native codec/seek checks, **1366x768 / 2560x1440 / 1.25x / 1.5x** native GUI checks, and live narrated MP4 renders on HyperFrames, RAEA (`Noto Sans`, `0` errors), and NLE (`sidechaincompress` ducking).
+
+## 1.5.0 — 2026-12-22 (Stabilized)
+
+### Final Stabilization (Refined Neo-Brutalism + AURA Clash UI & Zero-Config Audio)
+- Unified **4-layer depth system** across all 5 workspaces (`Dashboard`, `Video Studio`, `Script Studio`, `Video Editor`, `Audio Studio`) with refined **Washi Light** (`#EDEAE1`/`#FAF8F0`/`#171717`) and **Sumi Dark** (`#171817`/`#242624`/`#A3A597`/`#080908` + subtle top inner highlight) palettes.
+- Unified top navigation active pill across all 5 tabs (removed legacy `.workspace-tab.audio-active` override) with responsive compact rules down to `1024x768` and `GDK_SCALE=2`.
+- Fixed Audio Studio UX honesty & polish: grouped left rail (`Creation` / `Management`), removed fake sine-wave placeholder from `AudioTransportBar` when no audio is loaded, added explicit disabled reason under Generate Speech, translated remaining hardcoded English UI strings (46 new EN/VI keys).
+- Refined Dashboard (`Recent Outputs` raised media cards + Audio Studio shortcut) and Script Studio (grouped toolbar + taller writing area).
+- Added **Zero-Configuration Universal Audio** defaults: `audio.list_engines` returns configured `defaults`; `audio.generate_speech`/`audio.regenerate_segment` auto-resolve `default_tts_model`/`default_voice_id`, map saved Voice Library profiles, and explicitly reject deleted/missing local models (never auto-downloading or falling back to cloud); `build_selective_tts_prompt_hint` surfaces configured defaults only on audio prompts.
+- Verified real WebKitGTK H.264/AAC playback on the packaged `v1.5.0` AppImage (`verify-appimage-playback.py`: timecode `00:01.05 → 00:03.01 → 00:04.00`, pixel diffs `13.26` / `15.737`, 0 GStreamer errors).
+
+### Universal AI Audio Studio & Model Manager
+
+- Added **Audio Studio / Xưởng Âm thanh** as the 5th lazy-loaded workspace (`src/features/audio-studio/`, `src-tauri/src/audio_studio/`, Neo-Brutalism + AURA Clash UI with acid-lime `#D5FF49` CTAs, full EN/VI & Light/Dark/System themes).
+- Added **Universal AI Model Manager** with verified official catalog (ZeroTTS ONNX, Edge TTS, Faster-Whisper Tiny/Base, whisper.cpp GGML, Kokoro 82M, OmniVoice, Qwen3-TTS, Fun-CosyVoice3), preflight disk/hardware/license confirmation, resumable HTTPS Range downloads (pause/resume/cancel/retry), SHA-256 verification, isolated opt-in `uv` Python runtimes, local import (link default / copy), integrity checks, shared workspace reference tracking, and **real disk deletion** returning exact reclaimed bytes while preserving user audio/voices/projects.
+- Added **Storage Manager** (inode-deduplicated breakdown, `statvfs` free space, dry-run cleanup, atomic storage migration) and **Hardware & Worker Lifecycle** (real `/proc` & `nvidia-smi` probing, `low_memory`/`balanced`/`keep_warm` idle reaper, zero startup model loading/workers, strict GPU safety without silent CPU fallback).
+- Added **Voice Library**, zero-shot **Voice Cloning** (ZeroTTS with explicit consent), honest **Voice Design** capability reporting, **Speech-to-Text** (`whisper_worker.py` with PyAV 19.x-safe stdlib WAV loader & real `asr_alignment` word timestamps, SRT/ASS/VTT/TXT export), **non-destructive FFmpeg Audio Editor** (trim/fade/gain/speed/loudnorm/silence-trim/denoise/compressor/limiter + `sidechaincompress` music ducking), and **Custom Audio Engine Manifests**.
+- Added **Universal AI Agent Audio Bridge** (`audio.*` schema 1.0, 29 tools) via CLI (`--audio-tools`, `--audio-exec`, `--audio-skill`, `--audio-capabilities`), stdio MCP, and selective prompt hints — enforcing approval gates on model download, model/voice deletion, storage migration, and voice cloning without consent.
+- Upgraded SQLite schema to **v5** (`audio_models`, `audio_model_refs`, `audio_voices`, `audio_assets`, `audio_settings`) with automatic pre-migration backup.
+- Fixed RAEA starter template `Inter` font warning/regression by explicitly declaring `fontFamily: '"Noto Sans", sans-serif'`.
+- Added "Send to Audio Studio" handoff in Script Studio and "Send audio to Timeline" / "Send to Video Studio" actions in Audio Studio transport bar.
+
 ## 1.4.0 — 2026-12-22
 
 - Added lightweight **Universal TTS Manager** (`src-tauri/src/tts/`) with zero bundled model weights, lazy on-demand initialization, SQLite schema v4 (`tts_providers`, `project_voiceover_settings`), SHA-256 audio caching, bounded concurrency (max 2 workers), cancellation, `SecretStore` credential isolation, and honest local provider discovery (ZeroTTS, Edge TTS, Piper, Kokoro, Custom CLI/HTTP, Skill manifests).

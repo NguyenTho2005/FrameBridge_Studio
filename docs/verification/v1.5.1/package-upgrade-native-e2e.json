@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "appimage_151_runs": true,
+    "deb_151_upgrade_ok": true,
+    "rpm_151_upgrade_ok": true,
+    "deb_exit_clean": true,
+    "rpm_exit_clean": true
+  },
+  "steps": {
+    "appimage_fuse": {
+      "mode": "fuse",
+      "status": "PASS",
+      "output": "framebridge-rust-studio 1.5.1"
+    },
+    "seed_v150": {
+      "exit_code": 0,
+      "db_exists": true
+    },
+    "deb_151_upgrade": {
+      "mapped_ms": 110,
+      "exit_code": 0,
+      "no_panic": true,
+      "project_preserved": true,
+      "setting_preserved": true,
+      "voice_preserved": true
+    },
+    "rpm_151_upgrade": {
+      "mapped_ms": 111,
+      "exit_code": 0,
+      "no_panic": true,
+      "project_preserved": true,
+      "setting_preserved": true,
+      "voice_preserved": true
+    }
+  }
+}

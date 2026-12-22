@@ -538,7 +538,12 @@ async fn e2e_custom_agent_protocols_and_skill_routing() {
     let init = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#).unwrap();
     assert_eq!(init["result"]["serverInfo"]["name"], "framebridge-nle-editor");
     let list = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#).unwrap();
-    assert_eq!(list["result"]["tools"].as_array().unwrap().len(), list_tool_definitions(&db).len());
+    assert_eq!(
+        list["result"]["tools"].as_array().unwrap().len(),
+        list_tool_definitions(&db).len()
+            + framebridge_rust_studio_lib::tts::tools::tts_and_subtitle_tool_definitions().len()
+            + framebridge_rust_studio_lib::audio_studio::agent_bridge::audio_tool_definitions().len()
+    );
     let reg_call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"editor.get_capability_registry","arguments":{}}}"#).unwrap();
     assert_eq!(reg_call["result"]["isError"], false);
     let skill_call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"editor.get_editor_skill","arguments":{"tier":"minimal"}}}"#).unwrap();

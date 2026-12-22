@@ -94,7 +94,8 @@ def main():
         text = " ".join(w.text.lower() for w in words)
         result["checks"]["project_and_output_loaded"] = "playback fixture" in text and "draft" in text
         # Click the transport Play button (center-left under the preview stage, above the Voice/TTS bar).
-        app.click(int(W * 0.486), int(H * 0.588), pause=0.5)
+        # At 1440x900 the lime Play button sits around (0.484 * W, 0.624 * H).
+        app.click(int(W * 0.484), int(H * 0.624), pause=0.5)
         # Verify actual playback by sampling rendered UI pixels / frames: the video element
         # redraws while playing; compare screenshots taken 0.8s apart and check pause icon appears.
         app.screenshot(out / "playing-0.png")

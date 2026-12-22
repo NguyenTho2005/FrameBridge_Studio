@@ -1,0 +1,188 @@
+{
+  "jobs": [
+    {
+      "idx": 0,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 152142,
+      "cached": false,
+      "elapsed_ms": 4347
+    },
+    {
+      "idx": 1,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 146382,
+      "cached": false,
+      "elapsed_ms": 8780
+    },
+    {
+      "idx": 2,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": false,
+      "bytes": 0,
+      "cached": false,
+      "elapsed_ms": 3091
+    },
+    {
+      "idx": 3,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": false,
+      "bytes": 0,
+      "cached": false,
+      "elapsed_ms": 3050
+    },
+    {
+      "idx": 4,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 152142,
+      "cached": true,
+      "elapsed_ms": 133
+    },
+    {
+      "idx": 5,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 146382,
+      "cached": true,
+      "elapsed_ms": 135
+    },
+    {
+      "idx": 6,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 149838,
+      "cached": false,
+      "elapsed_ms": 3419
+    },
+    {
+      "idx": 7,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 174030,
+      "cached": false,
+      "elapsed_ms": 3943
+    },
+    {
+      "idx": 8,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 152142,
+      "cached": true,
+      "elapsed_ms": 124
+    },
+    {
+      "idx": 9,
+      "voice": "vi-VN-HoaiMyNeural",
+      "ok": true,
+      "bytes": 146382,
+      "cached": true,
+      "elapsed_ms": 118
+    },
+    {
+      "idx": 10,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 149838,
+      "cached": false,
+      "elapsed_ms": 5510
+    },
+    {
+      "idx": 11,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 168270,
+      "cached": false,
+      "elapsed_ms": 8805
+    },
+    {
+      "idx": 12,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 133710,
+      "cached": false,
+      "elapsed_ms": 6151
+    },
+    {
+      "idx": 13,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 145230,
+      "cached": false,
+      "elapsed_ms": 4712
+    },
+    {
+      "idx": 14,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 149838,
+      "cached": true,
+      "elapsed_ms": 118
+    },
+    {
+      "idx": 15,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 168270,
+      "cached": true,
+      "elapsed_ms": 116
+    },
+    {
+      "idx": 16,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 133710,
+      "cached": true,
+      "elapsed_ms": 116
+    },
+    {
+      "idx": 17,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 145230,
+      "cached": true,
+      "elapsed_ms": 123
+    },
+    {
+      "idx": 18,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 149838,
+      "cached": true,
+      "elapsed_ms": 124
+    },
+    {
+      "idx": 19,
+      "voice": "vi-VN-NamMinhNeural",
+      "ok": true,
+      "bytes": 168270,
+      "cached": true,
+      "elapsed_ms": 124
+    }
+  ],
+  "zero_config": {
+    "list_engines_defaults": {
+      "defaultDevice": null,
+      "defaultSttModel": null,
+      "defaultTtsModel": "zerotts-vi-onnx",
+      "defaultVoiceId": "maichi",
+      "memoryPolicy": null
+    },
+    "missing_model_exit_code": 1,
+    "missing_model_error": "{\"error\":\"External tool unavailable: Default/requested TTS model 'zerotts-vi-onnx' is not installed or was deleted from disk. Download it in Audio Studio -> Model Manager. Automatic download and silent cloud fallback are disabled.\"}",
+    "no_auto_download_dir": true
+  },
+  "checks": {
+    "all_20_jobs_passed": false,
+    "cache_hits_verified": true,
+    "defaults_exposed": true,
+    "deleted_model_rejected": true,
+    "no_auto_redownload": true,
+    "zero_orphan_edge_tts": false
+  },
+  "total_elapsed_s": 53.04,
+  "passed_jobs": 18,
+  "cached_hits": 10,
+  "orphan_edge_tts_procs": 2
+}

@@ -1,0 +1,29 @@
+{
+  "appimage": "dist-packages/framebridge-rust-studio_1.5.1_amd64.AppImage",
+  "gstreamer_plugins_kept": 64,
+  "gst_plugin_scanner_warnings": 0,
+  "videos": {
+    "h264_aac.mp4": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "hevc_aac.mp4": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "av1_aac.mp4": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "vp8_opus.webm": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "vp9_opus.webm": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_aac.mov": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "prores.mov": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_aac.mkv": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_opus.mkv": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_mp3.mp4": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_flac.mkv": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_pcm.mov": {"decoded": true, "audio": true, "err": false, "exit": 0},
+    "h264_vorbis.mkv": {"decoded": true, "audio": true, "err": false, "exit": 0}
+  },
+  "audio": {
+    "tone.mp3": {"playback": true, "pulse": true, "err": false, "exit": 0},
+    "tone.wav": {"playback": true, "pulse": true, "err": false, "exit": 0},
+    "tone.flac": {"playback": true, "pulse": true, "err": false, "exit": 0},
+    "tone.m4a": {"playback": true, "pulse": true, "err": false, "exit": 0},
+    "tone.ogg": {"playback": true, "pulse": true, "err": false, "exit": 0}
+  },
+  "seek": {"videoFrameChanged": true, "frameMeanDiff": 20.621, "timeAfter": ["00:01.05", "00:00.15"], "exit": 0},
+  "total_passed": "19/19"
+}

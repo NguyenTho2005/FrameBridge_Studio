@@ -1,0 +1,305 @@
+{
+  "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.1_amd64.AppImage",
+  "duration_secs": 1800,
+  "samples": [
+    {
+      "pss_mib": 245.72,
+      "rss_mib": 478.53,
+      "procs": 3,
+      "fds": 72,
+      "alive": true,
+      "elapsed_s": 0,
+      "tick": 0
+    },
+    {
+      "pss_mib": 251.31,
+      "rss_mib": 494.93,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 60,
+      "tick": 1
+    },
+    {
+      "pss_mib": 259.41,
+      "rss_mib": 502.94,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 120,
+      "tick": 2
+    },
+    {
+      "pss_mib": 261.75,
+      "rss_mib": 505.39,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 180,
+      "tick": 3
+    },
+    {
+      "pss_mib": 264.99,
+      "rss_mib": 506.61,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 240,
+      "tick": 4
+    },
+    {
+      "pss_mib": 265.16,
+      "rss_mib": 508.82,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 300,
+      "tick": 5
+    },
+    {
+      "pss_mib": 277.87,
+      "rss_mib": 515.29,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 360,
+      "tick": 6
+    },
+    {
+      "pss_mib": 274.63,
+      "rss_mib": 512.06,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 420,
+      "tick": 7
+    },
+    {
+      "pss_mib": 284.28,
+      "rss_mib": 521.71,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 480,
+      "tick": 8
+    },
+    {
+      "pss_mib": 280.94,
+      "rss_mib": 518.37,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 540,
+      "tick": 9
+    },
+    {
+      "pss_mib": 278.05,
+      "rss_mib": 515.47,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 600,
+      "tick": 10
+    },
+    {
+      "pss_mib": 281.63,
+      "rss_mib": 519.05,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 660,
+      "tick": 11
+    },
+    {
+      "pss_mib": 280.2,
+      "rss_mib": 517.62,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 720,
+      "tick": 12
+    },
+    {
+      "pss_mib": 283.95,
+      "rss_mib": 521.37,
+      "procs": 3,
+      "fds": 75,
+      "alive": true,
+      "elapsed_s": 780,
+      "tick": 13
+    },
+    {
+      "pss_mib": 290.46,
+      "rss_mib": 527.88,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 840,
+      "tick": 14
+    },
+    {
+      "pss_mib": 285.4,
+      "rss_mib": 522.82,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 900,
+      "tick": 15
+    },
+    {
+      "pss_mib": 289.26,
+      "rss_mib": 526.68,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 960,
+      "tick": 16
+    },
+    {
+      "pss_mib": 287.47,
+      "rss_mib": 524.89,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1020,
+      "tick": 17
+    },
+    {
+      "pss_mib": 290.14,
+      "rss_mib": 527.56,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1080,
+      "tick": 18
+    },
+    {
+      "pss_mib": 292.27,
+      "rss_mib": 529.69,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1140,
+      "tick": 19
+    },
+    {
+      "pss_mib": 290.0,
+      "rss_mib": 527.42,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1200,
+      "tick": 20
+    },
+    {
+      "pss_mib": 290.65,
+      "rss_mib": 528.07,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1260,
+      "tick": 21
+    },
+    {
+      "pss_mib": 292.56,
+      "rss_mib": 529.99,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1320,
+      "tick": 22
+    },
+    {
+      "pss_mib": 291.89,
+      "rss_mib": 529.32,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1380,
+      "tick": 23
+    },
+    {
+      "pss_mib": 293.38,
+      "rss_mib": 530.8,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1440,
+      "tick": 24
+    },
+    {
+      "pss_mib": 294.16,
+      "rss_mib": 531.58,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1500,
+      "tick": 25
+    },
+    {
+      "pss_mib": 297.43,
+      "rss_mib": 534.85,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1560,
+      "tick": 26
+    },
+    {
+      "pss_mib": 297.82,
+      "rss_mib": 535.24,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1620,
+      "tick": 27
+    },
+    {
+      "pss_mib": 313.87,
+      "rss_mib": 551.29,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1680,
+      "tick": 28
+    },
+    {
+      "pss_mib": 300.7,
+      "rss_mib": 538.12,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1740,
+      "tick": 29
+    },
+    {
+      "pss_mib": 302.93,
+      "rss_mib": 540.35,
+      "procs": 3,
+      "fds": 76,
+      "alive": true,
+      "elapsed_s": 1800,
+      "tick": 30
+    }
+  ],
+  "checks": {
+    "completed_full_duration": true,
+    "stayed_alive": true,
+    "no_panic": true,
+    "no_gst_scanner_warning": true,
+    "procs_stable": true,
+    "graceful_shutdown": true
+  },
+  "summary": {
+    "samples_count": 31,
+    "pss_start_mib": 245.72,
+    "pss_end_mib": 302.93,
+    "pss_min_mib": 245.72,
+    "pss_max_mib": 313.87,
+    "pss_drift_mib": 57.21,
+    "max_procs": 3,
+    "fd_start": 72,
+    "fd_end": 76
+  },
+  "exit_code": 0
+}

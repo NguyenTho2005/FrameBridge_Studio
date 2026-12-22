@@ -15,7 +15,9 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tokio::sync::{watch, Mutex, Semaphore};
 use types::{
     TtsCapabilities, TtsConnectionTestResult, TtsDiscoveredProvider, TtsJobStatus,
@@ -23,9 +25,23 @@ use types::{
 };
 
 #[derive(Clone)]
+struct CachedVoiceList {
+    provider_id: String,
+    fetched_at: Instant,
+    voices: Vec<TtsVoice>,
+}
+
+type VoiceInFlightSender = watch::Sender<Option<Result<Vec<TtsVoice>, String>>>;
+type VoiceInFlightReceiver = watch::Receiver<Option<Result<Vec<TtsVoice>, String>>>;
+
+#[derive(Clone)]
 pub struct TtsManager {
     cache_dir: PathBuf,
     workers: Arc<Semaphore>,
+    discovery_sem: Arc<Semaphore>,
+    voice_cache_ttl_secs: Arc<AtomicU64>,
+    voice_cache: Arc<Mutex<HashMap<String, CachedVoiceList>>>,
+    voice_in_flight: Arc<Mutex<HashMap<String, VoiceInFlightReceiver>>>,
     jobs: Arc<Mutex<HashMap<String, TtsJobStatus>>>,
     cancels: Arc<Mutex<HashMap<String, watch::Sender<bool>>>>,
     services: Arc<Mutex<HashMap<String, Child>>>,
@@ -33,12 +49,56 @@ pub struct TtsManager {
 
 impl TtsManager {
     pub fn new(data_dir: &Path) -> Self {
+        let ttl = std::env::var("FRAMEBRIDGE_VOICE_CACHE_TTL_SECS")
+            .ok()
+            .and_then(|s| s.parse::<u64>().ok())
+            .filter(|&v| v > 0)
+            .unwrap_or(300);
         Self {
             cache_dir: data_dir.join("tts-cache"),
             workers: Arc::new(Semaphore::new(2)),
+            discovery_sem: Arc::new(Semaphore::new(2)),
+            voice_cache_ttl_secs: Arc::new(AtomicU64::new(ttl)),
+            voice_cache: Arc::new(Mutex::new(HashMap::new())),
+            voice_in_flight: Arc::new(Mutex::new(HashMap::new())),
             jobs: Arc::new(Mutex::new(HashMap::new())),
             cancels: Arc::new(Mutex::new(HashMap::new())),
             services: Arc::new(Mutex::new(HashMap::new())),
+        }
+    }
+
+    pub fn set_voice_cache_ttl_secs(&self, secs: u64) {
+        self.voice_cache_ttl_secs.store(secs.max(1), Ordering::Relaxed);
+    }
+
+    pub fn voice_cache_key(cfg: &TtsProviderConfig) -> String {
+        let mut h = Sha256::new();
+        for part in [
+            cfg.id.as_str(),
+            cfg.provider_type.as_str(),
+            cfg.executable_path.as_deref().unwrap_or(""),
+            cfg.endpoint_url.as_deref().unwrap_or(""),
+            cfg.working_dir.as_deref().unwrap_or(""),
+            cfg.model_path.as_deref().unwrap_or(""),
+            cfg.auth_header.as_deref().unwrap_or(""),
+            cfg.default_language.as_str(),
+            cfg.updated_at.as_str(),
+        ] {
+            h.update(part.as_bytes());
+            h.update([0u8]);
+        }
+        for arg in &cfg.voice_list_args {
+            h.update(arg.as_bytes());
+            h.update([1u8]);
+        }
+        hex::encode(h.finalize())
+    }
+
+    pub async fn invalidate_voice_cache(&self, provider_id: Option<&str>) {
+        let mut cache = self.voice_cache.lock().await;
+        match provider_id {
+            None => cache.clear(),
+            Some(pid) => cache.retain(|_, v| v.provider_id != pid),
         }
     }
 
@@ -71,7 +131,87 @@ impl TtsManager {
         cfg: &TtsProviderConfig,
         secrets: &SecretStore,
     ) -> AppResult<Vec<TtsVoice>> {
-        adapters::list_voices(cfg, secrets).await
+        self.list_voices_with_options(cfg, secrets, false).await
+    }
+
+    /// Cached, single-flight voice discovery.
+    /// Concurrent callers for the same provider config share one subprocess probe.
+    /// Errors are never cached; cancelling one waiter does not abort the shared probe.
+    pub async fn list_voices_with_options(
+        &self,
+        cfg: &TtsProviderConfig,
+        secrets: &SecretStore,
+        force_refresh: bool,
+    ) -> AppResult<Vec<TtsVoice>> {
+        let key = Self::voice_cache_key(cfg);
+        let ttl = Duration::from_secs(self.voice_cache_ttl_secs.load(Ordering::Relaxed));
+
+        if !force_refresh {
+            let cache = self.voice_cache.lock().await;
+            if let Some(entry) = cache.get(&key) {
+                if entry.fetched_at.elapsed() < ttl {
+                    return Ok(entry.voices.clone());
+                }
+            }
+        }
+
+        // Single-flight deduplication: subscribe to any already-running probe for the same key.
+        let (owner_tx, mut waiter_rx): (Option<VoiceInFlightSender>, VoiceInFlightReceiver) = {
+            let mut in_flight = self.voice_in_flight.lock().await;
+            if let Some(existing_rx) = in_flight.get(&key) {
+                (None, existing_rx.clone())
+            } else {
+                let (tx, rx) = watch::channel(None);
+                in_flight.insert(key.clone(), rx.clone());
+                (Some(tx), rx)
+            }
+        };
+
+        if let Some(tx) = owner_tx {
+            let mgr = self.clone();
+            let cfg_owned = cfg.clone();
+            let secrets_owned = secrets.clone();
+            let key_owned = key.clone();
+            // Spawn detached probe so dropping/cancelling a single caller never strands waiters.
+            tokio::spawn(async move {
+                let res = match mgr.discovery_sem.acquire().await {
+                    Ok(_permit) => adapters::list_voices(&cfg_owned, &secrets_owned).await,
+                    Err(_) => Err(AppError::Internal("TTS discovery semaphore closed".into())),
+                };
+                let wire = match res {
+                    Ok(voices) => {
+                        let mut cache = mgr.voice_cache.lock().await;
+                        if cache.len() >= 64 && !cache.contains_key(&key_owned) {
+                            cache.clear();
+                        }
+                        cache.insert(
+                            key_owned.clone(),
+                            CachedVoiceList {
+                                provider_id: cfg_owned.id.clone(),
+                                fetched_at: Instant::now(),
+                                voices: voices.clone(),
+                            },
+                        );
+                        Ok(voices)
+                    }
+                    Err(e) => Err(e.to_string()),
+                };
+                {
+                    let mut in_flight = mgr.voice_in_flight.lock().await;
+                    in_flight.remove(&key_owned);
+                }
+                let _ = tx.send(Some(wire));
+            });
+        }
+
+        loop {
+            if let Some(res) = waiter_rx.borrow().clone() {
+                return res.map_err(AppError::Process);
+            }
+            if waiter_rx.changed().await.is_err() {
+                return Err(AppError::Process("Voice discovery probe ended unexpectedly".into()));
+            }
+        }
     }
 
     pub async fn get_job_status(&self, job_id: &str) -> Option<TtsJobStatus> {
@@ -435,5 +575,103 @@ fn copy_if_requested(src: &Path, dst_opt: Option<&str>) -> AppResult<String> {
         Ok(dst.to_string_lossy().into_owned())
     } else {
         Ok(src.to_string_lossy().into_owned())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[tokio::test]
+    async fn voice_discovery_cache_single_flight_refresh_invalidate_ttl() {
+        let base = std::env::temp_dir().join(format!("fb_voice_cache_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&base).unwrap();
+        let counter = base.join("count.txt");
+        let script = base.join("mock_tts.sh");
+        fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\necho x >> '{}'\nsleep 0.12\necho '[{{\"id\":\"vi-1\",\"name\":\"Mai Chi\",\"language\":\"vi-VN\"}}]'\n",
+                counter.display()
+            ),
+        )
+        .unwrap();
+        let mut perms = fs::metadata(&script).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&script, perms).unwrap();
+
+        let tts = TtsManager::new(&base);
+        tts.set_voice_cache_ttl_secs(2);
+        let secrets = SecretStore::new(base.join("secrets.json"));
+        let mut cfg = TtsProviderConfig {
+            id: "test-cli".into(),
+            name: "Test CLI".into(),
+            provider_type: "custom_cli".into(),
+            schema_version: types::TTS_MANIFEST_SCHEMA_VERSION.into(),
+            endpoint_url: None,
+            executable_path: Some(script.to_string_lossy().into_owned()),
+            working_dir: None,
+            args_template: vec![],
+            voice_list_args: vec!["--list".into()],
+            model_path: None,
+            start_command: vec![],
+            stop_command: vec![],
+            start_stop_approved: false,
+            external_transfer_approved: false,
+            voice_clone_consent: false,
+            timeout_secs: 15,
+            default_voice: None,
+            default_language: "vi-VN".into(),
+            output_format: "wav".into(),
+            extra_headers: Default::default(),
+            auth_header: None,
+            secret_ref: None,
+            has_secret: false,
+            is_default: false,
+            enabled: true,
+            created_at: "t0".into(),
+            updated_at: "t0".into(),
+        };
+
+        let calls = || fs::read_to_string(&counter).map(|s| s.lines().count()).unwrap_or(0);
+
+        // 20 concurrent requests MUST trigger exactly 1 subprocess!
+        let mut handles = Vec::new();
+        for _ in 0..20 {
+            let t = tts.clone();
+            let c = cfg.clone();
+            let s = secrets.clone();
+            handles.push(tokio::spawn(async move { t.list_voices(&c, &s).await.unwrap() }));
+        }
+        for h in handles {
+            assert_eq!(h.await.unwrap().len(), 1);
+        }
+        assert_eq!(calls(), 1, "20 concurrent callers must share 1 single-flight probe");
+
+        // Cached hit stays at 1
+        assert_eq!(tts.list_voices(&cfg, &secrets).await.unwrap().len(), 1);
+        assert_eq!(calls(), 1);
+
+        // Manual refresh runs probe again
+        tts.list_voices_with_options(&cfg, &secrets, true).await.unwrap();
+        assert_eq!(calls(), 2);
+
+        // Invalidating provider cache forces next call to probe
+        tts.invalidate_voice_cache(Some("test-cli")).await;
+        tts.list_voices(&cfg, &secrets).await.unwrap();
+        assert_eq!(calls(), 3);
+
+        // Config change changes cache key
+        cfg.updated_at = "t1".into();
+        tts.list_voices(&cfg, &secrets).await.unwrap();
+        assert_eq!(calls(), 4);
+
+        // TTL expiry refreshes automatically
+        tokio::time::sleep(Duration::from_millis(2150)).await;
+        tts.list_voices(&cfg, &secrets).await.unwrap();
+        assert_eq!(calls(), 5);
+
+        let _ = fs::remove_dir_all(&base);
     }
 }

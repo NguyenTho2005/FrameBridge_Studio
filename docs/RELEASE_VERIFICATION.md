@@ -1,34 +1,18 @@
-# Release Verification — FrameBridge Studio `v1.4.0`
+# Release Verification (`v1.5.1` Stable)
 
-Application ID `io.framebridge.ruststudio`, executable `framebridge-rust-studio`, SQLite schema v4 (additive `tts_providers` & `project_voiceover_settings` tables), XDG dirs unchanged.
+## Packages & Checksums (`dist-packages/`)
+- `framebridge-rust-studio_1.5.1_amd64.AppImage` — `151,362,040 B` · `db4bb680e19d796024318dd961d09426b041718b828ab239fc217aaedc323c4a`
+- `framebridge-rust-studio_1.5.1_amd64.deb` — `5,907,432 B` · `2d91f7807f15c9a25bd6391a85fd337f0daf8a78031e828ff37f607f1e2142aa`
+- `framebridge-rust-studio-1.5.1-1.x86_64.rpm` — `5,942,851 B` · `943905e23fc296316375391ac9df286540406846eb202f736a4f2c0a7e46fdf2`
 
-## Final Artifacts (`dist-packages/`)
+## Native Package & Upgrade E2E ([`package-upgrade-native-e2e.json`](verification/v1.5.1/package-upgrade-native-e2e.json))
+- **AppImage direct FUSE launch**: **PASS** (`mode: "fuse"`, `framebridge-rust-studio 1.5.1`).
+- **DEB `1.5.0 → 1.5.1` upgrade (extracted payload on seeded `v1.5.0` DB)**: **PASS** (`mapped_ms: 110`, `exit_code: 0`, `no_panic`, `project_preserved`, `setting_preserved`, `voice_preserved`).
+- **RPM `1.5.0 → 1.5.1` upgrade (extracted payload on seeded `v1.5.0` DB)**: **PASS** (`mapped_ms: 111`, `exit_code: 0`, `no_panic`, `project_preserved`, `setting_preserved`, `voice_preserved`).
+- **System-wide `sudo` DEB/RPM install**: **UNVERIFIED** (no root used by policy).
 
-| Artifact | Size | SHA-256 |
-| --- | ---: | --- |
-| `framebridge-rust-studio_1.4.0_amd64.AppImage` | 151,128,568 B (144.13 MiB) | `f436f433acf801e47dda1d0c5426067945a0607d0d308efede45da3a339f6fd8` |
-| `framebridge-rust-studio_1.4.0_amd64.deb` | 5,641,694 B (5.38 MiB) | `a81fec27d984669d051dc70d873f008ac53e5ff0dd259bb392e2f2544c238feb` |
-| `framebridge-rust-studio-1.4.0-1.x86_64.rpm` | 5,677,608 B (5.41 MiB) | `a33574abd95e559a4abdcb6aae02d557192bc6114022745288f154b5c6c5d94b` |
-
-- AppImage optimization (`scripts/optimize-appimage.py`): `171,297,272 B` → `151,128,568 B` (**−11.77%**), **64 GStreamer plugins** retained (211 non-playback removed), `girepository-1.0` removed, 13 duplicate libs symlinked, 117 unneeded libs pruned (`34,345,676 B`), extracted payload `422,158,789 B`.
-- RPM finalized using a temporary non-root `rpmbuild` + `liblua5.3-0` tool root (deleted immediately afterward; zero system packages modified).
-- Old `1.3.1` packages removed from `dist-packages/`; `dist-packages/SHA256SUMS` regenerated.
-
-## Verification Gates
-
-| Gate | Status | Evidence |
-| --- | --- | --- |
-| `bash scripts/verify-release.sh` (version, checksums, desktop/AppStream) | `PASS` | All 3 packages print `framebridge-rust-studio 1.4.0`, `SHA256SUMS` OK, canonical `io.framebridge.ruststudio.desktop` & no legacy desktop entry |
-| `python3 scripts/audit-linux-packages.py` | `PASS` | `docs/verification/v1.4.0/package-audit-1.4.0.json` — `noUserDataOrCredentialFiles: true`, `noBuildHostRuntimeDependency: true`, `canonicalDesktopAndAppStreamMetadata: true`, `requiredCodecPluginsPresentInAppImage: true`, `girepositoryRemoved: true` (zero TTS weights, Python venvs, or CUDA toolkits bundled) |
-| `scripts/verify-appimage-playback.py` (`APPIMAGE_EXTRACT_AND_RUN=1`) | `PASS` | `docs/verification/v1.4.0/appimage-playback-report.json` — startup **129 ms**, `video_frames_changed_during_playback: true` (mean pixel diffs `14.846` / `17.493`), `timecode_advanced: true`, `no_gstreamer_errors: true`, `no_panic: true`, `graceful_shutdown: true` |
-| Native WebKitGTK preview fix (`aeri` H.264, HyperFrames H.264+AAC, RAEA H.264+Opus) | `PASS` | Root cause: `nvh264dec` emitted `memory:CUDAMemory` without `libnvrtc.so`, failing `<conv2>` caps transform. Fixed via `GST_PLUGIN_FEATURE_RANK` in `src-tauri/src/lib.rs` (when unset; FFmpeg NVENC unaffected). All 3 videos play with zero `CUDAMemory`/`libnvrtc`/GStreamer errors. |
-| AppImage CLI (`--version`, `--tts-tools`, `--tts-exec`) | `PASS` | `framebridge-rust-studio 1.4.0`, 27 tools, honest provider discovery (`zerotts: not_installed`, `edge-tts: ready`, `kokoro: missing_model`, `piper: not_installed`) |
-| FUSE-mounted AppImage launch | `UNVERIFIED` | Tested with `APPIMAGE_EXTRACT_AND_RUN=1` in this environment |
-| System-wide root DEB/RPM installation (`dpkg -i` / `rpm -i`) | `UNVERIFIED` | Not performed (no root package installation requested) |
-| ZeroTTS live host synthesis | `BLOCKED` | ZeroTTS not installed locally on host |
-
-## Cleanup
-
-- Reproducible build caches before cleanup: `src-tauri/target` (`6.0G`), `dist` (`1.1M`).
-- Safe cleanup removes `src-tauri/target/`, `dist/`, and temporary `/tmp/fb-*` test dirs while preserving `dist-packages/` (`155M`), `docs/`, `node_modules/`, `.sysroot/`, source code, git history, lockfiles, and all user projects/credentials/agents.
-- See `docs/SUBTITLE_CLIPBOARD_E2E.md`, `docs/ZEROTTS_LIVE_VERIFICATION.md`, `docs/SUBTITLE_TO_VOICE_E2E.md`, `docs/ASS_RENDERING_COMPATIBILITY.md`, `docs/KARAOKE_SYNC_VERIFICATION.md`, `docs/HYPERFRAMES_VOICEOVER_E2E.md`, `docs/RAEA_VOICEOVER_E2E.md`, `docs/NLE_VOICEOVER_E2E.md`, and `docs/FULL_APPLICATION_REGRESSION.md` for full evidence.
+## Audit, Multimedia & GUI Gates
+- **Package Audit ([`package-audit-1.5.1.json`](verification/v1.5.1/package-audit-1.5.1.json))**: all 5 checks `true`; **64** GStreamer plugins preserved; `girepositoryRemoved: true`; zero weights/venvs/CUDA/credentials bundled.
+- **Native Multimedia & Seek ([`multimedia-summary.json`](verification/v1.5.1/multimedia-summary.json), [`playback-1.5.1.json`](verification/v1.5.1/playback-1.5.1.json))**: **19/19 PASS** (`13/13` video codecs/containers, `5/5` audio formats with PulseAudio, timeline seek `diff=20.621`), **`0` `GST_PLUGIN_SCANNER` warnings**.
+- **Native GUI Matrix ([`gui-matrix.json`](verification/v1.5.1/gui-matrix.json))**: `1024x768`, `1280x720`, `1366x768`, `1440x900`, `1920x1080`, `2560x1440`, `GDK_DPI_SCALE=1.25/1.5`, `GDK_SCALE=2` — **PASS**.
+- **Automated Suites**: `vitest` `15/15` (`33/33`), `tsc`/`vite build` PASS, `cargo test --lib` `81/81`, all 8 Rust integration suites PASS (`0` failures).

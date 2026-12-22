@@ -117,9 +117,33 @@ pub(crate) fn authorized_media_path(
     let in_projects_dir = std::fs::canonicalize(&paths.projects_dir)
         .map(|p| canon.starts_with(&p))
         .unwrap_or(false);
+    let in_audio_data = std::fs::canonicalize(&paths.audio_data_dir)
+        .map(|p| canon.starts_with(&p))
+        .unwrap_or(false);
+    let in_audio_tmp = std::fs::canonicalize(paths.audio_cache_dir.join("temporary"))
+        .map(|p| canon.starts_with(&p))
+        .unwrap_or(false);
+    let in_tts_cache = std::fs::canonicalize(paths.data_dir.join("tts-cache"))
+        .map(|p| canon.starts_with(&p))
+        .unwrap_or(false);
+    let in_custom_audio = db
+        .get_audio_setting("storage_root")
+        .ok()
+        .flatten()
+        .and_then(|v| v.as_str().map(PathBuf::from))
+        .and_then(|p| std::fs::canonicalize(p).ok())
+        .map(|p| canon.starts_with(&p))
+        .unwrap_or(false);
     let in_registered = db.is_registered_project_path(&canon).unwrap_or(false);
 
-    if !in_previews && !in_projects_dir && !in_registered {
+    if !in_previews
+        && !in_projects_dir
+        && !in_audio_data
+        && !in_audio_tmp
+        && !in_tts_cache
+        && !in_custom_audio
+        && !in_registered
+    {
         return Err((403, "Access denied outside registered FrameBridge directories"));
     }
 
@@ -236,6 +260,15 @@ mod tests {
         // Outside registered project/previews must return 403
         let denied = serve_media_request("/etc/passwd", None, &db, &paths);
         assert_eq!(denied.status, 403);
+
+        // Managed audio studio output is authorized
+        let audio_dir = paths.audio_data_dir.join("generated");
+        fs::create_dir_all(&audio_dir).unwrap();
+        let wav = audio_dir.join("hello.wav");
+        fs::write(&wav, b"RIFF0000WAVE").unwrap();
+        let audio_resp = serve_media_request(&wav.to_string_lossy(), None, &db, &paths);
+        assert_eq!(audio_resp.status, 200);
+        assert_eq!(audio_resp.content_type, "audio/wav");
 
         let _ = fs::remove_dir_all(&base);
     }

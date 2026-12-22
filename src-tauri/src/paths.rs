@@ -38,6 +38,9 @@ pub fn appimage_python_env_needs_scrub(
 pub struct AppPaths {
     pub data_dir: PathBuf,
     pub config_dir: PathBuf,
+    pub cache_dir: PathBuf,
+    pub audio_data_dir: PathBuf,
+    pub audio_cache_dir: PathBuf,
     pub db_path: PathBuf,
     pub backups_dir: PathBuf,
     pub projects_dir: PathBuf,
@@ -59,16 +62,33 @@ impl AppPaths {
                 .unwrap_or_else(|| PathBuf::from("/tmp"))
                 .join(".config")
         });
+        let cache_base = dirs::cache_dir().unwrap_or_else(|| {
+            dirs::home_dir()
+                .unwrap_or_else(|| PathBuf::from("/tmp"))
+                .join(".cache")
+        });
         let data_dir = data_base.join(APP_SLUG);
         let config_dir = config_base.join(APP_SLUG);
-        Self::from_roots(data_dir, config_dir)
+        let cache_dir = cache_base.join(APP_SLUG);
+        Self::from_roots_with_cache(data_dir, config_dir, cache_dir)
     }
 
     pub fn from_roots(data_dir: PathBuf, config_dir: PathBuf) -> AppResult<Self> {
+        let cache_dir = data_dir.parent().unwrap_or(&data_dir).join("cache");
+        Self::from_roots_with_cache(data_dir, config_dir, cache_dir)
+    }
+
+    pub fn from_roots_with_cache(
+        data_dir: PathBuf,
+        config_dir: PathBuf,
+        cache_dir: PathBuf,
+    ) -> AppResult<Self> {
         let backups_dir = data_dir.join("backups");
         let projects_dir = data_dir.join("projects");
         let previews_dir = data_dir.join("previews");
         let snapshots_dir = data_dir.join("snapshots");
+        let audio_data_dir = data_dir.join("audio");
+        let audio_cache_dir = cache_dir.join("audio");
         let custom_engines_dir = config_dir.join("engines");
 
         for dir in [
@@ -88,6 +108,9 @@ impl AppPaths {
             secrets_path: config_dir.join("secrets.json"),
             data_dir,
             config_dir,
+            cache_dir,
+            audio_data_dir,
+            audio_cache_dir,
             backups_dir,
             projects_dir,
             previews_dir,
@@ -315,10 +338,10 @@ fn is_executable_file(path: &Path) -> bool {
 
 /// Local 0600 secret storage for user-configured custom HTTP API keys.
 /// Secrets are never serialized to the frontend or written to logs.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct SecretStore {
     path: PathBuf,
-    lock: Mutex<()>,
+    lock: std::sync::Arc<Mutex<()>>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -330,7 +353,7 @@ impl SecretStore {
     pub fn new(path: PathBuf) -> Self {
         Self {
             path,
-            lock: Mutex::new(()),
+            lock: std::sync::Arc::new(Mutex::new(())),
         }
     }
 

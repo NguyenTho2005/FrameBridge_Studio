@@ -1,0 +1,161 @@
+{
+  "version": "1.5.0",
+  "packages": {
+    "deb": {
+      "fileCount": 8,
+      "files": [
+        "usr/bin/framebridge-rust-studio",
+        "usr/lib/FrameBridge Studio/gstreamer-1.0/libgsttauriasset.so",
+        "usr/share/applications/io.framebridge.ruststudio.desktop",
+        "usr/share/icons/hicolor/128x128/apps/framebridge-rust-studio.png",
+        "usr/share/icons/hicolor/256x256@2/apps/framebridge-rust-studio.png",
+        "usr/share/icons/hicolor/32x32/apps/framebridge-rust-studio.png",
+        "usr/share/icons/hicolor/512x512/apps/framebridge-rust-studio.png",
+        "usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml"
+      ],
+      "bytes": 5890668
+    },
+    "rpm": {
+      "fileCount": 8,
+      "files": [
+        "usr/lib/FrameBridge Studio/gstreamer-1.0",
+        "usr/lib/FrameBridge Studio/gstreamer-1.0/libgsttauriasset.so",
+        "usr/share/applications/io.framebridge.ruststudio.desktop",
+        "usr/share/icons/hicolor/128x128/apps/framebridge-rust-studio.png",
+        "usr/share/icons/hicolor/256x256@2/apps/framebridge-rust-studio.png",
+        "usr/share/icons/hicolor/32x32/apps/framebridge-rust-studio.png",
+        "usr/share/icons/hicolor/512x512/apps/framebridge-rust-studio.png",
+        "usr/share/metainfo/io.framebridge.ruststudio.metainfo.xml"
+      ],
+      "bytes": 5926726
+    },
+    "appimage": {
+      "fileCount": 908,
+      "extractedBytes": 422693101,
+      "gstreamerPlugins": 64,
+      "gstreamerPluginNames": [
+        "libgstalpha.so",
+        "libgstalsa.so",
+        "libgstaom.so",
+        "libgstapp.so",
+        "libgstaudioconvert.so",
+        "libgstaudiofx.so",
+        "libgstaudiomixer.so",
+        "libgstaudioparsers.so",
+        "libgstaudiorate.so",
+        "libgstaudioresample.so",
+        "libgstautodetect.so",
+        "libgstclosedcaption.so",
+        "libgstcompositor.so",
+        "libgstcoreelements.so",
+        "libgstde265.so",
+        "libgstdebugutilsbad.so",
+        "libgstdeinterlace.so",
+        "libgstequalizer.so",
+        "libgstfaad.so",
+        "libgstflac.so",
+        "libgstgdkpixbuf.so",
+        "libgstgio.so",
+        "libgstgtk.so",
+        "libgstid3demux.so",
+        "libgstid3tag.so",
+        "libgstimagefreeze.so",
+        "libgstinterlace.so",
+        "libgstisomp4.so",
+        "libgstjpeg.so",
+        "libgstlibav.so",
+        "libgstmatroska.so",
+        "libgstmpg123.so",
+        "libgstogg.so",
+        "libgstopengl.so",
+        "libgstopenh264.so",
+        "libgstopus.so",
+        "libgstopusparse.so",
+        "libgstpango.so",
+        "libgstplayback.so",
+        "libgstpng.so",
+        "libgstpulseaudio.so",
+        "libgstrawparse.so",
+        "libgstremovesilence.so",
+        "libgstspectrum.so",
+        "libgstsubenc.so",
+        "libgstsubparse.so",
+        "libgsttauriasset.so",
+        "libgsttheora.so",
+        "libgstttmlsubs.so",
+        "libgsttypefindfunctions.so",
+        "libgstvideobox.so",
+        "libgstvideoconvertscale.so",
+        "libgstvideocrop.so",
+        "libgstvideofilter.so",
+        "libgstvideomixer.so",
+        "libgstvideoparsersbad.so",
+        "libgstvideorate.so",
+        "libgstvolume.so",
+        "libgstvorbis.so",
+        "libgstvpx.so",
+        "libgstwavparse.so",
+        "libgstwebp.so",
+        "libgstximagesink.so",
+        "libgstxvimagesink.so"
+      ],
+      "girepositoryPresent": false,
+      "bytes": 151357944
+    }
+  },
+  "checks": {
+    "noUserDataOrCredentialFiles": true,
+    "noBuildHostRuntimeDependency": true,
+    "canonicalDesktopAndAppStreamMetadata": true,
+    "requiredCodecPluginsPresentInAppImage": true,
+    "girepositoryRemoved": true
+  },
+  "suspiciousFiles": {
+    "deb": [],
+    "rpm": [],
+    "appimage": []
+  },
+  "runtimePathCheck": {
+    "deb": {
+      "rpathRunpath": [],
+      "neededCount": 14,
+      "projectBuildPathEmbedded": [],
+      "cargoRegistryPanicPathMetadataPresent": true,
+      "rpathIsRelativeOriginOnly": true
+    },
+    "rpm": {
+      "rpathRunpath": [],
+      "neededCount": 14,
+      "projectBuildPathEmbedded": [],
+      "cargoRegistryPanicPathMetadataPresent": true,
+      "rpathIsRelativeOriginOnly": true
+    },
+    "appimage": {
+      "rpathRunpath": [],
+      "neededCount": 14,
+      "projectBuildPathEmbedded": [],
+      "cargoRegistryPanicPathMetadataPresent": true,
+      "rpathIsRelativeOriginOnly": true
+    }
+  },
+  "desktopMetadata": {
+    "metainfoLaunchableMatchesCanonicalDesktop": true,
+    "deb": {
+      "canonical": true,
+      "legacyAbsent": true,
+      "metainfo": true
+    },
+    "rpm": {
+      "canonical": true,
+      "legacyAbsent": true,
+      "metainfo": true
+    },
+    "appimage": {
+      "canonical": true,
+      "legacyAbsent": true,
+      "rootSymlink": true,
+      "legacyRootAbsent": true,
+      "metainfo": true
+    }
+  }
+}

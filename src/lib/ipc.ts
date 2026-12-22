@@ -45,6 +45,19 @@ import type {
   TtsVoice,
   AudioQualityReport,
   ProjectVoiceoverSettings,
+  AudioAnalysisReport,
+  AudioAssetRecord,
+  AudioCatalogModel,
+  AudioVoiceProfile,
+  CleanupReport,
+  CustomAudioEngineManifest,
+  DownloadPreflightReport,
+  HardwareStatus,
+  ModelDeletePreview,
+  ModelDeleteResult,
+  ModelDownloadProgress,
+  StorageBreakdown,
+  SttTranscriptionResult,
 } from "../types";
 
 export function fbmediaUrl(absPath: string, cacheBust?: string | number): string {
@@ -412,7 +425,8 @@ export const ipc = {
     invoke<TtsConnectionTestResult>("tts_test_connection", { providerId }),
   ttsGetCapabilities: (providerId: string) =>
     invoke<TtsCapabilities>("tts_get_capabilities", { providerId }),
-  ttsListVoices: (providerId: string) => invoke<TtsVoice[]>("tts_list_voices", { providerId }),
+  ttsListVoices: (providerId: string, forceRefresh = false) =>
+    invoke<TtsVoice[]>("tts_list_voices", { providerId, forceRefresh }),
   ttsListLanguages: (providerId: string) => invoke<string[]>("tts_list_languages", { providerId }),
   ttsPreviewVoice: (input: {
     providerId: string;
@@ -460,4 +474,89 @@ export const ipc = {
     listen<ProjectFilesChangedEvent>("project:files-changed", (e) =>
       cb(e.payload)
     ),
+
+  // Audio Studio v1.5.0
+  audioListCatalog: () => invoke<AudioCatalogModel[]>("audio_list_catalog"),
+  audioModelDownloadPreflight: (modelId: string, installRuntime = true) =>
+    invoke<DownloadPreflightReport>("audio_model_download_preflight", { modelId, installRuntime }),
+  audioModelDownloadStart: (modelId: string, installRuntime = true, workspaceId = "audio-studio") =>
+    invoke<unknown>("audio_model_download_start", { modelId, installRuntime, workspaceId }),
+  audioModelDownloadPause: (modelId: string) =>
+    invoke<boolean>("audio_model_download_pause", { modelId }),
+  audioModelDownloadResume: (modelId: string) =>
+    invoke<boolean>("audio_model_download_resume", { modelId }),
+  audioModelDownloadCancel: (modelId: string) =>
+    invoke<boolean>("audio_model_download_cancel", { modelId }),
+  audioModelDeletePreview: (modelId: string, workspaceId?: string) =>
+    invoke<ModelDeletePreview>("audio_model_delete_preview", { modelId, workspaceId: workspaceId ?? null }),
+  audioModelDelete: (input: {
+    modelId: string;
+    workspaceId?: string;
+    deleteExternalFiles?: boolean;
+    cancelActiveJobs?: boolean;
+  }) => invoke<ModelDeleteResult>("audio_model_delete", input),
+  audioModelVerify: (modelId: string) =>
+    invoke<{ ok: boolean; status: string; issues: string[]; sizeBytes?: number }>("audio_model_verify", { modelId }),
+  audioModelImportLocal: (input: {
+    sourcePath: string;
+    modelId: string;
+    name: string;
+    engineId: string;
+    modelType: string;
+    copyIntoManaged?: boolean;
+    workspaceId?: string;
+  }) => invoke<unknown>("audio_model_import_local", input),
+  audioModelLoad: (modelId: string, device?: string) =>
+    invoke<Record<string, unknown>>("audio_model_load", { modelId, device: device ?? null }),
+  audioModelUnload: (modelId: string) =>
+    invoke<boolean>("audio_model_unload", { modelId }),
+  audioHardwareStatus: (forceRefresh = false) =>
+    invoke<HardwareStatus>("audio_hardware_status", { forceRefresh }),
+  audioStorageBreakdown: () => invoke<StorageBreakdown>("audio_storage_breakdown"),
+  audioStorageCleanup: (categories: string[], dryRun: boolean) =>
+    invoke<CleanupReport>("audio_storage_cleanup", { categories, dryRun }),
+  audioStorageMigrate: (targetDir: string) =>
+    invoke<{ migrated: boolean; storageRoot: string; message?: string; copiedFiles?: number; copiedBytes?: number }>("audio_storage_migrate", { targetDir }),
+  audioGetSettings: () => invoke<Record<string, unknown>>("audio_get_settings"),
+  audioSetSetting: (key: string, value: unknown) =>
+    invoke<void>("audio_set_setting", { key, value }),
+  audioListVoices: () => invoke<AudioVoiceProfile[]>("audio_list_voices"),
+  audioSaveVoice: (input: Record<string, unknown>) =>
+    invoke<AudioVoiceProfile>("audio_save_voice", { input }),
+  audioDeleteVoice: (voiceId: string) =>
+    invoke<number>("audio_delete_voice", { voiceId }),
+  audioZeroTtsSynthesize: (input: { modelId: string; text: string; voice: string; speed?: number }) =>
+    invoke<AudioAssetRecord>("audio_zerotts_synthesize", input),
+  audioZeroTtsListVoices: (modelId: string) =>
+    invoke<string[]>("audio_zerotts_list_voices", { modelId }),
+  audioCloneSynthesize: (input: { modelId: string; text: string; referenceAudio: string; consentConfirmed: boolean; speed?: number }) =>
+    invoke<AudioAssetRecord>("audio_clone_synthesize", input),
+  audioTranscribe: (input: { sourcePath: string; modelId: string; language?: string | null; wordTimestamps?: boolean }) =>
+    invoke<SttTranscriptionResult>("audio_transcribe", input),
+  audioExportSubtitles: (input: { result: SttTranscriptionResult; format: string; destPath?: string | null; width?: number; height?: number }) =>
+    invoke<string>("audio_export_subtitles", input),
+  audioAnalyze: (path: string, peaks = 160) =>
+    invoke<AudioAnalysisReport>("audio_analyze", { path, peaks }),
+  audioProcessEdit: (req: Record<string, unknown>) =>
+    invoke<{ outputPath: string; durationSecs: number; sizeBytes: number; format: string; appliedFilters: string[] }>("audio_process_edit", { req }),
+  audioMixTracks: (input: { tracks: Array<{ path: string; startSecs: number; volume: number; muted: boolean; isNarration: boolean }>; outputPath?: string | null; duckMusic?: boolean; duckRatio?: number }) =>
+    invoke<{ outputPath: string; durationSecs: number; sizeBytes: number; format: string; appliedFilters: string[] }>("audio_mix_tracks", input),
+  audioListAssets: (projectId?: string) =>
+    invoke<AudioAssetRecord[]>("audio_list_assets", { projectId: projectId ?? null }),
+  audioRegisterAsset: (input: { filePath: string; name?: string; kind?: string; engineId?: string; modelId?: string; voiceId?: string }) =>
+    invoke<AudioAssetRecord>("audio_register_asset", input),
+  audioDeleteAsset: (assetId: string) =>
+    invoke<void>("audio_delete_asset", { assetId }),
+  audioSendToProject: (projectId: string, sourcePath: string) =>
+    invoke<{ projectId: string; assetPath: string; relPath: string }>("audio_send_to_project", { projectId, sourcePath }),
+  audioListCustomEngines: () => invoke<CustomAudioEngineManifest[]>("audio_list_custom_engines"),
+  audioImportCustomEngine: (manifestJson: string) =>
+    invoke<CustomAudioEngineManifest>("audio_import_custom_engine", { manifestJson }),
+  audioDeleteCustomEngine: (engineId: string) =>
+    invoke<boolean>("audio_delete_custom_engine", { engineId }),
+  audioListAgentTools: () => invoke<Array<Record<string, unknown>>>("audio_list_agent_tools"),
+  audioInvokeAgentTool: (toolName: string, args: Record<string, unknown>) =>
+    invoke<Record<string, unknown>>("audio_invoke_agent_tool", { toolName, args }),
+  onAudioDownloadProgress: (cb: (ev: ModelDownloadProgress) => void): Promise<UnlistenFn> =>
+    listen<ModelDownloadProgress>("audio:model-download-progress", (e) => cb(e.payload)),
 };

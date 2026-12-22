@@ -182,6 +182,32 @@ def canonicalize_desktop_entry(root: Path) -> dict:
     }
 
 
+def fix_gstreamer_hook(root: Path) -> dict:
+    """Ensure APPDIR is resolved before exporting GST_PLUGIN_SCANNER paths.
+
+    linuxdeploy-plugin-gstreamer.sh runs before linuxdeploy-plugin-gtk.sh, which is where
+    APPDIR is initialized for extracted AppImage runs. Exporting GST_PLUGIN_SCANNER_1_0
+    with an empty APPDIR breaks external plugin scanning (causing GST_PLUGIN_SCANNER warnings).
+    """
+    hook = root / "apprun-hooks/linuxdeploy-plugin-gstreamer.sh"
+    if not hook.is_file():
+        return {"gstreamerHookFixed": False}
+    content = (
+        "#! /bin/bash\n"
+        'APPDIR="${APPDIR:-${this_dir:-$(dirname "$(readlink -f "$0")")}}"\n'
+        'export APPDIR\n'
+        'export GST_REGISTRY_REUSE_PLUGIN_SCANNER="no"\n'
+        'export GST_PLUGIN_SYSTEM_PATH_1_0="${APPDIR}/usr/lib/gstreamer-1.0"\n'
+        'export GST_PLUGIN_PATH_1_0="${APPDIR}/usr/lib/gstreamer-1.0"\n'
+        'export GST_PLUGIN_SCANNER_1_0="${APPDIR}/usr/lib/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"\n'
+        'export GST_PLUGIN_SCANNER="${GST_PLUGIN_SCANNER_1_0}"\n'
+        'export GST_PTP_HELPER_1_0="${APPDIR}/usr/lib/gstreamer1.0/gstreamer-1.0/gst-ptp-helper"\n'
+    )
+    hook.write_text(content, encoding="utf-8")
+    os.chmod(hook, 0o755)
+    return {"gstreamerHookFixed": True}
+
+
 def prune_appdir(root: Path) -> dict:
     lib = root / "usr/lib"
     gst = lib / "gstreamer-1.0"
@@ -346,6 +372,7 @@ def main():
             raise RuntimeError("AppImage extraction did not produce squashfs-root")
         stats = prune_appdir(appdir)
         stats.update(canonicalize_desktop_entry(appdir))
+        stats.update(fix_gstreamer_hook(appdir))
         appimagetool = find_appimagetool(work)
         tool_bin = appimagetool.parent
         env = dict(os.environ)

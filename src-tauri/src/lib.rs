@@ -3,6 +3,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub mod agents;
 mod attachments;
+pub mod audio_studio;
 pub mod commands;
 pub mod db;
 pub mod engines;
@@ -77,6 +78,7 @@ pub fn run() {
     let secrets = Arc::new(SecretStore::new(paths.secrets_path.clone()));
     let engines = Arc::new(EngineRegistry::load(&paths.custom_engines_dir));
     let tts = Arc::new(crate::tts::TtsManager::new(&paths.data_dir));
+    let audio = Arc::new(crate::audio_studio::AudioStudioManager::new());
 
     let app_state = AppState {
         paths,
@@ -91,6 +93,7 @@ pub fn run() {
         startup_ms: AtomicU64::new(0),
         nle: Arc::new(video_editor::NleLazyState::new()),
         tts,
+        audio,
     };
 
     let app = tauri::Builder::default()
@@ -281,6 +284,45 @@ pub fn run() {
             commands::tts::tts_get_project_settings,
             commands::tts::tts_save_project_settings,
             commands::tts::tts_generate_project_voiceover,
+            // Audio Studio v1.5.0 (lazy; zero startup model loading or workers)
+            commands::audio_studio::audio_list_catalog,
+            commands::audio_studio::audio_model_download_preflight,
+            commands::audio_studio::audio_model_download_start,
+            commands::audio_studio::audio_model_download_pause,
+            commands::audio_studio::audio_model_download_resume,
+            commands::audio_studio::audio_model_download_cancel,
+            commands::audio_studio::audio_model_delete_preview,
+            commands::audio_studio::audio_model_delete,
+            commands::audio_studio::audio_model_verify,
+            commands::audio_studio::audio_model_import_local,
+            commands::audio_studio::audio_model_load,
+            commands::audio_studio::audio_model_unload,
+            commands::audio_studio::audio_hardware_status,
+            commands::audio_studio::audio_storage_breakdown,
+            commands::audio_studio::audio_storage_cleanup,
+            commands::audio_studio::audio_storage_migrate,
+            commands::audio_studio::audio_get_settings,
+            commands::audio_studio::audio_set_setting,
+            commands::audio_studio::audio_list_voices,
+            commands::audio_studio::audio_save_voice,
+            commands::audio_studio::audio_delete_voice,
+            commands::audio_studio::audio_clone_synthesize,
+            commands::audio_studio::audio_zerotts_synthesize,
+            commands::audio_studio::audio_zerotts_list_voices,
+            commands::audio_studio::audio_transcribe,
+            commands::audio_studio::audio_export_subtitles,
+            commands::audio_studio::audio_analyze,
+            commands::audio_studio::audio_process_edit,
+            commands::audio_studio::audio_mix_tracks,
+            commands::audio_studio::audio_list_assets,
+            commands::audio_studio::audio_register_asset,
+            commands::audio_studio::audio_delete_asset,
+            commands::audio_studio::audio_send_to_project,
+            commands::audio_studio::audio_list_custom_engines,
+            commands::audio_studio::audio_import_custom_engine,
+            commands::audio_studio::audio_delete_custom_engine,
+            commands::audio_studio::audio_list_agent_tools,
+            commands::audio_studio::audio_invoke_agent_tool,
             video_editor::commands::nle_validate_lut,
             video_editor::commands::nle_detect_silence,
             video_editor::commands::nle_measure_loudness,
@@ -381,11 +423,13 @@ pub fn run() {
         let renders = Arc::clone(&state.renders);
         let nle = Arc::clone(&state.nle);
         let tts = Arc::clone(&state.tts);
+        let audio = Arc::clone(&state.audio);
         tauri::async_runtime::block_on(async {
             let cancelled = agents.cancel_all().await;
             renders.cancel_all().await;
             nle.shutdown_all().await;
             tts.shutdown_all().await;
+            audio.shutdown_all().await;
             let wait_ms = if cancelled > 0 { 500 } else { 60 };
             tokio::time::sleep(Duration::from_millis(wait_ms)).await;
         });

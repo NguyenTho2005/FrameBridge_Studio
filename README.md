@@ -2,9 +2,9 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
-**Current version: v1.4.0 (2026-12-22).** Adds the lightweight Universal TTS Manager (with Edge TTS live verification, honest ZeroTTS local discovery, and versioned custom provider manifests), direct subtitle clipboard paste / raw SRT & ASS paste / native drag-and-drop, ASS fidelity preservation & `libass` burn-in, Subtitle-to-Voice (Modes A/B/C), NLE music ducking, and 27 `tts.*`/`subtitle.*` AI agent tools. See [release verification](docs/RELEASE_VERIFICATION.md) and the [changelog](CHANGELOG.md). Prior v1.3.1 [chat attachments](docs/CHAT_ATTACHMENTS.md) and v1.3.0 [release notes](docs/RELEASE_1.3.0.md) remain preserved.
+**Current version: v1.5.1 (2026-12-22).** Final stabilized release fixing concurrent voice/hardware discovery subprocess storms (`1,159.43 MiB` / `19` procs → `390.14 MiB` peak / `312.31 MiB` plateau / `4` procs, `0` `edge-tts` orphans), resolving AppImage `GST_PLUGIN_SCANNER` warnings (all 64 GStreamer plugins intact), and passing the 30-min soak, 19/19 codec+seek matrix, full native GUI matrix, DEB/RPM `1.5.0 → 1.5.1` upgrade tests, and live narrated MP4 workflows. See [v1.5.1 release notes](docs/RELEASE_1.5.1.md), [memory profile](docs/MEMORY_PROFILE.md), [release verification](docs/RELEASE_VERIFICATION.md), and [changelog](CHANGELOG.md).
 
-The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints `framebridge-rust-studio 1.4.0`; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.
+The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints `framebridge-rust-studio 1.5.1`; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.
 
 ## Design System & Highlights
 

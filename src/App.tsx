@@ -12,6 +12,7 @@ import React, {
   useState,
 } from "react";
 import {
+  AudioLines,
   Clapperboard,
   FileText,
   Globe,
@@ -84,6 +85,12 @@ const VideoEditorWorkspace = lazy(() =>
   }))
 );
 
+const AudioStudioWorkspace = lazy(() =>
+  import("./features/audio-studio/AudioStudioWorkspace").then((m) => ({
+    default: m.AudioStudioWorkspace,
+  }))
+);
+
 const AddAgentWizard = lazy(() => import("./components/agent/AddAgentWizard").then(
   ({ AddAgentWizard }) => ({ default: AddAgentWizard })
 ));
@@ -127,8 +134,9 @@ const StudioWorkspace: React.FC<{
   });
 
   const [workspaceTab, setWorkspaceTab] = useState<
-    "dashboard" | "studio" | "script" | "editor"
+    "dashboard" | "studio" | "script" | "editor" | "audio"
   >("studio");
+  const [audioInitialText, setAudioInitialText] = useState<string>("");
   const [editorHandoff, setEditorHandoff] = useState<{
     id: string;
     kind: "asset" | "script";
@@ -939,6 +947,15 @@ const StudioWorkspace: React.FC<{
                 )}
               </button>
             )}
+            <button
+              className={`workspace-tab ${
+                workspaceTab === "audio" ? "active" : ""
+              }`}
+              aria-pressed={workspaceTab === "audio"}
+              onClick={() => setWorkspaceTab("audio")}
+            >
+              <AudioLines size={13} /> {t("tabAudioStudio")}
+            </button>
           </div>
         </div>
 
@@ -956,7 +973,7 @@ const StudioWorkspace: React.FC<{
             ) : (
               <Monitor size={13} />
             )}
-            <span>
+            <span className="topbar-btn-label">
               {layout.themeMode === "light"
                 ? t("themeLight")
                 : layout.themeMode === "dark"
@@ -983,7 +1000,7 @@ const StudioWorkspace: React.FC<{
             title={t("terminalShortcutHint")}
             aria-pressed={layout.terminalOpen}
           >
-            <TerminalSquare size={14} /> {t("terminalBtn")}
+            <TerminalSquare size={14} /> <span className="topbar-btn-label">{t("terminalBtn")}</span>
           </button>
 
           <button
@@ -1033,7 +1050,7 @@ const StudioWorkspace: React.FC<{
       {projectLoadError && <div className="project-load-error" role="alert">{t("projectLoadError")}</div>}
       {/* Main Content */}
       <div className={`studio-body ${workspaceTab === "studio" ? "video-workspace" : "secondary-workspace"}`}>
-        <AnimatedPresence open={layout.sidebarOpen && workspaceTab !== "editor"}>
+        <AnimatedPresence open={layout.sidebarOpen && workspaceTab !== "editor" && workspaceTab !== "audio"}>
             <ProjectSidebar
               projects={projects}
               activeProjectId={activeProject?.id ?? null}
@@ -1087,6 +1104,7 @@ const StudioWorkspace: React.FC<{
               }}
               onOpenStudio={() => setWorkspaceTab("studio")}
               onOpenScript={() => setWorkspaceTab("script")}
+              onOpenAudio={() => setWorkspaceTab("audio")}
               onOpenSettings={(tab) => {
                 setSettingsTab(tab ?? "agents");
                 setShowSettings(true);
@@ -1118,6 +1136,36 @@ const StudioWorkspace: React.FC<{
                 appInfo?.videoEditorEnabled !== false
                   ? (payload) => {
                       setEditorHandoff({ id: crypto.randomUUID(), kind: "script", ...payload });
+                      setWorkspaceTab("editor");
+                    }
+                  : undefined
+              }
+              onSendToAudioStudio={(text) => {
+                setAudioInitialText(text);
+                setWorkspaceTab("audio");
+              }}
+            />
+          </Suspense>
+        ) : workspaceTab === "audio" ? (
+          <Suspense
+            fallback={
+              <div style={{ flex: 1, padding: 24 }} className="muted">
+                {t("workspaceLoading")}
+              </div>
+            }
+          >
+            <AudioStudioWorkspace
+              activeProject={activeProject}
+              initialText={audioInitialText}
+              onClearInitialText={() => setAudioInitialText("")}
+              onSendAudioToVideoEditor={
+                appInfo?.videoEditorEnabled !== false
+                  ? (audioPath) => {
+                      setEditorHandoff({
+                        id: crypto.randomUUID(),
+                        kind: "asset",
+                        assetPath: audioPath,
+                      });
                       setWorkspaceTab("editor");
                     }
                   : undefined

@@ -125,7 +125,7 @@ pub fn tts_list_providers(state: State<'_, AppState>) -> AppResult<Vec<TtsProvid
 }
 
 #[tauri::command]
-pub fn tts_save_provider(
+pub async fn tts_save_provider(
     state: State<'_, AppState>,
     input: SaveTtsProviderInput,
 ) -> AppResult<TtsProviderConfig> {
@@ -207,16 +207,19 @@ pub fn tts_save_provider(
         updated_at: now,
     };
     state.db.upsert_tts_provider(&cfg)?;
+    state.tts.invalidate_voice_cache(Some(&cfg.id)).await;
     Ok(cfg)
 }
 
 #[tauri::command]
-pub fn tts_delete_provider(state: State<'_, AppState>, provider_id: String) -> AppResult<()> {
-    state.db.delete_tts_provider(&provider_id, &state.secrets)
+pub async fn tts_delete_provider(state: State<'_, AppState>, provider_id: String) -> AppResult<()> {
+    state.db.delete_tts_provider(&provider_id, &state.secrets)?;
+    state.tts.invalidate_voice_cache(Some(&provider_id)).await;
+    Ok(())
 }
 
 #[tauri::command]
-pub fn tts_import_provider_manifest(
+pub async fn tts_import_provider_manifest(
     state: State<'_, AppState>,
     manifest_json: String,
     save_to_config_dir: Option<bool>,
@@ -231,6 +234,7 @@ pub fn tts_import_provider_manifest(
         std::fs::write(dir.join(file_name), serde_json::to_string_pretty(&manifest)?)?;
     }
     state.db.upsert_tts_provider(&cfg)?;
+    state.tts.invalidate_voice_cache(Some(&cfg.id)).await;
     Ok(cfg)
 }
 
@@ -286,9 +290,13 @@ pub async fn tts_get_capabilities(
 pub async fn tts_list_voices(
     state: State<'_, AppState>,
     provider_id: String,
+    force_refresh: Option<bool>,
 ) -> AppResult<Vec<TtsVoice>> {
     let cfg = resolve_saved_or_discovered(&state, &provider_id)?;
-    state.tts.list_voices(&cfg, &state.secrets).await
+    state
+        .tts
+        .list_voices_with_options(&cfg, &state.secrets, force_refresh.unwrap_or(false))
+        .await
 }
 
 #[tauri::command]

@@ -17,7 +17,75 @@ fn main() {
     if run_tts_cli(&args) {
         return;
     }
+    if run_audio_cli(&args) {
+        return;
+    }
     framebridge_rust_studio_lib::run()
+}
+
+fn run_audio_cli(args: &[String]) -> bool {
+    let Some(flag) = args.first().map(String::as_str) else {
+        return false;
+    };
+    if !matches!(flag, "--audio-tools" | "--audio-exec" | "--audio-skill" | "--audio-capabilities") {
+        return false;
+    }
+    let Ok(paths) = framebridge_rust_studio_lib::paths::AppPaths::resolve() else {
+        eprintln!("Failed to resolve FrameBridge AppPaths");
+        std::process::exit(1);
+    };
+    let Ok(db) = framebridge_rust_studio_lib::db::Database::open(&paths) else {
+        eprintln!("Failed to open FrameBridge database");
+        std::process::exit(1);
+    };
+    let paths = std::sync::Arc::new(paths);
+    let db = std::sync::Arc::new(db);
+    let secrets = std::sync::Arc::new(framebridge_rust_studio_lib::paths::SecretStore::new(
+        paths.secrets_path.clone(),
+    ));
+    let tts = std::sync::Arc::new(framebridge_rust_studio_lib::tts::TtsManager::new(&paths.data_dir));
+    let audio = std::sync::Arc::new(framebridge_rust_studio_lib::audio_studio::AudioStudioManager::new());
+    let ctx = framebridge_rust_studio_lib::audio_studio::agent_bridge::AudioToolContext {
+        db,
+        paths,
+        secrets,
+        tts,
+        audio,
+    };
+    match flag {
+        "--audio-tools" => {
+            let tools = framebridge_rust_studio_lib::audio_studio::agent_bridge::audio_tool_definitions();
+            println!("{}", serde_json::to_string_pretty(&tools).unwrap_or_default());
+        }
+        "--audio-exec" => {
+            let tool = args.get(1).map(String::as_str).unwrap_or("");
+            let raw_args = args.get(2).map(String::as_str).unwrap_or("{}");
+            let parsed: serde_json::Value =
+                serde_json::from_str(raw_args).unwrap_or_else(|_| serde_json::json!({}));
+            match framebridge_rust_studio_lib::audio_studio::agent_bridge::invoke_audio_tool(&ctx, tool, &parsed) {
+                Ok(val) => println!("{}", serde_json::to_string_pretty(&val).unwrap_or_default()),
+                Err(e) => {
+                    eprintln!("{}", serde_json::json!({ "error": e.to_string() }));
+                    std::process::exit(1);
+                }
+            }
+        }
+        "--audio-skill" => {
+            println!("{}", framebridge_rust_studio_lib::audio_studio::agent_bridge::generate_audio_skill_markdown(&ctx));
+        }
+        "--audio-capabilities" => {
+            let res = framebridge_rust_studio_lib::audio_studio::agent_bridge::invoke_audio_tool(&ctx, "audio.list_models", &serde_json::json!({}));
+            match res {
+                Ok(val) => println!("{}", serde_json::to_string_pretty(&val).unwrap_or_default()),
+                Err(e) => {
+                    eprintln!("{}", serde_json::json!({ "error": e.to_string() }));
+                    std::process::exit(1);
+                }
+            }
+        }
+        _ => return false,
+    }
+    true
 }
 
 fn run_tts_cli(args: &[String]) -> bool {

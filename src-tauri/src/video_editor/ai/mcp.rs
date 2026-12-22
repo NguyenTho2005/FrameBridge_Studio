@@ -36,13 +36,38 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
                 })
                 .collect();
             tools.extend(crate::tts::tools::tts_and_subtitle_tool_definitions());
+            tools.extend(crate::audio_studio::agent_bridge::audio_tool_definitions());
             Ok(json!({ "tools": tools }))
         }
         "tools/call" => {
             let params = req.get("params").cloned().unwrap_or(json!({}));
             let tool_name = params.get("name").and_then(|v| v.as_str()).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
-            let call_res = if tool_name.starts_with("tts.") || tool_name.starts_with("subtitle.") {
+            let call_res = if tool_name.starts_with("audio.") {
+                let app_paths = crate::paths::AppPaths::resolve().or_else(|_| {
+                    let base = db.paths.root_data_dir.parent().unwrap_or(&db.paths.root_data_dir);
+                    crate::paths::AppPaths::from_roots(base.to_path_buf(), base.join("config"))
+                });
+                match app_paths {
+                    Ok(app_paths) => {
+                        let paths = std::sync::Arc::new(app_paths);
+                        match crate::db::Database::open(&paths) {
+                            Ok(app_db) => {
+                                let ctx = crate::audio_studio::agent_bridge::AudioToolContext {
+                                    db: std::sync::Arc::new(app_db),
+                                    secrets: std::sync::Arc::new(crate::paths::SecretStore::new(paths.secrets_path.clone())),
+                                    tts: std::sync::Arc::new(crate::tts::TtsManager::new(&paths.data_dir)),
+                                    audio: std::sync::Arc::new(crate::audio_studio::AudioStudioManager::new()),
+                                    paths,
+                                };
+                                crate::audio_studio::agent_bridge::invoke_audio_tool(&ctx, tool_name, &args)
+                            }
+                            Err(e) => Err(e),
+                        }
+                    }
+                    Err(e) => Err(e),
+                }
+            } else if tool_name.starts_with("tts.") || tool_name.starts_with("subtitle.") {
                 let app_paths = crate::paths::AppPaths::resolve().or_else(|_| {
                     let base = db.paths.root_data_dir.parent().unwrap_or(&db.paths.root_data_dir);
                     crate::paths::AppPaths::from_roots(base.to_path_buf(), base.join("config"))

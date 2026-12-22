@@ -1,6 +1,6 @@
 [package]
 name = "framebridge-rust-studio"
-version = "1.4.0"
+version = "1.5.1"
 description = "FrameBridge Studio Rust Edition — Native AI code-to-video desktop workspace"
 authors = ["FrameBridge Studio Contributors"]
 edition = "2021"

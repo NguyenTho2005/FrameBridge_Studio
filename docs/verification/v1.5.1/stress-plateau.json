@@ -1,0 +1,252 @@
+{
+  "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.1_amd64.AppImage",
+  "samples": {
+    "before_stress": {
+      "pss_mib": 244.83,
+      "rss_mib": 477.07,
+      "procs": 3,
+      "fds": 72,
+      "edge_tts_procs": 0,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 93.83
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.33
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 128.68
+        }
+      ]
+    },
+    "during_after_100_switches": {
+      "pss_mib": 313.45,
+      "rss_mib": 559.32,
+      "procs": 5,
+      "fds": 81,
+      "edge_tts_procs": 1,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 99.69
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.33
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 160.76
+        },
+        {
+          "pid": 9201,
+          "name": "edge-tts",
+          "pss_mib": 30.68
+        },
+        {
+          "pid": 9311,
+          "name": "ffmpeg",
+          "pss_mib": 0.0
+        }
+      ]
+    },
+    "during_after_100_audio_toggles": {
+      "pss_mib": 390.14,
+      "rss_mib": 650.93,
+      "procs": 5,
+      "fds": 82,
+      "edge_tts_procs": 2,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 104.32
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.35
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 210.5
+        },
+        {
+          "pid": 11778,
+          "name": "edge-tts",
+          "pss_mib": 28.42
+        },
+        {
+          "pid": 11848,
+          "name": "edge-tts",
+          "pss_mib": 24.54
+        }
+      ]
+    },
+    "after_0s": {
+      "pss_mib": 382.02,
+      "rss_mib": 648.71,
+      "procs": 6,
+      "fds": 85,
+      "edge_tts_procs": 2,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 108.0
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.35
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 190.22
+        },
+        {
+          "pid": 12055,
+          "name": "bash",
+          "pss_mib": 6.37
+        },
+        {
+          "pid": 12209,
+          "name": "edge-tts",
+          "pss_mib": 27.6
+        },
+        {
+          "pid": 12213,
+          "name": "edge-tts",
+          "pss_mib": 27.48
+        }
+      ]
+    },
+    "after_30s": {
+      "pss_mib": 353.33,
+      "rss_mib": 605.86,
+      "procs": 5,
+      "fds": 83,
+      "edge_tts_procs": 1,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 109.38
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.36
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 184.95
+        },
+        {
+          "pid": 12055,
+          "name": "bash",
+          "pss_mib": 6.46
+        },
+        {
+          "pid": 12870,
+          "name": "edge-tts",
+          "pss_mib": 30.17
+        }
+      ]
+    },
+    "after_60s": {
+      "pss_mib": 312.31,
+      "rss_mib": 556.02,
+      "procs": 4,
+      "fds": 79,
+      "edge_tts_procs": 0,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 108.62
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.38
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 174.85
+        },
+        {
+          "pid": 12055,
+          "name": "bash",
+          "pss_mib": 6.46
+        }
+      ]
+    },
+    "after_120s": {
+      "pss_mib": 312.31,
+      "rss_mib": 556.02,
+      "procs": 4,
+      "fds": 79,
+      "edge_tts_procs": 0,
+      "tree": [
+        {
+          "pid": 6901,
+          "name": "framebridge-rus",
+          "pss_mib": 108.62
+        },
+        {
+          "pid": 6924,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.38
+        },
+        {
+          "pid": 6941,
+          "name": "WebKitWebProces",
+          "pss_mib": 174.85
+        },
+        {
+          "pid": 12055,
+          "name": "bash",
+          "pss_mib": 6.46
+        }
+      ]
+    }
+  },
+  "checks": {
+    "alive": true,
+    "no_panic": true,
+    "no_gst_scanner_warning": true,
+    "plateau_procs_bounded": true,
+    "plateau_pss_under_550mib": true,
+    "no_edge_tts_pileup": true,
+    "fd_growth_le_12": true,
+    "graceful_shutdown": true
+  },
+  "tab_xs": {
+    "dashboard": 392,
+    "studio": 623,
+    "script": 765,
+    "editor": 847,
+    "audio": 908
+  },
+  "stress_elapsed_s": 34.22,
+  "raf_metrics": [
+    "phase=startup avg_ms=15.99 p95_ms=17.00 max_ms=20.00 fps=62.5 dropped=0 samples=90"
+  ],
+  "gst_plugin_scanner_warnings": 0,
+  "log_tail": "\u001b[2m2026-12-22T02:35:55.771580Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-22T02:35:55.895857Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 137 ms\n\u001b[2m2026-12-22T02:35:59.883395Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib::commands::system\u001b[0m\u001b[2m:\u001b[0m fb_raf_metrics phase=startup avg_ms=15.99 p95_ms=17.00 max_ms=20.00 fps=62.5 dropped=0 samples=90\n\u001b[2m2026-12-22T02:36:03.021831Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib::video_editor\u001b[0m\u001b[2m:\u001b[0m NLE Video Editor runtime lazily initialized\n",
+  "exit_code": 0
+}

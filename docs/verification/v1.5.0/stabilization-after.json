@@ -1,0 +1,301 @@
+{
+  "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.0_amd64.AppImage",
+  "checks": {
+    "light_theme_detected": true,
+    "stress_no_crash": true,
+    "no_panic": true,
+    "graceful_shutdown": true,
+    "hidpi_scale2_alive": true,
+    "playback_frames_changed": true,
+    "playback_no_gstreamer_errors": true
+  },
+  "metrics": {
+    "idle_dark": {
+      "mapped_ms": 112,
+      "backend_setup_ms": 154,
+      "tree_pss_mib": 325.38,
+      "tree_rss_mib": 528.88,
+      "process_count": 3,
+      "main_fd_count": 72,
+      "raf_metrics": "phase=startup avg_ms=15.84 p95_ms=17.00 max_ms=20.00 fps=63.1 dropped=0 samples=90",
+      "tree": [
+        {
+          "pid": 2478696,
+          "name": "framebridge-rus",
+          "pss_mib": 109.46,
+          "rss_mib": 200.16
+        },
+        {
+          "pid": 2478723,
+          "name": "WebKitNetworkPr",
+          "pss_mib": 22.48,
+          "rss_mib": 50.43
+        },
+        {
+          "pid": 2478736,
+          "name": "WebKitWebProces",
+          "pss_mib": 193.44,
+          "rss_mib": 278.3
+        }
+      ],
+      "idle_audio_workers": 0
+    },
+    "editor_active_dark": {
+      "tree_pss_mib": 341.02,
+      "delta_vs_idle_pss_mib": 15.64
+    },
+    "audio_active_dark": {
+      "tree_pss_mib": 340.83,
+      "tree_rss_mib": 548.12,
+      "process_count": 3,
+      "delta_vs_idle_pss_mib": 15.45,
+      "idle_audio_workers": 0
+    },
+    "stress": {
+      "workspace_switches": 50,
+      "audio_toggles": 30,
+      "elapsed_s": 16.57,
+      "pss_before_mib": 355.35,
+      "pss_after_mib": 1159.43,
+      "pss_delta_mib": 804.08,
+      "fd_before": 76,
+      "fd_after": 76,
+      "procs_before": 3,
+      "procs_after": 19,
+      "alive": true
+    }
+  },
+  "screenshots": [
+    "dark-en-dashboard.png",
+    "dark-en-studio.png",
+    "dark-en-script.png",
+    "dark-en-editor.png",
+    "dark-en-audio.png",
+    "light-en-dashboard.png",
+    "light-en-studio.png",
+    "light-en-script.png",
+    "light-en-editor.png",
+    "light-en-audio.png",
+    "light-vi-dashboard.png",
+    "light-vi-audio.png",
+    "dark-vi-audio.png",
+    "dark-vi-dashboard.png",
+    "resp-1024x768-dashboard.png",
+    "resp-1024x768-audio.png",
+    "resp-1280x720-dashboard.png",
+    "resp-1280x720-audio.png",
+    "resp-1920x1080-dashboard.png",
+    "resp-1920x1080-audio.png",
+    "hidpi-scale2-dashboard.png"
+  ],
+  "tab_coords_1440": {
+    "dashboard": 392,
+    "studio": 623,
+    "script": 765,
+    "editor": 847,
+    "audio": 908
+  },
+  "topbar_ocr_en": [
+    {
+      "t": "FrameBridge",
+      "cx": 86,
+      "cy": 24,
+      "x": 41,
+      "w": 90
+    },
+    {
+      "t": "Studio",
+      "cx": 156,
+      "cy": 22,
+      "x": 135,
+      "w": 43
+    },
+    {
+      "t": "88",
+      "cx": 354,
+      "cy": 25,
+      "x": 349,
+      "w": 11
+    },
+    {
+      "t": "Dashboard",
+      "cx": 401,
+      "cy": 22,
+      "x": 368,
+      "w": 67
+    },
+    {
+      "t": "\u00a9",
+      "cx": 590,
+      "cy": 22,
+      "x": 585,
+      "w": 11
+    },
+    {
+      "t": "script",
+      "cx": 622,
+      "cy": 22,
+      "x": 604,
+      "w": 36
+    },
+    {
+      "t": "stu",
+      "cx": 654,
+      "cy": 20,
+      "x": 646,
+      "w": 16
+    },
+    {
+      "t": "Video",
+      "cx": 745,
+      "cy": 22,
+      "x": 728,
+      "w": 34
+    },
+    {
+      "t": "Editor",
+      "cx": 784,
+      "cy": 22,
+      "x": 766,
+      "w": 37
+    },
+    {
+      "t": "ah",
+      "cx": 835,
+      "cy": 22,
+      "x": 829,
+      "w": 13
+    },
+    {
+      "t": "Aw",
+      "cx": 857,
+      "cy": 22,
+      "x": 849,
+      "w": 16
+    },
+    {
+      "t": "Studio",
+      "cx": 908,
+      "cy": 22,
+      "x": 889,
+      "w": 39
+    },
+    {
+      "t": "\u00a9",
+      "cx": 1113,
+      "cy": 22,
+      "x": 1108,
+      "w": 11
+    },
+    {
+      "t": "Dark",
+      "cx": 1140,
+      "cy": 22,
+      "x": 1127,
+      "w": 26
+    },
+    {
+      "t": "@\u00aeEN",
+      "cx": 1194,
+      "cy": 22,
+      "x": 1177,
+      "w": 34
+    },
+    {
+      "t": "\u00a9",
+      "cx": 1238,
+      "cy": 24,
+      "x": 1233,
+      "w": 10
+    },
+    {
+      "t": "Terminal",
+      "cx": 1280,
+      "cy": 22,
+      "x": 1256,
+      "w": 48
+    },
+    {
+      "t": "Oo",
+      "cx": 1339,
+      "cy": 25,
+      "x": 1329,
+      "w": 21
+    },
+    {
+      "t": "@",
+      "cx": 1375,
+      "cy": 23,
+      "x": 1370,
+      "w": 10
+    },
+    {
+      "t": "6",
+      "cx": 1412,
+      "cy": 23,
+      "x": 1406,
+      "w": 12
+    }
+  ],
+  "log_tail": "inary was not found or could not be run. You might need to set the GST_PLUGIN_SCANNER environment variable if your setup is unusual. This should normally not be required though.\n\n(WebKitWebProcess:2478736): GStreamer-WARNING **: 07:43:35.013: External plugin loader failed. This most likely means that the plugin loader helper binary was not found or could not be run. You might need to set the GST_PLUGIN_SCANNER environment variable if your setup is unusual. This should normally not be required though.\n\n(WebKitWebProcess:2478736): GStreamer-WARNING **: 07:43:35.020: External plugin loader failed. This most likely means that the plugin loader helper binary was not found or could not be run. You might need to set the GST_PLUGIN_SCANNER environment variable if your setup is unusual. This should normally not be required though.\n\u001b[2m2026-12-22T00:43:37.739825Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib::commands::system\u001b[0m\u001b[2m:\u001b[0m fb_raf_metrics phase=startup avg_ms=15.84 p95_ms=17.00 max_ms=20.00 fps=63.1 dropped=0 samples=90\n\u001b[2m2026-12-22T00:43:44.550078Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib::video_editor\u001b[0m\u001b[2m:\u001b[0m NLE Video Editor runtime lazily initialized\n",
+  "exit_code": 0,
+  "playback": {
+    "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.0_amd64.AppImage",
+    "checks": {
+      "project_and_output_loaded": true,
+      "video_frames_changed_during_playback": true,
+      "timecode_advanced": true,
+      "no_gstreamer_errors": true,
+      "no_panic": true,
+      "graceful_shutdown": true
+    },
+    "screenshots": [
+      "loaded.png",
+      "playing-0.png",
+      "playing-1.png",
+      "playing-2.png",
+      "playing-3.png",
+      "playing-4.png",
+      "playing-5.png",
+      "playing-6.png",
+      "played.png"
+    ],
+    "playbackLog": "\u001b[2m2026-12-22T00:44:46.186261Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-22T00:44:46.339908Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 164 ms\n",
+    "timecodeSamples": [
+      [
+        "00:01.05",
+        "00:04.00"
+      ],
+      [
+        "00:03.01",
+        "00:04.00"
+      ],
+      [
+        "00:04.00",
+        "00:04.00"
+      ],
+      [
+        "00:04.00",
+        "00:04.00"
+      ],
+      [
+        "00:04.00",
+        "00:04.00"
+      ],
+      [
+        "00:04.00",
+        "00:04.00"
+      ]
+    ],
+    "videoRegionMeanPixelDiffs": [
+      13.26,
+      15.737
+    ],
+    "log_tail": "\u001b[2m2026-12-22T00:44:46.186261Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-22T00:44:46.339908Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 164 ms\n",
+    "exit_code": 0,
+    "window": {
+      "width": 1440,
+      "height": 900
+    }
+  }
+}

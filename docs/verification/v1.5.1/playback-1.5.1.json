@@ -1,0 +1,59 @@
+{
+  "appimage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.1_amd64.AppImage",
+  "checks": {
+    "project_and_output_loaded": true,
+    "video_frames_changed_during_playback": true,
+    "timecode_advanced": true,
+    "no_gstreamer_errors": true,
+    "no_panic": true,
+    "graceful_shutdown": true
+  },
+  "screenshots": [
+    "loaded.png",
+    "playing-0.png",
+    "playing-1.png",
+    "playing-2.png",
+    "playing-3.png",
+    "playing-4.png",
+    "playing-5.png",
+    "playing-6.png",
+    "played.png"
+  ],
+  "playbackLog": "\u001b[2m2026-12-22T01:13:17.215092Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-22T01:13:17.348317Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 143 ms\n",
+  "timecodeSamples": [
+    [
+      "00:01.06",
+      "00:04.00"
+    ],
+    [
+      "00:03.02",
+      "00:04.00"
+    ],
+    [
+      "00:04.00",
+      "00:04.00"
+    ],
+    [
+      "00:04.00",
+      "00:04.00"
+    ],
+    [
+      "00:04.00",
+      "00:04.00"
+    ],
+    [
+      "00:04.00",
+      "00:04.00"
+    ]
+  ],
+  "videoRegionMeanPixelDiffs": [
+    13.26,
+    15.697
+  ],
+  "log_tail": "\u001b[2m2026-12-22T01:13:17.215092Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mtauri_utils\u001b[0m\u001b[2m:\u001b[0m `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-22T01:13:17.348317Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 143 ms\n",
+  "exit_code": 0,
+  "window": {
+    "width": 1440,
+    "height": 900
+  }
+}

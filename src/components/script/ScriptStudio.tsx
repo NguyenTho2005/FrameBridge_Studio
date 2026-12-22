@@ -3,6 +3,7 @@ import { useAttachmentDraft, type AttachmentDraft } from "../attachments/attachm
 import React, { useEffect, useState } from "react";
 import {
   ArrowRightCircle,
+  AudioLines,
   BookOpen,
   Download,
   Plus,
@@ -30,6 +31,7 @@ interface ScriptStudioProps {
     scriptText: string;
     scenes: Array<{ title: string; durationSecs: number; narration: string }>;
   }) => void;
+  onSendToAudioStudio?: (text: string) => void;
 }
 
 export const ScriptStudio: React.FC<ScriptStudioProps> = ({
@@ -41,6 +43,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   onAttachmentImported,
   onTransferToVideoAgent,
   onOpenInVideoEditor,
+  onSendToAudioStudio,
 }) => {
   const { t } = useI18n();
   const [title, setTitle] = useState("");
@@ -152,22 +155,14 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
   };
 
   return (
-    <div
-      className="script-workspace"
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        padding: 18,
-      }}
-    >
+    <div className="script-workspace">
       <div
-        style={{ maxWidth: 1200, margin: "0 auto", gap: 14 }}
+        style={{ maxWidth: 1240, margin: "0 auto", gap: 14 }}
         className="bento-grid"
       >
         <div className="bento-card bento-col-12">
-          <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-            <div>
+          <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+            <div style={{ minWidth: 0 }}>
               <div className="row">
                 <BookOpen size={16} color="var(--accent)" />
                 <strong style={{ fontFamily: "var(--font-display)", fontSize: 15 }}>
@@ -177,59 +172,79 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               <div className="muted">{t("scriptSub")}</div>
             </div>
 
-            <div className="row" style={{ flexWrap: "wrap" }}>
-              <div style={{ width: 124 }}>
-                <FlatSelect
-                  compact
-                  value={language}
-                  onChange={(v) => onChangeLanguage(v as "en" | "vi")}
-                  options={[
-                    { value: "en", label: "English" },
-                    { value: "vi", label: "Tiếng Việt" },
-                  ]}
-                />
-              </div>
-              <button
-                className="secondary"
-                disabled={!hasActiveAgent || attachmentDraft.blocked || attachmentDraft.busy}
-                onClick={() =>
-                  onGenerateScriptWithAgent(
-                    `Write a structured ${
-                      language === "vi" ? "Vietnamese" : "English"
-                    } video script and scene breakdown (without editing source files yet) for: Title="${title}", Idea="${idea}".`,
-                    attachmentDraft,
-                  )
-                }
-              >
-                <Sparkles size={13} /> {t("scriptAiDraft")}
-              </button>
-              <button className="secondary" onClick={() => void persist()}>
-                <Save size={13} /> {t("scriptSave")}
-              </button>
-              <button className="secondary" onClick={() => void handleExportPackage()}>
-                <Download size={13} /> {t("scriptExportPkg")}
-              </button>
-              <button className="primary" onClick={() => void handleTransfer()}>
-                <ArrowRightCircle size={13} /> {t("scriptSendToAgent")}
-              </button>
-              {onOpenInVideoEditor && (
+            <div className="row" style={{ flexWrap: "wrap", gap: 10 }}>
+              <div className="script-toolbar-group">
+                <div style={{ width: 124 }}>
+                  <FlatSelect
+                    compact
+                    value={language}
+                    onChange={(v) => onChangeLanguage(v as "en" | "vi")}
+                    options={[
+                      { value: "en", label: "English" },
+                      { value: "vi", label: "Tiếng Việt" },
+                    ]}
+                  />
+                </div>
                 <button
                   className="secondary"
+                  disabled={!hasActiveAgent || attachmentDraft.blocked || attachmentDraft.busy}
                   onClick={() =>
-                    onOpenInVideoEditor({
-                      title,
-                      scriptText,
-                      scenes: scenes.map((s) => ({
-                        title: s.title,
-                        durationSecs: s.durationSecs,
-                        narration: s.narration,
-                      })),
-                    })
+                    onGenerateScriptWithAgent(
+                      `Write a structured ${
+                        language === "vi" ? "Vietnamese" : "English"
+                      } video script and scene breakdown (without editing source files yet) for: Title="${title}", Idea="${idea}".`,
+                      attachmentDraft,
+                    )
                   }
                 >
-                  <ArrowRightCircle size={13} /> {t("openInVideoEditor")}
+                  <Sparkles size={13} /> {t("scriptAiDraft")}
                 </button>
-              )}
+                <button className="secondary" onClick={() => void persist()}>
+                  <Save size={13} /> {t("scriptSave")}
+                </button>
+                <button className="secondary" onClick={() => void handleExportPackage()}>
+                  <Download size={13} /> {t("scriptExportPkg")}
+                </button>
+              </div>
+              <div className="script-toolbar-group">
+                <button className="primary" onClick={() => void handleTransfer()}>
+                  <ArrowRightCircle size={13} /> {t("scriptSendToAgent")}
+                </button>
+                {onSendToAudioStudio && (
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      onSendToAudioStudio(
+                        scriptText.trim() ||
+                          scenes
+                            .map((s) => s.narration)
+                            .filter(Boolean)
+                            .join("\n\n")
+                      )
+                    }
+                  >
+                    <AudioLines size={13} /> {t("tabAudioStudio")}
+                  </button>
+                )}
+                {onOpenInVideoEditor && (
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      onOpenInVideoEditor({
+                        title,
+                        scriptText,
+                        scenes: scenes.map((s) => ({
+                          title: s.title,
+                          durationSecs: s.durationSecs,
+                          narration: s.narration,
+                        })),
+                      })
+                    }
+                  >
+                    <ArrowRightCircle size={13} /> {t("openInVideoEditor")}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
           {status && <div className="badge ok">{status}</div>}
@@ -272,7 +287,8 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
           <div className="field">
             <label>{t("scriptEditorLabel")}</label>
             <textarea
-              rows={5}
+              className="script-editor-area"
+              rows={9}
               value={scriptText}
               onChange={(e) => setScriptText(e.target.value)}
             />
@@ -302,13 +318,11 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             {scenes.map((sc, idx) => (
               <div
                 key={sc.id}
+                className="editorial-item"
                 style={{
                   padding: 10,
-                  borderRadius: 8,
-                  background: "var(--bg-elevated)",
-                  border: "1px solid var(--border)",
                   display: "grid",
-                  gridTemplateColumns: "1.2fr 82px 1.4fr 1.4fr 1fr 32px",
+                  gridTemplateColumns: "minmax(0,1.2fr) 78px minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,1fr) 32px",
                   gap: 8,
                   alignItems: "center",
                 }}
