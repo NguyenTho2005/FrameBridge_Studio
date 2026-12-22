@@ -327,6 +327,7 @@ async fn e2e_project_persistence_engines_timeline_media_and_cancel() {
     };
     let res_perm = execute_agent_job(
         AgentExecutionParams {
+            audio_tools: None,
             run_id: "r-perm".into(),
             project: proj.clone(),
             profile: perm_profile,
@@ -379,6 +380,7 @@ async fn e2e_project_persistence_engines_timeline_media_and_cancel() {
     };
     let res_noop = execute_agent_job(
         AgentExecutionParams {
+            audio_tools: None,
             run_id: "r-noop".into(),
             project: proj.clone(),
             profile: noop_profile,
@@ -642,8 +644,19 @@ async fn acceptance_run(
     let model_id = profile.default_model.clone();
     let manager = Arc::new(AgentRunManager::default());
     let approvals = manager.clone();
+    let audio_tools = framebridge_rust_studio_lib::agents::adapters::contract::AdapterContract::for_profile(&profile)
+        .capabilities.native_tool_broker.then(|| {
+            use framebridge_rust_studio_lib::{
+                audio_studio::{agent_bridge::AudioToolContext, AudioStudioManager}, tts::TtsManager,
+            };
+            AudioToolContext {
+                db: db.clone(), paths: paths.clone(), secrets: secrets.clone(),
+                tts: Arc::new(TtsManager::new(&paths.data_dir)), audio: Arc::new(AudioStudioManager::new()),
+            }
+        });
     execute_agent_job(
         AgentExecutionParams {
+            audio_tools,
             run_id: uuid::Uuid::new_v4().to_string(),
             project,
             profile,
@@ -926,6 +939,57 @@ for line in sys.stdin:
 }
 
 #[tokio::test]
+async fn custom_rpc_broker_discovery_and_user_denial_are_enforced() {
+    use framebridge_rust_studio_lib::agents::{adapters::TaskMode, manifest::AdapterManifest};
+    let (base, paths, db, secrets) = temp_env("broker-rpc");
+    let program = base.join("broker.py");
+    fs::write(&program, r#"
+import json
+import sys
+
+def send(**packet):
+    print(json.dumps({"jsonrpc": "2.0", **packet}), flush=True)
+
+start = json.loads(sys.stdin.readline())
+send(id=start["id"], result={})
+send(id="list", method="framebridge/tools/list")
+tools = json.loads(sys.stdin.readline())
+assert tools["id"] == "list"
+names = {tool["name"] for tool in tools["result"]["tools"]}
+assert "framebridge_web_read" in names
+send(id="decline", method="framebridge/tools/call", params={
+    "name": "framebridge_web_read", "arguments": {"url": "https://example.com"},
+})
+answer = json.loads(sys.stdin.readline())
+assert answer["id"] == "decline"
+assert answer["error"]["data"]["code"] == "PERMISSION_DENIED"
+send(id="unregistered", method="framebridge/tools/call", params={
+    "name": "audio.delete_model", "arguments": {"model_id": "zerotts-vi-onnx"},
+})
+answer = json.loads(sys.stdin.readline())
+assert answer["error"]["data"]["code"] == "VALIDATION_FAILED"
+send(method="update", params={"delta": "broker policy verified", "done": True})
+"#).unwrap();
+    let manifest = serde_json::json!({
+        "version":1,"name":"Broker fixture","transport":"rpc","executable":"python3",
+        "args":[program],"timeoutSeconds":15,
+        "rpc":{"method":"reply","eventMethod":"update","toolBroker":true},
+        "response":{"delta":"/delta","completion":"/done"}
+    });
+    let mut profile = acceptance_profile("custom_rpc", "broker-rpc");
+    AdapterManifest::parse(&manifest.to_string()).unwrap().apply_to(&mut profile);
+    db.upsert_agent_profile(&profile).unwrap();
+    let project = acceptance_project(&paths.projects_dir, &db);
+    let message = acceptance_run(
+        profile, project, "broker-chat".into(), "Broker policy", TaskMode::Chat,
+        db, Arc::new(paths), secrets,
+    ).await;
+    assert_eq!(message.status, "completed", "{:?}", message.logs);
+    assert_eq!(message.content, "broker policy verified");
+    let _ = fs::remove_dir_all(base);
+}
+
+#[tokio::test]
 async fn custom_http_streams_sse_over_loopback() {
     use framebridge_rust_studio_lib::agents::{adapters::TaskMode, manifest::AdapterManifest};
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -996,5 +1060,48 @@ async fn custom_http_streams_sse_over_loopback() {
     server.await.unwrap();
     assert_eq!(message.status, "completed");
     assert_eq!(message.content, "Xin chào");
+    let _ = fs::remove_dir_all(base);
+}
+
+#[test]
+fn legacy_tool_discovery_does_not_interrupt_active_studio_jobs() {
+    use framebridge_rust_studio_lib::{db::models::RenderJobRecord, paths::APP_SLUG};
+
+    let base = std::env::temp_dir().join(format!("fb-cli-recovery-{}", uuid::Uuid::new_v4()));
+    let paths = AppPaths::from_roots_with_cache(
+        base.join("data").join(APP_SLUG),
+        base.join("config").join(APP_SLUG),
+        base.join("cache").join(APP_SLUG),
+    )
+    .unwrap();
+    let db = Database::open(&paths).unwrap();
+    let project = acceptance_project(&paths.projects_dir, &db);
+    let job = RenderJobRecord {
+        id: "in-flight".into(),
+        project_id: project.id.clone(),
+        engine_id: "hyperframes".into(),
+        quality: "draft".into(),
+        entry_file: None,
+        output_path: None,
+        status: "running".into(),
+        error: None,
+        started_at: Utc::now().to_rfc3339(),
+        finished_at: None,
+    };
+    db.upsert_render_job(&job).unwrap();
+
+    for flag in ["--audio-tools", "--tts-tools", "--studio-tools", "--media-tools"] {
+        let result = std::process::Command::new(env!("CARGO_BIN_EXE_framebridge-rust-studio"))
+            .arg(flag)
+            .env("XDG_DATA_HOME", base.join("data"))
+            .env("XDG_CONFIG_HOME", base.join("config"))
+            .env("XDG_CACHE_HOME", base.join("cache"))
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{flag}: {:?}", result.stderr);
+        assert_eq!(db.list_render_jobs(&project.id).unwrap()[0].status, "running", "{flag}");
+    }
+
+    drop(db);
     let _ = fs::remove_dir_all(base);
 }

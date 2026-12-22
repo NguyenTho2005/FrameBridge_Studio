@@ -1,11 +1,12 @@
 use crate::{agents::manifest::OutputFormat, db::models::AgentProfile};
 use serde::Serialize;
 
-#[derive(Clone, Copy, Debug, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Transport {
     Cli,
     Rpc,
+    Acp,
     Http,
     Pty,
 }
@@ -22,6 +23,7 @@ pub struct Capabilities {
     pub streaming: bool,
     pub structured_events: bool,
     pub tool_execution: bool,
+    pub native_tool_broker: bool,
     pub file_modification: bool,
     pub cancellation: bool,
     pub permission_handling: bool,
@@ -46,18 +48,30 @@ impl AdapterContract {
             "opencode" | "codex" | "agy" | "xkiro" | "claude" | "gemini"
         );
         let codex_rpc = kind == "codex" && profile.args.is_empty();
+        let acp_agent = kind == "custom_acp"
+            || (matches!(kind, "agy" | "opencode" | "gemini" | "xkiro") && profile.args.is_empty());
+        let cli_mcp_broker = (kind == "claude" && profile.args.is_empty())
+            || (kind == "custom_cli"
+                && opts
+                    .and_then(|o| o.mcp_config_flag.as_deref())
+                    .is_some_and(|f| !f.trim().is_empty()));
+        let broker_rpc = kind == "custom_rpc"
+            && opts
+                .and_then(|o| o.rpc.as_ref())
+                .is_some_and(|rpc| rpc.tool_broker && rpc.event_method.is_some());
         let transport = match kind {
             "codex" if codex_rpc => Transport::Rpc,
             "custom_rpc" => Transport::Rpc,
+            _ if acp_agent => Transport::Acp,
             "custom_http" => Transport::Http,
             "custom_pty" => Transport::Pty,
             _ => Transport::Cli,
         };
         let terminal = builtin
-            || matches!(kind, "custom_cli" | "custom_pty")
+            || matches!(kind, "custom_cli" | "custom_pty" | "custom_acp")
             || opts.is_some_and(|o| !o.terminal_args.is_empty());
         let structured = (builtin && kind != "xkiro")
-            || matches!(transport, Transport::Rpc | Transport::Http)
+            || matches!(transport, Transport::Rpc | Transport::Acp | Transport::Http)
             || opts
                 .and_then(|o| o.output)
                 .is_some_and(|format| format != OutputFormat::Text);
@@ -81,12 +95,14 @@ impl AdapterContract {
                 }),
                 model_selection: (builtin && kind != "xkiro")
                     || kind == "custom_http"
+                    || kind == "custom_acp"
                     || profile.model_arg_flag.is_some()
                     || profile.args.iter().any(|arg| arg.contains("{model}"))
                     || opts
                         .and_then(|o| o.rpc.as_ref())
                         .is_some_and(|rpc| rpc.params.to_string().contains("\"{model}\"")),
                 sessions: matches!(kind, "opencode" | "codex" | "agy" | "gemini" | "claude")
+                    || kind == "custom_acp"
                     || opts.is_some_and(|o| {
                         o.session_arg.is_some()
                             || o.rpc
@@ -96,6 +112,7 @@ impl AdapterContract {
                 streaming: match transport {
                     Transport::Pty => false,
                     Transport::Http => profile.input_mode == "sse",
+                    Transport::Acp => true,
                     Transport::Rpc => {
                         codex_rpc
                             || opts
@@ -105,7 +122,11 @@ impl AdapterContract {
                     Transport::Cli => opts.and_then(|o| o.output) != Some(OutputFormat::Json),
                 },
                 structured_events: structured,
+                native_tool_broker: codex_rpc || broker_rpc || acp_agent || cli_mcp_broker,
                 tool_execution: builtin
+                    || broker_rpc
+                    || acp_agent
+                    || cli_mcp_broker
                     || opts
                         .and_then(|o| o.response.as_ref())
                         .is_some_and(|r| r.tool_call.is_some()),
@@ -113,13 +134,14 @@ impl AdapterContract {
                     || opts.is_some_and(|o| o.modifies_files)
                     || (kind == "custom_cli" && opts.is_none()),
                 cancellation: !matches!(transport, Transport::Pty),
-                permission_handling: codex_rpc,
+                permission_handling: codex_rpc || broker_rpc || acp_agent || cli_mcp_broker,
                 token_usage: matches!(
                     kind,
                     "codex" | "agy" | "claude" | "gemini" | "opencode" | "custom_http"
-                ) || opts
-                    .and_then(|o| o.response.as_ref())
-                    .is_some_and(|r| r.usage.is_some()),
+                ) || acp_agent
+                    || opts
+                        .and_then(|o| o.response.as_ref())
+                        .is_some_and(|r| r.usage.is_some()),
                 reasoning_effort: codex_rpc || kind == "agy",
                 interactive_terminal: terminal,
             },

@@ -299,7 +299,7 @@ pub fn build_ffmpeg_command_args(
             let is_image = asset.kind == "image";
             let is_video = matches!(asset.kind.as_str(), "video" | "gif");
             let speed_ramp = !clip.speed_ramp.is_empty() && !is_image;
-            let has_audible_audio = audio_enc.is_some() && track_audible && !clip.audio.muted && asset.audio_codec.is_some();
+            let has_audible_audio = audio_enc.is_some() && track_audible && !clip.audio.muted && asset.has_audio_stream();
             if speed_ramp && has_audible_audio {
                 return Err(AppError::Validation(format!(
                     "Speed curve audio retiming is unavailable for '{}'. Mute the clip or export video only.",
@@ -839,35 +839,45 @@ mod tests {
         tl.tracks[2].clips.push(c2);
         tl.tracks[3].clips.push(ca);
         tl.recompute_duration();
-        db.save_project_timeline(&proj.id, None, tl, false).unwrap();
-
         let out_mp4 = tmp.join("exported.mp4");
+        let request = NleRenderRequest {
+            project_id: proj.id.clone(),
+            output_path: out_mp4.to_string_lossy().into_owned(),
+            format: "mp4".into(),
+            width: 640,
+            height: 360,
+            fps: RationalFps { num: 30, den: 1 },
+            video_codec: "h264".into(),
+            audio_codec: Some("aac".into()),
+            preset: "fast".into(),
+            video_bitrate_kbps: None,
+            audio_bitrate_kbps: Some(128),
+            crf: Some(24),
+            use_hardware: false,
+            burn_subtitles: true,
+            transparent_alpha: false,
+            range_start_us: None,
+            range_end_us: None,
+        };
+
+        // Older linked WAVs can have a valid audio kind without codec metadata.
+        let mut legacy_audio = asset_a.clone();
+        legacy_audio.audio_codec = None;
+        let (args, _) = build_ffmpeg_command_args(
+            &tl,
+            &HashMap::from([(legacy_audio.id.clone(), legacy_audio)]),
+            &request,
+            "libx264",
+            Some("aac"),
+            &tmp,
+            &out_mp4,
+        ).unwrap();
+        assert!(args.iter().any(|arg| arg.contains("[1:a]")), "Legacy WAV was omitted from the export audio graph");
+
+        db.save_project_timeline(&proj.id, None, tl, false).unwrap();
         let queue = NleRenderQueue::default();
         let job = queue
-            .start_export(
-                None,
-                Arc::clone(&db),
-                paths.clone(),
-                NleRenderRequest {
-                    project_id: proj.id.clone(),
-                    output_path: out_mp4.to_string_lossy().into_owned(),
-                    format: "mp4".into(),
-                    width: 640,
-                    height: 360,
-                    fps: RationalFps { num: 30, den: 1 },
-                    video_codec: "h264".into(),
-                    audio_codec: Some("aac".into()),
-                    preset: "fast".into(),
-                    video_bitrate_kbps: None,
-                    audio_bitrate_kbps: Some(128),
-                    crf: Some(24),
-                    use_hardware: false,
-                    burn_subtitles: true,
-                    transparent_alpha: false,
-                    range_start_us: None,
-                    range_end_us: None,
-                },
-            )
+            .start_export(None, Arc::clone(&db), paths.clone(), request)
             .await
             .unwrap();
 

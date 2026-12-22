@@ -20,16 +20,21 @@ pub struct Database {
 
 impl Database {
     pub fn open(paths: &AppPaths) -> AppResult<Self> {
+        let db = Self::open_for_tools(paths)?;
+        db.recover_interrupted_jobs()?;
+        Ok(db)
+    }
+
+    /// A tool process can connect while the desktop is running and must not run startup recovery.
+    pub fn open_for_tools(paths: &AppPaths) -> AppResult<Self> {
         let conn = Connection::open(&paths.db_path)?;
         migrations::run_migrations(&conn, &paths.db_path, &paths.backups_dir)?;
 
-        let db = Self {
+        Ok(Self {
             conn: Mutex::new(conn),
             db_path: paths.db_path.clone(),
             backups_dir: paths.backups_dir.clone(),
-        };
-        db.recover_interrupted_jobs()?;
-        Ok(db)
+        })
     }
 
     fn lock(&self) -> AppResult<std::sync::MutexGuard<'_, Connection>> {
@@ -1346,4 +1351,321 @@ impl Database {
         .map_err(Into::into)
     }
 
+    // ---------- Project Media Assets & Media Search Settings (v6) ----------
+
+    pub fn upsert_project_media_asset(&self, asset: &ProjectMediaAssetRecord) -> AppResult<()> {
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO project_media_assets (
+                id, project_id, source_url, provider_id, original_filename, local_path,
+                relative_path, mime_type, file_size, width, height, duration_secs,
+                content_hash, author, license, license_url, attribution, license_verified,
+                commercial_use, downloaded_at
+             ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20)
+             ON CONFLICT(id) DO UPDATE SET
+                source_url = excluded.source_url,
+                provider_id = excluded.provider_id,
+                original_filename = excluded.original_filename,
+                local_path = excluded.local_path,
+                relative_path = excluded.relative_path,
+                mime_type = excluded.mime_type,
+                file_size = excluded.file_size,
+                width = excluded.width,
+                height = excluded.height,
+                duration_secs = excluded.duration_secs,
+                content_hash = excluded.content_hash,
+                author = excluded.author,
+                license = excluded.license,
+                license_url = excluded.license_url,
+                attribution = excluded.attribution,
+                license_verified = excluded.license_verified,
+                commercial_use = excluded.commercial_use,
+                downloaded_at = excluded.downloaded_at",
+            params![
+                asset.id,
+                asset.project_id,
+                asset.source_url,
+                asset.provider_id,
+                asset.original_filename,
+                asset.local_path,
+                asset.relative_path,
+                asset.mime_type,
+                asset.file_size as i64,
+                asset.width.map(i64::from),
+                asset.height.map(i64::from),
+                asset.duration_secs,
+                asset.content_hash,
+                asset.author,
+                asset.license,
+                asset.license_url,
+                asset.attribution,
+                if asset.license_verified { 1i64 } else { 0i64 },
+                asset.commercial_use,
+                asset.downloaded_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn map_project_media_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<ProjectMediaAssetRecord> {
+        Ok(ProjectMediaAssetRecord {
+            id: r.get(0)?,
+            project_id: r.get(1)?,
+            source_url: r.get(2)?,
+            provider_id: r.get(3)?,
+            original_filename: r.get(4)?,
+            local_path: r.get(5)?,
+            relative_path: r.get(6)?,
+            mime_type: r.get(7)?,
+            file_size: r.get::<_, i64>(8)?.max(0) as u64,
+            width: r.get::<_, Option<i64>>(9)?.map(|v| v.max(0) as u32),
+            height: r.get::<_, Option<i64>>(10)?.map(|v| v.max(0) as u32),
+            duration_secs: r.get(11)?,
+            content_hash: r.get(12)?,
+            author: r.get(13)?,
+            license: r.get(14)?,
+            license_url: r.get(15)?,
+            attribution: r.get(16)?,
+            license_verified: r.get::<_, i64>(17)? != 0,
+            commercial_use: r.get(18)?,
+            downloaded_at: r.get(19)?,
+        })
+    }
+
+    pub fn get_project_media_asset_by_hash(
+        &self,
+        project_id: &str,
+        content_hash: &str,
+    ) -> AppResult<Option<ProjectMediaAssetRecord>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, source_url, provider_id, original_filename, local_path,
+                    relative_path, mime_type, file_size, width, height, duration_secs,
+                    content_hash, author, license, license_url, attribution, license_verified,
+                    commercial_use, downloaded_at
+             FROM project_media_assets
+             WHERE project_id = ?1 AND content_hash = ?2
+             ORDER BY downloaded_at DESC LIMIT 1",
+            params![project_id, content_hash],
+            Self::map_project_media_row,
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn get_project_media_asset_by_rel(
+        &self,
+        project_id: &str,
+        relative_path: &str,
+    ) -> AppResult<Option<ProjectMediaAssetRecord>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, source_url, provider_id, original_filename, local_path,
+                    relative_path, mime_type, file_size, width, height, duration_secs,
+                    content_hash, author, license, license_url, attribution, license_verified,
+                    commercial_use, downloaded_at
+             FROM project_media_assets
+             WHERE project_id = ?1 AND relative_path = ?2
+             ORDER BY downloaded_at DESC LIMIT 1",
+            params![project_id, relative_path],
+            Self::map_project_media_row,
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn get_project_media_asset_by_id(
+        &self,
+        project_id: &str,
+        asset_id: &str,
+    ) -> AppResult<Option<ProjectMediaAssetRecord>> {
+        let conn = self.lock()?;
+        conn.query_row(
+            "SELECT id, project_id, source_url, provider_id, original_filename, local_path,
+                    relative_path, mime_type, file_size, width, height, duration_secs,
+                    content_hash, author, license, license_url, attribution, license_verified,
+                    commercial_use, downloaded_at
+             FROM project_media_assets
+             WHERE project_id = ?1 AND id = ?2",
+            params![project_id, asset_id],
+            Self::map_project_media_row,
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn list_project_media_assets(
+        &self,
+        project_id: &str,
+    ) -> AppResult<Vec<ProjectMediaAssetRecord>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, source_url, provider_id, original_filename, local_path,
+                    relative_path, mime_type, file_size, width, height, duration_secs,
+                    content_hash, author, license, license_url, attribution, license_verified,
+                    commercial_use, downloaded_at
+             FROM project_media_assets
+             WHERE project_id = ?1
+             ORDER BY downloaded_at DESC",
+        )?;
+        let rows = stmt.query_map(params![project_id], Self::map_project_media_row)?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
+
+    pub fn get_media_search_settings(
+        &self,
+        secrets: &SecretStore,
+    ) -> AppResult<MediaSearchSettings> {
+        let mut settings = self
+            .get_preference("media_search_settings")?
+            .and_then(|v| serde_json::from_value::<MediaSearchSettings>(v).ok())
+            .unwrap_or_default();
+        settings.max_download_mb = settings.max_download_mb.clamp(1, 200);
+        settings.openverse_has_secret = secrets.has("media_search:openverse");
+        settings.github_has_secret = secrets.has("media_search:github");
+        settings.searxng_has_secret = secrets.has("media_search:searxng");
+        for provider in &mut settings.custom_providers {
+            let sref = provider
+                .secret_ref
+                .clone()
+                .unwrap_or_else(|| format!("media_search:custom:{}", provider.id));
+            provider.has_secret = secrets.has(&sref);
+            provider.secret_ref = Some(sref);
+        }
+        Ok(settings)
+    }
+
+    pub fn save_media_search_settings(&self, settings: &MediaSearchSettings) -> AppResult<()> {
+        let mut stored = settings.clone();
+        stored.max_download_mb = stored.max_download_mb.clamp(1, 200);
+        stored.openverse_has_secret = false;
+        stored.github_has_secret = false;
+        stored.searxng_has_secret = false;
+        for provider in &mut stored.custom_providers {
+            provider.has_secret = false;
+            if provider.secret_ref.is_none() {
+                provider.secret_ref = Some(format!("media_search:custom:{}", provider.id));
+            }
+        }
+        let value = serde_json::to_value(stored)?;
+        self.set_preference("media_search_settings", &value)
+    }
+}
+
+#[cfg(test)]
+mod media_v6_tests {
+    use super::*;
+
+    #[test]
+    fn schema_v6_upgrades_from_v5_preserving_existing_data() {
+        let base = std::env::temp_dir().join(format!("fb_db_v6_{}", uuid::Uuid::new_v4()));
+        let paths = AppPaths::from_roots(base.join("data"), base.join("config")).unwrap();
+        let secrets = SecretStore::new(paths.secrets_path.clone());
+        let db = Database::open(&paths).unwrap();
+        // Verify schema version is 6 and project_media_assets works.
+        let version: i64 = db
+            .lock()
+            .unwrap()
+            .query_row("SELECT MAX(version) FROM schema_migrations", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, 6);
+
+        let proj_root = base.join("proj");
+        fs::create_dir_all(&proj_root).unwrap();
+        let project = Project {
+            id: "p1".into(),
+            name: "Media Test".into(),
+            root_path: proj_root.to_string_lossy().into_owned(),
+            engine_id: "hyperframes".into(),
+            agent_profile_id: None,
+            model_id: None,
+            selected_skills: vec![],
+            archived: false,
+            template_id: None,
+            created_at: Utc::now().to_rfc3339(),
+            updated_at: Utc::now().to_rfc3339(),
+            last_opened_at: Utc::now().to_rfc3339(),
+        };
+        db.insert_project(&project).unwrap();
+        let asset = ProjectMediaAssetRecord {
+            id: "a1".into(),
+            project_id: "p1".into(),
+            source_url: "https://example.org/img.png".into(),
+            provider_id: "openverse".into(),
+            original_filename: "img.png".into(),
+            local_path: proj_root.join("assets/media/img.png").to_string_lossy().into_owned(),
+            relative_path: "assets/media/img.png".into(),
+            mime_type: "image/png".into(),
+            file_size: 4096,
+            width: Some(800),
+            height: Some(600),
+            duration_secs: None,
+            content_hash: "deadbeef".into(),
+            author: Some("Alice".into()),
+            license: Some("CC BY 4.0".into()),
+            license_url: Some("https://creativecommons.org/licenses/by/4.0/".into()),
+            attribution: Some("Alice — CC BY 4.0".into()),
+            license_verified: true,
+            commercial_use: "attribution_required".into(),
+            downloaded_at: Utc::now().to_rfc3339(),
+        };
+        db.upsert_project_media_asset(&asset).unwrap();
+        assert_eq!(db.list_project_media_assets("p1").unwrap().len(), 1);
+        assert_eq!(
+            db.get_project_media_asset_by_hash("p1", "deadbeef").unwrap().unwrap().id,
+            "a1"
+        );
+        assert_eq!(
+            db.get_project_media_asset_by_rel("p1", "assets/media/img.png").unwrap().unwrap().id,
+            "a1"
+        );
+
+        let mut settings = db.get_media_search_settings(&secrets).unwrap();
+        assert!(settings.openverse_enabled && settings.wikimedia_enabled && settings.github_assets_enabled);
+        assert!(!settings.searxng_enabled);
+        settings.searxng_enabled = true;
+        settings.searxng_base_url = "http://127.0.0.1:8080".into();
+        settings.max_download_mb = 25;
+        secrets.set("media_search:searxng", "top-secret").unwrap();
+        db.save_media_search_settings(&settings).unwrap();
+        let reloaded = db.get_media_search_settings(&secrets).unwrap();
+        assert!(reloaded.searxng_enabled && reloaded.searxng_has_secret);
+        assert_eq!(reloaded.max_download_mb, 25);
+        // Secret must never appear in SQLite app_preferences.
+        let raw_pref: String = db
+            .lock()
+            .unwrap()
+            .query_row(
+                "SELECT value_json FROM app_preferences WHERE key = 'media_search_settings'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(!raw_pref.contains("top-secret"));
+
+        // Upgrade backup check: simulate a v5 DB and re-open.
+        let v5_base = base.join("v5");
+        let v5_paths = AppPaths::from_roots(v5_base.join("data"), v5_base.join("config")).unwrap();
+        {
+            let v5_db = Database::open(&v5_paths).unwrap();
+            let conn = v5_db.lock().unwrap();
+            conn.execute_batch("DROP TABLE project_media_assets; DELETE FROM schema_migrations WHERE version >= 6;").unwrap();
+            conn.execute(
+                "INSERT INTO app_preferences(key, value_json, updated_at) VALUES ('sentinel', '\"ok\"', ?1)",
+                params![Utc::now().to_rfc3339()],
+            ).unwrap();
+        }
+        let upgraded = Database::open(&v5_paths).unwrap();
+        assert_eq!(upgraded.get_preference("sentinel").unwrap(), Some(serde_json::json!("ok")));
+        let has_backup = fs::read_dir(&v5_paths.backups_dir)
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|e| e.file_name().to_string_lossy().starts_with("pre_v6_"));
+        assert!(has_backup, "expected pre_v6 backup file");
+        let _ = fs::remove_dir_all(&base);
+    }
 }

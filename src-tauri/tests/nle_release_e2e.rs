@@ -543,6 +543,7 @@ async fn e2e_custom_agent_protocols_and_skill_routing() {
         list_tool_definitions(&db).len()
             + framebridge_rust_studio_lib::tts::tools::tts_and_subtitle_tool_definitions().len()
             + framebridge_rust_studio_lib::audio_studio::agent_bridge::audio_tool_definitions().len()
+            + framebridge_rust_studio_lib::agents::broker_media::media_tool_definitions().len()
     );
     let reg_call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"editor.get_capability_registry","arguments":{}}}"#).unwrap();
     assert_eq!(reg_call["result"]["isError"], false);

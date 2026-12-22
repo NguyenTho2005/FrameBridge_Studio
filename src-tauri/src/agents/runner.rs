@@ -1,11 +1,12 @@
 use crate::agents::adapters::{
-    build_cli_command, codex_rpc,
+    acp, build_cli_command, codex_rpc,
     contract::{AdapterContract, Transport},
     custom_http, declarative, detect_awaiting_permission, detect_permission_denied,
     parse_agent_stdout_line,
     rpc::read_line,
     AgentInvocationRequest, ParsedAgentLine, TaskMode,
 };
+use crate::agents::broker_mcp_http::{BrokerHttpContext, BrokerMcpHttpServer};
 use crate::db::models::{AgentProfile, ChatMessage, ChatSession, Project};
 use crate::db::Database;
 use crate::error::{AppError, AppResult};
@@ -39,11 +40,19 @@ pub struct AgentStreamEvent {
     pub approval_id: Option<String>,
 }
 
+struct PendingApproval {
+    run_id: String,
+    session_id: Option<String>,
+    scope: Option<String>,
+    sender: tokio::sync::oneshot::Sender<bool>,
+}
+
 #[derive(Default)]
 pub struct AgentRunManager {
     runs: Mutex<HashMap<String, watch::Sender<bool>>>,
     projects: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
-    approvals: Mutex<HashMap<String, (String, tokio::sync::oneshot::Sender<bool>)>>,
+    approvals: Mutex<HashMap<String, PendingApproval>>,
+    session_grants: Mutex<HashMap<String, std::collections::HashSet<String>>>,
 }
 
 impl AgentRunManager {
@@ -91,26 +100,103 @@ impl AgentRunManager {
     ) -> (String, tokio::sync::oneshot::Receiver<bool>) {
         let id = uuid::Uuid::new_v4().to_string();
         let (tx, rx) = tokio::sync::oneshot::channel();
-        self.approvals
-            .lock()
-            .await
-            .insert(id.clone(), (run_id.into(), tx));
+        self.approvals.lock().await.insert(
+            id.clone(),
+            PendingApproval {
+                run_id: run_id.into(),
+                session_id: None,
+                scope: None,
+                sender: tx,
+            },
+        );
         (id, rx)
     }
 
-    pub async fn resolve_approval(&self, id: &str, accept: bool) -> bool {
-        self.approvals
+    pub async fn request_approval_scoped(
+        &self,
+        run_id: &str,
+        session_id: &str,
+        scope: &str,
+    ) -> (String, tokio::sync::oneshot::Receiver<bool>) {
+        let id = uuid::Uuid::new_v4().to_string();
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        self.approvals.lock().await.insert(
+            id.clone(),
+            PendingApproval {
+                run_id: run_id.into(),
+                session_id: Some(session_id.into()),
+                scope: Some(scope.into()),
+                sender: tx,
+            },
+        );
+        (id, rx)
+    }
+
+    pub async fn has_session_grant(&self, session_id: &str, scope: &str) -> bool {
+        self.session_grants
             .lock()
             .await
-            .remove(id)
-            .is_some_and(|(_, tx)| tx.send(accept).is_ok())
+            .get(session_id)
+            .is_some_and(|set| set.contains(scope))
+    }
+
+    pub async fn list_session_grants(&self, session_id: &str) -> Vec<String> {
+        let mut grants: Vec<String> = self
+            .session_grants
+            .lock()
+            .await
+            .get(session_id)
+            .map(|set| set.iter().cloned().collect())
+            .unwrap_or_default();
+        grants.sort();
+        grants
+    }
+
+    pub async fn revoke_session_grant(&self, session_id: &str, scope: Option<&str>) -> bool {
+        let mut map = self.session_grants.lock().await;
+        match scope {
+            Some(s) => {
+                let removed = map.get_mut(session_id).is_some_and(|set| set.remove(s));
+                if map.get(session_id).is_some_and(|set| set.is_empty()) {
+                    map.remove(session_id);
+                }
+                removed
+            }
+            None => map.remove(session_id).is_some(),
+        }
+    }
+
+    pub async fn resolve_approval(&self, id: &str, accept: bool) -> bool {
+        self.resolve_approval_with_grant(id, accept, false).await
+    }
+
+    pub async fn resolve_approval_with_grant(
+        &self,
+        id: &str,
+        accept: bool,
+        grant_session: bool,
+    ) -> bool {
+        let Some(entry) = self.approvals.lock().await.remove(id) else {
+            return false;
+        };
+        if accept && grant_session {
+            if let (Some(sid), Some(scope)) = (entry.session_id, entry.scope) {
+                self.session_grants
+                    .lock()
+                    .await
+                    .entry(sid)
+                    .or_default()
+                    .insert(scope);
+            }
+        }
+        entry.sender.send(accept).is_ok()
     }
 
     pub async fn remove(&self, run_id: &str) {
         self.approvals
             .lock()
             .await
-            .retain(|_, (run, _)| run != run_id);
+            .retain(|_, entry| entry.run_id != run_id);
         self.runs.lock().await.remove(run_id);
     }
 }
@@ -139,6 +225,7 @@ pub fn kill_process_group(pid: u32) {
 }
 
 pub struct AgentExecutionParams {
+    pub audio_tools: Option<crate::audio_studio::agent_bridge::AudioToolContext>,
     pub run_id: String,
     pub project: Project,
     pub profile: AgentProfile,
@@ -336,6 +423,18 @@ where
         external_session_id: params.session.external_session_id.clone(),
         prompt_file_path: None,
     };
+    let broker_root = params.audio_tools.as_ref()
+        .map(|_| validate_existing_dir(std::path::Path::new(&params.project.root_path)))
+        .transpose()?;
+    let broker = params.audio_tools.as_ref().zip(broker_root.as_deref()).map(|(audio, root)| {
+        super::tool_broker::ToolBroker {
+            audio,
+            project_id: &params.project.id,
+            project_root: root,
+            allow_audio_output: expects_changes && root == project_dir,
+            session_id: &params.session.id,
+        }
+    });
     let duration = Duration::from_secs(params.profile.timeout_secs.max(15));
     let mut cli_cancel = cancel_rx.clone();
     let outcome = timeout(duration, async {
@@ -345,11 +444,45 @@ where
                 output = custom_http::run_http_completion(&request, &secrets, &mut capture) => return output,
             }
         }
+        if matches!(adapter.transport, Transport::Acp) {
+            let (mcp_server, broker_events_rx) = if let (Some(audio), Some(root)) =
+                (params.audio_tools.as_ref(), broker_root.as_deref())
+            {
+                let (ev_tx, ev_rx) = tokio::sync::mpsc::unbounded_channel();
+                let srv = BrokerMcpHttpServer::start(BrokerHttpContext {
+                    audio: audio.clone(),
+                    project_id: params.project.id.clone(),
+                    project_root: root.to_path_buf(),
+                    allow_write: expects_changes && root == project_dir,
+                    session_id: params.session.id.clone(),
+                    run_id: params.run_id.clone(),
+                    manager: Arc::clone(&run_manager),
+                    events_tx: ev_tx,
+                })?;
+                (Some(srv), Some(ev_rx))
+            } else {
+                (None, None)
+            };
+            return acp::run(
+                &request,
+                mcp_server.as_ref(),
+                broker_events_rx,
+                &run_manager,
+                &params.run_id,
+                &params.session.id,
+                &mut cancel_rx,
+                &mut capture,
+            )
+            .await;
+        }
         if matches!(adapter.transport, Transport::Rpc) && params.profile.adapter_kind != "codex" {
-            return declarative::run(&request, &mut cancel_rx, &mut capture).await;
+            return declarative::run_with_broker(
+                &request, &mut cancel_rx, &mut capture,
+                broker.as_ref().map(|tools| (tools, run_manager.as_ref(), params.run_id.as_str())),
+            ).await;
         }
         if matches!(adapter.transport, Transport::Rpc) && params.profile.adapter_kind == "codex"
-            && codex_rpc::run(&request, &run_manager, &params.run_id, &mut cancel_rx, &mut capture).await?
+            && codex_rpc::run(&request, broker.as_ref(), &run_manager, &params.run_id, &mut cancel_rx, &mut capture).await?
         {
             return Ok(());
         }
@@ -368,7 +501,48 @@ where
         } else {
             None
         };
-        run_cli(&request, &mut cli_cancel, &mut capture).await
+        let cli_mcp_flag = if params.profile.adapter_kind == "claude" && params.profile.args.is_empty() {
+            Some("--mcp-config".to_owned())
+        } else if params.profile.adapter_kind == "custom_cli" {
+            params
+                .profile
+                .adapter_options
+                .as_ref()
+                .and_then(|o| o.mcp_config_flag.clone())
+                .filter(|f| !f.trim().is_empty())
+        } else {
+            None
+        };
+        let mut mcp_guard: Option<(BrokerMcpHttpServer, PromptFile)> = None;
+        let mut cli_broker_rx = None;
+        let mut extra_cli_args: Vec<String> = Vec::new();
+        if let (Some(flag), Some(audio), Some(root)) =
+            (cli_mcp_flag, params.audio_tools.as_ref(), broker_root.as_deref())
+        {
+            let (ev_tx, ev_rx) = tokio::sync::mpsc::unbounded_channel();
+            let srv = BrokerMcpHttpServer::start(BrokerHttpContext {
+                audio: audio.clone(),
+                project_id: params.project.id.clone(),
+                project_root: root.to_path_buf(),
+                allow_write: expects_changes && root == project_dir,
+                session_id: params.session.id.clone(),
+                run_id: params.run_id.clone(),
+                manager: Arc::clone(&run_manager),
+                events_tx: ev_tx,
+            })?;
+            let cfg_path = paths.previews_dir.join(format!("mcp_{}.json", params.run_id));
+            use std::io::Write;
+            use std::os::unix::fs::OpenOptionsExt;
+            let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&cfg_path)?;
+            file.write_all(serde_json::to_vec(&srv.mcp_config_json())?.as_slice())?;
+            extra_cli_args.push(flag);
+            extra_cli_args.push(cfg_path.to_string_lossy().into_owned());
+            mcp_guard = Some((srv, PromptFile(cfg_path)));
+            cli_broker_rx = Some(ev_rx);
+        }
+        let res = run_cli(&request, &extra_cli_args, cli_broker_rx, &mut cli_cancel, &mut capture).await;
+        drop(mcp_guard);
+        res
     }).await;
     run_manager.remove(&params.run_id).await;
     if !pending_delta.is_empty() {
@@ -535,10 +709,13 @@ impl Drop for ProcessGroup {
 
 async fn run_cli(
     request: &AgentInvocationRequest,
+    extra_args: &[String],
+    mut broker_events_rx: Option<tokio::sync::mpsc::UnboundedReceiver<ParsedAgentLine>>,
     cancel: &mut watch::Receiver<bool>,
     emit: &mut impl FnMut(ParsedAgentLine),
 ) -> AppResult<()> {
-    let command = build_cli_command(request)?;
+    let mut command = build_cli_command(request)?;
+    command.args.extend(extra_args.iter().cloned());
     emit(ParsedAgentLine::Log(format!(
         "Executing {} ({} arguments)",
         command.executable.display(),
@@ -600,9 +777,21 @@ async fn run_cli(
     let format = declarative::output_format(request);
     use crate::agents::manifest::OutputFormat;
     let mut structured = String::new();
+    async fn recv_ev(
+        rx: &mut Option<tokio::sync::mpsc::UnboundedReceiver<ParsedAgentLine>>,
+    ) -> Option<ParsedAgentLine> {
+        match rx {
+            Some(r) => r.recv().await,
+            None => std::future::pending().await,
+        }
+    }
     loop {
         let packet = tokio::select! {
             _ = cancel.wait_for(|cancelled| *cancelled) => return Ok(()),
+            Some(ev) = recv_ev(&mut broker_events_rx) => {
+                emit(ev);
+                continue;
+            }
             packet = rx.recv() => packet,
         };
         let Some(packet) = packet else { break };

@@ -874,6 +874,12 @@ pub struct NleMediaAsset {
     pub created_at: String,
 }
 
+impl NleMediaAsset {
+    pub fn has_audio_stream(&self) -> bool {
+        self.audio_codec.is_some() || self.kind == "audio"
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NleTemplate {

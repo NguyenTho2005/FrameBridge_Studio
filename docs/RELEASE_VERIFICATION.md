@@ -1,18 +1,50 @@
-# Release Verification (`v1.5.1` Stable)
+# Release Verification (`v1.5.3` Stable — Verified Core, ACP + Loopback MCP Broker)
 
 ## Packages & Checksums (`dist-packages/`)
-- `framebridge-rust-studio_1.5.1_amd64.AppImage` — `151,362,040 B` · `db4bb680e19d796024318dd961d09426b041718b828ab239fc217aaedc323c4a`
-- `framebridge-rust-studio_1.5.1_amd64.deb` — `5,907,432 B` · `2d91f7807f15c9a25bd6391a85fd337f0daf8a78031e828ff37f607f1e2142aa`
-- `framebridge-rust-studio-1.5.1-1.x86_64.rpm` — `5,942,851 B` · `943905e23fc296316375391ac9df286540406846eb202f736a4f2c0a7e46fdf2`
+- `framebridge-rust-studio_1.5.3_amd64.AppImage` — `151,599,608 B` · `b5b9834a4eb1d30a7bcf250e8a03c8b91fcdc66e60e7015e5e9f657fddea9f83`
+- `framebridge-rust-studio_1.5.3_amd64.deb` — `6,163,804 B` · `4a92b3d95aade9291cd8a3b2c2910a72b104567a61bd1c8382f7429c88a0c68b`
+- `framebridge-rust-studio-1.5.3-1.x86_64.rpm` — `6,202,254 B` · `b63833ab075f38ee81d6eaf98e0a07c6336529b912f9193bfdfe3f5b6c1c5964`
+- Extracted payload binaries: DEB and RPM are both `13,690,712 B` and byte-identical except the 3-byte embedded bundle marker (`DEB` vs `RPM`); the AppImage carries the longer `APPIMAGE` bundle-type patch (`13,728,681 B`).
+- `bash scripts/verify-release.sh` → **`release 1.5.3 verified`** (version metadata, `SHA256SUMS`, DEB/RPM/AppImage `--version`, RPM payload, desktop entry + AppStream metadata).
 
-## Native Package & Upgrade E2E ([`package-upgrade-native-e2e.json`](verification/v1.5.1/package-upgrade-native-e2e.json))
-- **AppImage direct FUSE launch**: **PASS** (`mode: "fuse"`, `framebridge-rust-studio 1.5.1`).
-- **DEB `1.5.0 → 1.5.1` upgrade (extracted payload on seeded `v1.5.0` DB)**: **PASS** (`mapped_ms: 110`, `exit_code: 0`, `no_panic`, `project_preserved`, `setting_preserved`, `voice_preserved`).
-- **RPM `1.5.0 → 1.5.1` upgrade (extracted payload on seeded `v1.5.0` DB)**: **PASS** (`mapped_ms: 111`, `exit_code: 0`, `no_panic`, `project_preserved`, `setting_preserved`, `voice_preserved`).
+## Live E2E Evidence on Final `1.5.3` Packages (`docs/verification/v1.5.3/`)
+- **AppImage direct FUSE launch**: **PASS** — `./dist-packages/framebridge-rust-studio_1.5.3_amd64.AppImage --version` → `framebridge-rust-studio 1.5.3` (`rc=0`).
+- **DEB `1.5.2 → 1.5.3` isolated upgrade** ([`upgrade-e2e.json`](verification/v1.5.3/upgrade-e2e.json)): **PASS** — schema `v6` preserved, `PRAGMA integrity_check: ok`, `upgrade_152_sentinel` preserved, `project_media_assets` present, old/new `exitCode: 0`.
+- **RPM `1.5.2 → 1.5.3` isolated upgrade** ([`upgrade-e2e.json`](verification/v1.5.3/upgrade-e2e.json)): **PASS** — same checks as DEB.
+- **OpenCode ACP (`opencode acp`) + ephemeral loopback HTTP MCP — HyperFrames, real LLM** ([`opencode-e2e.json`](verification/v1.5.3/opencode-e2e.json) · [`opencode-hyperframes-e2e.mp4`](verification/v1.5.3/opencode-hyperframes-e2e.mp4) · [`opencode-turn1.png`](verification/v1.5.3/opencode-turn1.png) · [`opencode-turn2.png`](verification/v1.5.3/opencode-turn2.png)): **PASS** (`exit 0`)
+  - Turn 1 (`109.82 s`, 4 FIFO approvals: `read public website (session)`, `search public media`, `zerotts`, `download media`): real `astral-sh/uv` README via `framebridge_github_read`; `framebridge_media_search` found `Astral.svg`; download registered `assets/media/astral-aa06bfc21711.svg` (`3,445 B`, SHA-256 `aa06bfc2…41df`, `Apache-2.0`, `license_verified=1`, `commercial_use=attribution_required`); ZeroTTS WAV `framebridge-narration-8f5cdd94….wav` (`3,200 ms`, `zerotts-vi-onnx`); `index.html` updated with local relative assets + Vietnamese karaoke captions + pinned GSAP + paused `window.__timelines.main`; Draft `230,917 B`, Final `335,690 B`, `4.80 s`, H.264/AAC, mean volume `−21.5 dB`, no remote media tags.
+  - Turn 2 (`46.64 s`, 2 approvals: `search public web`, `edge tts`): `framebridge_web_search("astral uv python")` returned real URL `https://github.com/astral-sh/setup-uv` (Wikipedia + GitHub repos); `framebridge_read_pdf(relativePath="brief.pdf")` extracted `FB153-PDF-VERIFIED`; `framebridge_analyze_audio` measured `3.2 s`, `−20.1 LUFS`, peak `−6.3 dB`, `48 kHz` mono PCM; zero-config Edge TTS (`edge-tts-online`, no saved `tts_providers` row) produced `framebridge-narration-a421d8c5….wav` (`3,504 ms`, `edge_tts`).
+- **Codex App Server (`codex 0.179.0`, `dynamicTools`) — HyperFrames, real LLM** ([`codex-e2e.json`](verification/v1.5.3/codex-e2e.json) · [`codex-hyperframes-e2e.mp4`](verification/v1.5.3/codex-hyperframes-e2e.mp4)): **PASS** (`exit 0`) — one turn (`91.45 s`, 4 approvals: web search, media search, media download, ZeroTTS speech; local PDF read required no approval), PDF token `FB153-CODEX-PDF`, downloaded `Astral.svg` (`Apache-2.0`), ZeroTTS WAV `2,880 ms`, wrote `index.html` with local assets, Draft `95,461 B`, Final `110,413 B`, `5.00 s`, H.264/AAC, mean `−21.3 dB`.
+- **Zero-rebuild custom ACP adapter** ([`custom-acp-e2e.json`](verification/v1.5.3/custom-acp-e2e.json)): **PASS** (`exit 0`) — registered by executable/args only; received loopback MCP server in `session/new`; MCP `tools/list` returned **10** read-only tools; `framebridge_audio_models` ok; live `framebridge_web_search("Rust programming", limit=3)` returned 3 results (`wikipedia`, `github_repos`).
+- **Video Editor NLE live export** ([`nle-e2e.json`](verification/v1.5.3/nle-e2e.json) · [`nle-e2e.mp4`](verification/v1.5.3/nle-e2e.mp4)): **PASS** (`exit 0`) — used the real OpenCode-downloaded SVG + OpenCode ZeroTTS WAV; `media.insert_into_timeline` registered image (`139×24` SVG box) and audio (`pcm_s16le`, `48 kHz`); Vietnamese caption `uv — Trình quản lý gói Python viết bằng Rust`; native Export dialog produced `156,308 B`, `4.50 s`, H.264/AAC, `−22.7 dB`.
+- **CLI `--media-tools` / `--media-exec` contracts** ([`agent-matrix.json`](verification/v1.5.3/agent-matrix.json)): **PASS** — **18** tools discovered (`15` `media.*` + `web.search`, `web.read_page`, `web.read_pdf`).
+- **Antigravity (`agy 1.6.1`) ACP live run** ([`agy-e2e.json`](verification/v1.5.3/agy-e2e.json)): **BLOCKED** — the ACP + broker approval UI started (1 `Allow for session` approval observed), then the provider returned `Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 20m21s.` after `24.31 s`; no media or TTS asset was created and this is **not** counted as a pass.
+- **Claude Code / Gemini CLI / X-Kiro live probes** ([`agent-matrix.json`](verification/v1.5.3/agent-matrix.json)): **BLOCKED** — Claude Code rc `1` with zero-token JSON (not signed in/provider auth); Gemini CLI rc `55` folder-trust policy on isolated project (`--skip-trust`/`--yolo` intentionally not used); X-Kiro rc `1` premium model requires paid plan.
 - **System-wide `sudo` DEB/RPM install**: **UNVERIFIED** (no root used by policy).
+- **Sandboxed (`unshare -r -n`) no-internet agent path**: previously verified on `1.5.2` with `custom_rpc` (`directInternetBlocked: true`, broker executed approved research/media/TTS on host); the `1.5.3` custom ACP path was live-verified above, but the `1.5.3` `unshare -r -n` re-run was not executed in this cycle.
 
-## Audit, Multimedia & GUI Gates
-- **Package Audit ([`package-audit-1.5.1.json`](verification/v1.5.1/package-audit-1.5.1.json))**: all 5 checks `true`; **64** GStreamer plugins preserved; `girepositoryRemoved: true`; zero weights/venvs/CUDA/credentials bundled.
-- **Native Multimedia & Seek ([`multimedia-summary.json`](verification/v1.5.1/multimedia-summary.json), [`playback-1.5.1.json`](verification/v1.5.1/playback-1.5.1.json))**: **19/19 PASS** (`13/13` video codecs/containers, `5/5` audio formats with PulseAudio, timeline seek `diff=20.621`), **`0` `GST_PLUGIN_SCANNER` warnings**.
-- **Native GUI Matrix ([`gui-matrix.json`](verification/v1.5.1/gui-matrix.json))**: `1024x768`, `1280x720`, `1366x768`, `1440x900`, `1920x1080`, `2560x1440`, `GDK_DPI_SCALE=1.25/1.5`, `GDK_SCALE=2` — **PASS**.
-- **Automated Suites**: `vitest` `15/15` (`33/33`), `tsc`/`vite build` PASS, `cargo test --lib` `81/81`, all 8 Rust integration suites PASS (`0` failures).
+## Audit, Multimedia, Memory & Automated Suites
+- **Package Audit** ([`package-audit-1.5.3.json`](verification/v1.5.3/package-audit-1.5.3.json)): all 5 checks `true`; **64** GStreamer plugins preserved; `girepositoryPresent: false`; zero weights/venvs/CUDA/credentials/build-host leaks; all 3 packages `1.5.3`.
+- **Multimedia playback/seek regression** ([`multimedia-regression.json`](verification/v1.5.3/multimedia-regression.json)): **13/13** video fixtures decoded video + audio with `0` GStreamer warnings/codec errors (`h264/aac`, `hevc/aac`, `av1/aac`, `vp8/opus`, `vp9/opus`, `h264/aac .mov`, `prores .mov`, `h264/aac .mkv`, `h264/opus .mkv`, `h264/mp3 .mp4`, `h264/flac .mkv`, `h264/pcm .mov`, `h264/vorbis .mkv`); **5/5** audio fixtures played (`tone.mp3`, `tone.wav`, `tone.flac`, `tone.m4a`, `tone.ogg`); timeline seek changed frame (`meanDiff 20.621`, `00:01.05 → 00:00.15`, `exit 0`).
+- **Idle RAM** ([`idle-ram.json`](verification/v1.5.3/idle-ram.json), `:245`, `1600×1000`): startup 5 s `240.19 MiB` PSS / `478.31 MiB` RSS; 35 s idle **`238.78 MiB` PSS / `477.27 MiB` RSS** (`133` FDs, `4` procs, `exit 0`); startup RAF `62.6 fps`, `avg 15.98 ms`, `p95 17.00 ms`, `max 25.00 ms`, `dropped 1`.
+- **Stress + recovery + 5-minute mixed soak** ([`stress-5min-soak.json`](verification/v1.5.3/stress-5min-soak.json), `:242`, `2560×1440`): **PASS** (`exit 0`) — startup `241.42 MiB` PSS / `134` FDs / `4` procs / GPU VRAM `26 MiB`; RAF `62.6 fps`, `avg 15.97 ms`, `p95 17.00 ms`, `max 21.00 ms`, `dropped 1`; 6 GUI sizes applied exactly (`1024×768` through `2560×1440`); after 100 workspace switches `273.38 MiB`; after 100 Audio Studio toggles `282.00 MiB` (`0` orphans); recovery `282.0 → 281.8 MiB` over 120 s; soak (`30.3 → 181.8 s`, 6 samples) `279.89 → 280.11 MiB` PSS (`+0.22 MiB` drift), FDs flat `133`, procs flat `4`, GPU VRAM `26 MiB`. A fresh 30-minute soak was not rerun on `1.5.3` (see [MEMORY_PROFILE.md](MEMORY_PROFILE.md)).
+- **Automated suites**: `cargo test --locked` **`147` passed, `0` failed, `7` ignored**; `pnpm test` **`15/15` files (`34/34` tests)**; production build passed and all 3 packages were rebuilt from post-fix source.
+
+## Provider Matrix
+See [UNIVERSAL_TOOL_BROKER.md](UNIVERSAL_TOOL_BROKER.md#media--web-search-provider-matrix).
+
+| Provider / path | Key required? | Rate limit | Commercial use | Live status on final `1.5.3` |
+| --- | --- | --- | --- | --- |
+| GitHub repo assets + `github_read` | No (optional token in `SecretStore`) | `60/hr` anonymous, `5,000/hr` with token | Repo license checked (`Apache-2.0` → attribution) | **LIVE PASS** (OpenCode + Codex downloaded `Astral.svg`) |
+| Wikipedia OpenSearch + GitHub repo search (`framebridge_web_search`) | No (optional GitHub token) | Public API limits; GitHub search `10 req/min` anonymous | Snippets/repo metadata; attribution required | **LIVE PASS** (OpenCode + custom ACP) |
+| Openverse | No (optional Bearer token) | Anonymous IP throttle | Per-item CC metadata | **LIVE TESTED in `1.5.2`**; unchanged adapter; not re-called on final `1.5.3` |
+| Wikimedia Commons | No | Shared cluster limits | Per-item `extmetadata` | **LIVE TESTED / DEGRADED `cirrussearch-too-busy-error` in `1.5.2`**; unchanged; not re-called on `1.5.3` |
+| ZeroTTS local ONNX | No | Local CPU/RAM | Model license applies | **LIVE PASS** (OpenCode + Codex) |
+| Edge TTS (`edge-tts-online`) | No | Transient retry `5×` (`NoAudioReceived`/429/5xx) | Microsoft service terms; no commercial SLA | **LIVE PASS** (OpenCode zero-config turn 2) |
+| SearXNG (optional self-hosted) | No | Operator-defined | Unverified (`unknown`) | **UNVERIFIED** — no live instance tested |
+| Custom Search Provider | Optional in `SecretStore` | Provider-defined | Unverified (`unknown`) | **UNVERIFIED** — no paid endpoint tested |
+| Whisper STT (`framebridge_transcribe_audio`) | No model installed in test fixture | Local CPU/GPU | Model license applies | **ADVERTISED + UNIT-TESTED**; live transcription not run |
+
+## Open Gates
+- **BLOCKED (external accounts/policies)**: Antigravity `agy` live E2E (subscription quota reached during run); Claude Code (not signed in); Gemini CLI (folder-trust gate; not bypassed); X-Kiro (paid plan).
+- **UNVERIFIED**: SearXNG and Custom Search Provider live endpoints; remote public PDF URL extraction (local PDF live-verified); live STT transcription (no Whisper model installed); live third-party LLM over `custom_rpc`; 30-minute soak on `1.5.3`; `1.5.3` kernel-isolated/no-internet re-run; system-wide `sudo` DEB/RPM installation.

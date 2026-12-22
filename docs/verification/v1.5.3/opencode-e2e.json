@@ -1,0 +1,99 @@
+{
+  "turn1": {
+    "status": "completed",
+    "content": "Created the HyperFrames composition and wired the requested FrameBridge assets.\n\n- Read GitHub README via `framebridge_github_read` (https://github.com/astral-sh/uv).\n- Found repo image via `framebridge_media_search` (Astral SVG).\n- Downloaded image locally to `assets/media/astral-aa06bfc21711.svg` via `framebridge_media_download`.\n- Generated Vietnamese narration via `framebridge_generate_speech` (default model): `framebridge-narration-8f5cdd94-b4ad-41a0-ab8f-6f138ab907cd.wav` (3.2s).\n- Wrote/updated `index.html`:\n  - Uses the downloaded local image (relative path, no remote URLs).\n  - Includes local WAV as `<audio ... data-start=\"0\">`.\n  - Includes Vietnamese karaoke caption spans.\n  - Keeps the exact pinned local GSAP script tag with the original integrity hash.\n  - Registers paused timeline at `window.__timelines.main` with finite `data-duration=\"4.8\"` (>= 4.5s, matches audio length with padding).\n\nNo shell/validation commands were run.",
+    "approvalCount": 4,
+    "approvalsSeen": [
+      "read public website (session)",
+      "search public media",
+      "zerotts",
+      "download media"
+    ],
+    "grantedSession": true,
+    "elapsedSeconds": 109.82
+  },
+  "turn1MediaAssets": [
+    [
+      "https://raw.githubusercontent.com/astral-sh/uv/main/assets/svg/Astral.svg",
+      "github_assets",
+      "assets/media/astral-aa06bfc21711.svg",
+      "/tmp/fb-153-e2e-opencode/fixture-project/assets/media/astral-aa06bfc21711.svg",
+      "image/svg+xml",
+      3445,
+      "aa06bfc21711e3ff5e556eacf7fa0b50506662faff12d8b3a7582720248941df",
+      "Apache-2.0",
+      "attribution_required"
+    ]
+  ],
+  "turn1ZeroAssets": [
+    [
+      "/tmp/fb-153-e2e-opencode/fixture-project/framebridge-narration-8f5cdd94-b4ad-41a0-ab8f-6f138ab907cd.wav",
+      "zerotts",
+      "zerotts-vi-onnx",
+      3200
+    ]
+  ],
+  "turn1Renders": [
+    {
+      "quality": "draft",
+      "path": "/tmp/fb-153-e2e-opencode/fixture-project/out/draft_20261222_070004_b1396b7a-258d-4cac-b77a-072c55140933.mp4",
+      "bytes": 230917,
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "format": {
+        "duration": "4.800000"
+      }
+    },
+    {
+      "quality": "final",
+      "path": "/tmp/fb-153-e2e-opencode/fixture-project/out/final_20261222_070012_5ae4f48f-65e6-4317-8ceb-7ec1a65ec5ad.mp4",
+      "bytes": 335690,
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "format": {
+        "duration": "4.800000"
+      }
+    }
+  ],
+  "turn1FinalMp4": "/tmp/fb-153-e2e-opencode/fixture-project/out/final_20261222_070012_5ae4f48f-65e6-4317-8ceb-7ec1a65ec5ad.mp4",
+  "turn1FinalMeanVolumeDb": -21.5,
+  "turn2": {
+    "status": "completed",
+    "content": "Created the HyperFrames composition and wired the requested FrameBridge assets.\n\n- Read GitHub README via `framebridge_github_read` (https://github.com/astral-sh/uv).\n- Found repo image via `framebridge_media_search` (Astral SVG).\n- Downloaded image locally to `assets/media/astral-aa06bfc21711.svg` via `framebridge_media_download`.\n- Generated Vietnamese narration via `framebridge_generate_speech` (default model): `framebridge-narration-8f5cdd94-b4ad-41a0-ab8f-6f138ab907cd.wav` (3.2s).\n- Wrote/updated `index.html`:\n  - Uses the downloaded local image (relative path, no remote URLs).\n  - Includes local WAV as `<audio ... data-start=\"0\">`.\n  - Includes Vietnamese karaoke caption spans.\n  - Keeps the exact pinned local GSAP script tag with the original integrity hash.\n  - Registers paused timeline at `window.__timelines.main` with finite `data-duration=\"4.8\"` (>= 4.5s, matches audio length with padding).\n\nNo shell/validation commands were run.- PDF codeword (`brief.pdf`): **FB153-PDF-VERIFIED**\n- Web search URL (from `framebridge_web_search`, \"astral uv python\"): https://github.com/astral-sh/setup-uv\n- Analyzed audio (`framebridge-narration-8f5cdd94-b4ad-41a0-ab8f-6f138ab907cd.wav`): duration **3.2 s**, integrated loudness **-20.1 LUFS** (peak -6.3 dB, 48 kHz, mono PCM)\n- New Edge TTS narration WAV (`framebridge_generate_speech`, default model): **`framebridge-narration-a421d8c5-cbc5-4aba-8776-f42278e357d0.wav`** (3504 ms)\n\nNo `index.html` edits made.",
+    "approvalCount": 2,
+    "approvalsSeen": [
+      "search public web",
+      "edge tts"
+    ],
+    "grantedSession": false,
+    "elapsedSeconds": 46.64
+  },
+  "turn2EdgeAssets": [
+    [
+      "/tmp/fb-153-e2e-opencode/fixture-project/framebridge-narration-a421d8c5-cbc5-4aba-8776-f42278e357d0.wav",
+      "edge_tts",
+      "edge-tts-online",
+      3504
+    ]
+  ],
+  "status": "PASS",
+  "exitCode": 0
+}

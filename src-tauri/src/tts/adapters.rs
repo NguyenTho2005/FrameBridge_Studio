@@ -756,8 +756,12 @@ async fn synth_edge_tts(
 ) -> AppResult<RawSynthOutput> {
     let bin = resolve_bin(cfg, "edge-tts")
         .ok_or_else(|| AppError::Unavailable("edge-tts is not installed".into()))?;
-    let mp3_path = out_path.with_extension("edge.mp3");
-    let vtt_path = out_path.with_extension("edge.vtt");
+    use std::os::unix::fs::DirBuilderExt;
+    let work_dir = out_path.with_file_name(format!(".edge-{}", uuid::Uuid::new_v4()));
+    fs::DirBuilder::new().mode(0o700).create(&work_dir)?;
+    let work_dir = EdgeTemporaryDirectory(work_dir);
+    let mp3_path = work_dir.0.join("speech.mp3");
+    let vtt_path = work_dir.0.join("speech.vtt");
     let chosen_voice = if voice.trim().is_empty() {
         "vi-VN-HoaiMyNeural"
     } else {
@@ -770,34 +774,57 @@ async fn synth_edge_tts(
     let vol_pct = ((volume.clamp(0.0, 2.0) - 1.0) * 100.0).round() as i32;
     let vol_arg = format!("--volume={}{}%", if vol_pct >= 0 { "+" } else { "" }, vol_pct);
 
-    let mut cmd = Command::new(bin);
-    cmd.args([
-        "--voice",
-        chosen_voice,
-        "--text",
-        text,
-        &rate_arg,
-        &pitch_arg,
-        &vol_arg,
-        "--write-media",
-    ])
-    .arg(&mp3_path)
-    .arg("--write-subtitles")
-    .arg(&vtt_path)
-    .stdin(Stdio::null())
-    .stdout(Stdio::piped())
-    .stderr(Stdio::piped())
-    .kill_on_drop(true);
+    let timeout_secs = cfg.timeout_secs.clamp(10, 60);
+    const MAX_ATTEMPTS: u32 = 5;
+    for attempt in 1..=MAX_ATTEMPTS {
+        let _ = fs::remove_file(&mp3_path);
+        let _ = fs::remove_file(&vtt_path);
+        let mut cmd = Command::new(&bin);
+        cmd.args([
+            &format!("--voice={chosen_voice}"),
+            &format!("--text={text}"),
+            &rate_arg,
+            &pitch_arg,
+            &vol_arg,
+            "--write-media",
+        ])
+        .arg(&mp3_path)
+        .arg("--write-subtitles")
+        .arg(&vtt_path)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
 
-    run_cancellable_command(cmd, cfg.timeout_secs.clamp(10, 300), cancel_rx, "edge-tts").await?;
+        match run_cancellable_command(cmd, timeout_secs, cancel_rx, "edge-tts").await {
+            Ok(()) => break,
+            Err(err)
+                if attempt < MAX_ATTEMPTS
+                    && !*cancel_rx.borrow()
+                    && is_transient_edge_error(&err) =>
+            {
+                let backoff = Duration::from_millis(350 * u64::from(attempt));
+                tokio::select! {
+                    _ = tokio::time::sleep(backoff) => {}
+                    _ = cancel_rx.changed() => {
+                        if *cancel_rx.borrow() {
+                            return Err(AppError::Process("TTS synthesis cancelled".into()));
+                        }
+                    }
+                }
+            }
+            Err(err) => return Err(err),
+        }
+    }
     let words = fs::read_to_string(&vtt_path)
         .map(|raw| parse_edge_vtt_timings(&raw))
         .unwrap_or_default();
-    let _ = fs::remove_file(&vtt_path);
-    let final_path = ensure_audio_format(&mp3_path, out_path, target_format)?;
+    let staged_audio = work_dir.0.join("converted").with_extension(target_format);
+    let final_path = ensure_audio_format(&mp3_path, &staged_audio, target_format)?;
+    fs::rename(final_path, out_path)?;
     let timing_source = if words.is_empty() { "none" } else { "vtt_cue" }.into();
     Ok(RawSynthOutput {
-        audio_path: final_path,
+        audio_path: out_path.to_path_buf(),
         format: target_format.into(),
         timing_source,
         words,
@@ -841,6 +868,14 @@ async fn synth_piper(
         timing_source: "none".into(),
         words: vec![],
     })
+}
+
+struct EdgeTemporaryDirectory(PathBuf);
+
+impl Drop for EdgeTemporaryDirectory {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -915,6 +950,47 @@ async fn synth_cli(
     })
 }
 
+fn is_transient_edge_error(err: &AppError) -> bool {
+    let msg = match err {
+        AppError::Process(msg) | AppError::Unavailable(msg) => msg.to_ascii_lowercase(),
+        _ => return false,
+    };
+    if [
+        "not installed",
+        "cancel",
+        "401",
+        "403",
+        "unauthorized",
+        "forbidden",
+        "permission",
+        "invalid voice",
+        "no voice",
+    ]
+    .iter()
+    .any(|blocked| msg.contains(blocked))
+    {
+        return false;
+    }
+    [
+        "noaudioreceived",
+        "timed out",
+        "timeout",
+        "clientconnector",
+        "connection",
+        "reset",
+        "serverdisconnected",
+        "wsserverhandshake",
+        "429",
+        "502",
+        "503",
+        "504",
+        "eof",
+        "broken pipe",
+    ]
+    .iter()
+    .any(|marker| msg.contains(marker))
+}
+
 async fn run_cancellable_command(
     mut cmd: Command,
     timeout_secs: u64,
@@ -931,6 +1007,31 @@ async fn wait_cancellable_child(
     cancel_rx: &mut watch::Receiver<bool>,
     label: &str,
 ) -> AppResult<()> {
+    let stderr_task = child.stderr.take().map(|mut err| {
+        tokio::spawn(async move {
+            let mut chunk = [0u8; 1024];
+            let mut tail = Vec::with_capacity(1024);
+            loop {
+                match tokio::io::AsyncReadExt::read(&mut err, &mut chunk).await {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => {
+                        let keep = 1024usize;
+                        if n >= keep {
+                            tail.clear();
+                            tail.extend_from_slice(&chunk[n - keep..n]);
+                        } else {
+                            let overflow = (tail.len() + n).saturating_sub(keep);
+                            if overflow > 0 {
+                                tail.drain(..overflow);
+                            }
+                            tail.extend_from_slice(&chunk[..n]);
+                        }
+                    }
+                }
+            }
+            String::from_utf8_lossy(&tail).trim().to_string()
+        })
+    });
     let deadline = tokio::time::sleep(Duration::from_secs(timeout_secs));
     tokio::pin!(deadline);
     let status = tokio::select! {
@@ -950,8 +1051,17 @@ async fn wait_cancellable_child(
         res = child.wait() => res?,
     };
     if !status.success() {
+        let stderr_tail = match stderr_task {
+            Some(task) => task.await.unwrap_or_default(),
+            None => String::new(),
+        };
+        let detail = if stderr_tail.is_empty() {
+            String::new()
+        } else {
+            format!(": {stderr_tail}")
+        };
         return Err(AppError::Process(format!(
-            "TTS provider '{label}' exited with status {status}"
+            "TTS provider '{label}' exited with status {status}{detail}"
         )));
     }
     Ok(())
@@ -1200,6 +1310,188 @@ mod tests {
         assert!(res.audio_path.is_file());
 
         let _ = srv.await;
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    fn write_edge_script(dir: &Path, body: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let path = dir.join("fake-edge-tts.sh");
+        fs::write(&path, body).unwrap();
+        let mut perms = fs::metadata(&path).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&path, perms).unwrap();
+        path
+    }
+
+    #[cfg(unix)]
+    fn edge_cfg(bin: &Path) -> TtsProviderConfig {
+        TtsProviderConfig {
+            id: "builtin-edge-tts".into(),
+            name: "Edge TTS".into(),
+            provider_type: "edge_tts".into(),
+            schema_version: "1.0".into(),
+            endpoint_url: None,
+            executable_path: Some(bin.to_string_lossy().into_owned()),
+            working_dir: None,
+            args_template: vec![],
+            voice_list_args: vec![],
+            model_path: None,
+            start_command: vec![],
+            stop_command: vec![],
+            start_stop_approved: false,
+            external_transfer_approved: false,
+            voice_clone_consent: false,
+            timeout_secs: 15,
+            default_voice: Some("vi-VN-HoaiMyNeural".into()),
+            default_language: "vi-VN".into(),
+            output_format: "wav".into(),
+            extra_headers: Default::default(),
+            auth_header: None,
+            secret_ref: None,
+            has_secret: false,
+            is_default: false,
+            enabled: true,
+            created_at: String::new(),
+            updated_at: String::new(),
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn edge_retry_classifier_rejects_auth_permission_and_permanent_errors() {
+        for msg in [
+            "HTTP 401 Unauthorized",
+            "HTTP 403 Forbidden",
+            "permission denied",
+            "invalid voice foo-bar",
+            "edge-tts is not installed",
+            "TTS synthesis cancelled",
+        ] {
+            assert!(!is_transient_edge_error(&AppError::Process(msg.into())), "{msg}");
+        }
+        assert!(!is_transient_edge_error(&AppError::PermissionDenied("connection reset".into())));
+        for msg in [
+            "edge_tts.exceptions.NoAudioReceived: No audio was received",
+            "HTTP 429 rate limited",
+            "WSServerHandshakeError: 503",
+            "request timed out",
+        ] {
+            assert!(is_transient_edge_error(&AppError::Process(msg.into())), "{msg}");
+        }
+    }
+
+    #[tokio::test]
+    async fn edge_tts_retries_transient_no_audio_and_succeeds() {
+        if resolve_executable("ffmpeg").is_none() {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("fb_edge_retry_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let counter = dir.join("count.txt");
+        let sample = dir.join("sample.mp3");
+        let st = std::process::Command::new("ffmpeg")
+            .args(["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.4", "-c:a", "libmp3lame"])
+            .arg(&sample)
+            .status()
+            .unwrap();
+        assert!(st.success());
+        let script = write_edge_script(
+            &dir,
+            &format!(
+                "#!/bin/sh\n\
+count=0\n\
+[ -f '{counter}' ] && count=$(cat '{counter}')\n\
+count=$((count + 1))\n\
+echo $count > '{counter}'\n\
+media=''\n\
+prev=''\n\
+for arg in \"$@\"; do\n\
+  if [ \"$prev\" = '--write-media' ]; then media=\"$arg\"; fi\n\
+  prev=\"$arg\"\n\
+done\n\
+if [ \"$count\" -lt 3 ]; then\n\
+  echo 'edge_tts.exceptions.NoAudioReceived: No audio was received.' >&2\n\
+  exit 1\n\
+fi\n\
+cp '{sample}' \"$media\"\n",
+                counter = counter.display(),
+                sample = sample.display(),
+            ),
+        );
+        let cfg = edge_cfg(&script);
+        let (_tx, mut rx) = watch::channel(false);
+        let out_wav = dir.join("out.wav");
+        let res = synth_edge_tts(&cfg, "Aeri thức giấc.", "vi-VN-HoaiMyNeural", 1.0, 0.0, 1.0, "wav", &out_wav, &mut rx).await.unwrap();
+        assert!(res.audio_path.is_file());
+        assert_eq!(fs::read_to_string(&counter).unwrap().trim(), "3");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn edge_tts_stops_after_bounded_retries() {
+        let dir = std::env::temp_dir().join(format!("fb_edge_bound_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let counter = dir.join("count.txt");
+        let script = write_edge_script(
+            &dir,
+            &format!(
+                "#!/bin/sh\n\
+count=0\n\
+[ -f '{counter}' ] && count=$(cat '{counter}')\n\
+count=$((count + 1))\n\
+echo $count > '{counter}'\n\
+echo 'edge_tts.exceptions.NoAudioReceived: No audio was received.' >&2\n\
+exit 1\n",
+                counter = counter.display(),
+            ),
+        );
+        let cfg = edge_cfg(&script);
+        let (_tx, mut rx) = watch::channel(false);
+        let out_wav = dir.join("out.wav");
+        let err = synth_edge_tts(&cfg, "Aeri thức giấc.", "vi-VN-HoaiMyNeural", 1.0, 0.0, 1.0, "wav", &out_wav, &mut rx).await;
+        assert!(err.is_err());
+        assert_eq!(fs::read_to_string(&counter).unwrap().trim(), "5");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn edge_tts_cancellation_aborts_retry_backoff() {
+        let dir = std::env::temp_dir().join(format!("fb_edge_cancel_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let counter = dir.join("count.txt");
+        let script = write_edge_script(
+            &dir,
+            &format!(
+                "#!/bin/sh\n\
+count=0\n\
+[ -f '{counter}' ] && count=$(cat '{counter}')\n\
+count=$((count + 1))\n\
+echo $count > '{counter}'\n\
+echo 'edge_tts.exceptions.NoAudioReceived: No audio was received.' >&2\n\
+exit 1\n",
+                counter = counter.display(),
+            ),
+        );
+        let cfg = edge_cfg(&script);
+        let (tx, mut rx) = watch::channel(false);
+        let cancel_task = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(80)).await;
+            let _ = tx.send(true);
+        });
+        let out_wav = dir.join("out.wav");
+        let started = std::time::Instant::now();
+        let err = synth_edge_tts(&cfg, "Aeri thức giấc.", "vi-VN-HoaiMyNeural", 1.0, 0.0, 1.0, "wav", &out_wav, &mut rx).await;
+        let _ = cancel_task.await;
+        let Err(err) = err else {
+            panic!("expected cancellation error");
+        };
+        assert!(err.to_string().to_lowercase().contains("cancel"), "unexpected error: {err}");
+        let count: u32 = fs::read_to_string(&counter).unwrap().trim().parse().unwrap();
+        assert!(count < 5, "Expected cancel to stop retries before 5, got {count}");
+        assert!(started.elapsed() < Duration::from_secs(3));
         let _ = fs::remove_dir_all(&dir);
     }
 }

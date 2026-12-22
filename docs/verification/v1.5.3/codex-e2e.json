@@ -1,0 +1,63 @@
+{
+  "turn": {
+    "status": "completed",
+    "content": "I’ll run the five FrameBridge calls in order, then write the HyperFrames composition with the local image and narration.Updated [index.html](/tmp/fb-153-e2e-codex/fixture-project/index.html) with the local Astral asset, Vietnamese narration WAV, and pinned GSAP script. The composition registers a paused timeline as `window.__timelines.main`. No validation or render was run.\n\nPDF token: `FB153-CODEX-PDF`",
+    "approvalCount": 4,
+    "elapsedSeconds": 91.45
+  },
+  "mediaAssets": [
+    [
+      "assets/media/astral-aa06bfc21711.svg",
+      "Apache-2.0",
+      "attribution_required"
+    ]
+  ],
+  "zeroAssets": [
+    [
+      "/tmp/fb-153-e2e-codex/fixture-project/framebridge-narration-270fc4f6-59b4-469e-973d-8d61dfd317e4.wav",
+      2880
+    ]
+  ],
+  "renders": [
+    {
+      "quality": "draft",
+      "path": "/tmp/fb-153-e2e-codex/fixture-project/out/draft_20261222_071128_26ac8e93-c098-4fe8-8548-285ee7c848e5.mp4",
+      "bytes": 95461,
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "format": {
+        "duration": "5.000000"
+      }
+    },
+    {
+      "quality": "final",
+      "path": "/tmp/fb-153-e2e-codex/fixture-project/out/final_20261222_071134_1cccbaac-6ba9-48d9-837e-2f9da9051d1f.mp4",
+      "bytes": 110413,
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "format": {
+        "duration": "5.000000"
+      }
+    }
+  ],
+  "status": "PASS",
+  "exitCode": 0
+}

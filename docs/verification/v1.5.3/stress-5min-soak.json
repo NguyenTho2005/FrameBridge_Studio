@@ -1,0 +1,420 @@
+{
+  "samples": {
+    "startup_5s": {
+      "pssMiB": 241.42,
+      "rssMiB": 478.31,
+      "fdCount": 134,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 93982
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 128949
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22736
+        }
+      ]
+    },
+    "after_100_switches": {
+      "pssMiB": 273.38,
+      "rssMiB": 519.88,
+      "fdCount": 134,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112766
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 142883
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22745
+        }
+      ]
+    },
+    "after_100_audio_toggles": {
+      "pssMiB": 282.0,
+      "rssMiB": 528.55,
+      "fdCount": 134,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112790
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 151659
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22766
+        }
+      ]
+    },
+    "recovery_0s": {
+      "pssMiB": 282.0,
+      "rssMiB": 528.56,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112790
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 151663
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22766
+        }
+      ]
+    },
+    "recovery_30s": {
+      "pssMiB": 281.82,
+      "rssMiB": 528.38,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112786
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 151479
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22766
+        }
+      ]
+    },
+    "recovery_60s": {
+      "pssMiB": 281.8,
+      "rssMiB": 528.36,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112771
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 151480
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22766
+        }
+      ]
+    },
+    "recovery_120s": {
+      "pssMiB": 281.8,
+      "rssMiB": 528.36,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112771
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 151480
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22766
+        }
+      ]
+    }
+  },
+  "guiSizes": {
+    "1024x768": [
+      1024,
+      768
+    ],
+    "1280x720": [
+      1280,
+      720
+    ],
+    "1366x768": [
+      1366,
+      768
+    ],
+    "1440x900": [
+      1440,
+      900
+    ],
+    "1920x1080": [
+      1920,
+      1080
+    ],
+    "2560x1440": [
+      2560,
+      1440
+    ]
+  },
+  "soak": [
+    {
+      "pssMiB": 279.89,
+      "rssMiB": 526.45,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112768
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 149529
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22767
+        }
+      ],
+      "elapsedSoakSec": 30.3
+    },
+    {
+      "pssMiB": 279.9,
+      "rssMiB": 526.45,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112759
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 149540
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22767
+        }
+      ],
+      "elapsedSoakSec": 60.6
+    },
+    {
+      "pssMiB": 279.9,
+      "rssMiB": 526.46,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112767
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 149536
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22767
+        }
+      ],
+      "elapsedSoakSec": 90.9
+    },
+    {
+      "pssMiB": 279.91,
+      "rssMiB": 526.47,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112775
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 149540
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22767
+        }
+      ],
+      "elapsedSoakSec": 121.2
+    },
+    {
+      "pssMiB": 280.07,
+      "rssMiB": 526.63,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112767
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 149713
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22767
+        }
+      ],
+      "elapsedSoakSec": 151.5
+    },
+    {
+      "pssMiB": 280.11,
+      "rssMiB": 526.66,
+      "fdCount": 133,
+      "procCount": 4,
+      "gpuVramUsedMiB": 26,
+      "procs": [
+        {
+          "pid": 841237,
+          "comm": "framebridge-rus",
+          "pssKiB": 1548
+        },
+        {
+          "pid": 841249,
+          "comm": "framebridge-rus",
+          "pssKiB": 112767
+        },
+        {
+          "pid": 841284,
+          "comm": "WebKitWebProces",
+          "pssKiB": 149748
+        },
+        {
+          "pid": 841270,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22767
+        }
+      ],
+      "elapsedSoakSec": 181.8
+    }
+  ],
+  "status": "PASS",
+  "exitCode": 0,
+  "rafMetrics": [
+    "2026-12-22T07:03:14.761644Z  INFO framebridge_rust_studio_lib::commands::system: fb_raf_metrics phase=startup avg_ms=15.97 p95_ms=17.00 max_ms=21.00 fps=62.6 dropped=1 samples=90"
+  ]
+}

@@ -74,7 +74,10 @@ interface AgentPanelProps {
   taskMode: TaskMode;
   onSelectTaskMode: (mode: TaskMode) => void;
   approval: { id: string; detail: string } | null;
-  onApproval: (accept: boolean) => void;
+  pendingApprovalCount?: number;
+  onApproval: (accept: boolean, grantSession?: boolean) => void;
+  sessionGrants?: string[];
+  onRevokeGrant?: (scope?: string) => void;
   onStopRun: () => void;
   onRetryLast: () => void;
   onOpenTerminal: () => void;
@@ -135,7 +138,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   taskMode,
   onSelectTaskMode,
   approval,
+  pendingApprovalCount = 0,
   onApproval,
+  sessionGrants,
+  onRevokeGrant,
   onStopRun,
   onRetryLast,
   onOpenTerminal,
@@ -586,12 +592,30 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
 
       {/* Unified Chat-First Bottom Composer with Docked Selectors */}
       <div style={{ padding: "8px 10px 10px", borderTop: "1px solid var(--border)" }}>
+        {sessionGrants && sessionGrants.length > 0 && (
+          <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 6, fontSize: 11 }}>
+            <span className="muted">{t("agentSessionGrants")}:</span>
+            {sessionGrants.map((scope) => (
+              <button
+                key={scope}
+                type="button"
+                className="secondary"
+                style={{ padding: "2px 6px", fontSize: 10 }}
+                onClick={() => onRevokeGrant?.(scope)}
+                title={t("agentRevokeGrants")}
+              >
+                {scope} ×
+              </button>
+            ))}
+          </div>
+        )}
         {approval && <div className="agent-approval" role="alert">
-        <strong>{t("agentApproval")}</strong>
+        <strong>{t("agentApproval")}{pendingApprovalCount > 1 ? ` (+${pendingApprovalCount - 1})` : ""}</strong>
         <pre>{approval.detail}</pre>
-        <div className="row">
-          <button type="button" onClick={() => onApproval(true)}>{t("agentApprove")}</button>
-          <button type="button" onClick={() => onApproval(false)}>{t("agentDecline")}</button>
+        <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+          <button type="button" style={{ whiteSpace: "nowrap" }} onClick={() => onApproval(true, false)}>{t("agentApprove")}</button>
+          <button type="button" className="secondary" style={{ whiteSpace: "nowrap" }} onClick={() => onApproval(true, true)}>{t("agentApproveSession")}</button>
+          <button type="button" style={{ whiteSpace: "nowrap" }} onClick={() => onApproval(false, false)}>{t("agentDecline")}</button>
         </div>
       </div>}
       <AttachmentComposer draft={attachmentDraft} lang={language} enabled={Boolean(project) && composerVisible}

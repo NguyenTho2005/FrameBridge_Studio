@@ -298,7 +298,7 @@ pub async fn nle_generate_reverse_clip(
         .ok_or_else(|| AppError::NotFound(format!("Asset '{asset_id}' not found")))?;
     let paths = rt.paths.clone();
     let src = PathBuf::from(&asset.source_path);
-    let has_a = asset.audio_codec.is_some();
+    let has_a = asset.has_audio_stream();
     let rev_path = tokio::task::spawn_blocking(move || generate_reverse_proxy(&src, has_a, &paths))
         .await
         .map_err(|e| AppError::Internal(format!("Reverse worker failed: {e}")))??;

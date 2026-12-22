@@ -1,21 +1,34 @@
-# Memory Profile, Subprocess Supervision & 30-Min Soak (`v1.5.1`)
+# Memory Profile, Subprocess Supervision & Soak (`v1.5.3`)
 
-Evidence: [`stress-plateau.json`](verification/v1.5.1/stress-plateau.json) · [`soak-30m.json`](verification/v1.5.1/soak-30m.json) · [`AUDIO_PERFORMANCE_BENCHMARKS.md`](AUDIO_PERFORMANCE_BENCHMARKS.md).
+Evidence:
+- `v1.5.3`: [`idle-ram.json`](verification/v1.5.3/idle-ram.json) · [`stress-5min-soak.json`](verification/v1.5.3/stress-5min-soak.json)
+- `v1.5.2` historical: [`soak-30m.json`](verification/v1.5.2/soak-30m.json) · [`native-e2e.json`](verification/v1.5.2/native-e2e.json)
+- `v1.5.1` historical: [`stress-plateau.json`](verification/v1.5.1/stress-plateau.json) · [`soak-30m.json`](verification/v1.5.1/soak-30m.json)
 
-## Root Cause (v1.5.0 `1,159.43 MiB` / `19` Processes)
-- `TtsManager::list_voices` spawned uncached `edge-tts --list-voices` subprocesses on every `AudioStudioWorkspace` remount with no deduplication and no `.kill_on_drop(true)`.
-- `audio_studio::hardware::probe_hardware` executed `nvidia-smi`, `vulkaninfo`, `rocm-smi`, and Python CUDA checks uncached on mount.
+## Root Causes Protected (`v1.5.1` → `v1.5.3`)
+- Shared voice discovery cache (`discovery_sem = 2`, `watch::channel` single-flight dedup, `300s` TTL) and `15s` cached hardware probe remain active.
+- The Universal Tool Broker still runs in-process, with **no extra FrameBridge instance and no idle AI model or worker spawn**. The `1.5.3` loopback HTTP MCP server binds an ephemeral `127.0.0.1:0` port per active run and shuts down immediately at run end (zero idle port/RAM).
+- Public research cache remains bounded at `32` entries / `120s` TTL (`≤ 2 MiB` max body data) with single-flight coalescing; errors are never cached.
+- ACP child processes are bounded by process-group kill (`killpg(SIGKILL)`) on cancel/drop; `synth_edge_tts` bounded retry retains only a 1 KiB stderr tail and removes its `0700` temp directory on drop.
+- `Edge TTS` zero-config provider resolution adds no background worker; it only resolves the existing discovered built-in provider row.
 
-## Fixes Implemented in `v1.5.1`
-- **Shared Voice Discovery Cache (`src-tauri/src/tts/mod.rs`)**: app-scoped `voice_cache` (keyed by provider config), single-flight `watch::channel` dedup (`20` concurrent calls → `1` subprocess verified by unit test), bounded `discovery_sem(2)`, configurable TTL (`FRAMEBRIDGE_VOICE_CACHE_TTL_SECS`, default `300s`), errors never cached, invalidation on save/delete/import, manual Refresh Voices button in `TtsView.tsx`.
-- **Subprocess Lifecycle (`src-tauri/src/tts/adapters.rs`)**: `.kill_on_drop(true)` added to `list_edge_tts_voices` and `list_cli_voices`; `SecretStore: Clone` via `Arc<Mutex<()>>`.
-- **Cached Hardware Probe (`src-tauri/src/audio_studio/hardware.rs`, `mod.rs`)**: `15s` TTL cache in `spawn_blocking`, invalidated on model download/delete/force-refresh; `/proc` RAM/PSS remains live.
-
-## Verified Results
-| Check | Before (`v1.5.0`) | After (`v1.5.1`) |
+## Final `v1.5.3` Measurements (rebuilt AppImage)
+| Check | Result | Notes |
 | --- | --- | --- |
-| Stress workload | 50 switches + 30 Audio toggles | 100 switches + 100 Audio toggles + 30 refreshes + PTY |
-| Peak PSS / procs | `1,159.43 MiB` / `19` | `390.14 MiB` / `5` (`max 2 edge-tts`) |
-| Plateau (+60s → +120s) | unbounded spike | `312.31 → 312.31 MiB` (`0.00 MiB` drift), `4` procs (3 base + PTY), `0` `edge-tts` orphans |
-| 30-min soak (`1,800s`, 31 samples) | not run | `245.72 → 302.93 MiB` (max `313.87`, reclaimed `-10.94`), `max_procs: 3`, FDs `72 → 76`, `0` panics |
-| Startup RAF (`avg` / `p95` / `dropped`) | `63.1 FPS` (`15.84` / `17.00` / `0`) | `62.5 FPS` (`15.99` / `17.00` / `0`) |
+| Idle (`:245`, `1600×1000`, 35 s) | **`238.78 MiB` PSS** / `477.27 MiB` RSS | Startup 5 s `240.19 MiB` PSS, `133` FDs, `4` procs, `exit 0`; startup RAF `62.6 fps`, `avg 15.98 ms`, `p95 17.00 ms`, `dropped 1` |
+| Stress startup (`:242`, `2560×1440`) | `241.42 MiB` PSS / `478.31 MiB` RSS | `134` FDs, `4` procs, GPU VRAM `26 MiB` (`nvidia-smi`); RAF `62.6 fps`, `avg 15.97 ms`, `p95 17.00 ms`, `dropped 1` |
+| GUI resize matrix | **6/6 exact** | `1024×768`, `1280×720`, `1366×768`, `1440×900`, `1920×1080`, `2560×1440` |
+| After `100` workspace switches | `273.38 MiB` PSS | `134` FDs, `4` procs, GPU VRAM `26 MiB` |
+| After `100` Audio Studio toggles | `282.00 MiB` PSS | `134` FDs, `4` procs, `0` orphans |
+| Recovery over `120 s` | `282.0 → 281.8 MiB` PSS | Flat, `133` FDs, `4` procs |
+| 5-minute mixed soak (`181.8 s`, 6 samples) | **`279.89 → 280.11 MiB` PSS** | **`+0.22 MiB` drift**, FDs flat `133`, `4` procs, GPU VRAM `26 MiB`, `exit 0` |
+
+## Historical Comparison (30-minute soak)
+| Metric | `v1.5.2` Final (30-min soak, `:225`, `1600×1000`) | `v1.5.3` Final (5-min mixed soak, `:242`, `2560×1440`) | Notes |
+| --- | --- | --- | --- |
+| Soak start → end PSS | `341.55 → 341.93 MiB` (`+0.38 MiB` over `1,800 s`) | `279.89 → 280.11 MiB` (`+0.22 MiB` over `181.8 s`) | Different display size/run length; both flat |
+| Idle/startup PSS | `239.92 MiB` startup (`30s → 1,800s` flat) | `238.78 MiB` at 35 s idle; `241.42 MiB` stress startup | No significant idle RAM increase |
+| FDs / procs / exit | `137 → 137`, `4` procs, `exit 0` | `133 → 133`, `4` procs, `exit 0` | No FD leak — ACP/loopback shutdown clean |
+| Orphans | `0` | `0` | Process-group cleanup verified |
+
+*Notes: A fresh 30-minute soak was not rerun on `1.5.3`; the `1.5.3` 5-minute mixed soak (workspace switches + Audio Studio toggles + recovery) passed, and the `1.5.2` 30-minute soak remains historical reference. `nvidia-smi` reported `26 MiB` used globally during the final `:242` run; no per-process GPU attribution is claimed. The 120-minute extended soak was not run.*

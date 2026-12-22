@@ -20,6 +20,24 @@ pub struct ProjectMediaItem {
     pub category: String, // "video" | "image" | "audio" | "output" | "source"
     pub size_bytes: u64,
     pub modified_ms: u128,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attribution: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license_verified: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commercial_use: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<u32>,
 }
 
 #[tauri::command]
@@ -31,15 +49,106 @@ pub async fn list_project_media(
         .db
         .get_project(&project_id)?
         .ok_or_else(|| AppError::NotFound(format!("Project '{project_id}' not found")))?;
+    let meta_by_rel: std::collections::HashMap<String, crate::db::models::ProjectMediaAssetRecord> =
+        state
+            .db
+            .list_project_media_assets(&project_id)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|r| (r.relative_path.clone(), r))
+            .collect();
     tokio::task::spawn_blocking(move || {
         let root = validate_existing_dir(Path::new(&proj.root_path))?;
         let mut items = Vec::new();
         collect_media_items(&root, &root, &mut items);
+        for item in &mut items {
+            if let Some(meta) = meta_by_rel.get(&item.rel_path) {
+                item.license = meta.license.clone();
+                item.license_url = meta.license_url.clone();
+                item.author = meta.author.clone();
+                item.attribution = meta.attribution.clone();
+                item.source_url = (!meta.source_url.is_empty()).then(|| meta.source_url.clone());
+                item.license_verified = Some(meta.license_verified);
+                item.commercial_use = Some(meta.commercial_use.clone());
+                item.width = meta.width;
+                item.height = meta.height;
+            }
+        }
         items.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
         Ok(items)
     })
     .await
     .map_err(media_worker_error)?
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveMediaSearchSettingsInput {
+    pub settings: crate::db::models::MediaSearchSettings,
+    #[serde(default)]
+    pub openverse_api_key: Option<String>,
+    #[serde(default)]
+    pub clear_openverse_key: bool,
+    #[serde(default)]
+    pub github_token: Option<String>,
+    #[serde(default)]
+    pub clear_github_token: bool,
+    #[serde(default)]
+    pub searxng_api_key: Option<String>,
+    #[serde(default)]
+    pub clear_searxng_key: bool,
+    #[serde(default)]
+    pub custom_api_keys: std::collections::HashMap<String, String>,
+    #[serde(default)]
+    pub clear_custom_keys: Vec<String>,
+}
+
+#[tauri::command]
+pub fn get_media_search_settings(
+    state: State<'_, AppState>,
+) -> AppResult<crate::db::models::MediaSearchSettings> {
+    state.db.get_media_search_settings(&state.secrets)
+}
+
+#[tauri::command]
+pub fn save_media_search_settings(
+    state: State<'_, AppState>,
+    input: SaveMediaSearchSettingsInput,
+) -> AppResult<crate::db::models::MediaSearchSettings> {
+    if input.clear_openverse_key {
+        let _ = state.secrets.delete("media_search:openverse");
+    } else if let Some(val) = input.openverse_api_key.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        state.secrets.set("media_search:openverse", val)?;
+    }
+    if input.clear_github_token {
+        let _ = state.secrets.delete("media_search:github");
+    } else if let Some(val) = input.github_token.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        state.secrets.set("media_search:github", val)?;
+    }
+    if input.clear_searxng_key {
+        let _ = state.secrets.delete("media_search:searxng");
+    } else if let Some(val) = input.searxng_api_key.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        state.secrets.set("media_search:searxng", val)?;
+    }
+    for id in &input.clear_custom_keys {
+        let _ = state.secrets.delete(&format!("media_search:custom:{id}"));
+    }
+    for (id, val) in &input.custom_api_keys {
+        let trimmed = val.trim();
+        if !trimmed.is_empty() {
+            state.secrets.set(&format!("media_search:custom:{id}"), trimmed)?;
+        }
+    }
+    state.db.save_media_search_settings(&input.settings)?;
+    state.db.get_media_search_settings(&state.secrets)
+}
+
+#[tauri::command]
+pub fn list_project_media_assets(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> AppResult<Vec<crate::db::models::ProjectMediaAssetRecord>> {
+    state.db.list_project_media_assets(&project_id)
 }
 
 fn collect_media_items(root: &Path, dir: &Path, out: &mut Vec<ProjectMediaItem>) {
@@ -88,6 +197,15 @@ fn collect_media_items(root: &Path, dir: &Path, out: &mut Vec<ProjectMediaItem>)
                 category,
                 size_bytes: meta.len(),
                 modified_ms,
+                license: None,
+                license_url: None,
+                author: None,
+                attribution: None,
+                source_url: None,
+                license_verified: None,
+                commercial_use: None,
+                width: None,
+                height: None,
             });
         }
     }
@@ -169,6 +287,15 @@ pub fn import_project_media(
             category: classify_file(&rel, file_name),
             size_bytes: meta.len(),
             modified_ms: 0,
+            license: None,
+            license_url: None,
+            author: None,
+            attribution: None,
+            source_url: None,
+            license_verified: None,
+            commercial_use: None,
+            width: None,
+            height: None,
         });
     }
     Ok(imported)

@@ -1,0 +1,22 @@
+{
+  "deb": {
+    "status": "PASS",
+    "format": "deb",
+    "schemaVersion": 6,
+    "integrity": "ok",
+    "sentinelPreserved": true,
+    "projectMediaAssetsPresent": true,
+    "oldExitCode": 0,
+    "newExitCode": 0
+  },
+  "rpm": {
+    "status": "PASS",
+    "format": "rpm",
+    "schemaVersion": 6,
+    "integrity": "ok",
+    "sentinelPreserved": true,
+    "projectMediaAssetsPresent": true,
+    "oldExitCode": 0,
+    "newExitCode": 0
+  }
+}

@@ -603,6 +603,7 @@ Technical requirements: keep the pinned local scripts/GSAP tag from index.html e
     let gen_message = rt
         .block_on(execute_agent_job(
             AgentExecutionParams {
+            audio_tools: None,
                 run_id: uuid::Uuid::new_v4().to_string(),
                 project: project.clone(),
                 profile: coding.clone(),

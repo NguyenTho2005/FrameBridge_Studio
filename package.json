@@ -1,7 +1,7 @@
 {
   "name": "framebridge-studio-rust-edition",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.5.3",
   "type": "module",
   "description": "FrameBridge Studio Rust Edition — lightweight native desktop workspace for AI-powered code-to-video production",
   "scripts": {

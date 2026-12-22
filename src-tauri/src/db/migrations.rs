@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 5;
+pub const CURRENT_SCHEMA_VERSION: i64 = 6;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
     conn.execute_batch(
@@ -357,6 +357,45 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         migration.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
             rusqlite::params![5i64, Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
+
+    if current < 6 {
+        // v6: Downloaded/discovered project media assets with source & license provenance.
+        let migration = conn.unchecked_transaction()?;
+        migration.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS project_media_assets (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                source_url TEXT NOT NULL,
+                provider_id TEXT NOT NULL DEFAULT '',
+                original_filename TEXT NOT NULL,
+                local_path TEXT NOT NULL,
+                relative_path TEXT NOT NULL,
+                mime_type TEXT NOT NULL,
+                file_size INTEGER NOT NULL DEFAULT 0,
+                width INTEGER,
+                height INTEGER,
+                duration_secs REAL,
+                content_hash TEXT NOT NULL,
+                author TEXT,
+                license TEXT,
+                license_url TEXT,
+                attribution TEXT,
+                license_verified INTEGER NOT NULL DEFAULT 0,
+                commercial_use TEXT NOT NULL DEFAULT 'unknown',
+                downloaded_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_project_media_hash ON project_media_assets(project_id, content_hash);
+            CREATE INDEX IF NOT EXISTS idx_project_media_rel ON project_media_assets(project_id, relative_path);
+            ",
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![6i64, Utc::now().to_rfc3339()],
         )?;
         migration.commit()?;
     }

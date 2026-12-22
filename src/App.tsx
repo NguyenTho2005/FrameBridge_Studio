@@ -181,8 +181,16 @@ const StudioWorkspace: React.FC<{
   const [agentRuns, setAgentRuns] = useState<Parameters<typeof updateAgentRuns>[0]>(() => new Map());
   const [agentLaunch, setAgentLaunch] = useState<TerminalAgentLaunch | null>(null);
   const [agentError, setAgentError] = useState("");
+  const [sessionGrants, setSessionGrants] = useState<string[]>([]);
   const activeSessionRef = useRef<string | null>(null);
-  useEffect(() => { activeSessionRef.current = activeSessionId; }, [activeSessionId]);
+  useEffect(() => {
+    activeSessionRef.current = activeSessionId;
+    if (!activeSessionId) {
+      setSessionGrants([]);
+      return;
+    }
+    void ipc.listSessionGrants(activeSessionId).then(setSessionGrants).catch(() => setSessionGrants([]));
+  }, [activeSessionId]);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const activeRun = activeProject ? agentRuns.get(activeProject.id) : undefined;
@@ -1255,10 +1263,23 @@ const StudioWorkspace: React.FC<{
               taskMode={(studioDraft.preferences.mode as TaskMode | undefined) ?? "chat"}
               onSelectTaskMode={(mode) => studioDraft.setPreference("mode", mode)}
               approval={approval}
-              onApproval={(accept) => {
+              pendingApprovalCount={approval ? 1 + (activeRun?.queuedApprovals?.length ?? 0) : 0}
+              sessionGrants={sessionGrants}
+              onRevokeGrant={(scope) => {
+                if (!activeSessionId) return;
+                void ipc.revokeSessionGrant(activeSessionId, scope).then(() =>
+                  ipc.listSessionGrants(activeSessionId).then(setSessionGrants)
+                ).catch((error) => {
+                  if (projectIdRef.current === activeProjectId) setAgentError(String(error));
+                });
+              }}
+              onApproval={(accept, grantSession = false) => {
                 if (approval && activeProjectId) {
-                  void ipc.resolveAgentApproval(approval.id, accept).then(() => {
+                  void ipc.resolveAgentApproval(approval.id, accept, grantSession).then(() => {
                     setAgentRuns((runs) => clearAgentApproval(runs, activeProjectId, approval.id));
+                    if (accept && grantSession && activeSessionId) {
+                      void ipc.listSessionGrants(activeSessionId).then(setSessionGrants).catch(() => {});
+                    }
                   }).catch((error) => {
                     if (projectIdRef.current === activeProjectId) setAgentError(String(error));
                   });

@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 pub const AUDIO_TOOL_API_VERSION: &str = "1.0";
 
+#[derive(Clone)]
 pub struct AudioToolContext {
     pub db: Arc<Database>,
     pub paths: Arc<AppPaths>,

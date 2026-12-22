@@ -151,6 +151,7 @@ export function AddAgentWizard({ discoveredAgents, editingProfile, onSaved, onCl
                 {contract ? <span className="muted">{contract.transport.toUpperCase()} · {[
                   contract.capabilities.modelDiscovery && t("adapterRefreshModels"),
                   contract.capabilities.streaming && t("adapterStreaming"),
+                  t(contract.capabilities.nativeToolBroker ? "adapterNativeTools" : "adapterNativeToolsUnavailable"),
                   contract.capabilities.sessions && t("adapterSessions"),
                   contract.capabilities.permissionHandling && t("agentApproval"),
                   contract.capabilities.interactiveTerminal && t("terminalBtn"),

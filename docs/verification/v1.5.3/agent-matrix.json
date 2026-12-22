@@ -1,0 +1,45 @@
+{
+  "cliMediaAndWebTools": {
+    "count": 18,
+    "hasWebSearch": true,
+    "hasWebPdf": true,
+    "names": [
+      "media.search_images",
+      "media.search_icons",
+      "media.search_illustrations",
+      "media.search_stock_video",
+      "media.search_audio",
+      "media.inspect_url",
+      "media.download",
+      "media.import_asset",
+      "media.get_metadata",
+      "media.get_license",
+      "media.resize_image",
+      "media.convert_image",
+      "media.optimize_image",
+      "media.insert_into_composition",
+      "media.insert_into_timeline",
+      "web.search",
+      "web.read_page",
+      "web.read_pdf"
+    ]
+  },
+  "externalProbes": {
+    "codex": {
+      "rc": 0,
+      "output": "ok\n\nReading additional input from stdin. Close stdin to start the turn.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`"
+    },
+    "claude": {
+      "rc": 1,
+      "output": "{\"duration_api_ms\":0,\"stop_reason\":\"stop_sequence\",\"session_id\":\"a396f1e3-93c5-47b9-8670-fa875782b4f4\",\"total_cost_usd\":0,\"usage\":{\"output_tokens_details\":{\"thinking_tokens\":0},\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_inp"
+    },
+    "gemini": {
+      "rc": 55,
+      "output": "Approval mode overridden to \"default\" because the current folder is not trusted.\nApproval mode overridden to \"default\" because the current folder is not trusted.\nGemini CLI is not running in a trusted directory. To proceed, either use `--skip-trust`, set the `GEMINI_CLI_TRUST_WORKSPACE=true` environment variable, or trust this directory in interactive mode. For more details, see https://geminicli."
+    },
+    "xkcode": {
+      "rc": 1,
+      "output": "ProviderBusinessError: This premium model requires an active paid plan or real deposited balance. Subscribe to a plan or top up your wallet to use it - promotional/bonus credits do not apply.\n    at detectProviderBusinessError (dist/zcode.cjs:15331:12187)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.fetch (dist/zcode.cjs:15331:10960)\n    at"
+    }
+  }
+}

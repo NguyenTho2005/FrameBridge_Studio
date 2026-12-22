@@ -225,3 +225,120 @@ pub struct AudioAssetRecord {
     pub metadata: serde_json::Value,
     pub created_at: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectMediaAssetRecord {
+    pub id: String,
+    pub project_id: String,
+    pub source_url: String,
+    pub provider_id: String,
+    pub original_filename: String,
+    pub local_path: String,
+    pub relative_path: String,
+    pub mime_type: String,
+    pub file_size: u64,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub duration_secs: Option<f64>,
+    pub content_hash: String,
+    pub author: Option<String>,
+    pub license: Option<String>,
+    pub license_url: Option<String>,
+    pub attribution: Option<String>,
+    pub license_verified: bool,
+    pub commercial_use: String, // "allowed" | "attribution_required" | "non_commercial" | "unknown"
+    pub downloaded_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CustomMediaSearchProvider {
+    pub id: String,
+    pub name: String,
+    pub enabled: bool,
+    pub endpoint_url: String,
+    #[serde(default)]
+    pub auth_header: Option<String>,
+    #[serde(default = "default_results_path")]
+    pub results_path: String,
+    #[serde(default = "default_url_field")]
+    pub url_field: String,
+    #[serde(default = "default_title_field")]
+    pub title_field: String,
+    #[serde(default)]
+    pub license_field: Option<String>,
+    #[serde(default)]
+    pub author_field: Option<String>,
+    #[serde(default)]
+    pub width_field: Option<String>,
+    #[serde(default)]
+    pub height_field: Option<String>,
+    #[serde(default)]
+    pub mime_field: Option<String>,
+    #[serde(default)]
+    pub secret_ref: Option<String>,
+    #[serde(default)]
+    pub has_secret: bool,
+}
+
+fn default_results_path() -> String {
+    "results".into()
+}
+fn default_url_field() -> String {
+    "url".into()
+}
+fn default_title_field() -> String {
+    "title".into()
+}
+fn default_true() -> bool {
+    true
+}
+fn default_max_download_mb() -> u64 {
+    50
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MediaSearchSettings {
+    #[serde(default = "default_true")]
+    pub openverse_enabled: bool,
+    #[serde(default = "default_true")]
+    pub wikimedia_enabled: bool,
+    #[serde(default = "default_true")]
+    pub github_assets_enabled: bool,
+    #[serde(default)]
+    pub searxng_enabled: bool,
+    #[serde(default)]
+    pub searxng_base_url: String,
+    #[serde(default)]
+    pub searxng_auth_header: Option<String>,
+    #[serde(default)]
+    pub searxng_has_secret: bool,
+    #[serde(default)]
+    pub openverse_has_secret: bool,
+    #[serde(default)]
+    pub github_has_secret: bool,
+    #[serde(default = "default_max_download_mb")]
+    pub max_download_mb: u64,
+    #[serde(default)]
+    pub custom_providers: Vec<CustomMediaSearchProvider>,
+}
+
+impl Default for MediaSearchSettings {
+    fn default() -> Self {
+        Self {
+            openverse_enabled: true,
+            wikimedia_enabled: true,
+            github_assets_enabled: true,
+            searxng_enabled: false,
+            searxng_base_url: String::new(),
+            searxng_auth_header: None,
+            searxng_has_secret: false,
+            openverse_has_secret: false,
+            github_has_secret: false,
+            max_download_mb: default_max_download_mb(),
+            custom_providers: Vec::new(),
+        }
+    }
+}

@@ -12,6 +12,7 @@ import type {
   EngineStatus,
   ImportReviewReport,
   MediaMetadata,
+  MediaSearchSettings,
   ModelDiscoveryResult,
   Project,
   ProjectFilesChangedEvent,
@@ -215,8 +216,12 @@ export const ipc = {
   cancelAgentRun: (runId: string) =>
     invoke<boolean>("cancel_agent_run", { runId }),
 
-  resolveAgentApproval: (approvalId: string, accept: boolean) =>
-    invoke<boolean>("resolve_agent_approval", { approvalId, accept }),
+  resolveAgentApproval: (approvalId: string, accept: boolean, grantSession = false) =>
+    invoke<boolean>("resolve_agent_approval", { approvalId, accept, grantSession }),
+  listSessionGrants: (sessionId: string) =>
+    invoke<string[]>("list_session_grants", { sessionId }),
+  revokeSessionGrant: (sessionId: string, scope?: string) =>
+    invoke<boolean>("revoke_session_grant", { sessionId, scope: scope ?? null }),
   previewAgentAdapter: (manifest: string) => invoke<object>("preview_agent_adapter", { manifest }),
   importAgentAdapter: (manifest: string, authorized: boolean) =>
     invoke<AgentProfile>("import_agent_adapter", { manifest, authorized }),
@@ -355,6 +360,19 @@ export const ipc = {
   // Media
   listProjectMedia: (projectId: string) =>
     invoke<ProjectMediaItem[]>("list_project_media", { projectId }),
+  getMediaSearchSettings: () =>
+    invoke<MediaSearchSettings>("get_media_search_settings"),
+  saveMediaSearchSettings: (input: {
+    settings: MediaSearchSettings;
+    openverseApiKey?: string;
+    clearOpenverseKey?: boolean;
+    githubToken?: string;
+    clearGithubToken?: boolean;
+    searxngApiKey?: string;
+    clearSearxngKey?: boolean;
+    customApiKeys?: Record<string, string>;
+    clearCustomKeys?: string[];
+  }) => invoke<MediaSearchSettings>("save_media_search_settings", { input }),
   importProjectMedia: (projectId: string, sourcePaths: string[]) =>
     invoke<ProjectMediaItem[]>("import_project_media", {
       projectId,

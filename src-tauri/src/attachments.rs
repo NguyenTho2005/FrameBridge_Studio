@@ -53,6 +53,14 @@ struct MediaDetails {
     duration_secs: Option<f64>,
     width: Option<u32>,
     height: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    video_codec: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    audio_codec: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sample_rate: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    channels: Option<u32>,
 }
 
 #[derive(Clone, Serialize)]
@@ -419,7 +427,7 @@ fn probe_details(path: &Path, format: &str, cancelled: &AtomicBool) -> MediaDeta
                 "-f",
                 format,
                 "-show_entries",
-                "format=duration:stream=width,height",
+                "format=duration:stream=codec_type,codec_name,width,height,sample_rate,channels",
                 "-of",
                 "json",
             ])
@@ -430,13 +438,34 @@ fn probe_details(path: &Path, format: &str, cancelled: &AtomicBool) -> MediaDeta
                     .as_str()
                     .and_then(|v| v.parse::<f64>().ok())
                     .filter(|v| v.is_finite());
-                if let Some(stream) = value["streams"].as_array().and_then(|items| {
-                    items
-                        .iter()
-                        .find(|s| s["width"].is_number() && s["height"].is_number())
-                }) {
-                    details.width = stream["width"].as_u64().and_then(|v| v.try_into().ok());
-                    details.height = stream["height"].as_u64().and_then(|v| v.try_into().ok());
+                if let Some(streams) = value["streams"].as_array() {
+                    for stream in streams {
+                        let codec_type = stream["codec_type"].as_str().unwrap_or("");
+                        let codec_name = stream["codec_name"].as_str().map(String::from);
+                        if (codec_type == "video"
+                            || (stream["width"].is_number() && stream["height"].is_number()))
+                            && details.width.is_none()
+                            && details.height.is_none()
+                        {
+                            details.width = stream["width"].as_u64().and_then(|v| v.try_into().ok());
+                            details.height = stream["height"].as_u64().and_then(|v| v.try_into().ok());
+                            if details.video_codec.is_none() {
+                                details.video_codec = codec_name;
+                            }
+                        } else if codec_type == "audio" && details.audio_codec.is_none() {
+                            details.audio_codec = codec_name;
+                            details.sample_rate = stream["sample_rate"]
+                                .as_u64()
+                                .or_else(|| {
+                                    stream["sample_rate"]
+                                        .as_str()
+                                        .and_then(|v| v.parse::<u64>().ok())
+                                })
+                                .and_then(|v| v.try_into().ok());
+                            details.channels =
+                                stream["channels"].as_u64().and_then(|v| v.try_into().ok());
+                        }
+                    }
                 }
             }
         }
@@ -467,6 +496,7 @@ fn validate_raster(path: &Path, mime: &str, cancelled: &AtomicBool) -> AppResult
 
 fn preview_cache_paths(directory: &Path, path: &Path) -> (PathBuf, PathBuf, String) {
     let mut key = Sha256::new();
+    key.update(b"v2");
     key.update(path.as_os_str().as_encoded_bytes());
     if let Ok(meta) = fs::metadata(path) {
         key.update(meta.len().to_le_bytes());
@@ -789,10 +819,10 @@ fn finish_ingest(
                     height: details.height,
                     fps_num: None,
                     fps_den: None,
-                    video_codec: None,
-                    audio_codec: None,
-                    sample_rate: None,
-                    channels: None,
+                    video_codec: details.video_codec.clone(),
+                    audio_codec: details.audio_codec.clone(),
+                    sample_rate: details.sample_rate,
+                    channels: details.channels,
                     file_size: size,
                     proxy_path: None,
                     thumbnail_path,
@@ -1231,7 +1261,12 @@ pub async fn prepare_delivery(
             if let Some(asset) = media_by_path.get(&attachment.path) {
                 attachment.media_metadata = MediaDetails {
                     duration_secs: (asset.duration_us > 0).then_some(asset.duration_us as f64 / 1_000_000.),
-                    width: asset.width, height: asset.height,
+                    width: asset.width,
+                    height: asset.height,
+                    video_codec: asset.video_codec.clone(),
+                    audio_codec: asset.audio_codec.clone(),
+                    sample_rate: asset.sample_rate,
+                    channels: asset.channels,
                 };
             }
             let can_mention = gemini_mentions && working_dir.is_none()
@@ -1546,6 +1581,67 @@ mod tests {
         .1;
         assert_eq!(second, attachment.thumbnail_data_url);
         assert_eq!(fs::read_dir(&cache).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn wav_attachment_registers_audio_codec_metadata() {
+        let Some(ffmpeg) = resolve_executable("ffmpeg") else {
+            return;
+        };
+        let project = Fixture::new();
+        let data_dir = project.0.join("app-data");
+        let cache = project.0.join("cache");
+        let nle = crate::video_editor::NleLazyState::new();
+        let rt = nle.get_or_init(&data_dir).unwrap();
+        let tl = crate::video_editor::types::NleTimeline::default_for_resolution(
+            640,
+            360,
+            crate::video_editor::types::RationalFps { num: 30, den: 1 },
+            "16:9",
+        );
+        let nle_project = rt.db.create_project("Audio Probe", tl).unwrap();
+        let wav = project.0.join("narration.wav");
+        let status = std::process::Command::new(ffmpeg)
+            .args([
+                "-v",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:duration=0.5",
+                "-ar",
+                "24000",
+                "-ac",
+                "1",
+                "-c:a",
+                "pcm_s16le",
+            ])
+            .arg(&wav)
+            .status()
+            .unwrap();
+        assert!(status.success());
+
+        let scope = ProjectScope {
+            root: project.0.clone(),
+            editor: Some(Arc::clone(&rt)),
+        };
+        let attachment = ingest(
+            &scope,
+            &nle_project.id,
+            Source::Path(wav.to_string_lossy().into_owned()),
+            &cache,
+            &AtomicBool::new(false),
+            |_, _| {},
+        )
+        .unwrap();
+        assert_eq!(attachment.mime_type, "audio/wav");
+        let assets = rt.db.list_assets(&nle_project.id).unwrap();
+        assert_eq!(assets.len(), 1);
+        assert_eq!(assets[0].kind, "audio");
+        assert_eq!(assets[0].audio_codec.as_deref(), Some("pcm_s16le"));
+        assert_eq!(assets[0].sample_rate, Some(24_000));
+        assert_eq!(assets[0].channels, Some(1));
     }
 }
 

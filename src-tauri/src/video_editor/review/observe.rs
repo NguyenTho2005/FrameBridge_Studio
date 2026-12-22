@@ -311,7 +311,7 @@ fn timeline_has_audible_audio(project: &NleProject, assets: &HashMap<String, Nle
             }
             if let Some(aid) = &clip.asset_id {
                 if let Some(asset) = assets.get(aid) {
-                    if asset.audio_codec.is_some() && Path::new(&asset.source_path).is_file() {
+                    if asset.has_audio_stream() && Path::new(&asset.source_path).is_file() {
                         return true;
                     }
                 }

@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "nleProjectId": "ce769fa2-47df-416a-9a7e-19c066183f98",
+  "nleAssets": [
+    [
+      "257da513-02dc-4c41-8e87-b159c4ccac53",
+      "image",
+      null,
+      null,
+      139,
+      24
+    ],
+    [
+      "a42c997d-bec6-4b0e-8f35-78da74592691",
+      "audio",
+      "pcm_s16le",
+      48000,
+      null,
+      null
+    ]
+  ],
+  "mediaSource": "/tmp/fb-153-e2e-opencode/fixture-project/assets/media/astral-aa06bfc21711.svg",
+  "finalMp4": "/tmp/fb-153-e2e-nle/nle-media-live.mp4",
+  "bytes": 156308,
+  "finalMeanVolumeDb": -22.7,
+  "programs": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video"
+    },
+    {
+      "codec_name": "aac",
+      "codec_type": "audio"
+    }
+  ],
+  "format": {
+    "duration": "4.500000"
+  },
+  "exitCode": 0
+}

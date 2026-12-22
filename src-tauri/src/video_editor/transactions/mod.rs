@@ -340,12 +340,20 @@ fn execute_operations_on_clone(
                 let dur_us = op_i64(op, "duration_us").unwrap_or(3_000_000).max(100_000);
                 let name = op_str(op, "name").unwrap_or("Clip").to_string();
                 let asset_id = op_str(op, "asset_id").map(String::from);
-                if let (Some(database), Some(ref aid)) = (db, &asset_id) {
-                    if database.get_asset(aid).ok().flatten().is_none() {
-                        warnings.push(format!("Asset '{aid}' not registered in project media bin"));
+                let resolved_asset = match (db, &asset_id) {
+                    (Some(database), Some(ref aid)) => {
+                        let found = database.get_asset(aid).ok().flatten();
+                        if found.is_none() {
+                            warnings.push(format!("Asset '{aid}' not registered in project media bin"));
+                        }
+                        found
                     }
-                }
-                let kind = match op_str(op, "kind").unwrap_or("video") {
+                    _ => None,
+                };
+                let kind_str = op_str(op, "kind")
+                    .or_else(|| resolved_asset.as_ref().map(|a| a.kind.as_str()))
+                    .unwrap_or("video");
+                let kind = match kind_str {
                     "audio" => ClipKind::Audio,
                     "image" => ClipKind::Image,
                     "text" => ClipKind::Text,
@@ -1144,6 +1152,60 @@ mod tests {
         assert_eq!(restored.timeline.aspect_preset, "16:9");
         assert_eq!(restored.revision, 3);
 
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn add_clip_infers_clip_kind_from_registered_asset_when_omitted() {
+        let tmp = std::env::temp_dir().join(format!("fb_tx_kind_{}", uuid::Uuid::new_v4()));
+        let paths = NlePaths::from_roots(tmp.join("data"), tmp.join("cache")).unwrap();
+        let db = NleDatabase::open(paths).unwrap();
+        let tl = NleTimeline::default_for_resolution(1920, 1080, RationalFps::default(), "16:9");
+        let p = db.create_project("TX Kind Test", tl).unwrap();
+        let audio_asset = crate::video_editor::types::NleMediaAsset {
+            id: "aud-1".into(),
+            project_id: p.id.clone(),
+            name: "voice.wav".into(),
+            source_path: tmp.join("voice.wav").to_string_lossy().into_owned(),
+            managed_copy: false,
+            kind: "audio".into(),
+            duration_us: 2_000_000,
+            width: None,
+            height: None,
+            fps_num: None,
+            fps_den: None,
+            video_codec: None,
+            audio_codec: Some("pcm_s16le".into()),
+            sample_rate: Some(24_000),
+            channels: Some(1),
+            file_size: 1024,
+            proxy_path: None,
+            thumbnail_path: None,
+            waveform_path: None,
+            folder: String::new(),
+            tags: vec![],
+            missing: false,
+            created_at: chrono::Utc::now().to_rfc3339(),
+        };
+        db.upsert_asset(&audio_asset).unwrap();
+        let tx = EditorTransaction {
+            schema_version: "1.0".into(),
+            project_id: p.id.clone(),
+            base_revision: 1,
+            description: "Add audio clip without explicit kind".into(),
+            idempotency_key: None,
+            operations: vec![serde_json::json!({
+                "type": "add_clip",
+                "asset_id": "aud-1",
+                "start_us": 0,
+                "duration_us": 2_000_000,
+                "name": "Voice"
+            })],
+        };
+        let res = commit_transaction(&db, &tx, NlePermissionPolicy::AllowRoutine, true).unwrap();
+        let audio_track = res.project.timeline.tracks.iter().find(|t| t.kind == TrackKind::Audio).unwrap();
+        assert_eq!(audio_track.clips.len(), 1);
+        assert_eq!(audio_track.clips[0].kind, ClipKind::Audio);
         let _ = std::fs::remove_dir_all(&tmp);
     }
 }

@@ -22,4 +22,26 @@ describe("agent runs shown per project", () => {
     expect(clearAgentApproval(pending, "a", "old")).toBe(pending);
     expect(clearAgentApproval(pending, "a", "new").get("a")).toEqual({ runId: "one" });
   });
+
+  it("queues parallel approvals in strict FIFO order without overwriting pending requests", () => {
+    let runs = updateAgentRuns(new Map(), { projectId: "p", runId: "r1", status: "connected" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a1", error: "first" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a2", error: "second" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a3", error: "third" });
+    // Duplicate id ignored
+    expect(updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a2", error: "dup" })).toBe(runs);
+    expect(runs.get("p")?.approval).toEqual({ id: "a1", detail: "first" });
+    expect(runs.get("p")?.queuedApprovals?.map((x) => x.id)).toEqual(["a2", "a3"]);
+
+    runs = clearAgentApproval(runs, "p", "a1");
+    expect(runs.get("p")?.approval).toEqual({ id: "a2", detail: "second" });
+    expect(runs.get("p")?.queuedApprovals?.map((x) => x.id)).toEqual(["a3"]);
+
+    runs = clearAgentApproval(runs, "p", "a2");
+    expect(runs.get("p")?.approval).toEqual({ id: "a3", detail: "third" });
+    expect(runs.get("p")?.queuedApprovals).toBeUndefined();
+
+    runs = clearAgentApproval(runs, "p", "a3");
+    expect(runs.get("p")).toEqual({ runId: "r1" });
+  });
 });

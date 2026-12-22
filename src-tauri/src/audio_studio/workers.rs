@@ -6,9 +6,10 @@ use super::types::ActiveWorkerInfo;
 use crate::error::{AppError, AppResult};
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::Stdio;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
@@ -31,20 +32,20 @@ pub struct ManagedWorker {
 
 impl ManagedWorker {
     pub fn pid(&self) -> u32 {
-        self.child.id()
+        self.child.id().unwrap_or_default()
     }
 
-    pub fn send_rpc(&mut self, req: &Value) -> AppResult<Value> {
+    pub async fn send_rpc(&mut self, req: &Value) -> AppResult<Value> {
         let line = serde_json::to_string(req)?;
-        writeln!(self.stdin, "{line}")
+        self.stdin.write_all(format!("{line}\n").as_bytes()).await
             .map_err(|e| AppError::Process(format!("Worker stdin write failed: {e}")))?;
         self.stdin
-            .flush()
+            .flush().await
             .map_err(|e| AppError::Process(format!("Worker stdin flush failed: {e}")))?;
         let mut resp_line = String::new();
         let n = self
             .stdout
-            .read_line(&mut resp_line)
+            .read_line(&mut resp_line).await
             .map_err(|e| AppError::Process(format!("Worker stdout read failed: {e}")))?;
         if n == 0 {
             return Err(AppError::Process("Worker exited unexpectedly".into()));
@@ -53,18 +54,15 @@ impl ManagedWorker {
             .map_err(|e| AppError::Process(format!("Worker returned invalid JSON: {e}")))
     }
 
-    pub fn shutdown(mut self) {
-        let _ = writeln!(self.stdin, "{{\"cmd\":\"quit\"}}");
-        let _ = self.stdin.flush();
-        std::thread::sleep(Duration::from_millis(40));
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+    async fn shutdown(mut self) {
+        let _ = self.child.kill().await;
     }
 }
 
 #[derive(Default)]
 pub struct WorkerPool {
     workers: Arc<Mutex<HashMap<String, ManagedWorker>>>,
+    operation: Mutex<()>,
     reaper_active: Arc<std::sync::atomic::AtomicBool>,
 }
 
@@ -123,6 +121,7 @@ impl WorkerPool {
         memory_policy: &str,
         idle_timeout_secs: u64,
     ) -> AppResult<Value> {
+        let _operation = self.operation.lock().await;
         {
             let mut guard = self.workers.lock().await;
             if let Some(existing) = guard.get_mut(model_id) {
@@ -148,7 +147,7 @@ impl WorkerPool {
                     .map(|(k, _)| k.clone());
                 if let Some(evict_id) = oldest_idle {
                     if let Some(old_w) = guard.remove(&evict_id) {
-                        old_w.shutdown();
+                        drop(old_w);
                     }
                 } else {
                     break;
@@ -177,14 +176,16 @@ impl WorkerPool {
         let mid = model_id.to_string();
         let eid = engine_id.to_string();
 
-        let (mut worker, resp) = tokio::task::spawn_blocking(move || {
+        let (mut worker, resp) = async {
             let mut child = Command::new(&python)
                 .args(["-u", "-c", script])
+                .env("PYTHONDONTWRITEBYTECODE", "1")
                 .env("HF_HUB_OFFLINE", "1")
                 .env("TRANSFORMERS_OFFLINE", "1")
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
+                .kill_on_drop(true)
                 .spawn()
                 .map_err(|e| AppError::Process(format!("Failed to spawn {eid} worker: {e}")))?;
             let stdin = child.stdin.take().ok_or_else(|| AppError::Process("Missing worker stdin".into()))?;
@@ -205,9 +206,9 @@ impl WorkerPool {
                 "cmd": "load",
                 "model_dir": model_dir_owned.to_string_lossy(),
                 "device": req_dev,
-            }))?;
+            })).await?;
             if resp.get("ok").and_then(|v| v.as_bool()) != Some(true) {
-                worker.shutdown();
+                worker.shutdown().await;
                 let err = resp
                     .get("error")
                     .and_then(|v| v.as_str())
@@ -221,9 +222,7 @@ impl WorkerPool {
             worker.state = "ready".into();
             worker.last_used = Instant::now();
             Ok((worker, resp))
-        })
-        .await
-        .map_err(|e| AppError::Internal(format!("Worker load join error: {e}")))??;
+        }.await?;
 
         let load_info = resp.clone();
         worker.last_used = Instant::now();
@@ -236,6 +235,7 @@ impl WorkerPool {
     }
 
     pub async fn call_model(&self, model_id: &str, payload: Value) -> AppResult<Value> {
+        let _operation = self.operation.lock().await;
         let mut worker = self
             .workers
             .lock()
@@ -243,21 +243,12 @@ impl WorkerPool {
             .remove(model_id)
             .ok_or_else(|| AppError::Unavailable(format!("Model '{model_id}' is not loaded")))?;
         worker.state = "running".into();
-        let res = tokio::task::spawn_blocking(move || {
-            let t0 = Instant::now();
-            let out = worker.send_rpc(&payload);
-            let elapsed = t0.elapsed().as_millis() as u64;
-            worker.last_gen_ms = Some(elapsed);
-            worker.state = "idle".into();
-            worker.last_used = Instant::now();
-            (worker, out)
-        })
-        .await
-        .map_err(|e| AppError::Internal(format!("Worker call join error: {e}")))?;
-
-        let (worker, out) = res;
+        let t0 = Instant::now();
+        let val = worker.send_rpc(&payload).await?;
+        worker.last_gen_ms = Some(t0.elapsed().as_millis() as u64);
+        worker.state = "idle".into();
+        worker.last_used = Instant::now();
         self.workers.lock().await.insert(model_id.to_string(), worker);
-        let val = out?;
         if val.get("ok").and_then(|v| v.as_bool()) != Some(true) {
             return Err(AppError::Process(
                 val.get("error")
@@ -270,9 +261,10 @@ impl WorkerPool {
     }
 
     pub async fn unload_model(&self, model_id: &str) -> bool {
+        let _operation = self.operation.lock().await;
         let worker = self.workers.lock().await.remove(model_id);
-        if let Some(w) = worker {
-            let _ = tokio::task::spawn_blocking(move || w.shutdown()).await;
+        if let Some(worker) = worker {
+            worker.shutdown().await;
             true
         } else {
             false
@@ -280,20 +272,9 @@ impl WorkerPool {
     }
 
     pub async fn shutdown_all(&self) {
-        let drained: Vec<ManagedWorker> = self
-            .workers
-            .lock()
-            .await
-            .drain()
-            .map(|(_, w)| w)
-            .collect();
-        if !drained.is_empty() {
-            let _ = tokio::task::spawn_blocking(move || {
-                for w in drained {
-                    w.shutdown();
-                }
-            })
-            .await;
+        let drained = std::mem::take(&mut *self.workers.lock().await);
+        for worker in drained.into_values() {
+            worker.shutdown().await;
         }
     }
 
@@ -325,18 +306,14 @@ impl WorkerPool {
                             expired.push(w);
                         }
                     }
-                    guard.is_empty()
+                    let empty = guard.is_empty();
+                    if empty {
+                        flag.store(false, std::sync::atomic::Ordering::SeqCst);
+                    }
+                    empty
                 };
-                if !expired.is_empty() {
-                    let _ = tokio::task::spawn_blocking(move || {
-                        for w in expired {
-                            w.shutdown();
-                        }
-                    })
-                    .await;
-                }
+                drop(expired);
                 if is_empty {
-                    flag.store(false, std::sync::atomic::Ordering::SeqCst);
                     break;
                 }
             }

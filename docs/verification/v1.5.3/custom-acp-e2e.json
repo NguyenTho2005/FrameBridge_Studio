@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "report": {
+    "toolCount": 10,
+    "hasWebSearch": true,
+    "hasPdf": true,
+    "hasStt": true,
+    "hasMediaSearch": true,
+    "audioModelsOk": true,
+    "webSearchCount": 3,
+    "webProviders": [
+      "wikipedia",
+      "github_repos"
+    ]
+  },
+  "exitCode": 0
+}

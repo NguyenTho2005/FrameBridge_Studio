@@ -207,6 +207,7 @@ def main():
     parser.add_argument("--clipboard-only", action="store_true")
     parser.add_argument("--stress", action="store_true", help="Exercise a 512 MiB file and cancel a 2 GiB native video import")
     parser.add_argument("--script-studio", action="store_true", help="Give Codex a native document attachment in Script Studio")
+    parser.add_argument("--narration", type=lambda value: Path(value).resolve(strict=True), help="Use a real WAV as the NLE linked audio fixture")
     parser.add_argument("--nle", action="store_true", help="Verify linked media and a confirmed Codex timeline transaction")
     parser.add_argument("--generate", choices=("hyperframes", "raea"), help="Send the attached image to Codex and validate/render the resulting project")
     args = parser.parse_args()
@@ -277,8 +278,11 @@ def main():
             (fixtures / "blocked.exe").write_bytes(b"not executable, deliberately unsupported")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=lime:s=128x96:d=1",
                             "-c:v", "libx264", "-pix_fmt", "yuv420p", str(fixtures / "motion.mp4")], check=True)
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=d=1",
-                            str(fixtures / "sound.wav")], check=True)
+            if args.narration:
+                shutil.copyfile(args.narration, fixtures / "sound.wav")
+            else:
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=d=1",
+                                str(fixtures / "sound.wav")], check=True)
 
             def image_paste():
                 click_composer(app)
@@ -373,7 +377,11 @@ def main():
                 (fixtures / "script-notes.txt").write_text(
                     f'The narrator must read the launch phrase {marker} as the first line.\n'
                 )
-                app.click(755, 22, pause=2)
+                try:
+                    app.click_text("Script Studio", exact=True, timeout=3, pause=2)
+                except LookupError:
+                    assert app.origin()[2:] == (1440, 900)
+                    app.click(699, 22, pause=2)
                 app.click(480, 310)
                 app.type_text("Use the attachment to write a short original video script. Include its exact narrator launch phrase.")
                 nemo_drag(app, env, fixtures, ["script-notes.txt"], (480, 310))
@@ -395,7 +403,11 @@ def main():
                 results["agentResponse"] = answer[0]
 
             def nle_link_and_edit():
-                app.click(880, 22)
+                try:
+                    app.click_text("Video Editor", exact=True, timeout=3)
+                except LookupError:
+                    assert app.origin()[2:] == (1440, 900)
+                    app.click(822, 22)
 
                 def locate(pattern, x=1100):
                     return next((w for w in app.ocr() if w.cx > x and re.search(pattern, w.text, re.I)), None)
@@ -431,8 +443,18 @@ def main():
                         app.xt.XTestFakeButtonEvent(app.dpy, 5, 0, 0)
                     app.x.XFlush(app.dpy)
                     return None
-                apply = until(find_apply, "The native Apply Plan button was not identified", 180)
-                app.click(apply.cx, apply.cy)
+                def plan_controls():
+                    apply = locate(r"^Apply")
+                    if apply:
+                        return apply.cx, apply.cy
+                    dismiss = locate(r"^Dismiss")
+                    if dismiss and app.origin()[2:] == (1440, 900):
+                        return dismiss.cx - 132, dismiss.cy
+                    find_apply()
+                    return None
+
+                apply = until(plan_controls, "The native Apply Plan button was not identified", 180)
+                app.click(*apply)
 
                 def committed():
                     with sqlite3.connect(nle_db) as connection:

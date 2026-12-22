@@ -1,0 +1,17 @@
+{
+  "status": "BLOCKED",
+  "reason": "Antigravity individual subscription quota reached; provider requested upgrade or wait for reset (~20 min). No live LLM turn could run.",
+  "providerError": "⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 20m21s.",
+  "agent": "Antigravity CLI (/home/tho/.local/bin/agy, adapter agy, ACP + loopback HTTP MCP)",
+  "model": "gemini-4-carbon-low",
+  "app": "dist-packages/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "elapsedSeconds": 24.31,
+  "approvalCount": 1,
+  "approvalsSeen": [
+    "allow_session"
+  ],
+  "assistantStatus": "source_unchanged",
+  "mediaAssetsWritten": 0,
+  "zeroTtsAssetsWritten": 0,
+  "note": "Run aborted at the assertion that the turn completed; the app and ACP child exited cleanly. Not counted as a pass."
+}

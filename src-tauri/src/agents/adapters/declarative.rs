@@ -1,6 +1,6 @@
 use super::{custom_cli, rpc::RpcProcess, AgentInvocationRequest, ParsedAgentLine};
 use crate::{
-    agents::manifest::{OutputFormat, ResponseMapping},
+    agents::{manifest::{OutputFormat, ResponseMapping}, runner::AgentRunManager, tool_broker::{self, ToolBroker}},
     error::{AppError, AppResult},
 };
 use serde_json::{json, Value};
@@ -108,6 +108,15 @@ pub async fn run(
     cancel: &mut watch::Receiver<bool>,
     emit: &mut impl FnMut(ParsedAgentLine),
 ) -> AppResult<()> {
+    run_with_broker(request, cancel, emit, None).await
+}
+
+pub(crate) async fn run_with_broker(
+    request: &AgentInvocationRequest,
+    cancel: &mut watch::Receiver<bool>,
+    emit: &mut impl FnMut(ParsedAgentLine),
+    broker: Option<(&ToolBroker<'_>, &AgentRunManager, &str)>,
+) -> AppResult<()> {
     let options = request
         .profile
         .adapter_options
@@ -158,11 +167,30 @@ pub async fn run(
             if let Some(method) = rpc.event_method.as_ref().filter(|_| !done) {
                 loop {
                     let (line, event) = client.receive().await?;
-                    emit(ParsedAgentLine::Log(line));
                     if let Some(id) = event.get("id") {
-                        client.write(json!({"id":id,"error":{"code":-32601,"message":"Unsupported server request"}})).await?;
-                    } else if event["method"] == method.as_str() && normalize(&event["params"], response, emit) {
-                        break;
+                        match (event["method"].as_str(), broker.filter(|_| rpc.tool_broker)) {
+                            (Some("framebridge/tools/list"), Some(_)) => {
+                                client.write(json!({"id":id,"result":{"tools":tool_broker::definitions()}})).await?;
+                            }
+                            (Some("framebridge/tools/call"), Some((tools, manager, run_id))) => {
+                                let params = &event["params"];
+                                let name = params["name"].as_str().unwrap_or_default();
+                                let result = tools.call(name, &params["arguments"], manager, run_id, |id, detail| {
+                                    emit(ParsedAgentLine::Approval { id, detail });
+                                }).await;
+                                let reply = match result {
+                                    Ok(value) => json!({"id":id,"result":value}),
+                                    Err(error) => json!({"id":id,"error":{"code":-32000,"message":error.to_string(),"data":error}}),
+                                };
+                                client.write(reply).await?;
+                            }
+                            _ => client.write(json!({"id":id,"error":{"code":-32601,"message":"Unsupported server request"}})).await?,
+                        }
+                    } else {
+                        emit(ParsedAgentLine::Log(line));
+                        if event["method"] == method.as_str() && normalize(&event["params"], response, emit) {
+                            break;
+                        }
                     }
                 }
             }

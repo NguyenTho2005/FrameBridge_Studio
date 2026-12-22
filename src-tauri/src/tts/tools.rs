@@ -77,7 +77,7 @@ fn block_on<F: std::future::Future>(fut: F) -> F::Output {
         .block_on(fut)
 }
 
-fn resolve_provider(ctx: &TtsToolContext, provider_id: &str) -> AppResult<super::types::TtsProviderConfig> {
+pub(crate) fn resolve_provider(ctx: &TtsToolContext, provider_id: &str) -> AppResult<super::types::TtsProviderConfig> {
     if let Some(cfg) = ctx.db.get_tts_provider(provider_id, &ctx.secrets)? {
         return Ok(cfg);
     }

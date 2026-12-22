@@ -238,6 +238,47 @@ export interface ProjectMediaItem {
   category: "video" | "image" | "audio" | "output" | "source";
   sizeBytes: number;
   modifiedMs: number;
+  license?: string;
+  licenseUrl?: string;
+  author?: string;
+  attribution?: string;
+  sourceUrl?: string;
+  licenseVerified?: boolean;
+  commercialUse?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface CustomMediaSearchProvider {
+  id: string;
+  name: string;
+  enabled: boolean;
+  endpointUrl: string;
+  authHeader?: string | null;
+  resultsPath: string;
+  urlField: string;
+  titleField: string;
+  licenseField?: string | null;
+  authorField?: string | null;
+  widthField?: string | null;
+  heightField?: string | null;
+  mimeField?: string | null;
+  secretRef?: string | null;
+  hasSecret: boolean;
+}
+
+export interface MediaSearchSettings {
+  openverseEnabled: boolean;
+  wikimediaEnabled: boolean;
+  githubAssetsEnabled: boolean;
+  searxngEnabled: boolean;
+  searxngBaseUrl: string;
+  searxngAuthHeader?: string | null;
+  searxngHasSecret: boolean;
+  openverseHasSecret: boolean;
+  githubHasSecret: boolean;
+  maxDownloadMb: number;
+  customProviders: CustomMediaSearchProvider[];
 }
 
 export interface MediaMetadata {

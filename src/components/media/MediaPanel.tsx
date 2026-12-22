@@ -361,6 +361,14 @@ export const MediaPanel: React.FC<MediaPanelProps> = React.memo(({
               {previewItem.relPath} ({formatBytes(previewItem.sizeBytes)})
             </div>
           )}
+          {(previewItem.license || previewItem.sourceUrl) && (
+            <div className="muted ellipsis" style={{ fontSize: 10, marginTop: 6 }} title={previewItem.attribution || previewItem.sourceUrl || ""}>
+              {previewItem.license ? `${previewItem.license} · ` : ""}
+              {previewItem.licenseVerified ? t("mediaLicenseVerified") : t("mediaLicenseUnverified")}
+              {previewItem.author ? ` · ${previewItem.author}` : ""}
+              {previewItem.width && previewItem.height ? ` · ${previewItem.width}×${previewItem.height}` : ""}
+            </div>
+          )}
         </div>
       )}
     </aside>

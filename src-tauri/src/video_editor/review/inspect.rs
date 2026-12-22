@@ -1107,7 +1107,7 @@ pub fn timeline_structural_findings(project: &NleProject, assets: &[NleMediaAsse
                 .asset_id
                 .as_ref()
                 .and_then(|aid| asset_map.get(aid.as_str()))
-                .is_some_and(|a| a.audio_codec.is_some());
+                .is_some_and(|a| a.has_audio_stream());
             if !has_audio || clip.audio.muted || clip.audio.volume <= 0.0 {
                 continue;
             }
@@ -1500,7 +1500,7 @@ fn audible_clips<'a>(project: &'a NleProject, assets: &'a [NleMediaAsset]) -> Ve
             }
             if let Some(aid) = &clip.asset_id {
                 if let Some(a) = map.get(aid.as_str()) {
-                    if a.audio_codec.is_some() && Path::new(&a.source_path).is_file() {
+                    if a.has_audio_stream() && Path::new(&a.source_path).is_file() {
                         out.push((track, clip));
                     }
                 }

@@ -27,6 +27,7 @@ pub struct AdapterManifest {
 pub enum Transport {
     Cli,
     Rpc,
+    Acp,
     Http,
     Pty,
 }
@@ -36,6 +37,7 @@ impl Transport {
         match self {
             Self::Cli => "custom_cli",
             Self::Rpc => "custom_rpc",
+            Self::Acp => "custom_acp",
             Self::Http => "custom_http",
             Self::Pty => "custom_pty",
         }
@@ -70,6 +72,10 @@ pub struct AdapterOptions {
     /// adapter declares real image attachment transport.
     #[serde(default)]
     pub attachment_args: Vec<String>,
+    /// Optional CLI flag (e.g. `"--mcp-config"`) that receives a temporary 0600 JSON MCP config
+    /// pointing to FrameBridge's ephemeral loopback HTTP MCP broker.
+    #[serde(default)]
+    pub mcp_config_flag: Option<String>,
     #[serde(default)]
     pub compatible_skills: Vec<String>,
     #[serde(default)]
@@ -112,6 +118,9 @@ pub struct RpcMapping {
     pub params: Value,
     /// Optional JSON-RPC notification carrying events after the response.
     pub event_method: Option<String>,
+    /// The adapter accepts FrameBridge tool discovery and call requests during a streaming run.
+    #[serde(default)]
+    pub tool_broker: bool,
     pub initialize_method: Option<String>,
     #[serde(default)]
     pub initialize_params: Value,
@@ -151,6 +160,7 @@ impl AdapterManifest {
             && options.rpc.as_ref().is_none_or(|rpc| {
                 rpc.method.trim().is_empty()
                     || options.response.is_none()
+                    || (rpc.tool_broker && rpc.event_method.is_none())
                     || (rpc.event_method.is_some()
                         && options
                             .response
@@ -163,6 +173,13 @@ impl AdapterManifest {
         if let Some(mode) = &options.input_mode {
             if !matches!(mode.as_str(), "arg" | "stdin" | "prompt_file" | "sse") {
                 return Err(AppError::Validation("Unknown prompt input mode".into()));
+            }
+        }
+        if let Some(flag) = &options.mcp_config_flag {
+            if flag.trim().is_empty() || !flag.starts_with('-') || flag.chars().any(char::is_whitespace) {
+                return Err(AppError::Validation(
+                    "mcpConfigFlag must be a single CLI flag starting with '-'".into(),
+                ));
             }
         }
         Ok(manifest)
@@ -190,6 +207,7 @@ impl AdapterManifest {
         let transport = match profile.adapter_kind.as_str() {
             "custom_cli" => Transport::Cli,
             "custom_rpc" => Transport::Rpc,
+            "custom_acp" => Transport::Acp,
             "custom_http" => Transport::Http,
             "custom_pty" => Transport::Pty,
             _ => {

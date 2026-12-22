@@ -183,6 +183,8 @@ pub fn run() {
             commands::agents::run_agent_prompt,
             commands::agents::cancel_agent_run,
             commands::agents::resolve_agent_approval,
+            commands::agents::list_session_grants,
+            commands::agents::revoke_session_grant,
             commands::agents::preview_agent_adapter,
             commands::agents::import_agent_adapter,
             commands::agents::export_agent_adapter,
@@ -221,6 +223,9 @@ pub fn run() {
             commands::media::get_video_thumbnail,
             commands::media::reveal_in_file_manager,
             commands::media::pick_local_paths,
+            commands::media::get_media_search_settings,
+            commands::media::save_media_search_settings,
+            commands::media::list_project_media_assets,
             // Timeline
             commands::timeline::get_project_timeline,
             commands::timeline::update_timeline_clip,

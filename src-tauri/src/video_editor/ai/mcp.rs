@@ -37,6 +37,7 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
                 .collect();
             tools.extend(crate::tts::tools::tts_and_subtitle_tool_definitions());
             tools.extend(crate::audio_studio::agent_bridge::audio_tool_definitions());
+            tools.extend(crate::agents::broker_media::media_tool_definitions());
             Ok(json!({ "tools": tools }))
         }
         "tools/call" => {
@@ -51,7 +52,7 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
                 match app_paths {
                     Ok(app_paths) => {
                         let paths = std::sync::Arc::new(app_paths);
-                        match crate::db::Database::open(&paths) {
+                        match crate::db::Database::open_for_tools(&paths) {
                             Ok(app_db) => {
                                 let ctx = crate::audio_studio::agent_bridge::AudioToolContext {
                                     db: std::sync::Arc::new(app_db),
@@ -75,7 +76,7 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
                 match app_paths {
                     Ok(app_paths) => {
                         let paths = std::sync::Arc::new(app_paths);
-                        match crate::db::Database::open(&paths) {
+                        match crate::db::Database::open_for_tools(&paths) {
                             Ok(app_db) => {
                                 let ctx = crate::tts::tools::TtsToolContext {
                                     db: std::sync::Arc::new(app_db),
@@ -84,6 +85,30 @@ pub fn handle_mcp_request(db: &NleDatabase, raw_line: &str) -> Option<serde_json
                                     paths,
                                 };
                                 crate::tts::tools::invoke_tts_or_subtitle_tool(&ctx, tool_name, &args)
+                            }
+                            Err(e) => Err(e),
+                        }
+                    }
+                    Err(e) => Err(e),
+                }
+            } else if tool_name.starts_with("media.") || tool_name.starts_with("web.") {
+                let app_paths = crate::paths::AppPaths::resolve().or_else(|_| {
+                    let base = db.paths.root_data_dir.parent().unwrap_or(&db.paths.root_data_dir);
+                    crate::paths::AppPaths::from_roots(base.to_path_buf(), base.join("config"))
+                });
+                match app_paths {
+                    Ok(app_paths) => {
+                        let paths = std::sync::Arc::new(app_paths);
+                        match crate::db::Database::open_for_tools(&paths) {
+                            Ok(app_db) => {
+                                let ctx = crate::audio_studio::agent_bridge::AudioToolContext {
+                                    db: std::sync::Arc::new(app_db),
+                                    secrets: std::sync::Arc::new(crate::paths::SecretStore::new(paths.secrets_path.clone())),
+                                    tts: std::sync::Arc::new(crate::tts::TtsManager::new(&paths.data_dir)),
+                                    audio: std::sync::Arc::new(crate::audio_studio::AudioStudioManager::new()),
+                                    paths,
+                                };
+                                crate::agents::broker_media::invoke_media_tool(&ctx, Some(db), tool_name, &args)
                             }
                             Err(e) => Err(e),
                         }
@@ -152,6 +177,9 @@ mod tests {
 
         assert!(tools.iter().any(|t| t["name"] == "tts.list_providers"));
         assert!(tools.iter().any(|t| t["name"] == "subtitle.extract_spoken_text"));
+        assert!(tools.iter().any(|t| t["name"] == "media.search_images"));
+        assert!(tools.iter().any(|t| t["name"] == "media.download"));
+        assert!(tools.iter().any(|t| t["name"] == "media.insert_into_timeline"));
         let tts_call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"subtitle.extract_spoken_text","arguments":{"text":"{\\pos(10,20)\\kf40}Xin {\\c&H00FFFF&}chào"}}}"#).unwrap();
         assert_eq!(tts_call["result"]["isError"], false, "tts_call={tts_call}");
         assert!(tts_call["result"]["content"][0]["text"].as_str().unwrap().contains("Xin chào"));

@@ -3,7 +3,7 @@ use super::{
     BuiltCliCommand, ParsedAgentLine,
 };
 use crate::{
-    agents::runner::AgentRunManager,
+    agents::{runner::AgentRunManager, tool_broker::{self, ToolBroker}},
     db::models::AgentProfile,
     error::{AppError, AppResult},
 };
@@ -26,7 +26,7 @@ fn command(profile: &AgentProfile, cwd: &Path) -> AppResult<BuiltCliCommand> {
 async fn initialize(rpc: &mut RpcProcess, trace: &mut impl FnMut(String)) -> AppResult<()> {
     rpc.call(1, "initialize", json!({"clientInfo":{
         "name":"framebridge_studio", "title":"FrameBridge Studio", "version":env!("CARGO_PKG_VERSION")
-    }}), trace).await?;
+    }, "capabilities":{"experimentalApi":true}}), trace).await?;
     rpc.write(json!({"method":"initialized"})).await
 }
 
@@ -70,8 +70,9 @@ pub async fn list_models(profile: &AgentProfile) -> AppResult<Vec<Value>> {
 }
 
 /// Returns false only when initialization fails, before a turn could have run.
-pub async fn run(
+pub(crate) async fn run(
     request: &AgentInvocationRequest,
+    broker: Option<&ToolBroker<'_>>,
     manager: &AgentRunManager,
     run_id: &str,
     cancel: &mut watch::Receiver<bool>,
@@ -110,6 +111,9 @@ pub async fn run(
         params["excludeTurns"] = json!(true);
         "thread/resume"
     } else {
+        if broker.is_some() {
+            params["dynamicTools"] = json!(tool_broker::definitions());
+        }
         "thread/start"
     };
     let result = rpc
@@ -164,6 +168,33 @@ pub async fn run(
         let params = &event["params"];
         // Approval requests can include unrelated environment and command metadata.
         if let Some(id) = event.get("id").filter(|_| !method.is_empty()) {
+            if method == "item/tool/call" {
+                let name = params["tool"].as_str().unwrap_or_default();
+                let result = match broker {
+                    Some(broker) if params["threadId"] == thread && params["turnId"] == turn
+                        && params["namespace"].is_null() => {
+                        let call = broker.call(name, &params["arguments"], manager, run_id, |id, detail| {
+                            emit(ParsedAgentLine::Approval { id, detail });
+                        });
+                        tokio::select! {
+                            biased;
+                            _ = async { let _ = cancel.wait_for(|cancelled| *cancelled).await; } => {
+                                let _ = timeout(Duration::from_secs(2), rpc.call(4, "turn/interrupt", json!({"threadId":thread,"turnId":turn}), &mut |_| {})).await;
+                                return Ok(true);
+                            }
+                            result = call => result,
+                        }
+                    }
+                    _ => Err(AppError::PermissionDenied("Tool call is outside the active FrameBridge turn".into())),
+                };
+                let success = result.is_ok();
+                let content = result.unwrap_or_else(|error| json!({"code":error.code(),"message":error.to_string()}));
+                rpc.write(json!({"id":id,"result":{
+                    "success": success,
+                    "contentItems":[{"type":"inputText","text":content.to_string()}]
+                }})).await?;
+                continue;
+            }
             let decision = match method {
                 "item/commandExecution/requestApproval" | "item/fileChange/requestApproval" => {
                     let detail = params["command"]

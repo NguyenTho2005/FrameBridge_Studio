@@ -1,0 +1,65 @@
+{
+  "samples": {
+    "startup_5s": {
+      "pssMiB": 240.19,
+      "rssMiB": 478.31,
+      "fdCount": 134,
+      "procCount": 4,
+      "procs": [
+        {
+          "pid": 837980,
+          "comm": "framebridge-rus",
+          "pssKiB": 1592
+        },
+        {
+          "pid": 837990,
+          "comm": "framebridge-rus",
+          "pssKiB": 93375
+        },
+        {
+          "pid": 838030,
+          "comm": "WebKitWebProces",
+          "pssKiB": 128263
+        },
+        {
+          "pid": 838012,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22726
+        }
+      ]
+    },
+    "idle_35s": {
+      "pssMiB": 238.78,
+      "rssMiB": 477.27,
+      "fdCount": 133,
+      "procCount": 4,
+      "procs": [
+        {
+          "pid": 837980,
+          "comm": "framebridge-rus",
+          "pssKiB": 1592
+        },
+        {
+          "pid": 837990,
+          "comm": "framebridge-rus",
+          "pssKiB": 92980
+        },
+        {
+          "pid": 838030,
+          "comm": "WebKitWebProces",
+          "pssKiB": 127193
+        },
+        {
+          "pid": 838012,
+          "comm": "WebKitNetworkPr",
+          "pssKiB": 22748
+        }
+      ]
+    }
+  },
+  "status": "PASS",
+  "exitCode": 0,
+  "rafMetrics": [
+    "2026-12-22T07:01:53.878602Z  INFO framebridge_rust_studio_lib::commands::system: fb_raf_metrics phase=startup avg_ms=15.98 p95_ms=17.00 max_ms=25.00 fps=62.6 dropped=1 samples=90"
+  ]
+}
