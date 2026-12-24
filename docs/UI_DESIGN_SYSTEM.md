@@ -1,21 +1,30 @@
-# FrameBridge Studio — UI Design System (`v1.5.0` Final Stabilization)
+# FrameBridge Studio — UI Design System (v1.5.3 Soft Neo-Brutalism Redesign)
 
-Style: **Refined Neo-Brutalism + AURA Clash UI** (zero blur, crisp hard-offset shadows, Japanese editorial paper depth).
-Single source of truth: [`src/styles/tokens.css`](../src/styles/tokens.css), [`src/styles/studio.css`](../src/styles/studio.css).
+Style: **Soft Neo-Brutalism · Bento Grid · Soft Tactile Motion**.
+Single source of truth: [`src/styles/tokens.css`](../src/styles/tokens.css), [`src/styles/studio.css`](../src/styles/studio.css), [`audio-studio.css`](../src/features/audio-studio/audio-studio.css), [`video-editor.css`](../src/features/video-editor/components/video-editor.css), [`attachments.css`](../src/components/attachments/attachments.css).
 
-## 4-Layer Depth System
-| Layer | Role | Border / Radius | Shadow Token |
+Reference export: [`design-system/framebridge-studio/MASTER.md`](../design-system/framebridge-studio/MASTER.md) and [`tokens.json`](../design-system/framebridge-studio/tokens.json).
+
+## Depth & shape contract
+| Layer | Border | Radius | Shadow |
 | --- | --- | --- | --- |
-| **Layer 0** | Workspace background (`#EDEAE1` light / `#171817` dark) | none | none |
-| **Layer 1** | Main panels (Sidebar, Agent, Preview, Timeline, Terminal, Audio panels, NLE panels, Modals) | `2px solid var(--editorial-outline)`, `12px` | `--shadow-panel` (`4px 4px 0` + subtle dark inner top highlight) |
-| **Layer 2** | Cards (Project cards, Recent Outputs, Quick Starters, Model/Voice cards, Script scenes) | `1.5px solid var(--item-outline)`, `9px` | `--shadow-card` (`2px 2px 0`) |
-| **Layer 3** | Primary/action controls & unified active workspace tab | `1.5px solid var(--editorial-ink)`, `7px` | `--shadow-control` (`2px 2px 0`), collapses to `0` on `:active` |
+| Panel / workspace surface | `3px` | `16px` | `5px 5px 0` |
+| Bento card / modal card | `2px` border inside panels | `12–14px` | `3px 3px 0` |
+| Button (normal) | `2px` | `10px` | `3px 3px 0` |
+| Compact icon/ghost button | `2px` (or transparent until hover) | `8–10px` | `2px 2px 0` |
+| Modal / dialog | `3px` | `18px` | `7px 7px 0` |
 
 ## Themes
-- **Light (Washi)**: Root `#EDEAE1`, Panel `#FAF8F0`, Elevated `#F0EDE4`, Hover `#E7E2D6`, Ink `#20201E`, Outline/Shadow `#171717`, Lime `#D5FF49`, Lavender `#B19AF3`, Coral `#FF7C72`.
-- **Dark (Sumi)**: Root `#171817`, Panel `#242624`, Elevated `#30332E`, Hover `#35382F`, Input `#1B1D1B`, Border `#4D5048`, Strong `#73766C`, Panel Outline `#A3A597`, Shadow `#080908`, inner edge highlight `inset 0 1px 0 rgba(255,255,255,0.06)`, Lime `#D5FF49`, Lavender `#B19AF3`, Coral `#FF7C72`.
+- **Light — Warm Paper Bento**: background `#F8EFDF`, surface `#FFFCF7`, text `#171717`, outline/shadow `#171717`; primary `#D5F68A`, video `#D8CAFF`, audio `#BDEEE8`, script `#FFD581`, media `#BDD4FF`, effects `#F7AFD3`.
+- **Dark — Graphite Bento**: background `#19191F`, surface `#26262F`, elevated surface `#34333E`, text `#F6F5F1`, secondary `#B8B8C2`, outline/shadow `#080809` with an inner top highlight; pastel category blocks retain `#171717` ink text.
 
-## Unified Navigation & Motion
-- All 5 workspace tabs (`Dashboard`, `Video Studio`, `Script Studio`, `Video Editor`, `Audio Studio`) share one identical `.workspace-tab.active` pill style (removed legacy `.workspace-tab.audio-active`).
-- Responsive breakpoints (`<= 1240px`, `<= 1080px`) collapse topbar Theme/Terminal labels to icons with tooltips and keep all 5 tabs visible at `1024x768` and `GDK_SCALE=2`.
-- Motion uses compositor-friendly `translate`, `opacity`, `background-color`, `border-color`, `box-shadow`: press `75ms`, hover `115ms`, tab `140ms`, menu `145ms`, modal `180ms`, panel `185ms`. No global `transition: all`. Full `prefers-reduced-motion` and `.reduced-motion` support.
+## Motion (Soft Tactile)
+- Hover `145ms` lift `-1px`, shadow grows `+1px`; press `95ms` sink `2px`, shadow collapses to `0–1px`; release `160ms` returns smoothly without bounce.
+- Workspace switch `150ms`, dropdown `160ms`, dialog `190ms`, panel collapse `210ms`; easing `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+- Motion modes persisted in layout preferences: `full`, `reduced`, `off` (plus OS `prefers-reduced-motion` fallback). Drag/drop overlays animate opacity/scale only and never delay timeline/playhead edits.
+- CSS transform/opacity-first; no animation framework added.
+
+## Responsive & overflow
+- Compact topbar breakpoint `<=1120px` keeps all five workspace tabs and utility buttons visible at `1024x768`; tab icons hide at `<=1040px`.
+- Long filenames, model IDs, URLs, logs and paths use ellipsis or `overflow-wrap:anywhere`; panel shadows receive reserved padding so they are never clipped.
+- Verified at `1024×768`, `1280×720`, `1366×768`, `1440×900`, `1600×900`, `1920×1080`, `2560×1440` and GTK scaling.

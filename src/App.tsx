@@ -2,6 +2,7 @@ import { attachmentError, finishAttachmentSubmission, useAttachmentDraft, type A
 import { enableAttachmentTiming } from "./components/attachments/attachmentTiming";
 import type { TerminalAgentLaunch } from "./components/terminal/TerminalDrawer";
 import { AnimatedPresence } from "./components/ui/AnimatedPresence";
+import { TooltipLayer } from "./components/ui/TooltipLayer";
 import { AboutDialog } from "./components/ui/AboutDialog";
 import React, {
   Suspense,
@@ -49,6 +50,7 @@ import type {
   EngineStatus,
   LayoutPreferences,
   MediaMetadata,
+  MotionMode,
   ModelDiscoveryResult,
   Project,
   ProjectMediaItem,
@@ -109,6 +111,7 @@ const DEFAULT_LAYOUT: LayoutPreferences = {
   terminalOpen: false,
   terminalHeight: 224,
   reducedMotion: false,
+  motionMode: "full",
   language: "en",
   themeMode: "dark",
 };
@@ -881,10 +884,15 @@ const StudioWorkspace: React.FC<{
     updateLayout({ language: layout.language === "en" ? "vi" : "en" });
   };
 
+  const motionMode: MotionMode =
+    layout.motionMode ?? (layout.reducedMotion ? "reduced" : "full");
+
   return (
     <div
       ref={shellRef}
-      className={`studio-shell ${layout.reducedMotion ? "reduced-motion" : ""}`}
+      className={`studio-shell motion-${motionMode} ${motionMode !== "full" ? "reduced-motion" : ""}`}
+      data-motion={motionMode}
+      data-workspace={workspaceTab}
     >
       {/* Top Editorial Header */}
       <header className="topbar">
@@ -913,6 +921,7 @@ const StudioWorkspace: React.FC<{
         <div className="topbar-center">
           <div className="workspace-tabs">
             <button
+              data-tab="dashboard"
               className={`workspace-tab ${
                 workspaceTab === "dashboard" ? "active" : ""
               }`}
@@ -922,6 +931,7 @@ const StudioWorkspace: React.FC<{
               <LayoutGrid size={13} /> {t("tabDashboard")}
             </button>
             <button
+              data-tab="studio"
               className={`workspace-tab ${
                 workspaceTab === "studio" ? "active" : ""
               }`}
@@ -931,6 +941,7 @@ const StudioWorkspace: React.FC<{
               <Clapperboard size={13} /> {t("tabVideoStudio")}
             </button>
             <button
+              data-tab="script"
               className={`workspace-tab ${
                 workspaceTab === "script" ? "active" : ""
               }`}
@@ -941,6 +952,7 @@ const StudioWorkspace: React.FC<{
             </button>
             {appInfo?.videoEditorEnabled !== false && (
               <button
+                data-tab="editor"
                 className={`workspace-tab ${
                   workspaceTab === "editor" ? "active" : ""
                 }`}
@@ -956,6 +968,7 @@ const StudioWorkspace: React.FC<{
               </button>
             )}
             <button
+              data-tab="audio"
               className={`workspace-tab ${
                 workspaceTab === "audio" ? "active" : ""
               }`}
@@ -1057,7 +1070,7 @@ const StudioWorkspace: React.FC<{
 
       {projectLoadError && <div className="project-load-error" role="alert">{t("projectLoadError")}</div>}
       {/* Main Content */}
-      <div className={`studio-body ${workspaceTab === "studio" ? "video-workspace" : "secondary-workspace"}`}>
+      <div className={`studio-body workspace-${workspaceTab} ${workspaceTab === "studio" ? "video-workspace" : "secondary-workspace"}`}>
         <AnimatedPresence open={layout.sidebarOpen && workspaceTab !== "editor" && workspaceTab !== "audio"}>
             <ProjectSidebar
               projects={projects}
@@ -1087,7 +1100,7 @@ const StudioWorkspace: React.FC<{
         {workspaceTab === "dashboard" ? (
           <Suspense
             fallback={
-              <div style={{ flex: 1, padding: 24 }} className="muted">
+              <div style={{ flex: 1, padding: 24 }} className="workspace-loading muted">
                 {t("workspaceLoading")}
               </div>
             }
@@ -1122,7 +1135,7 @@ const StudioWorkspace: React.FC<{
         ) : workspaceTab === "script" ? (
           <Suspense
             fallback={
-              <div style={{ flex: 1, padding: 20 }} className="muted">
+              <div style={{ flex: 1, padding: 20 }} className="workspace-loading muted">
                 {t("workspaceLoading")}
               </div>
             }
@@ -1157,7 +1170,7 @@ const StudioWorkspace: React.FC<{
         ) : workspaceTab === "audio" ? (
           <Suspense
             fallback={
-              <div style={{ flex: 1, padding: 24 }} className="muted">
+              <div style={{ flex: 1, padding: 24 }} className="workspace-loading muted">
                 {t("workspaceLoading")}
               </div>
             }
@@ -1183,7 +1196,7 @@ const StudioWorkspace: React.FC<{
         ) : workspaceTab === "editor" && appInfo?.videoEditorEnabled !== false ? (
           <Suspense
             fallback={
-              <div style={{ flex: 1, padding: 24 }} className="muted">
+              <div style={{ flex: 1, padding: 24 }} className="workspace-loading muted">
                 {t("workspaceLoading")}
               </div>
             }
@@ -1415,7 +1428,7 @@ const StudioWorkspace: React.FC<{
                 padding: 12,
                 display: layout.terminalOpen ? "block" : "none",
               }}
-              className="muted"
+              className="workspace-loading muted"
             >
               {t("workspaceLoading")}
             </div>
@@ -1503,6 +1516,7 @@ const StudioWorkspace: React.FC<{
         />
       </AnimatedPresence>
       </Suspense>
+      <TooltipLayer />
     </div>
   );
 };
@@ -1518,7 +1532,16 @@ export const App: React.FC = () => {
     void ipc
       .getPreference<LayoutPreferences>("layout")
       .then((saved) => {
-        if (saved) setLayout({ ...DEFAULT_LAYOUT, ...saved });
+        if (saved) {
+          const mode: MotionMode =
+            saved.motionMode ?? (saved.reducedMotion ? "reduced" : "full");
+          setLayout({
+            ...DEFAULT_LAYOUT,
+            ...saved,
+            motionMode: mode,
+            reducedMotion: mode !== "full",
+          });
+        }
       })
       .catch(() => {});
   }, []);

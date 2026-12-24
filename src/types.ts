@@ -416,6 +416,7 @@ export interface ScriptDoc {
 }
 
 export type ThemeMode = "light" | "dark" | "system";
+export type MotionMode = "full" | "reduced" | "off";
 
 export interface LayoutPreferences {
   sidebarOpen: boolean;
@@ -428,6 +429,7 @@ export interface LayoutPreferences {
   terminalOpen: boolean;
   terminalHeight: number;
   reducedMotion: boolean;
+  motionMode?: MotionMode;
   language: "en" | "vi";
   themeMode: ThemeMode;
 }

@@ -1,0 +1,36 @@
+{
+  "version": "1.5.3-before",
+  "window": [
+    0,
+    37,
+    1440,
+    900
+  ],
+  "idle": {
+    "total_pss_kib": 368149,
+    "total_rss_kib": 580828,
+    "process_count": 4,
+    "processes": [
+      {
+        "pid": 938248,
+        "name": "framebridge-rus",
+        "pss_kib": 1512
+      },
+      {
+        "pid": 938267,
+        "name": "framebridge-rus",
+        "pss_kib": 121160
+      },
+      {
+        "pid": 938287,
+        "name": "WebKitNetworkPr",
+        "pss_kib": 28376
+      },
+      {
+        "pid": 938299,
+        "name": "WebKitWebProces",
+        "pss_kib": 217101
+      }
+    ]
+  }
+}

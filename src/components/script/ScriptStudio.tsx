@@ -318,7 +318,7 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
             {scenes.map((sc, idx) => (
               <div
                 key={sc.id}
-                className="editorial-item"
+                className="editorial-item script-scene-row"
                 style={{
                   padding: 10,
                   display: "grid",
@@ -419,11 +419,13 @@ export const ScriptStudio: React.FC<ScriptStudioProps> = ({
               return (
                 <div
                   key={card.id}
+                  className="script-storyboard-card"
                   style={{
                     padding: 10,
-                    borderRadius: 8,
+                    borderRadius: 12,
                     background: "var(--bg-elevated)",
-                    border: "1px solid var(--border)",
+                    border: "2px solid var(--editorial-outline)",
+                    boxShadow: "3px 3px 0 var(--shadow-ink)",
                     display: "flex",
                     flexDirection: "column",
                     gap: 6,

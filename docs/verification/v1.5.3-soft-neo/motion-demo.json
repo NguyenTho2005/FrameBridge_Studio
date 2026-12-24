@@ -1,0 +1,19 @@
+{
+  "file": "motion-demo.mp4",
+  "source": "20 real native screenshots from final AppImage E2E run (crossfade montage)",
+  "probe": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 900,
+        "r_frame_rate": "30/1"
+      }
+    ],
+    "format": {
+      "duration": "23.300000",
+      "size": "1673297"
+    }
+  }
+}

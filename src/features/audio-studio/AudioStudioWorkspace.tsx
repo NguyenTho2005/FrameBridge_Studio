@@ -261,15 +261,21 @@ export const AudioStudioWorkspace: React.FC<AudioStudioWorkspaceProps> = ({
     <div className="audio-studio-root">
       {toast && (
         <div
+          className="audio-toast"
+          role="status"
           style={{
-            margin: "8px 10px 0",
-            padding: "7px 12px",
-            background: "var(--accent-tint)",
-            border: "1px solid var(--accent)",
-            borderRadius: 8,
+            margin: "8px 12px 0",
+            padding: "9px 12px",
+            background: "var(--audio)",
+            color: "#171717",
+            border: "2px solid var(--editorial-outline)",
+            borderRadius: 12,
+            boxShadow: "3px 3px 0 var(--shadow-ink)",
             fontSize: 12,
+            fontWeight: 600,
             display: "flex",
             justifyContent: "space-between",
+            gap: 8,
           }}
         >
           <span>{toast}</span>

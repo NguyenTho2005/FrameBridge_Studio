@@ -6,6 +6,12 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.5.3 — Soft Neo-Brutalism UI/UX Redesign Override (2026-12-24, same package version)
+
+- Redesigned all 5 workspaces and shared components with the **Soft Neo-Brutalism + Bento Grid + Soft Tactile Motion** design system: warm-paper light palette (`#F8EFDF` / `#FFFCF7` / `#171717`) and layered graphite dark palette (`#19191F` / `#26262F` / `#34333E` / `#080809`), pastel categories (`#D5F68A` primary, `#D8CAFF` video, `#BDEEE8` audio, `#FFD581` script, `#BDD4FF` media, `#F7AFD3` effects), panels `3px` border / `16px` radius / `5px 5px 0` shadow, buttons `2px` / `10px` / `3px 3px 0`, modals `3px` / `18px` / `7px 7px 0`.
+- Added persisted motion modes **Full / Reduced / Off** (`layout.motionMode`), shared **TooltipLayer**, pastel bento dashboard blocks, category-colored panel headers, timeline clips and NLE toolbar, soft drag/drop feedback, responsive topbar rules down to `1024×768`, and overflow hardening.
+- Preserved lazy-loaded workspaces, no Rust business-logic changes, and no new animation framework. Verified on final rebuilt `1.5.3` packages (`AppImage` `151,611,896 B`, `DEB` `6,171,512 B`, `RPM` `6,209,269 B`): UI E2E 14/14 PASS, scaling 100–200% PASS, live OpenCode + ZeroTTS + image download + Draft/Final MP4 with audio PASS, live NLE export with Edge TTS PASS, Codex/Antigravity/Gemini + Custom CLI/RPC/HTTP PASS (X-Kiro/Claude blocked externally), two 30-min active soaks completed with no crashes/orphans: realistic-cadence soak **PASS** (`+51.71 MiB` PSS, core FDs `154→152`, 4 procs); aggressive high-churn soak recorded **FAIL on its strict delta threshold** (`+193.43 MiB` PSS) but converged to the same bounded ~563.5 MiB core plateau; see [SOFT_NEO_BRUTALISM_REDESIGN.md](docs/SOFT_NEO_BRUTALISM_REDESIGN.md).
+
 ## 1.5.3 — 2026-12-22 (Stable — Verified Core, ACP + Loopback MCP Broker)
 
 - Add a unified **ACP v1 stdio transport** (`src-tauri/src/agents/adapters/acp.rs`) for OpenCode (`opencode acp`), Antigravity (`agy acp`), Gemini CLI (`gemini --acp`, strictly preserving folder-trust policy and never passing `--skip-trust`/`--yolo`), X-Kiro (`xkcode acp`), and any custom ACP agent registered as `custom_acp` by executable/args with no rebuild. Performs `initialize` → `session/new` → `session/prompt`, streams `session/update` text, maps `session/request_permission` into the native approval UI, and kills the full process group on cancel/drop.

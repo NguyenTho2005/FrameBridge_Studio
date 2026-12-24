@@ -1,0 +1,56 @@
+{
+  "packages": {
+    "appimage": {
+      "versionOutput": "framebridge-rust-studio 1.5.3",
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "appimage-studio.png",
+      "bgPixel": [
+        25,
+        25,
+        31
+      ],
+      "exitStatus": 0,
+      "status": "PASS"
+    },
+    "deb": {
+      "versionOutput": "framebridge-rust-studio 1.5.3",
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "deb-studio.png",
+      "bgPixel": [
+        25,
+        25,
+        31
+      ],
+      "exitStatus": 0,
+      "status": "PASS"
+    },
+    "rpm": {
+      "versionOutput": "framebridge-rust-studio 1.5.3",
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "rpm-studio.png",
+      "bgPixel": [
+        25,
+        25,
+        31
+      ],
+      "exitStatus": 0,
+      "status": "PASS"
+    }
+  },
+  "pass": true
+}

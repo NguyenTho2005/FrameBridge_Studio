@@ -1,0 +1,19 @@
+[Script Info]
+ScriptType: v4.00+
+WrapStyle: 0
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Hero,Noto Sans,62,&H00FFFFFF,&H0049FFD5,&H00171717,&H99000000,-1,0,0,0,100,100,0,0,1,4,2,2,48,48,220,1
+Style: Accent,Noto Sans,52,&H0049FFD5,&H00FFFFFF,&H00171717,&H99000000,-1,0,0,0,100,100,0,0,3,3,1,8,48,48,140,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.11,Hero,Narrator,0,0,0,,{\pos(540,1520)\fad(200,200)\kf45}Chào {\kf55}mừng {\kf40}bạn {\kf80}đến!
+Dialogue: 1,0:00:00.00,0:00:03.20,Hero,DupShadow,0,0,0,,Chào mừng bạn đến!
+Dialogue: 2,0:00:00.20,0:00:02.00,Hero,VectorBox,0,0,0,,{\p1}m 0 0 l 80 0 80 40 0 40{\p0}
+Dialogue: 0,0:00:03.60,0:00:05.92,Accent,Title,0,0,0,,{\move(540,260,540,180,0,400)\fad(150,150)}Công nghệ\Nđang thay đổi
+Dialogue: 0,0:00:07.20,0:00:10.41,Hero,Narrator,0,0,0,,{\c&H0049FFD5&}Trí tuệ nhân tạo giúp tiết kiệm thời gian.

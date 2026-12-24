@@ -5,6 +5,8 @@
 - **SQLite schema**: `v6` (unchanged from `1.5.2`; no migration needed)
 - **Classification**: **Stable (Verified Core)** — live E2E passed on the final rebuilt `1.5.3` AppImage with real OpenCode/Codex ACP/App-Server agents, ZeroTTS + Edge TTS, image discovery/download, web search, local PDF extraction, audio analysis, HyperFrames draft/final MP4 rendering, Video Editor NLE export, custom ACP onboarding without rebuild, DEB/RPM `1.5.2 → 1.5.3` upgrades, package audit, and idle/stress checks. See [Open gaps & limitations](#h-open-gates--limitations) for honestly `BLOCKED`/`UNVERIFIED` items.
 
+> **UI/UX Redesign Addendum (2026-12-24)**: See [SOFT_NEO_BRUTALISM_REDESIGN.md](SOFT_NEO_BRUTALISM_REDESIGN.md) for the Soft Neo-Brutalism redesign, updated package hashes/sizes, new verification evidence, the 30-minute realistic active soak PASS and the aggressive-soak bounded memory-plateau caveat (strict delta gate FAIL, same ~563.5 MiB core plateau).
+
 ## A. What's new in 1.5.3
 
 1. **Unified ACP v1 transport (`src-tauri/src/agents/adapters/acp.rs`)**: OpenCode (`opencode acp`), Antigravity (`agy acp`), Gemini CLI (`gemini --acp`), X-Kiro (`xkcode acp`), and any custom ACP agent (`custom_acp`) now run over a single stdio JSON-RPC ACP adapter. It performs `initialize` → `session/new` → `session/prompt`, streams `session/update` text updates, maps `session/request_permission` to the native FrameBridge approval UI (never auto-approves; Gemini folder-trust policy strictly respected), and kills the full process group on cancel/drop.

@@ -26,12 +26,12 @@ function EditorialArtwork() {
     <svg className="dashboard-hero-art" viewBox="0 0 244 174" aria-hidden="true">
       <g stroke="#171717" strokeWidth="2.7" strokeLinejoin="round">
         <path fill="#171717" d="m51 53 158-20 13 112-158 19z" />
-        <path fill="#fff9ef" d="m42 44 158-20 13 112-158 19z" />
-        <path fill="#d5ff49" d="m54 55 135-17 10 83-135 17z" />
-        <path fill="#b4a0ff" d="m76 122 36-58 23 28 17-21 33 40z" />
-        <ellipse cx="164" cy="62" rx="12" ry="12" fill="#ff786f" />
-        <path fill="#fff9ef" d="m105 81 6 31 26-19z" />
-        <path fill="#ff786f" d="m186 10 27-4 5 25-29 4z" />
+        <path fill="#FFFCF7" d="m42 44 158-20 13 112-158 19z" />
+        <path fill="#D5F68A" d="m54 55 135-17 10 83-135 17z" />
+        <path fill="#D8CAFF" d="m76 122 36-58 23 28 17-21 33 40z" />
+        <ellipse cx="164" cy="62" rx="12" ry="12" fill="#F7AFD3" />
+        <path fill="#FFFCF7" d="m105 81 6 31 26-19z" />
+        <path fill="#F7AFD3" d="m186 10 27-4 5 25-29 4z" />
         <path fill="none" d="m22 59-15 2m23 15-18 9m21 7-12 12m194-48 20-16m-18 29 21-8m-20 21 16 1M73 143l16-2m66-9 28-3" />
       </g>
     </svg>
@@ -119,7 +119,7 @@ export function StudioDashboard({
           })}
         </section>
 
-        <section className="bento-card bento-col-8">
+        <section className="bento-card bento-col-8 dashboard-recent">
           <h2>{t("dashRecentProjects")}</h2>
           {recent.length === 0 ? <p className="muted">{t("emptyProjectsDesc")}</p> : (
             <div className="dashboard-projects">
@@ -144,16 +144,16 @@ export function StudioDashboard({
           )}
         </section>
 
-        <section className="bento-card bento-col-4 dashboard-readiness">
+        <section className="bento-card bento-col-4 dashboard-readiness dashboard-shortcuts">
           <h2>{t("dashShortcuts")}</h2>
-          <button className="secondary" onClick={onOpenStudio}><Clapperboard size={15} />{t("dashOpenStudio")}</button>
-          <button className="secondary" onClick={onOpenScript}><FileText size={15} />{t("dashOpenScript")}</button>
-          <button className="secondary" onClick={onOpenAudio}><AudioLines size={15} />{t("tabAudioStudio")}</button>
-          <button className="secondary" onClick={() => onOpenSettings("agents")}><Bot size={15} />{t("dashManageAgents")}</button>
-          <button className="secondary" onClick={() => onOpenSettings("skills")}><Sparkles size={15} />{t("dashConfigureSkills")} ({skills.length})</button>
+          <button className="secondary dashboard-shortcut shortcut-studio" onClick={onOpenStudio}><Clapperboard size={15} />{t("dashOpenStudio")}</button>
+          <button className="secondary dashboard-shortcut shortcut-script" onClick={onOpenScript}><FileText size={15} />{t("dashOpenScript")}</button>
+          <button className="secondary dashboard-shortcut shortcut-audio" onClick={onOpenAudio}><AudioLines size={15} />{t("tabAudioStudio")}</button>
+          <button className="secondary dashboard-shortcut shortcut-agents" onClick={() => onOpenSettings("agents")}><Bot size={15} />{t("dashManageAgents")}</button>
+          <button className="secondary dashboard-shortcut shortcut-skills" onClick={() => onOpenSettings("skills")}><Sparkles size={15} />{t("dashConfigureSkills")} ({skills.length})</button>
         </section>
 
-        <section className="bento-card bento-col-8">
+        <section className="bento-card bento-col-8 dashboard-templates">
           <h2>{t("dashTemplatesTitle")}</h2>
           <div className="dashboard-projects">
             {templates.map((template) => (
@@ -170,7 +170,7 @@ export function StudioDashboard({
           </div>
         </section>
 
-        <section className="bento-card bento-col-4 dashboard-readiness">
+        <section className="bento-card bento-col-4 dashboard-readiness dashboard-engines">
           <h2>{t("dashEnginesTitle")}</h2>
           {engines.map((engine) => (
             <div key={engine.id} className="row dashboard-section-title">

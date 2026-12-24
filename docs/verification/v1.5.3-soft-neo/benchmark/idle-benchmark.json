@@ -1,0 +1,164 @@
+{
+  "before": {
+    "binary": "/home/tho/VIDEO-EDITOR/framebridge-rust-studio_1.5.3_amd64.AppImage",
+    "bootExit": 0,
+    "mapped_ms": 325,
+    "startup_5s": {
+      "total_pss_kib": 355511,
+      "total_rss_kib": 560740,
+      "total_fds": 154,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 1244277,
+          "name": "framebridge-rus",
+          "pss_kib": 1600,
+          "rss_kib": 1604,
+          "fds": 4
+        },
+        {
+          "pid": 1244283,
+          "name": "framebridge-rus",
+          "pss_kib": 115347,
+          "rss_kib": 204724,
+          "fds": 76
+        },
+        {
+          "pid": 1244303,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28110,
+          "rss_kib": 58968,
+          "fds": 25
+        },
+        {
+          "pid": 1244316,
+          "name": "WebKitWebProces",
+          "pss_kib": 210454,
+          "rss_kib": 295444,
+          "fds": 49
+        }
+      ]
+    },
+    "screenshot": "before-idle.png",
+    "idle_30s": {
+      "total_pss_kib": 353983,
+      "total_rss_kib": 559364,
+      "total_fds": 153,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 1244277,
+          "name": "framebridge-rus",
+          "pss_kib": 1600,
+          "rss_kib": 1604,
+          "fds": 4
+        },
+        {
+          "pid": 1244283,
+          "name": "framebridge-rus",
+          "pss_kib": 114952,
+          "rss_kib": 204392,
+          "fds": 75
+        },
+        {
+          "pid": 1244303,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28115,
+          "rss_kib": 59032,
+          "fds": 25
+        },
+        {
+          "pid": 1244316,
+          "name": "WebKitWebProces",
+          "pss_kib": 209316,
+          "rss_kib": 294336,
+          "fds": 49
+        }
+      ]
+    },
+    "backend_setup_ms": 132,
+    "raf_metrics": "phase=startup avg_ms=16.10 p95_ms=17.00 max_ms=17.00 fps=62.1 dropped=0 samples=90",
+    "exitStatus": 0
+  },
+  "after": {
+    "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.3_amd64.AppImage",
+    "bootExit": 0,
+    "mapped_ms": 377,
+    "startup_5s": {
+      "total_pss_kib": 358953,
+      "total_rss_kib": 566960,
+      "total_fds": 154,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 1245338,
+          "name": "framebridge-rus",
+          "pss_kib": 1512,
+          "rss_kib": 1516,
+          "fds": 4
+        },
+        {
+          "pid": 1245344,
+          "name": "framebridge-rus",
+          "pss_kib": 117590,
+          "rss_kib": 209572,
+          "fds": 76
+        },
+        {
+          "pid": 1245364,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28176,
+          "rss_kib": 59076,
+          "fds": 25
+        },
+        {
+          "pid": 1245380,
+          "name": "WebKitWebProces",
+          "pss_kib": 211675,
+          "rss_kib": 296796,
+          "fds": 49
+        }
+      ]
+    },
+    "screenshot": "after-idle.png",
+    "idle_30s": {
+      "total_pss_kib": 357334,
+      "total_rss_kib": 565528,
+      "total_fds": 153,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 1245338,
+          "name": "framebridge-rus",
+          "pss_kib": 1512,
+          "rss_kib": 1516,
+          "fds": 4
+        },
+        {
+          "pid": 1245344,
+          "name": "framebridge-rus",
+          "pss_kib": 117179,
+          "rss_kib": 209224,
+          "fds": 75
+        },
+        {
+          "pid": 1245364,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28178,
+          "rss_kib": 59140,
+          "fds": 25
+        },
+        {
+          "pid": 1245380,
+          "name": "WebKitWebProces",
+          "pss_kib": 210465,
+          "rss_kib": 295648,
+          "fds": 49
+        }
+      ]
+    },
+    "backend_setup_ms": 136,
+    "raf_metrics": "phase=startup avg_ms=16.04 p95_ms=17.00 max_ms=17.00 fps=62.3 dropped=0 samples=90",
+    "exitStatus": 0
+  }
+}

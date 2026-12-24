@@ -29,10 +29,10 @@ interface TimelinePanelProps {
 }
 
 const CLIP_COLORS: Record<string, { bg: string; border: string; accent: string }> = {
-  video: { bg: "var(--accent-tint)", border: "var(--accent)", accent: "var(--accent)" },
-  scene: { bg: "var(--wisteria-tint)", border: "var(--wisteria)", accent: "var(--wisteria)" },
-  text: { bg: "var(--ochre-tint)", border: "var(--ochre)", accent: "var(--ochre)" },
-  audio: { bg: "var(--sage-tint)", border: "var(--sage)", accent: "var(--sage)" },
+  video: { bg: "var(--video)", border: "var(--editorial-outline)", accent: "var(--primary)" },
+  scene: { bg: "var(--script)", border: "var(--editorial-outline)", accent: "var(--video)" },
+  text: { bg: "var(--effects)", border: "var(--editorial-outline)", accent: "var(--primary)" },
+  audio: { bg: "var(--audio)", border: "var(--editorial-outline)", accent: "var(--audio)" },
 };
 
 const TRACK_H = 30;
@@ -244,7 +244,7 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
           minHeight: 32,
           flexShrink: 0,
           padding: "3px 8px",
-          borderBottom: "1px solid var(--border)",
+          borderBottom: "2px solid var(--editorial-outline)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -263,7 +263,7 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
               fontFamily: "var(--font-display)",
               fontSize: 11,
               whiteSpace: "nowrap",
-              color: "var(--text-secondary)",
+              color: "inherit",
             }}
           >
             {t("timelineTitle")}
@@ -271,7 +271,7 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
           <span
             ref={timecodeRef}
             className="mono"
-            style={{ color: "var(--accent)", whiteSpace: "nowrap", fontWeight: 600 }}
+            style={{ color: "inherit", whiteSpace: "nowrap", fontWeight: 800 }}
           >
             {formatTimecode(currentTime, fps)}
           </span>
@@ -575,14 +575,16 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
                             width: widthPx,
                             height: TRACK_H - 6,
                             background: track.kind === "audio" ? "transparent" : palette.bg,
-                            border: `1px solid ${isSel ? "var(--editorial-outline)" : palette.border}`,
-                            borderLeft: `3px solid ${palette.accent}`,
-                            borderRadius: 4,
-                            padding: "0 6px",
+                            color: track.kind === "audio" ? "var(--text-primary)" : "#171717",
+                            border: `2px solid var(--editorial-outline)`,
+                            borderLeft: `5px solid ${palette.accent}`,
+                            borderRadius: 10,
+                            boxShadow: "2px 2px 0 var(--shadow-ink)",
+                            padding: "0 7px",
                             display: "flex",
                             alignItems: "center",
-                            fontSize: 11,
-                            fontWeight: 500,
+                            fontSize: 11.5,
+                            fontWeight: 700,
                             cursor: "pointer",
                             overflow: "hidden",
                             boxSizing: "border-box",

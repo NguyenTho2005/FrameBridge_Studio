@@ -1,0 +1,1213 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "checks": {
+    "dark_background_token": {
+      "status": "PASS",
+      "detail": {
+        "studio": [
+          25,
+          25,
+          31
+        ],
+        "script": [
+          25,
+          25,
+          31
+        ],
+        "editor": [
+          25,
+          25,
+          31
+        ],
+        "audio": [
+          25,
+          25,
+          31
+        ],
+        "dashboard": [
+          25,
+          25,
+          31
+        ]
+      }
+    },
+    "theme_cycle_dark_to_light": {
+      "status": "PASS",
+      "detail": "light"
+    },
+    "light_background_token": {
+      "status": "PASS",
+      "detail": {
+        "studio": [
+          248,
+          239,
+          223
+        ],
+        "script": [
+          248,
+          239,
+          223
+        ],
+        "editor": [
+          248,
+          239,
+          223
+        ],
+        "audio": [
+          248,
+          239,
+          223
+        ],
+        "dashboard": [
+          248,
+          239,
+          223
+        ]
+      }
+    },
+    "theme_cycle_full": {
+      "status": "PASS",
+      "detail": {
+        "system": "system",
+        "dark": "dark"
+      }
+    },
+    "settings_dialog_opens": {
+      "status": "PASS",
+      "detail": null
+    },
+    "motion_modes_persist": {
+      "status": "PASS",
+      "detail": {
+        "reduced": "reduced",
+        "off": "off",
+        "full": "full"
+      }
+    },
+    "tactile_motion_offsets": {
+      "status": "PASS",
+      "detail": {
+        "hover": -1,
+        "press": 2,
+        "release": -1
+      }
+    },
+    "script_studio_save_roundtrip": {
+      "status": "PASS",
+      "detail": "REDESIGN-E2E-SCRIPT-1701"
+    },
+    "nle_lazy_initialized": {
+      "status": "PASS",
+      "detail": "/tmp/fb-softneo-ui-1120558/profile/data/framebridge-rust-studio/video-editor/nle.db"
+    },
+    "nle_timeline_clip_created": {
+      "status": "PASS",
+      "detail": {
+        "clips": 1
+      }
+    },
+    "nle_export_dialog_opens": {
+      "status": "PASS",
+      "detail": {
+        "scrimPixel": [
+          60,
+          44,
+          53
+        ]
+      }
+    },
+    "audio_live_local_tts_generation": {
+      "status": "PASS",
+      "detail": {
+        "path": "/tmp/fb-softneo-ui-1120558/profile/data/framebridge-rust-studio/audio/generated/zerotts_7d994792-5706-4059-8866-36aaeaaed78f.wav",
+        "model": "zerotts-vi-onnx",
+        "durationMs": 3680,
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "3.680000"
+          }
+        },
+        "meanVolumeDb": -22.8
+      }
+    },
+    "preview_playback_moves_frames": {
+      "status": "PASS",
+      "detail": {
+        "meanPixelDiff": 10.9,
+        "playheadBefore": 773,
+        "playheadAfter": 883
+      }
+    },
+    "responsive_matrix_captured": {
+      "status": "PASS",
+      "detail": {
+        "studio": 11,
+        "script": 11,
+        "editor": 11,
+        "audio": 11,
+        "dashboard": 11
+      }
+    }
+  },
+  "screenshots": [
+    "after-dark-audio-studio-1440x900.png",
+    "after-dark-dashboard-1440x900.png",
+    "after-dark-script-studio-1440x900.png",
+    "after-dark-studio-restored.png",
+    "after-dark-video-editor-1440x900.png",
+    "after-dark-video-studio-1440x900.png",
+    "after-light-audio-studio-1440x900.png",
+    "after-light-dashboard-1440x900.png",
+    "after-light-script-studio-1440x900.png",
+    "after-light-video-editor-1440x900.png",
+    "after-light-video-studio-1440x900.png",
+    "audio-model-manager-dark.png",
+    "audio-tts-dark.png",
+    "audio-tts-generated-dark.png",
+    "audio-tts-ready-dark.png",
+    "dialog-about-dark.png",
+    "dialog-motion-off.png",
+    "dialog-new-project-dark.png",
+    "dialog-nle-export-dark.png",
+    "dialog-settings-appearance-dark.png",
+    "dialog-settings-dark.png",
+    "dropdown-model-dark.png",
+    "motion-button-hover.png",
+    "motion-button-pressed.png",
+    "motion-button-released.png",
+    "motion-button-rest.png",
+    "nle-after-export-modal.png",
+    "nle-context-menu-dark.png",
+    "nle-timeline-clip-dark.png",
+    "nle-timeline-selected-dark.png",
+    "responsive-audio-studio-1024x768-dark.png",
+    "responsive-audio-studio-1024x768-light.png",
+    "responsive-audio-studio-1280x720-dark.png",
+    "responsive-audio-studio-1366x768-dark.png",
+    "responsive-audio-studio-1366x768-light.png",
+    "responsive-audio-studio-1440x900-dark.png",
+    "responsive-audio-studio-1600x900-dark.png",
+    "responsive-audio-studio-1920x1080-dark.png",
+    "responsive-audio-studio-1920x1080-light.png",
+    "responsive-audio-studio-2560x1440-dark.png",
+    "responsive-audio-studio-2560x1440-light.png",
+    "responsive-dashboard-1024x768-dark.png",
+    "responsive-dashboard-1024x768-light.png",
+    "responsive-dashboard-1280x720-dark.png",
+    "responsive-dashboard-1366x768-dark.png",
+    "responsive-dashboard-1366x768-light.png",
+    "responsive-dashboard-1440x900-dark.png",
+    "responsive-dashboard-1600x900-dark.png",
+    "responsive-dashboard-1920x1080-dark.png",
+    "responsive-dashboard-1920x1080-light.png",
+    "responsive-dashboard-2560x1440-dark.png",
+    "responsive-dashboard-2560x1440-light.png",
+    "responsive-script-studio-1024x768-dark.png",
+    "responsive-script-studio-1024x768-light.png",
+    "responsive-script-studio-1280x720-dark.png",
+    "responsive-script-studio-1366x768-dark.png",
+    "responsive-script-studio-1366x768-light.png",
+    "responsive-script-studio-1440x900-dark.png",
+    "responsive-script-studio-1600x900-dark.png",
+    "responsive-script-studio-1920x1080-dark.png",
+    "responsive-script-studio-1920x1080-light.png",
+    "responsive-script-studio-2560x1440-dark.png",
+    "responsive-script-studio-2560x1440-light.png",
+    "responsive-video-editor-1024x768-dark.png",
+    "responsive-video-editor-1024x768-light.png",
+    "responsive-video-editor-1280x720-dark.png",
+    "responsive-video-editor-1366x768-dark.png",
+    "responsive-video-editor-1366x768-light.png",
+    "responsive-video-editor-1440x900-dark.png",
+    "responsive-video-editor-1600x900-dark.png",
+    "responsive-video-editor-1920x1080-dark.png",
+    "responsive-video-editor-1920x1080-light.png",
+    "responsive-video-editor-2560x1440-dark.png",
+    "responsive-video-editor-2560x1440-light.png",
+    "responsive-video-studio-1024x768-dark.png",
+    "responsive-video-studio-1024x768-light.png",
+    "responsive-video-studio-1280x720-dark.png",
+    "responsive-video-studio-1366x768-dark.png",
+    "responsive-video-studio-1366x768-light.png",
+    "responsive-video-studio-1440x900-dark.png",
+    "responsive-video-studio-1600x900-dark.png",
+    "responsive-video-studio-1920x1080-dark.png",
+    "responsive-video-studio-1920x1080-light.png",
+    "responsive-video-studio-2560x1440-dark.png",
+    "responsive-video-studio-2560x1440-light.png",
+    "script-studio-saved.png",
+    "studio-preview-playing.png",
+    "terminal-drawer-dark.png",
+    "tooltip-settings-dark.png"
+  ],
+  "failures": [],
+  "startedAt": "2026-12-23T14:28:38Z",
+  "bootstrapExit": 0,
+  "zeroTtsSource": {
+    "installPath": "/home/tho/.local/share/framebridge-rust-studio/audio/models/zerotts-vi-onnx/18d6681518a4"
+  },
+  "fixture": {
+    "id": "pkg-fixture",
+    "name": "Redesign Verification Project With A Very Long Name For Overflow Checks",
+    "root": "/tmp/fb-softneo-ui-1120558/profile/data/framebridge-rust-studio/projects/package-fixture",
+    "mp4": "/tmp/fb-softneo-ui-1120558/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_fixture.mp4"
+  },
+  "responsive": {
+    "studio": {
+      "1024x768": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1280x720": {
+        "actual": [
+          0,
+          37,
+          1280,
+          720
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1366x768": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1440x900": {
+        "actual": [
+          0,
+          37,
+          1440,
+          900
+        ],
+        "size": [
+          1440,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1600x900": {
+        "actual": [
+          0,
+          37,
+          1600,
+          900
+        ],
+        "size": [
+          1600,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1920x1080": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "2560x1440": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1024x768-light": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1366x768-light": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1920x1080-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "2560x1440-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      }
+    },
+    "script": {
+      "1024x768": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1280x720": {
+        "actual": [
+          0,
+          37,
+          1280,
+          720
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1366x768": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1440x900": {
+        "actual": [
+          0,
+          37,
+          1440,
+          900
+        ],
+        "size": [
+          1440,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1600x900": {
+        "actual": [
+          0,
+          37,
+          1600,
+          900
+        ],
+        "size": [
+          1600,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1920x1080": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "2560x1440": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1024x768-light": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1366x768-light": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1920x1080-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "2560x1440-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      }
+    },
+    "editor": {
+      "1024x768": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1280x720": {
+        "actual": [
+          0,
+          37,
+          1280,
+          720
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1366x768": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1440x900": {
+        "actual": [
+          0,
+          37,
+          1440,
+          900
+        ],
+        "size": [
+          1440,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1600x900": {
+        "actual": [
+          0,
+          37,
+          1600,
+          900
+        ],
+        "size": [
+          1600,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1920x1080": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "2560x1440": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1024x768-light": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1366x768-light": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1920x1080-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "2560x1440-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      }
+    },
+    "audio": {
+      "1024x768": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1280x720": {
+        "actual": [
+          0,
+          37,
+          1280,
+          720
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1366x768": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1440x900": {
+        "actual": [
+          0,
+          37,
+          1440,
+          900
+        ],
+        "size": [
+          1440,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1600x900": {
+        "actual": [
+          0,
+          37,
+          1600,
+          900
+        ],
+        "size": [
+          1600,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1920x1080": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "2560x1440": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1024x768-light": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1366x768-light": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1920x1080-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "2560x1440-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      }
+    },
+    "dashboard": {
+      "1024x768": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1280x720": {
+        "actual": [
+          0,
+          37,
+          1280,
+          720
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1366x768": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1440x900": {
+        "actual": [
+          0,
+          37,
+          1440,
+          900
+        ],
+        "size": [
+          1440,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1600x900": {
+        "actual": [
+          0,
+          37,
+          1600,
+          900
+        ],
+        "size": [
+          1600,
+          900
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1920x1080": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "2560x1440": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          25,
+          25,
+          31
+        ]
+      },
+      "1024x768-light": {
+        "actual": [
+          0,
+          37,
+          1024,
+          768
+        ],
+        "size": [
+          1024,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1366x768-light": {
+        "actual": [
+          0,
+          37,
+          1366,
+          768
+        ],
+        "size": [
+          1366,
+          768
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "1920x1080-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      },
+      "2560x1440-light": {
+        "actual": [
+          0,
+          37,
+          1700,
+          1063
+        ],
+        "size": [
+          1700,
+          1063
+        ],
+        "bg": [
+          248,
+          239,
+          223
+        ]
+      }
+    }
+  },
+  "exitStatus": 0,
+  "appLogTail": "2026-12-23T14:28:41.233775Z  WARN tauri_utils: `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-23T14:28:41.371096Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 148 ms\n2026-12-23T14:28:44.870064Z  INFO framebridge_rust_studio_lib::commands::system: fb_raf_metrics phase=startup avg_ms=16.10 p95_ms=17.00 max_ms=18.00 fps=62.1 dropped=0 samples=90\n2026-12-23T14:28:49.930903Z  INFO framebridge_rust_studio_lib::video_editor: NLE Video Editor runtime lazily initialized\n",
+  "finishedAt": "2026-12-23T14:32:09Z",
+  "pass": true
+}

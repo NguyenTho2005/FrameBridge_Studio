@@ -66,7 +66,7 @@ export const AudioTransportBar: React.FC<AudioTransportBarProps> = memo(
         const playedX = w * Math.max(0, Math.min(1, progress));
 
         const style = getComputedStyle(document.documentElement);
-        const lime = style.getPropertyValue("--action").trim() || "#D5FF49";
+        const accent = style.getPropertyValue("--accent").trim() || "#D5F68A";
         const idle = style.getPropertyValue("--text-muted").trim() || "#666666";
         const ink = style.getPropertyValue("--text-primary").trim() || "#ffffff";
 
@@ -92,7 +92,7 @@ export const AudioTransportBar: React.FC<AudioTransportBarProps> = memo(
           const amp = Math.max(0.06, Math.min(1, bars[idx] ?? 0.1));
           const bh = amp * (h - 10);
           const x = i * step + 1;
-          ctx.fillStyle = x <= playedX ? lime : idle;
+          ctx.fillStyle = x <= playedX ? accent : idle;
           ctx.globalAlpha = x <= playedX ? 1 : 0.45;
           ctx.fillRect(x, midY - bh / 2, barW, bh);
         }
@@ -107,6 +107,15 @@ export const AudioTransportBar: React.FC<AudioTransportBarProps> = memo(
 
     useEffect(() => {
       drawWaveform(duration > 0 ? current / duration : 0);
+    }, [current, duration, drawWaveform]);
+
+    useEffect(() => {
+      const root = document.documentElement;
+      const observer = new MutationObserver(() => {
+        drawWaveform(duration > 0 ? current / duration : 0);
+      });
+      observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+      return () => observer.disconnect();
     }, [current, duration, drawWaveform]);
 
     useEffect(() => {

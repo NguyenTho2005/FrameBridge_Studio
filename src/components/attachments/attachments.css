@@ -108,3 +108,33 @@
   flex-direction: column;
   gap: 6px;
 }
+
+/* Soft Neo-Brutalism attachment tray & drop feedback */
+.chat-attachment-surface { border-radius: 12px; }
+.chat-attachment-card {
+  border: 2px solid var(--editorial-outline);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+  height: 48px;
+}
+.chat-attachment-visual { border: 2px solid var(--editorial-outline); border-radius: 7px; background: var(--bg-elevated); }
+.chat-attachment-card[data-state="removing"] { animation: chat-attachment-out var(--dur-hover) var(--ease-tactile) both; }
+.chat-attachment-surface[data-file-drag="true"] .chat-attachment-overlay { opacity: 1; }
+.chat-attachment-overlay {
+  border: 3px dashed var(--editorial-outline);
+  background: color-mix(in srgb, var(--primary) 38%, var(--bg-panel));
+  color: var(--pastel-ink);
+  font-weight: 750;
+}
+.chat-attachment-overlay > div { scale: .97; transition: scale var(--dur-hover) var(--ease-tactile); }
+.chat-attachment-surface[data-file-drag="true"] .chat-attachment-overlay > div { scale: 1; }
+.chat-attachment-preview {
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  border: 3px solid var(--editorial-outline);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-modal);
+}
+.chat-attachment-error { color: var(--coral-text); }
+.nle-attachment-composer { border-top: 2px solid var(--editorial-outline); padding: 9px; }

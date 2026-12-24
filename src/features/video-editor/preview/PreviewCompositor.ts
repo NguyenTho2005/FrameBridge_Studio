@@ -403,7 +403,7 @@ export class PreviewCompositor {
     // Before / After divider line
     if (beforeAfterSplit !== null) {
       const splitX = cw * Math.max(0.05, Math.min(0.95, beforeAfterSplit));
-      ctx.strokeStyle = "#D5FF49";
+      ctx.strokeStyle = "#D5F68A";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(splitX, 0);
@@ -617,7 +617,7 @@ export class PreviewCompositor {
         ctx.strokeStyle = "#171717";
         ctx.lineWidth = 3 * scaleRatio;
         ctx.strokeText(seg, cursorX, baseY);
-        ctx.fillStyle = active ? "#D5FF49" : spoken ? "#E8FF91" : clip.text?.color ?? "#FFFCF4";
+        ctx.fillStyle = active ? "#D5F68A" : spoken ? "#E8FBC0" : clip.text?.color ?? "#FFFCF7";
         ctx.fillText(seg, cursorX, baseY);
         cursorX += ctx.measureText(seg).width;
       }
@@ -625,7 +625,7 @@ export class PreviewCompositor {
       return;
     }
 
-    ctx.fillStyle = clip.text?.color ?? "#FFFCF4";
+    ctx.fillStyle = clip.text?.color ?? "#FFFCF7";
     ctx.strokeStyle = "#171717";
     ctx.lineWidth = 3 * scaleRatio;
     lines.forEach((line, i) => {

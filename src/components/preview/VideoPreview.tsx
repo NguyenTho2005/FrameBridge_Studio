@@ -208,8 +208,9 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         style={{
           minHeight: 36,
           padding: "3px 8px",
-          background: "var(--bg-panel)",
-          borderBottom: "1px solid var(--border)",
+          background: "var(--video)",
+          color: "#171717",
+          borderBottom: "2px solid var(--editorial-outline)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -377,8 +378,8 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             style={{
               width: stageBox.w,
               height: stageBox.h,
-              border: "1px solid var(--border-strong)",
-              borderRadius: 6,
+              border: "2px solid var(--editorial-outline)",
+              borderRadius: 10,
               background: "#000",
             }}
           />
@@ -389,9 +390,10 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               height: stageBox.h,
               position: "relative",
               background: "#000",
-              borderRadius: 6,
+              borderRadius: 10,
               overflow: "hidden",
-              border: "1px solid var(--border-strong)",
+              boxShadow: "3px 3px 0 var(--shadow-ink)",
+              border: "2px solid var(--editorial-outline)",
             }}
           >
             <video
@@ -431,8 +433,9 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             style={{
               width: stageBox.w,
               height: stageBox.h,
-              border: "1px dashed var(--border-strong)",
-              borderRadius: 10,
+              border: "2px dashed var(--editorial-outline)",
+              borderRadius: 16,
+              boxShadow: "3px 3px 0 var(--shadow-ink)",
               background: "var(--bg-panel)",
               display: "flex",
               flexDirection: "column",

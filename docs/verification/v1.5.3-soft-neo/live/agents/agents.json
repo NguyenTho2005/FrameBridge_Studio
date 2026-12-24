@@ -1,0 +1,72 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "profiles": {
+    "custom_cli": {
+      "label": "QA Custom CLI",
+      "profileSelected": "qa-custom-cli",
+      "elapsedSeconds": 0.0,
+      "status": "completed",
+      "content": "Custom CLI heard: hello custom cli\n",
+      "result": "PASS"
+    },
+    "custom_rpc": {
+      "label": "QA Custom RPC",
+      "profileSelected": "qa-custom-rpc",
+      "elapsedSeconds": 0.0,
+      "status": "completed",
+      "content": "RPC streamed reply: hello rpc",
+      "result": "PASS"
+    },
+    "custom_http": {
+      "label": "QA Custom HTTP",
+      "profileSelected": "qa-custom-http",
+      "elapsedSeconds": 0.0,
+      "status": "completed",
+      "content": "HTTP adapter streamed: hello http",
+      "result": "PASS"
+    },
+    "codex": {
+      "label": "QA Codex",
+      "profileSelected": "qa-codex",
+      "elapsedSeconds": 4.02,
+      "status": "completed",
+      "content": "FrameBridge",
+      "result": "PASS"
+    },
+    "agy": {
+      "label": "QA Antigravity",
+      "profileSelected": "qa-agy",
+      "elapsedSeconds": 8.55,
+      "status": "completed",
+      "content": "FrameBridge",
+      "result": "PASS"
+    },
+    "xkiro": {
+      "label": "QA xKiro",
+      "profileSelected": "qa-xkiro",
+      "elapsedSeconds": 3.51,
+      "status": "failed",
+      "content": "Internal error: This premium model requires an active paid plan or real deposited balance. Subscribe to a plan or top up your wallet to use it - promotional/bonus credits do not apply.",
+      "result": "BLOCKED"
+    },
+    "claude": {
+      "label": "QA Claude",
+      "profileSelected": "qa-claude",
+      "elapsedSeconds": 1.01,
+      "status": "failed",
+      "content": "Not logged in · Please run /login",
+      "result": "BLOCKED"
+    },
+    "gemini": {
+      "label": "QA Gemini",
+      "profileSelected": "qa-gemini",
+      "elapsedSeconds": 6.52,
+      "status": "completed",
+      "content": "[MODE_UPDATE] planFrameBridge",
+      "result": "PASS"
+    }
+  },
+  "startedAt": "2026-12-23T15:56:24Z",
+  "exitStatus": 0,
+  "finishedAt": "2026-12-23T15:57:33Z"
+}

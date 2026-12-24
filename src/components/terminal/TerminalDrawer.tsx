@@ -332,7 +332,7 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
       style={{
         height: expanded ? "min(520px, 60vh)" : "var(--terminal-h)",
         minHeight: 160,
-        background: resolvedTheme === "light" ? "#FAF8F3" : "#101216",
+        background: "var(--bg-panel)",
         flexDirection: "column",
         overflow: "hidden",
       }}
@@ -343,8 +343,9 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
         style={{
           height: 32,
           minHeight: 32,
-          background: "var(--bg-panel)",
-          borderBottom: "1px solid var(--border)",
+          background: "var(--primary)",
+          color: "#171717",
+          borderBottom: "2px solid var(--editorial-outline)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -362,18 +363,24 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                padding: "3px 8px",
-                borderRadius: 5,
+                padding: "4px 9px",
+                borderRadius: 9,
                 cursor: "pointer",
                 fontSize: 12,
+                fontWeight: 700,
                 background:
                   tab.tabId === activeTabId
-                    ? "var(--bg-elevated)"
+                    ? "var(--bg-panel)"
                     : "transparent",
+                color: tab.tabId === activeTabId ? "#171717" : "#171717",
                 border:
                   tab.tabId === activeTabId
-                    ? "1px solid var(--border-strong)"
-                    : "1px solid transparent",
+                    ? "2px solid var(--editorial-outline)"
+                    : "2px solid transparent",
+                boxShadow:
+                  tab.tabId === activeTabId
+                    ? "2px 2px 0 var(--shadow-ink)"
+                    : "none",
               }}
             >
               <span>{tab.title}</span>
@@ -463,7 +470,7 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
             fontSize: 10.5,
             padding: "2px 8px",
             background: "var(--bg-input)",
-            borderBottom: "1px solid var(--border)",
+            borderBottom: "2px solid var(--editorial-outline)",
           }}
         >
           CWD: {activeCwd} • {t("terminalShortcutFooter")}

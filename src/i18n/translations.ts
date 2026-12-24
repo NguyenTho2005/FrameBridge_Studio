@@ -360,6 +360,10 @@ export const TRANSLATIONS = {
     settingsThemeLabel: "Color Theme",
     settingsLanguageLabel: "Interface Language",
     settingsReducedMotionLabel: "Reduce UI motion and transitions",
+    settingsMotionLabel: "Motion",
+    motionFull: "Full Motion",
+    motionReduced: "Reduced Motion",
+    motionOff: "Motion Off",
 
     // Script Studio
     scriptHeading: "Pre-Production Script & Storyboard Workspace",
@@ -845,6 +849,10 @@ export const TRANSLATIONS = {
     settingsThemeLabel: "Chủ đề Màu sắc",
     settingsLanguageLabel: "Ngôn ngữ Giao diện",
     settingsReducedMotionLabel: "Giảm hiệu ứng chuyển động",
+    settingsMotionLabel: "Chuyển động",
+    motionFull: "Đầy đủ",
+    motionReduced: "Giảm chuyển động",
+    motionOff: "Tắt chuyển động",
 
     // Script Studio
     scriptHeading: "Không gian Tiền kỳ Kịch bản & Storyboard",

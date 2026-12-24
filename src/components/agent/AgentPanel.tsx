@@ -322,8 +322,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
       {showSessions && (
         <div
           style={{
-            borderBottom: "1px solid var(--border)",
-            background: "var(--bg-input)",
+            borderBottom: "2px solid var(--border)",
+            background: "var(--bg-elevated)",
             padding: 8,
             maxHeight: 150,
             overflowY: "auto",
@@ -342,16 +342,19 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                 setShowSessions(false);
               }}
               style={{
-                padding: "4px 8px",
-                borderRadius: 5,
+                padding: "6px 9px",
+                borderRadius: 8,
                 cursor: "pointer",
                 width: "100%",
                 display: "block",
                 textAlign: "start",
                 background:
                   s.id === activeSessionId
-                    ? "var(--bg-elevated)"
-                    : "transparent",
+                    ? "var(--primary)"
+                    : "var(--bg-panel)",
+                color: s.id === activeSessionId ? "#171717" : "var(--text-primary)",
+                border: "2px solid var(--editorial-outline)",
+                boxShadow: "2px 2px 0 var(--shadow-ink)",
                 fontSize: 12,
               }}
               className="ellipsis"
@@ -447,13 +450,15 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                 key={msg.id}
                 className="chat-message"
                 style={{
-                  background: isUser ? "var(--bg-elevated)" : "var(--bg-input)",
-                  border: "1px solid var(--border)",
+                  background: isUser ? "var(--video)" : "var(--bg-elevated)",
+                  color: isUser ? "#171717" : "var(--text-primary)",
+                  border: "2px solid var(--editorial-outline)",
                   borderLeft: isUser
-                    ? "2.5px solid var(--accent)"
-                    : "1px solid var(--border)",
-                  borderRadius: 7,
-                  padding: "9px 11px",
+                    ? "6px solid var(--editorial-outline)"
+                    : "2px solid var(--editorial-outline)",
+                  borderRadius: 12,
+                  boxShadow: "3px 3px 0 var(--shadow-ink)",
+                  padding: "10px 12px",
                   display: "flex",
                   flexDirection: "column",
                   gap: 6,
@@ -464,7 +469,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                     style={{
                       fontSize: 10.5,
                       letterSpacing: "0.05em",
-                      color: isUser ? "var(--accent)" : "var(--text-muted)",
+                      color: isUser ? "#171717" : "var(--text-muted)",
                     }}
                   >
                     {isUser ? t("youLabel") : t("agentLabel")}
@@ -591,7 +596,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
       </div>
 
       {/* Unified Chat-First Bottom Composer with Docked Selectors */}
-      <div style={{ padding: "8px 10px 10px", borderTop: "1px solid var(--border)" }}>
+      <div className="agent-composer-wrap" style={{ padding: "10px", borderTop: "2px solid var(--border)" }}>
         {sessionGrants && sessionGrants.length > 0 && (
           <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 6, fontSize: 11 }}>
             <span className="muted">{t("agentSessionGrants")}:</span>

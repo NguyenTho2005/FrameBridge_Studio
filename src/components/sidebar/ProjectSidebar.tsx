@@ -512,13 +512,14 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = React.memo(({
                         key={tpl.id}
                         onClick={() => setNewTemplate(tpl.id)}
                         style={{
-                          padding: 9,
-                          borderRadius: 8,
+                          padding: 10,
+                          borderRadius: 12,
                           cursor: "pointer",
-                          background: sel ? "var(--accent-tint)" : "var(--bg-elevated)",
-                          border: sel
-                            ? "1px solid var(--accent)"
-                            : "1px solid var(--border)",
+                          background: sel ? "var(--video)" : "var(--bg-elevated)",
+                          color: sel ? "#171717" : "var(--text-primary)",
+                          border: "2px solid var(--editorial-outline)",
+                          boxShadow: sel ? "3px 3px 0 var(--shadow-ink)" : "2px 2px 0 var(--shadow-ink)",
+                          transition: "translate 160ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 160ms cubic-bezier(0.2,0.8,0.2,1)",
                         }}
                       >
                         <div className="row" style={{ justifyContent: "space-between" }}>

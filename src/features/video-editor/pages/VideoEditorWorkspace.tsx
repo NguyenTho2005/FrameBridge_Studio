@@ -799,7 +799,7 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
             const beats = await nleIpc.detectBeats(aid);
             const next = structuredClone(timeline);
             for (const us of beats.slice(0, 40)) {
-              next.markers.push({ id: crypto.randomUUID(), timeUs: us, label: "Beat", color: "#D5FF49", markerType: "beat" });
+              next.markers.push({ id: crypto.randomUUID(), timeUs: us, label: "Beat", color: "#D5F68A", markerType: "beat" });
             }
             commitTimeline(next);
             setAiStatusMsg(`Marked ${beats.length} beats.`);

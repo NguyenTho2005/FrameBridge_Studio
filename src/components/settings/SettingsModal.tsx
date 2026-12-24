@@ -28,6 +28,7 @@ import type {
   AppInfoPayload,
   EngineStatus,
   LayoutPreferences,
+  MotionMode,
   Project,
   ProjectSnapshot,
   RuntimeMetricsPayload,
@@ -171,11 +172,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div
+          className="settings-tab-strip"
           style={{
-            padding: "8px 16px",
-            borderBottom: "1px solid var(--border)",
+            padding: "10px 16px",
+            borderBottom: "2px solid var(--border)",
             display: "flex",
-            gap: 6,
+            gap: 8,
             flexWrap: "wrap",
           }}
         >
@@ -558,20 +560,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-                <label className="row" style={{ cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    className="preference-switch"
-                    role="switch"
-                    checked={layout.reducedMotion}
-                    onChange={(e) =>
-                      onUpdateLayout({ reducedMotion: e.target.checked })
-                    }
-                  />
-                  <span>{t("settingsReducedMotionLabel")}</span>
-                </label>
+              <div className="bento-card" style={{ padding: 12, gap: 8 }}>
+                <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                  <span className="field-label">{t("settingsMotionLabel")}</span>
+                  <div className="segmented-tabs" role="group" aria-label={t("settingsMotionLabel")}>
+                    {(["full", "reduced", "off"] as MotionMode[]).map((mode) => {
+                      const active = (layout.motionMode ?? (layout.reducedMotion ? "reduced" : "full")) === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          className={`segmented-tab ${active ? "active" : ""}`}
+                          aria-pressed={active}
+                          onClick={() =>
+                            onUpdateLayout({
+                              motionMode: mode,
+                              reducedMotion: mode !== "full",
+                            })
+                          }
+                        >
+                          {mode === "full"
+                            ? t("motionFull")
+                            : mode === "reduced"
+                            ? t("motionReduced")
+                            : t("motionOff")}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="muted" style={{ fontSize: 11.5 }}>
+                  {t("settingsReducedMotionLabel")} · {t("settingsMotionLabel")}:{" "}
+                  {layout.motionMode === "off"
+                    ? t("motionOff")
+                    : layout.motionMode === "reduced" || layout.reducedMotion
+                    ? t("motionReduced")
+                    : t("motionFull")}
+                </div>
+              </div>
 
+              <div className="row" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
                 <button
                   className="secondary"
                   disabled={benchingFps}

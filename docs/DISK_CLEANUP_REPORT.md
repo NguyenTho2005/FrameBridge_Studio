@@ -1,37 +1,40 @@
-# Final Disk Cleanup Report (`v1.5.3` Stable — Verified Core, Post-ACP/Loopback-MCP Rebuild)
+# Disk Cleanup Report (`v1.5.3` Soft Neo-Brutalism Redesign + Release)
 
-| Scope | Before Cleanup (peak w/ `target/` + `node_modules/`) | After Safe Cleanup (all rollback packages preserved) | After Authorized Rollback Removal (not done) |
-| --- | --- | --- | --- |
-| Workspace root (`FrameBridge_studio`) | `~6.9 GiB` | **`718M`** | `~407M` if both `1.5.1` + `1.5.2` rollback sets are removed |
-| Task-owned `/tmp/fb-*`, `/tmp/framebridge-*` | `~130M` | **`0B`** | `0B` |
+## Scope
+- Workspace: `/home/tho/VIDEO-EDITOR/FrameBridge_studio`
+- Task-owned scratch: `/tmp/fb-redesign`, `/tmp/fb-xvfb`, `/tmp/fb-rpm-tools`, `/tmp/fb-softneo-*`, `/tmp/fb-nx-*`, `/tmp/nle-tts`, `/tmp/edge-test.mp3`
 
-## Removed (Reproducible & Task-Owned)
-- `node scripts/clean.mjs build` removed `src-tauri/target/` (`6.12 GiB / 6,572,899,113 B`), `dist/` (`1.13 MiB / 1,189,297 B`), and `node_modules/.vite` (`1.32 KiB / 1,356 B`).
-- `node_modules/` (`152M`, restorable via `pnpm install --frozen-lockfile` from the preserved `pnpm-lock.yaml`).
-- Task-owned scratch outputs under `/tmp/fb-153-*`, `/tmp/framebridge-*` (`~130M`, including isolated E2E XDG roots, extracted RPM tooling, logs, and the temporary package-audit extraction directory). `/tmp` as a whole was not cleared.
-- No new stray files (`review/goal.json` absent).
+## Before / After
 
-## Preserved Rollback Artifacts (Pending Explicit User Authorization)
-| Set | Files | Size |
-| --- | --- | ---: |
-| `v1.5.1` | `framebridge-rust-studio_1.5.1_amd64.AppImage`, `..._1.5.1_amd64.deb`, `...-1.5.1-1.x86_64.rpm` | `163,212,323 B` (`~156 MiB`) |
-| `v1.5.2` | `framebridge-rust-studio_1.5.2_amd64.AppImage`, `..._1.5.2_amd64.deb`, `...-1.5.2-1.x86_64.rpm` | `163,696,544 B` (`~156 MiB`) |
+| Scope | Before Cleanup (peak) | After Cleanup |
+| --- | ---: | ---: |
+| Workspace root (`FrameBridge_studio`) | `~7.5 GiB` (`src-tauri/target` `6.98 GiB`, `node_modules` `152 MiB`, `dist` `1.19 MiB`, evidence/docs/packages) | **`438 MiB`** |
+| Task-owned `/tmp` scratch | `/tmp/fb-redesign`, `/tmp/fb-rpm-tools`, `/tmp/fb-softneo-soak-*`, `/tmp/fb-xvfb`, `/tmp/fb-nx-*` | removed |
 
-Both rollback sets remain in `dist-packages/`; nothing was deleted without explicit confirmation.
+## Removed (reproducible / temporary only)
+- `node scripts/clean.mjs build` removed `src-tauri/target` (`7,498,808,186 B`), `dist` (`1,251,325 B`), `node_modules/.vite` (`1,363 B`) — freed ~`6.98 GiB`.
+- `node_modules/` removed manually after all frontend checks (restorable with `pnpm install --frozen-lockfile`; `pnpm-lock.yaml` preserved).
+- Restored tracked `scripts/__pycache__/benchmark-linux.cpython-312.pyc` (was not deleted; history/source preserved).
+- Removed task-owned temporary directories and `scripts/__pycache__` created during verification.
+- No rebuild was run after cleanup (only `scripts/verify-release.sh`, `sha256sum -c`, and metadata/payload inspection).
 
-## Final Breakdown (`718M` Total)
+## Final Breakdown (`438 MiB`)
 | Path | Size | Purpose |
 | --- | ---: | --- |
-| `dist-packages/` | `469M` | Final `v1.5.3` packages (`AppImage` `151,599,608 B`, `DEB` `6,163,804 B`, `RPM` `6,202,254 B`, `SHA256SUMS`) + preserved `v1.5.2` and `v1.5.1` rollback packages |
-| `.git/` | `108M` | Repository history |
-| `test-artifacts/` | `100M` | Historical native test drivers/fixtures |
-| `docs/` | `24M` | Docs & verification JSON/MP4/PNG evidence (including `docs/verification/v1.5.3/` at `1.2M`) |
-| `.sysroot/` | `14M` | Preserved build sysroot required by `scripts/build-env.sh` (`usr/` only; no `/debs/`) |
-| `src-tauri/`, `src/`, `scripts/`, `design-system/` | `~5.5M` | Source code, scripts, design tokens |
+| `dist-packages/` | `157M` | Final v1.5.3 Soft Neo-Brutalism packages (`AppImage` `151,611,896 B`, `DEB` `6,171,512 B`, `RPM` `6,209,269 B`, `SHA256SUMS`) |
+| `.git/` | `109M` | Git history |
+| `test-artifacts/` | `100M` | Historical test drivers/fixtures |
+| `docs/` | `55M` | Docs + `docs/verification/v1.5.3-soft-neo/` evidence (screenshots, JSON, MP4s) |
+| `.sysroot/` | `14M` | Preserved build sysroot (`usr/` only; no `/debs/`) |
+| `src-tauri/`, `src/`, `scripts/`, `design-system/` | `~5.4M` | Source, scripts, design tokens |
+| Root files | `<1M` | package.json, lockfiles, config, changelog/readme |
 
-## Post-Cleanup Verification (Zero Rebuild)
-- `(cd dist-packages && sha256sum -c SHA256SUMS)`: **OK** for all 3 `v1.5.3` artifacts.
-- `bash scripts/verify-release.sh`: **`release 1.5.3 verified`** (`repository version: 1.5.3`, version metadata/identity OK, SHA256SUMS OK, DEB/AppImage/RPM executables report `framebridge-rust-studio 1.5.3`, RPM archive contains `1.5.3` payload, desktop entry + AppStream metadata canonical).
-- `python3 scripts/audit-linux-packages.py docs/verification/v1.5.3/package-audit-1.5.3.json`: all 5 checks **`true`** (`noUserDataOrCredentialFiles`, `noBuildHostRuntimeDependency`, `canonicalDesktopAndAppStreamMetadata`, `requiredCodecPluginsPresentInAppImage`, `girepositoryRemoved`); `64` GStreamer plugins; `suspiciousFiles` empty for DEB/RPM/AppImage.
-- User DB `~/.local/share/framebridge-rust-studio/framebridge.db` (`745,472 B`): `PRAGMA integrity_check: ok`; schema migration `6` present; ZeroTTS model row `zerotts-vi-onnx` still `ready`.
-- Real user project `/home/tho/VIDEO-EDITOR/export/video1/aeri/`: untouched (`mtime 2026-12-21T22:29:03`, 4 entries).
+## Preserved
+- Source code, `Cargo.lock`, `pnpm-lock.yaml`, `.sysroot/usr/`, Git history, `dist-packages/` final packages + `SHA256SUMS`, `docs/` and redesign evidence, `test-artifacts/`.
+- User production data untouched: `~/.local/share/framebridge-rust-studio` (projects, DB, ZeroTTS model weights, Voice Library), `~/.config/framebridge-rust-studio` (agent profiles, skills), user project `/home/tho/VIDEO-EDITOR/export/video1/aeri/`, and the pre-existing old AppImage at `/home/tho/VIDEO-EDITOR/framebridge-rust-studio_1.5.3_amd64.AppImage`.
+- No AI model weights are bundled in packages.
+
+## Post-Cleanup Verification (zero rebuild)
+- `(cd dist-packages && sha256sum -c SHA256SUMS)`: **OK** for AppImage, DEB, RPM.
+- `bash scripts/verify-release.sh`: **`release 1.5.3 verified`** (version metadata/identity, SHA256SUMS, DEB/AppImage/RPM `--version`, RPM payload, canonical desktop/AppStream metadata).
+- No build command was executed after cleanup.

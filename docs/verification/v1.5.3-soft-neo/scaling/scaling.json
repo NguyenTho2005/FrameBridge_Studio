@@ -1,0 +1,130 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "scales": {
+    "100": {
+      "env": {},
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "scale-100-studio.png",
+      "size": [
+        1440,
+        900
+      ],
+      "bg": [
+        25,
+        25,
+        31
+      ],
+      "compactWindow": [
+        0,
+        37,
+        1024,
+        768
+      ],
+      "compactScreenshot": "scale-100-compact.png",
+      "exitStatus": 0
+    },
+    "125": {
+      "env": {
+        "GDK_DPI_SCALE": "1.25"
+      },
+      "window": [
+        0,
+        37,
+        1800,
+        1125
+      ],
+      "screenshot": "scale-125-studio.png",
+      "size": [
+        1800,
+        1125
+      ],
+      "bg": [
+        25,
+        25,
+        31
+      ],
+      "compactWindow": [
+        0,
+        37,
+        1280,
+        960
+      ],
+      "compactScreenshot": "scale-125-compact.png",
+      "exitStatus": 0
+    },
+    "150": {
+      "env": {
+        "GDK_DPI_SCALE": "1.5"
+      },
+      "window": [
+        0,
+        37,
+        2160,
+        1350
+      ],
+      "screenshot": "scale-150-studio.png",
+      "size": [
+        2160,
+        1350
+      ],
+      "bg": [
+        25,
+        25,
+        31
+      ],
+      "compactWindow": [
+        0,
+        37,
+        1536,
+        1152
+      ],
+      "compactScreenshot": "scale-150-compact.png",
+      "exitStatus": 0
+    },
+    "200": {
+      "env": {
+        "GDK_SCALE": "2"
+      },
+      "window": [
+        0,
+        37,
+        2880,
+        1800
+      ],
+      "screenshot": "scale-200-studio.png",
+      "size": [
+        2880,
+        1800
+      ],
+      "bg": [
+        25,
+        25,
+        31
+      ],
+      "compactWindow": [
+        0,
+        37,
+        2048,
+        1536
+      ],
+      "compactScreenshot": "scale-200-compact.png",
+      "exitStatus": 0
+    }
+  },
+  "screenshots": [
+    "scale-100-studio.png",
+    "scale-100-compact.png",
+    "scale-125-studio.png",
+    "scale-125-compact.png",
+    "scale-150-studio.png",
+    "scale-150-compact.png",
+    "scale-200-studio.png",
+    "scale-200-compact.png"
+  ],
+  "pass": true
+}

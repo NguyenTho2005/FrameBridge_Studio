@@ -1,187 +1,234 @@
-/* Three-Layer Design System Tokens (Primitive -> Semantic -> Component)
-   Refined Neo-Brutalism + AURA Clash UI
-   Washi Light & Sumi Dark both maintain >= 4.5:1 text contrast and crisp layered depth. */
+/* FrameBridge Studio — Soft Neo-Brutalism Design System
+   Three-layer tokens: primitive palette -> semantic roles -> component shadows/radii/motion.
+   Light: warm paper (#F8EFDF) + cream surfaces (#FFFCF7) + thick ink outlines/hard shadows.
+   Dark: layered graphite (#19191F / #26262F / #34333E) + ink outlines (#080809) + edge highlights.
+   Accent pastels: primary #D5F68A · video #D8CAFF · audio #BDEEE8 · script #FFD581
+                   media #BDD4FF · effects #F7AFD3 */
 
 :root {
-  /* Typography with full Linux Vietnamese diacritic coverage */
+  /* Typography (Noto covers Vietnamese diacritics on Linux) */
   --font-display: "Noto Sans Display", "Noto Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "Noto Sans", "Inter", "DejaVu Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "Noto Sans Mono", "JetBrains Mono", "Liberation Mono", monospace;
 
-  /* Spacing & Radius Scale */
+  /* Spacing, radii & outline scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --radius-sm: 6px;
-  --radius-md: 7px;
-  --radius-lg: 12px;
-  --radius-bento: 9px;
-  --workspace-gap: 10px;
-  --workspace-pad: 10px;
-  --offset-item: 2px;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-bento: 16px;
+  --radius-panel: 16px;
+  --radius-modal: 18px;
+  --radius-pill: 999px;
+
   --line-hair: 1px;
   --line-editorial: 2px;
-  --offset-editorial: 4px;
-  --toolbar-size: 46px;
-  --control-size: 30px;
+  --line-panel: 3px;
+  --offset-item: 3px;
+  --offset-editorial: 5px;
+  --offset-modal: 7px;
 
-  /* Signature AURA Clash Accents */
-  --action: #D5FF49;
-  --action-hover: #E6FF84;
+  --workspace-gap: 12px;
+  --workspace-pad: 10px;
+  --toolbar-size: 52px;
+  --control-size: 32px;
+
+  /* Category pastel primitives (shared across themes) */
+  --cat-primary: #D5F68A;
+  --cat-video: #D8CAFF;
+  --cat-audio: #BDEEE8;
+  --cat-script: #FFD581;
+  --cat-media: #BDD4FF;
+  --cat-effects: #F7AFD3;
+  --primary: #D5F68A;
+  --video: #D8CAFF;
+  --audio: #BDEEE8;
+  --script: #FFD581;
+  --media: #BDD4FF;
+  --effects: #F7AFD3;
+
+  --action: #D5F68A;
+  --action-hover: #C6EE73;
   --action-ink: #171717;
-  --editorial-lavender: #B19AF3;
-  --editorial-coral: #FF7C72;
+
+  --editorial-lavender: #D8CAFF;
+  --editorial-coral: #F7AFD3;
   --editorial-ink: #171717;
 
-  /* Tactile Motion Durations (compositor-friendly, reduced-motion safe) */
-  --dur-press: 75ms;
-  --dur-hover: 115ms;
-  --dur-tab: 140ms;
-  --dur-menu: 145ms;
-  --dur-modal: 180ms;
-  --dur-panel: 185ms;
-  --ease-tactile: cubic-bezier(0.2, 0.9, 0.35, 1.25);
+  /* Soft Tactile Motion — compositor-friendly transform/opacity first */
+  --dur-press: 95ms;      /* 80–110 ms  */
+  --dur-hover: 145ms;     /* 120–170 ms */
+  --dur-release: 160ms;   /* 140–180 ms */
+  --dur-tab: 150ms;       /* 120–180 ms workspace transition */
+  --dur-menu: 160ms;      /* 140–180 ms dropdown */
+  --dur-modal: 190ms;     /* 160–220 ms dialog */
+  --dur-panel: 210ms;     /* 180–240 ms panel collapse */
+  --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-flat: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Default dynamic layout vars (mutated imperatively during drag for 0 re-renders) */
+  /* Dynamic layout vars (mutated imperatively during drag for 0 re-renders) */
   --sidebar-w: 252px;
   --agent-w: 368px;
-  --media-w: 276px;
-  --timeline-h: 208px;
+  --media-w: 288px;
+  --timeline-h: 216px;
   --terminal-h: 224px;
 }
 
-/* Dark Theme: Sumi — layered charcoal surfaces, crisp neutral outlines, hard near-black shadows */
+/* Dark Theme — Graphite Bento (layered surfaces, ink outlines, hard near-black shadows, edge highlight) */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-root: #171817;
-  --bg-panel: #242624;
-  --bg-elevated: #30332E;
-  --bg-hover: #35382F;
-  --bg-input: #1B1D1B;
-  --bg-stage: #101110;
-  --bg-scrim: rgba(8, 9, 8, 0.78);
+  --bg-root: #19191F;
+  --bg-panel: #26262F;
+  --bg-elevated: #34333E;
+  --bg-hover: #40404C;
+  --bg-input: #1F1F27;
+  --bg-stage: #0F0F13;
+  --bg-scrim: rgba(8, 8, 9, 0.78);
 
-  --border: #4D5048;
-  --border-strong: #73766C;
+  --border: #080809;
+  --border-strong: #080809;
+  --border-subtle: rgba(246, 245, 241, 0.14);
 
-  --text-primary: #F5F2EA;
-  --text-secondary: #D2CFC6;
-  --text-muted: #A9A69C;
+  --text-primary: #F6F5F1;
+  --text-secondary: #B8B8C2;
+  --text-muted: #9A9AA6;
 
-  --accent: #C7DE7F;
-  --accent-hover: #D5FF49;
+  --accent: #D5F68A;
+  --accent-hover: #E4FFA4;
   --accent-on: #171717;
-  --accent-tint: rgba(213, 255, 73, 0.13);
+  --accent-tint: rgba(213, 246, 138, 0.16);
 
-  --coral: #FF7C72;
-  --coral-tint: rgba(255, 124, 114, 0.15);
-  --coral-text: #FFA69E;
+  --primary-tint: rgba(213, 246, 138, 0.16);
+  --video-tint: rgba(216, 202, 255, 0.18);
+  --audio-tint: rgba(189, 238, 232, 0.16);
+  --script-tint: rgba(255, 213, 129, 0.16);
+  --media-tint: rgba(189, 212, 255, 0.16);
+  --effects-tint: rgba(247, 175, 211, 0.16);
 
-  --sage: #6BBF8E;
-  --sage-tint: rgba(107, 191, 142, 0.15);
-  --sage-text: #95DBB2;
+  --coral: #FF8F84;
+  --coral-tint: rgba(255, 143, 132, 0.16);
+  --coral-text: #FFB3AC;
 
-  --ochre: #E2A94C;
-  --ochre-tint: rgba(226, 169, 76, 0.16);
-  --ochre-text: #F2C97D;
+  --sage: #7DD6A6;
+  --sage-tint: rgba(125, 214, 166, 0.16);
+  --sage-text: #A8E8C6;
 
-  /* Fuji Wisteria (Scene tracks & video accents) */
-  --wisteria: #B19AF3;
-  --wisteria-tint: rgba(177, 154, 243, 0.16);
-  --wisteria-text: #CEC1FA;
+  --ochre: #F2C97D;
+  --ochre-tint: rgba(242, 201, 125, 0.16);
+  --ochre-text: #F8DCA3;
 
-  --focus-ring: #D5FF49;
-  --ink-stroke: #D8D5CB;
-  --cel-fill: #24292F;
-  --cel-paper: #1B1E22;
-  --cel-accent: #D5FF49;
-  --cel-stamp: #FF7C72;
+  --wisteria: #D8CAFF;
+  --wisteria-tint: rgba(216, 202, 255, 0.18);
+  --wisteria-text: #E8DFFF;
+  --danger: #FF8F84;
 
-  --editorial-outline: #A3A597;
-  --item-outline: #73766C;
-  --shadow-ink: #080908;
-  --shadow-edge: #141614;
-  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --item-selected: #332E40;
-  --track-header: #2B2D28;
-  --dashboard-cover: #352F43;
-  --dashboard-cover-ink: #F5F2EA;
-  --dashboard-cover-control: #2B2736;
+  --focus-ring: #E4FFA4;
+  --ink-stroke: #F6F5F1;
+  --cel-fill: #34333E;
+  --cel-paper: #26262F;
+  --cel-accent: #D5F68A;
+  --cel-stamp: #F7AFD3;
+
+  --editorial-outline: #080809;
+  --item-outline: #080809;
+  --shadow-ink: #080809;
+  --shadow-edge: #080809;
+  --edge-highlight: inset 0 1px 0 rgba(246, 245, 241, 0.12);
+  --item-selected: #3D3554;
+  --track-header: #2D2D37;
+
+  --dashboard-cover: #D5F68A;
+  --dashboard-cover-ink: #171717;
+  --dashboard-cover-control: #FFFCF7;
 }
 
-/* Light Theme: Washi — warm paper, crisp black outlines, hard offset print shadows */
+/* Light Theme — Warm Paper Bento */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-root: #EDEAE1;
-  --bg-panel: #FAF8F0;
-  --bg-elevated: #F0EDE4;
-  --bg-hover: #E7E2D6;
-  --bg-input: #FFFFFF;
-  --bg-stage: #1A1B1E;
-  --bg-scrim: rgba(23, 23, 23, 0.46);
+  --bg-root: #F8EFDF;
+  --bg-panel: #FFFCF7;
+  --bg-elevated: #FBF2E3;
+  --bg-hover: #F1E4D0;
+  --bg-input: #FFFDF9;
+  --bg-stage: #1B1A18;
+  --bg-scrim: rgba(23, 23, 23, 0.48);
 
-  --border: #C8C1B2;
-  --border-strong: #746E62;
+  --border: #171717;
+  --border-strong: #171717;
+  --border-subtle: rgba(23, 23, 23, 0.18);
 
-  --text-primary: #20201E;
-  --text-secondary: #484640;
-  --text-muted: #615D55;
+  --text-primary: #171717;
+  --text-secondary: #39362F;
+  --text-muted: #6B655C;
 
-  --accent: #44561C;
-  --accent-hover: #303F12;
-  --accent-on: #FFFFFF;
-  --accent-tint: rgba(68, 86, 28, 0.11);
+  --accent: #3F5E18;
+  --accent-hover: #2F4911;
+  --accent-on: #FFFCF7;
+  --accent-tint: rgba(213, 246, 138, 0.46);
 
-  --coral: #C84B3E;
-  --coral-tint: rgba(200, 75, 62, 0.12);
-  --coral-text: #962E23;
+  --primary-tint: rgba(213, 246, 138, 0.50);
+  --video-tint: rgba(216, 202, 255, 0.54);
+  --audio-tint: rgba(189, 238, 232, 0.52);
+  --script-tint: rgba(255, 213, 129, 0.50);
+  --media-tint: rgba(189, 212, 255, 0.50);
+  --effects-tint: rgba(247, 175, 211, 0.46);
 
-  --sage: #276344;
-  --sage-tint: rgba(39, 99, 68, 0.12);
-  --sage-text: #1E4E35;
+  --coral: #C84435;
+  --coral-tint: rgba(200, 68, 53, 0.13);
+  --coral-text: #8E2A1E;
 
-  --ochre: #8C550A;
-  --ochre-tint: rgba(140, 85, 10, 0.13);
-  --ochre-text: #704306;
+  --sage: #2E7A55;
+  --sage-tint: rgba(46, 122, 85, 0.13);
+  --sage-text: #1E5539;
 
-  /* Fuji Wisteria (Scene tracks & video accents) */
-  --wisteria: #5943A0;
-  --wisteria-tint: rgba(177, 154, 243, 0.22);
-  --wisteria-text: #40347E;
+  --ochre: #8A5A12;
+  --ochre-tint: rgba(255, 213, 129, 0.52);
+  --ochre-text: #6E4408;
 
-  --focus-ring: #44561C;
+  --wisteria: #55409C;
+  --wisteria-tint: rgba(216, 202, 255, 0.54);
+  --wisteria-text: #43318A;
+  --danger: #C84435;
+
+  --focus-ring: #4A6B18;
   --ink-stroke: #171717;
-  --cel-fill: #E1D6FF;
-  --cel-paper: #FAF8F0;
-  --cel-accent: #44561C;
-  --cel-stamp: #C84B3E;
+  --cel-fill: #D8CAFF;
+  --cel-paper: #FFFCF7;
+  --cel-accent: #D5F68A;
+  --cel-stamp: #F7AFD3;
 
   --editorial-outline: #171717;
-  --item-outline: #524F48;
+  --item-outline: #171717;
   --shadow-ink: #171717;
   --shadow-edge: #171717;
-  --edge-highlight: inset 0 0 0 0 transparent;
-  --item-selected: #EBE2FF;
-  --track-header: #ECE7DA;
-  --dashboard-cover: var(--editorial-lavender);
-  --dashboard-cover-ink: var(--editorial-ink);
-  --dashboard-cover-control: var(--bg-panel);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --item-selected: #EFE6FF;
+  --track-header: #F2E7D4;
+
+  --dashboard-cover: #D5F68A;
+  --dashboard-cover-ink: #171717;
+  --dashboard-cover-control: #FFFCF7;
 }
 
-/* Explicit 4-layer zero-blur depth system (Layer 0 = --bg-root with no shadow) */
+/* Explicit depth system: cards 3px, controls 3px, panels/popovers 5px, modals 7px */
 :root, [data-theme] {
   --shadow-panel: var(--offset-editorial) var(--offset-editorial) 0 var(--shadow-ink),
     var(--edge-highlight);
-  --shadow-card: var(--offset-item) var(--offset-item) 0 var(--shadow-ink);
-  --shadow-control: 2px 2px 0 var(--shadow-ink);
+  --shadow-card: var(--offset-item) var(--offset-item) 0 var(--shadow-ink),
+    var(--edge-highlight);
+  --shadow-control: var(--offset-item) var(--offset-item) 0 var(--shadow-ink);
   --shadow-editorial: var(--shadow-panel);
   --shadow-item: var(--shadow-card);
-  --shadow-popover: 4px 4px 0 var(--shadow-ink), var(--edge-highlight);
+  --shadow-popover: 5px 5px 0 var(--shadow-ink), var(--edge-highlight);
+  --shadow-modal: var(--offset-modal) var(--offset-modal) 0 var(--shadow-ink),
+    var(--edge-highlight);
 }
