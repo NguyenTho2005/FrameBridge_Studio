@@ -254,6 +254,7 @@ const StudioWorkspace: React.FC<{
 
   const [previewVideoPath, setPreviewVideoPath] = useState<string | null>(null);
   const previewPathRef = useRef<string | null>(null);
+  const lastRenderOutputRef = useRef<{ path: string; at: number } | null>(null);
   const [previewMeta, setPreviewMeta] = useState<MediaMetadata | null>(null);
   const [previewCacheBust, setPreviewCacheBust] = useState(1);
   const [timeline, setTimeline] = useState<TimelineData | null>(null);
@@ -685,6 +686,7 @@ const StudioWorkspace: React.FC<{
       else renderTimer ??= window.setTimeout(flushRenders, 100);
       if (!ownsProject(event.projectId)) return;
       if (event.status === "completed" && event.outputPath) {
+        lastRenderOutputRef.current = { path: event.outputPath, at: Date.now() };
         void selectPreview(event.outputPath, true);
         refreshAssets(event.projectId);
         refreshTimeline(event.projectId);
@@ -698,7 +700,17 @@ const StudioWorkspace: React.FC<{
         void ipc.inspectComposition(event.projectId).then((comp) => {
           if (!ownsProject(event.projectId)) return;
           setComposition(comp);
-          if (comp.latestOutputPath) void selectPreview(comp.latestOutputPath, true);
+          if (comp.latestOutputPath) {
+            const recentRender = lastRenderOutputRef.current;
+            const duplicateRenderRefresh =
+              recentRender &&
+              recentRender.path === comp.latestOutputPath &&
+              Date.now() - recentRender.at < 5000 &&
+              previewPathRef.current === comp.latestOutputPath;
+            if (!duplicateRenderRefresh) {
+              void selectPreview(comp.latestOutputPath, true);
+            }
+          }
         }).catch(() => {});
         refreshTimeline(event.projectId);
       }

@@ -1,0 +1,15 @@
+{
+  "textSectionSha256": {
+    "deb": "7fda87735bc4b57c6b6bb59c3bea1e5f61736bf236a21aa7a8a6553149b5bc44",
+    "rpm": "7fda87735bc4b57c6b6bb59c3bea1e5f61736bf236a21aa7a8a6553149b5bc44",
+    "appimage": "7fda87735bc4b57c6b6bb59c3bea1e5f61736bf236a21aa7a8a6553149b5bc44",
+    "releaseBuild": "7fda87735bc4b57c6b6bb59c3bea1e5f61736bf236a21aa7a8a6553149b5bc44"
+  },
+  "sizes": {
+    "framebridge-rust-studio-1.5.5-1.x86_64.rpm": 6558586,
+    "framebridge-rust-studio_1.5.5_amd64.AppImage": 151915000,
+    "framebridge-rust-studio_1.5.5_amd64.deb": 6518740,
+    "releaseBuild": 14504408
+  },
+  "sourceMatchesPackaged": true
+}

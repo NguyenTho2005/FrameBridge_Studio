@@ -1,0 +1,124 @@
+{
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_key_check": [],
+  "model": "opencode/mimo-v2.6-flash-free",
+  "turns": [
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "interrupted",
+      "created_at": "2026-12-26T02:21:06.234061179+00:00",
+      "quota": false
+    },
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "interrupted",
+      "created_at": "2026-12-26T02:37:20.688611834+00:00",
+      "quota": false
+    },
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "failed",
+      "created_at": "2026-12-26T02:51:57.790872008+00:00",
+      "quota": false
+    },
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "failed",
+      "created_at": "2026-12-26T03:13:31.515400669+00:00",
+      "quota": false
+    },
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "cancelled",
+      "created_at": "2026-12-26T04:21:00.490415209+00:00",
+      "quota": false
+    },
+    {
+      "session": "dbada229-61ec-4d2a-b3ec-dd3500cf985f",
+      "status": "cancelled",
+      "created_at": "2026-12-26T04:24:12.800655835+00:00",
+      "quota": false
+    },
+    {
+      "session": "179cf871-cc61-440e-85de-94918e8fec84",
+      "status": "interrupted",
+      "created_at": "2026-12-26T04:25:45.849802400+00:00",
+      "quota": false
+    },
+    {
+      "session": "179cf871-cc61-440e-85de-94918e8fec84",
+      "status": "source_unchanged",
+      "created_at": "2026-12-26T04:27:58.961803219+00:00",
+      "quota": false
+    },
+    {
+      "session": "179cf871-cc61-440e-85de-94918e8fec84",
+      "status": "failed",
+      "created_at": "2026-12-26T04:33:30.397743513+00:00",
+      "quota": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": "351a940e-8004-4eea-8fd6-5f5886cb33b4",
+      "quality": "draft",
+      "status": "completed",
+      "sha256": "707741821a47dae080c427e9b0a24b5090eb340a4d38440b63d68567388f601f",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "duration": "42.000000"
+        },
+        {
+          "codec_name": "aac",
+          "duration": "42.000000"
+        }
+      ],
+      "decoded": true
+    },
+    {
+      "id": "c69b1920-31eb-4862-95b6-6fa79f8b846f",
+      "quality": "final",
+      "status": "completed",
+      "sha256": "1fa508359765dd8b0f73bcc526cccb34a1d646f6db85233b987bf4efcbffac36",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "duration": "42.000000"
+        },
+        {
+          "codec_name": "aac",
+          "duration": "42.000000"
+        }
+      ],
+      "decoded": true
+    },
+    {
+      "id": "277c27aa-f686-4e1e-b166-36c11350ea7a",
+      "quality": "final",
+      "status": "completed",
+      "sha256": "f8da2feb9068acf1d89cd9bb03b044b99f52996335c1f9c0f510d13c5894c6b2",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "duration": "42.000000"
+        },
+        {
+          "codec_name": "aac",
+          "duration": "42.000000"
+        }
+      ],
+      "decoded": true
+    }
+  ]
+}

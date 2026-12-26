@@ -187,6 +187,7 @@ pub(crate) async fn render_for_agent(
         .get(&engine)
         .ok_or_else(|| AppError::Unavailable(format!("Engine {engine} unavailable")))?;
     let (done, mut result) = tokio::sync::mpsc::channel(1);
+    let watchdog = state.agent_runs.watchdog(&run_id).await;
     let emitter = app.clone();
     let job = state
         .renders
@@ -204,6 +205,7 @@ pub(crate) async fn render_for_agent(
             },
         )
         .await?;
+    let _wait = watchdog.clone().map(crate::agents::runner::RenderWait::start);
     let reason = tokio::select! {
         _ = cancelled.wait_for(|v| *v) => Some("Agent cancelled"),
         _ = tokio::time::sleep(std::time::Duration::from_secs(1200)) => Some("Render timed out"),
@@ -225,5 +227,10 @@ pub(crate) async fn render_for_agent(
         .into_iter()
         .find(|j| j.id == job.id && j.status == "completed")
         .ok_or_else(|| AppError::Internal("Verified render could not be read back".into()))?;
+    if saved.quality == "final" {
+        if let Some(tx) = watchdog {
+            tx.send_modify(|state| state.verified_export = true);
+        }
+    }
     Ok(serde_json::json!({"job":saved,"artifactId":job.id}))
 }

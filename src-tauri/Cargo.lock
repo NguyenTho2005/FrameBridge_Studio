@@ -945,7 +945,7 @@ dependencies = [
 
 [[package]]
 name = "framebridge-rust-studio"
-version = "1.5.4"
+version = "1.5.5"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -974,6 +974,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uuid",
+ "webkit2gtk",
 ]
 
 [[package]]

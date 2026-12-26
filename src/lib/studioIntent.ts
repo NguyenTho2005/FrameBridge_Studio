@@ -78,6 +78,9 @@ export function studioIntent(
   // A planning response may ask for confirmation before making the first edit.
   // Keep bare acknowledgements and discussion of a plan read-only.
   if (
+    (/^(?:tiếp tục|làm tiếp) (?:trên )?dự án (?:hiện tại|này)(?:[,. ]|$)/u.test(text) &&
+      /(?:[.,]\s*|\s+(?:và|rồi)\s+)(?:xuất mp4|render (?:draft|final)|dùng công cụ framebridge_render_video)(?:[,. ]|$)/u.test(text) &&
+      !/(?:không|chưa|đừng) (?:xuất|render|dùng công cụ)/u.test(text)) ||
     /^(?:tiếp tục|làm tiếp|continue|resume) (?:the |this )?(?:video|clip|composition)(?:[\s.,]|$)/u.test(text) ||
     /^xác nhận kế hoạch[^.!?\n]*[.,!]\s*triển khai ngay(?:[\s.,!]|$)/u.test(text) ||
     /^(?:triển khai (?:ngay )?kế hoạch video|implement (?:the )?video plan)(?:[\s.,!]|$)/u.test(text) ||

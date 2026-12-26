@@ -7,6 +7,24 @@ use std::path::Path;
 pub const CURRENT_SCHEMA_VERSION: i64 = 7;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
+    let current = if conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations')",
+        [], |row| row.get::<_, bool>(0),
+    )? {
+        conn.query_row(
+            "SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
+            [],
+            |row| row.get::<_, i64>(0),
+        )?
+    } else {
+        0
+    };
+    if !(0..=CURRENT_SCHEMA_VERSION).contains(&current) {
+        return Err(crate::error::AppError::Conflict(format!(
+            "Unsupported database version {current}. Open with a compatible FrameBridge release."
+        )));
+    }
+
     conn.execute_batch(
         "
         PRAGMA journal_mode = WAL;
@@ -18,14 +36,6 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         );
         ",
     )?;
-
-    let current: i64 = conn
-        .query_row(
-            "SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
-            [],
-            |row| row.get(0),
-        )
-        .unwrap_or(0);
 
     if current < CURRENT_SCHEMA_VERSION && current > 0 && db_path.exists() {
         fs::create_dir_all(backups_dir)?;
@@ -419,4 +429,22 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod compatibility {
+    use super::*;
+
+    #[test]
+    fn unknown_schema_cannot_be_treated_as_new_or_recovered() {
+        for sql in [
+            "CREATE TABLE schema_migrations(version INTEGER); INSERT INTO schema_migrations VALUES(999)",
+            "CREATE TABLE schema_migrations(broken TEXT)",
+        ] {
+            let db = Connection::open_in_memory().unwrap();
+            db.execute_batch(sql).unwrap();
+            assert!(run_migrations(&db, Path::new("unused"), Path::new("unused")).is_err());
+            assert!(db.prepare("SELECT * FROM projects").is_err());
+        }
+    }
 }

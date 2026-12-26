@@ -128,3 +128,11 @@ test("resume a video and execute a confirmed plan without a manual mode switch",
   expect(studioIntent("Xác nhận kế hoạch. Triển khai ngay. Không sửa file.")).toBe("chat");
   expect(studioIntent("Tiếp tục video. Xóa toàn bộ dự án.")).toBe("chat");
 });
+
+test("resume a project only with explicit render instructions", () => {
+  expect(studioIntent("Tiếp tục trên dự án hiện tại, nguồn đã có. Dùng công cụ framebridge_render_video quality draft rồi framebridge_inspect_preview và framebridge_render_video quality final.")).toBe("edit");
+  expect(studioIntent("Tiếp tục dự án này và xuất MP4.")).toBe("edit");
+  expect(studioIntent("Tiếp tục dự án này. Không xuất MP4.")).toBe("chat");
+  expect(studioIntent("Tiếp tục dự án này và xuất MP4 được không?")).toBe("chat");
+  expect(studioIntent("Tiếp tục trên dự án hiện tại")).toBe("chat");
+});

@@ -2,6 +2,8 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
+**v1.5.5 Release Candidate** preserves the existing XDG profile and SQLite schema 7. Finish active work and quit the previous desktop before upgrading. See [in-place upgrade verification](docs/verification/v1.5.5/README.md).
+
 **Current stable release: v1.5.4 (Adaptive Agent Runtime + Safe Project & Media Lifecycle).** Replaces the fixed 300-second agent turn cutoff with progress-aware Adaptive/Standard/Extended/Custom/Unlimited deadlines, upgrades SQLite to schema `v7` with WAL-consistent `pre_v7_*.db` backup snapshots, adds FreeDesktop XDG Trash + 3-mode Safe Project Deletion with multi-select/Undo, and adds reference-aware Studio & NLE Media Lifecycle management (`Unused`/`Duplicates`/`Missing`, Replace, Relink, Remove Missing, and broker cleanup tools). See [v1.5.4 release notes](docs/RELEASE_1.5.4.md), [verification summary](docs/RELEASE_VERIFICATION.md), [memory profile & 30-min soak](docs/MEMORY_PROFILE.md), [disk cleanup report](docs/DISK_CLEANUP_REPORT.md), and [broker integration & provider matrix](docs/UNIVERSAL_TOOL_BROKER.md). Historical `v1.5.3` notes remain in [RELEASE_1.5.3.md](docs/RELEASE_1.5.3.md) and [SOFT_NEO_BRUTALISM_REDESIGN.md](docs/SOFT_NEO_BRUTALISM_REDESIGN.md).
 
 The executable supports read-only introspection without opening a window: `framebridge-rust-studio --version` prints the build version; Settings → Storage and the top-bar About dialog display the same version alongside the application ID and XDG paths.

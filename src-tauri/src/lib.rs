@@ -6,6 +6,7 @@ mod attachments;
 pub mod audio_studio;
 pub mod commands;
 pub mod db;
+mod desktop_guard;
 pub mod engines;
 pub mod error;
 pub mod media_protocol;
@@ -75,7 +76,14 @@ pub fn run() {
         .try_init();
 
     let paths = Arc::new(AppPaths::resolve().expect("Failed to initialize AppPaths"));
-    let db = Arc::new(Database::open(&paths).expect("Failed to initialize SQLite database"));
+    let _desktop = match desktop_guard::acquire(&paths.db_path) {
+        Ok(guard) => guard,
+        Err(error) => return desktop_guard::warn(error),
+    };
+    let db = match Database::open(&paths) {
+        Ok(db) => Arc::new(db),
+        Err(error) => return desktop_guard::warn(error),
+    };
     let secrets = Arc::new(SecretStore::new(paths.secrets_path.clone()));
     let engines = Arc::new(EngineRegistry::load(&paths.custom_engines_dir));
     let tts = Arc::new(crate::tts::TtsManager::new(&paths.data_dir));
@@ -130,6 +138,15 @@ pub fn run() {
             })
         })
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.with_webview(|wv| {
+                    use webkit2gtk::{CacheModel, WebContextExt, WebViewExt};
+                    if let Some(ctx) = wv.inner().context() {
+                        ctx.set_cache_model(CacheModel::DocumentViewer);
+                    }
+                });
+            }
             let state = app.state::<AppState>();
             match media_transport::MediaTransport::start(
                 Arc::clone(&state.paths),

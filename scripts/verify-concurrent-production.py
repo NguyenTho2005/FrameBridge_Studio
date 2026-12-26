@@ -55,7 +55,7 @@ def seed(env):
         html = folder / "index.html"
         source = html.read_text().replace("Package Fixture", label)
         if args.long_export and folder == root:
-            source = source.replace('data-duration="4"', 'data-duration="32"')
+            source = source.replace('data-duration="4"', 'data-duration="60"')
         elif args.mixed_engines and folder == root:
             source = source.replace('data-duration="4"', 'data-duration="60"')
         html.write_text(source)
@@ -143,7 +143,7 @@ def exercise(app, db, roots):
     def ask(name):
         app.click(400, 710)
         app.key("a", "Control_L")
-        app.paste("Reply with only the project name " + name)
+        app.paste("Reply with only the project name " + name, pause=1.2)
         time.sleep(0.6)
         app.key("Return", "Control_L")
         time.sleep(1.4)
@@ -153,7 +153,10 @@ def exercise(app, db, roots):
           join sessions s on s.id=m.session_id where m.role='assistant' order by m.rowid desc limit 2""")
 
     def select(name):
-        for _ in range(3):
+        # Recents can reorder while the first project streams. Confirm that
+        # the requested project actually opened before typing into its chat.
+        opened = "select lower(name) from projects order by last_opened_at desc limit 1"
+        for _ in range(4):
             words = app.ocr(psm=11)
             found = [
                 w
@@ -165,7 +168,8 @@ def exercise(app, db, roots):
             ]
             if found:
                 app.click(85, found[0].cy, pause=1.2)
-                return
+                if name in app.db_query(opened)[0][0]:
+                    return
         raise RuntimeError("Cannot locate project " + name)
 
     def launch():

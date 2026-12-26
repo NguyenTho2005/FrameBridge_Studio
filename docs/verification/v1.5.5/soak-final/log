@@ -1,0 +1,52 @@
+/tmp/fb-pair-w3iq3rli
+1 46
+2 71
+3 96
+4 133
+5 158
+6 184
+7 224
+8 249
+9 275
+10 313
+11 339
+12 364
+13 405
+14 430
+15 455
+16 494
+17 519
+18 544
+19 582
+20 607
+21 633
+22 668
+23 694
+24 719
+25 758
+26 784
+27 809
+28 847
+29 873
+30 898
+31 934
+32 959
+33 985
+34 1024
+35 1050
+36 1076
+37 1143
+38 1168
+39 1193
+40 1237
+41 1261
+42 1286
+43 1322
+44 1347
+Traceback (most recent call last):
+  File "/home/tho/VIDEO-EDITOR/FrameBridge_studio/scripts/verify-concurrent-production.py", line 329, in <module>
+    exercise(app, db, roots)
+  File "/home/tho/VIDEO-EDITOR/FrameBridge_studio/scripts/verify-concurrent-production.py", line 213, in exercise
+    assert {(p, s) for p, s, _ in rows} == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [('pkg-fixture', 'running', '/tmp/fb-pair-w3iq3rli/profile/data/framebridge-rust-studio/projects/package-fixture\nstep 0\nstep 1\nstep 2\nstep 3\nstep 4\n'), ('cap', 'completed', '/tmp/fb-pair-w3iq3rli/profile/data/framebridge-rust-studio/projects/capcraft\nstep 0\nstep 1\nstep 2\nstep 3\nstep 4\nstep 5\nstep 6\nstep 7\nstep 8\nstep 9\nstep 10\nstep 11\nstep 12\nstep 13\nstep 14\nstep 15\nDone Reply with only the project name CapCraft\n')]

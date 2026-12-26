@@ -1,0 +1,38 @@
+{
+  "providers": {
+    "pkg-fixture": "Antigravity",
+    "cap": "OpenCode"
+  },
+  "overlap": true,
+  "rows": [
+    [
+      "pkg-fixture",
+      "fe82e76b-eac7-4ad6-9b22-d1e6084c0150",
+      "completed",
+      "dividual quota reached. Please upgrade your subscription to increase your limits. Resets in 39m50s.\n"
+    ],
+    [
+      "cap",
+      "ed1c4fa2-3856-40d9-88a4-204821ebd65b",
+      "completed",
+      "n ra: \"Tương lai đã bắt đầu\", để lại ấn tượng mạnh về sức mạnh và tiềm năng của ngành robot.\n\nJADE52"
+    ],
+    [
+      "pkg-fixture",
+      "fe82e76b-eac7-4ad6-9b22-d1e6084c0150",
+      "completed",
+      "ORBIT73"
+    ],
+    [
+      "cap",
+      "ed1c4fa2-3856-40d9-88a4-204821ebd65b",
+      "completed",
+      "JADE52"
+    ]
+  ],
+  "integrity": [
+    [
+      "ok"
+    ]
+  ]
+}

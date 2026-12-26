@@ -73,7 +73,7 @@ export function agentDisplayStatus(status: string, detail: string): string {
   if (status !== "failed" && status !== "permission_denied") return status;
   const reason = detail.slice(0, 1024);
   if (/\bHTTP 401\b|not logged in|authentication required|invalid[_ ]api[_ ]key/i.test(reason)) return "login_required";
-  if (/insufficient_quota|quota (exceeded|exhausted)/i.test(reason)) return "quota_exhausted";
+  if (/insufficient_quota|quota (exceeded|exhausted|reached)|workspace is out of credits|free usage limit reached/i.test(reason)) return "quota_exhausted";
   if (/\bHTTP 429\b|rate limit exceeded/i.test(reason)) return "rate_limited";
   if (/requires an active paid plan/i.test(reason)) return "plan_required";
   if (/connection (reset|closed|refused)|network is unreachable|ECONNRESET/i.test(reason)) return "disconnected";

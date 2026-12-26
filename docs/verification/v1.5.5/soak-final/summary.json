@@ -1,0 +1,71 @@
+{
+  "baseline": {
+    "samples": 1,
+    "first_MiB": 260.33,
+    "median_MiB": 260.33,
+    "peak_MiB": 260.33,
+    "last_MiB": 260.33,
+    "max_RSS_MiB": 558.24,
+    "last_fds": 116,
+    "max_processes": 3,
+    "last_elapsed": 0.04
+  },
+  "single": {
+    "samples": 45,
+    "first_MiB": 243.08,
+    "median_MiB": 222.54,
+    "peak_MiB": 275.67,
+    "last_MiB": 275.67,
+    "max_RSS_MiB": 605.9,
+    "last_fds": 138,
+    "max_processes": 4,
+    "last_elapsed": 1351.39
+  },
+  "pair": {
+    "samples": 45,
+    "first_MiB": 253.67,
+    "median_MiB": 227.62,
+    "peak_MiB": 279.49,
+    "last_MiB": 278.29,
+    "max_RSS_MiB": 619.05,
+    "last_fds": 138,
+    "max_processes": 5,
+    "last_elapsed": 1358.05
+  },
+  "agents-ended": {
+    "samples": 44,
+    "first_MiB": 248.6,
+    "median_MiB": 208.3,
+    "peak_MiB": 264.68,
+    "last_MiB": 263.41,
+    "max_RSS_MiB": 600.99,
+    "last_fds": 120,
+    "max_processes": 3,
+    "last_elapsed": 1347.32
+  },
+  "exports": {
+    "samples": 15,
+    "first_MiB": 253.0,
+    "median_MiB": 357.93,
+    "peak_MiB": 895.82,
+    "last_MiB": 445.3,
+    "max_RSS_MiB": 3284.04,
+    "last_fds": 222,
+    "max_processes": 38,
+    "last_elapsed": 1316.89
+  },
+  "recovery": {
+    "samples": 44,
+    "first_MiB": 261.26,
+    "median_MiB": 215.12,
+    "peak_MiB": 266.28,
+    "last_MiB": 263.41,
+    "max_RSS_MiB": 600.99,
+    "last_fds": 120,
+    "max_processes": 3,
+    "last_elapsed": 1347.39,
+    "first_five": 261.05,
+    "last_five": 254.08,
+    "slope_MiB_min": 0.18
+  }
+}

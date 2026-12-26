@@ -6,6 +6,12 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.5.5 — 2026-12-26 (Release Candidate)
+
+- Guard desktop crash recovery against a second instance using the same profile, including Linux upgrades from a running 1.5.4 desktop. Broker tools can still connect.
+- Reject unsupported or unreadable schema versions before initialization. Keep schema 7, application identity, profiles and existing data paths.
+- Add native upgrade checks across AppImage, DEB and RPM payloads. See [verification](docs/verification/v1.5.5/README.md).
+
 ## 1.5.4 — 2026-12-25 (Stable — Adaptive Agent Runtime, Safe Project & Media Lifecycle)
 
 - Replace the shared agent turn's default 300-second wall-clock cutoff with independent initial-response, inactivity, and total deadlines across ACP, CLI, RPC, and HTTP. Add **Adaptive** (30 min regular, 2 h Generate/Edit), **Standard**, **Extended**, **Custom**, and **Unlimited** controls in Agent Profile, plus `mm:ss` elapsed timer and stick-to-bottom scroll preservation.

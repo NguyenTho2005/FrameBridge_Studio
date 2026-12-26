@@ -48,10 +48,39 @@ struct PendingApproval {
     sender: tokio::sync::oneshot::Sender<bool>,
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct WatchdogState {
+    pub last_activity: Option<Instant>,
+    pub pending_approvals: usize,
+    pub(crate) bounded_renders: usize,
+    pub(crate) verified_export: bool,
+}
+
+// Desktop renders enforce their own timeout. Suspend only the provider idle
+// deadline while waiting, and restore it on completion, error or cancellation.
+pub(crate) struct RenderWait(watch::Sender<WatchdogState>);
+
+impl RenderWait {
+    pub(crate) fn start(tx: watch::Sender<WatchdogState>) -> Self {
+        tx.send_modify(|state| state.bounded_renders += 1);
+        Self(tx)
+    }
+}
+
+impl Drop for RenderWait {
+    fn drop(&mut self) {
+        self.0.send_modify(|state| {
+            state.bounded_renders -= 1;
+            state.last_activity = Some(Instant::now());
+        });
+    }
+}
+
 #[derive(Default)]
 pub struct AgentRunManager {
     pub(crate) desktops: Mutex<HashMap<String, std::sync::Weak<tauri::AppHandle>>>,
     runs: Mutex<HashMap<String, watch::Sender<bool>>>,
+    activity: Mutex<HashMap<String, watch::Sender<WatchdogState>>>,
     projects: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
     approvals: Mutex<HashMap<String, PendingApproval>>,
     session_grants: Mutex<HashMap<String, std::collections::HashSet<String>>>,
@@ -83,6 +112,14 @@ impl AgentRunManager {
 
     pub async fn register(&self, run_id: String, cancel: watch::Sender<bool>) {
         self.runs.lock().await.insert(run_id, cancel);
+    }
+
+    pub(crate) async fn register_watchdog(&self, run_id: String, tx: watch::Sender<WatchdogState>) {
+        self.activity.lock().await.insert(run_id, tx);
+    }
+
+    pub(crate) async fn watchdog(&self, run_id: &str) -> Option<watch::Sender<WatchdogState>> {
+        self.activity.lock().await.get(run_id).cloned()
     }
 
     pub async fn cancellation(&self, id: &str) -> Option<watch::Receiver<bool>> {
@@ -122,6 +159,9 @@ impl AgentRunManager {
                 sender: tx,
             },
         );
+        if let Some(tx) = self.watchdog(run_id).await {
+            tx.send_modify(|state| state.pending_approvals += 1);
+        }
         (id, rx)
     }
 
@@ -142,6 +182,9 @@ impl AgentRunManager {
                 sender: tx,
             },
         );
+        if let Some(tx) = self.watchdog(run_id).await {
+            tx.send_modify(|state| state.pending_approvals += 1);
+        }
         (id, rx)
     }
 
@@ -192,6 +235,12 @@ impl AgentRunManager {
         let Some(entry) = self.approvals.lock().await.remove(id) else {
             return false;
         };
+        if let Some(tx) = self.watchdog(&entry.run_id).await {
+            tx.send_modify(|state| {
+                state.last_activity = Some(Instant::now());
+                state.pending_approvals = state.pending_approvals.saturating_sub(1);
+            });
+        }
         if accept && grant_session {
             if let (Some(sid), Some(scope)) = (entry.session_id, entry.scope) {
                 self.session_grants
@@ -211,6 +260,7 @@ impl AgentRunManager {
             .lock()
             .await
             .retain(|_, entry| entry.run_id != run_id);
+        self.activity.lock().await.remove(run_id);
         self.runs.lock().await.remove(run_id);
     }
 }
@@ -273,6 +323,22 @@ fn total_duration(
     }))
 }
 
+// Antigravity may end an ACP turn normally after streaming only a quota notice.
+fn quota_notice(adapter: &str, content: &str) -> bool {
+    matches!(adapter, "agy" | "antigravity")
+        && content.trim().starts_with("⚠ Individual quota reached.")
+}
+
+fn export_fulfilled(mode: TaskMode, prompt: &str, verified: bool) -> bool {
+    if !verified || !matches!(mode, TaskMode::Edit) {
+        return false;
+    }
+    let text = prompt.to_lowercase();
+    ["render", "export", "xuất mp4", "xuất video", "kết xuất"]
+        .iter()
+        .any(|word| text.contains(word))
+}
+
 fn has_response(mode: TaskMode, mut content: &str) -> bool {
     if !matches!(mode, TaskMode::Review) {
         return !content.trim().is_empty();
@@ -306,25 +372,70 @@ fn is_agent_progress(event: &ParsedAgentLine) -> bool {
 async fn wait_for_run_deadline(
     start: Instant,
     total: Option<Duration>,
-    activity: &watch::Receiver<Option<Instant>>,
+    activity: &mut watch::Receiver<WatchdogState>,
 ) -> String {
     let total_deadline = total.map(|duration| start + duration);
     loop {
-        let idle_deadline = activity.borrow().unwrap_or(start) + AGENT_IDLE_TIMEOUT;
-        let next_deadline = total_deadline.map_or(idle_deadline, |end| end.min(idle_deadline));
-        sleep_until(next_deadline).await;
-        let now = Instant::now();
-        if let Some(total) = total.filter(|duration| now >= start + *duration) {
-            return format!("FrameBridge agent task deadline reached ({} seconds)", total.as_secs());
+        let state = *activity.borrow_and_update();
+        if state.pending_approvals > 0 || state.bounded_renders > 0 {
+            tokio::select! {
+                _ = async {
+                    if let Some(end) = total_deadline {
+                        sleep_until(end).await;
+                    } else {
+                        std::future::pending::<()>().await;
+                    }
+                } => {
+                    return format!(
+                        "FrameBridge agent task deadline reached ({} seconds)",
+                        total.map(|d| d.as_secs()).unwrap_or(0)
+                    );
+                }
+                changed = activity.changed() => {
+                    if changed.is_err() {
+                        if let Some(end) = total_deadline {
+                            sleep_until(end).await;
+                            return format!(
+                                "FrameBridge agent task deadline reached ({} seconds)",
+                                total.map(|d| d.as_secs()).unwrap_or(0)
+                            );
+                        }
+                        std::future::pending::<()>().await;
+                    }
+                }
+            }
+            continue;
         }
-        let last_activity = *activity.borrow();
-        if now >= last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT {
-            let stage = if last_activity.is_some() {
-                "received no progress"
-            } else {
-                "received no initial response"
-            };
-            return format!("FrameBridge {stage} for {} seconds", AGENT_IDLE_TIMEOUT.as_secs());
+        let idle_deadline = state.last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT;
+        let next_deadline = total_deadline.map_or(idle_deadline, |end| end.min(idle_deadline));
+        tokio::select! {
+            _ = sleep_until(next_deadline) => {
+                let now = Instant::now();
+                if let Some(total) = total.filter(|duration| now >= start + *duration) {
+                    return format!("FrameBridge agent task deadline reached ({} seconds)", total.as_secs());
+                }
+                let latest = *activity.borrow();
+                if latest.pending_approvals == 0 && latest.bounded_renders == 0 && now >= latest.last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT {
+                    let stage = if latest.last_activity.is_some() {
+                        "received no progress"
+                    } else {
+                        "received no initial response"
+                    };
+                    return format!("FrameBridge {stage} for {} seconds", AGENT_IDLE_TIMEOUT.as_secs());
+                }
+            }
+            changed = activity.changed() => {
+                if changed.is_err() {
+                    if let Some(end) = total_deadline {
+                        sleep_until(end).await;
+                        return format!(
+                            "FrameBridge agent task deadline reached ({} seconds)",
+                            total.map(|d| d.as_secs()).unwrap_or(0)
+                        );
+                    }
+                    std::future::pending::<()>().await;
+                }
+            }
         }
     }
 }
@@ -333,7 +444,7 @@ async fn run_with_watchdog(
     run: impl std::future::Future<Output = AppResult<()>>,
     cancel_tx: &watch::Sender<bool>,
     total: Option<Duration>,
-    activity: &watch::Receiver<Option<Instant>>,
+    mut activity: watch::Receiver<WatchdogState>,
 ) -> Result<AppResult<()>, String> {
     let mut cancellation = cancel_tx.subscribe();
     tokio::pin!(run);
@@ -341,7 +452,7 @@ async fn run_with_watchdog(
         biased;
         _ = cancellation.wait_for(|cancelled| *cancelled) => None,
         output = &mut run => return Ok(output),
-        reason = wait_for_run_deadline(Instant::now(), total, activity) => Some(reason),
+        reason = wait_for_run_deadline(Instant::now(), total, &mut activity) => Some(reason),
     };
     if reason.is_some() {
         let _ = cancel_tx.send(true);
@@ -401,7 +512,7 @@ where
         vec![]
     };
     let (cancel_tx, mut cancel_rx) = watch::channel(false);
-    let (activity_tx, activity_rx) = watch::channel(None);
+    let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
 
     let emit_event = |status: &str,
                       text_delta,
@@ -448,8 +559,12 @@ where
     let mut reported_error = None;
     let mut last_checkpoint = Instant::now();
     let mut capture = |event| {
-        if is_agent_progress(&event) {
-            activity_tx.send_replace(Some(Instant::now()));
+        // Only a decision from the approval manager can clear a pending prompt.
+        // ACP may interleave tool events while the dialog is still open.
+        if is_agent_progress(&event) || matches!(&event,
+            ParsedAgentLine::AwaitingPermission(_) | ParsedAgentLine::Error(_) | ParsedAgentLine::PermissionDenied(_)
+        ) {
+            activity_tx.send_modify(|state| state.last_activity = Some(Instant::now()));
         }
         let checkpoint = matches!(&event, ParsedAgentLine::ToolResult(_))
             || (matches!(&event, ParsedAgentLine::TextDelta(_)) && last_checkpoint.elapsed() >= Duration::from_secs(5));
@@ -596,6 +711,7 @@ where
         expects_changes,
     );
     run_manager.register(params.run_id.clone(), cancel_tx.clone()).await;
+    run_manager.register_watchdog(params.run_id.clone(), activity_tx.clone()).await;
     let mut queued = false;
     let permit = db.acquire_production(&params.project.id, crate::db::production::Kind::Agent, cancel_rx.clone(), || {
         queued = true;
@@ -715,7 +831,7 @@ where
         drop(mcp_guard);
         res
     };
-    let outcome = run_with_watchdog(run, &cancel_tx, total, &activity_rx).await;
+    let outcome = run_with_watchdog(run, &cancel_tx, total, activity_rx).await;
     run_manager.remove(&params.run_id).await;
     if !pending_delta.is_empty() {
         emit_event("running", Some(pending_delta), None, None, None, None, None);
@@ -807,7 +923,11 @@ where
         Ok(_) if reported_error.is_some() => ("failed", reported_error),
         Ok(Err(AppError::PermissionDenied(detail))) => ("permission_denied", Some(detail)),
         Ok(Err(error)) => ("failed", Some(error.to_string())),
-        Ok(Ok(())) if expects_changes && changed_files.is_empty() => (
+        Ok(Ok(())) if quota_notice(&params.profile.adapter_kind, &content) => {
+            ("failed", Some(content.trim().chars().take(512).collect()))
+        }
+        Ok(Ok(())) if expects_changes && changed_files.is_empty()
+            && !export_fulfilled(params.mode, &params.prompt, activity_tx.borrow().verified_export) => (
             "source_unchanged",
             Some("Agent completed without changing composition or asset files".into()),
         ),
@@ -1056,16 +1176,20 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn progress_extends_idle_beyond_five_minutes() {
         let (cancel, _) = watch::channel(false);
-        let (activity_tx, activity_rx) = watch::channel(None);
+        let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
         let run = async {
             for _ in 0..3 {
                 tokio::time::sleep(Duration::from_secs(240)).await;
-                activity_tx.send_replace(Some(Instant::now()));
+                activity_tx.send_replace(WatchdogState {
+                    last_activity: Some(Instant::now()),
+                    pending_approvals: 0,
+                    ..Default::default()
+                });
             }
             Ok(())
         };
         assert!(matches!(
-            run_with_watchdog(run, &cancel, Some(Duration::from_secs(1800)), &activity_rx).await,
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(1800)), activity_rx).await,
             Ok(Ok(()))
         ));
     }
@@ -1073,15 +1197,15 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn ignored_cancellation_and_idle_timeout_are_bounded() {
         let (cancel, _) = watch::channel(false);
-        let (_activity_tx, activity_rx) = watch::channel(None);
+        let (_activity_tx, activity_rx) = watch::channel(WatchdogState::default());
         let begin = Instant::now();
-        let idle = run_with_watchdog(std::future::pending(), &cancel, None, &activity_rx).await;
+        let idle = run_with_watchdog(std::future::pending(), &cancel, None, activity_rx.clone()).await;
         assert!(idle.unwrap_err().contains("no initial response"));
         assert!(*cancel.borrow());
         assert_eq!(begin.elapsed(), AGENT_IDLE_TIMEOUT + Duration::from_secs(3));
 
         let begin = Instant::now();
-        let cancelled = run_with_watchdog(std::future::pending(), &cancel, None, &activity_rx).await;
+        let cancelled = run_with_watchdog(std::future::pending(), &cancel, None, activity_rx).await;
         assert!(matches!(cancelled, Ok(Ok(()))));
         assert_eq!(begin.elapsed(), Duration::from_secs(3));
     }
@@ -1089,16 +1213,98 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn continuous_activity_cannot_extend_total_deadline() {
         let (cancel, _) = watch::channel(false);
-        let (activity_tx, activity_rx) = watch::channel(None);
+        let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
         let run = async {
             loop {
                 tokio::time::sleep(Duration::from_secs(10)).await;
-                activity_tx.send_replace(Some(Instant::now()));
+                activity_tx.send_replace(WatchdogState {
+                    last_activity: Some(Instant::now()),
+                    pending_approvals: 0,
+                    ..Default::default()
+                });
             }
         };
         let result =
-            run_with_watchdog(run, &cancel, Some(Duration::from_secs(60)), &activity_rx).await;
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(60)), activity_rx).await;
         assert!(result.unwrap_err().contains("task deadline reached"));
+    }
+
+    #[test]
+    fn quota_only_acp_reply_is_not_a_successful_turn() {
+        let notice = "\n⚠ Individual quota reached. Please upgrade your subscription.\n";
+        assert!(quota_notice("agy", notice));
+        assert!(!quota_notice("custom_cli", notice));
+        assert!(!quota_notice("agy", &format!("Example: {notice}")));
+    }
+
+    #[test]
+    fn unchanged_source_needs_a_requested_verified_export() {
+        assert!(export_fulfilled(TaskMode::Edit, "Tiếp tục video. Xuất MP4", true));
+        assert!(!export_fulfilled(TaskMode::Edit, "Render final", false));
+        assert!(!export_fulfilled(TaskMode::Generate, "Create video and render", true));
+        assert!(!export_fulfilled(TaskMode::Edit, "Change title", true));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn overlapping_permissions_and_render_wait_are_independent() {
+        let manager = AgentRunManager::default();
+        let (tx, _) = watch::channel(WatchdogState::default());
+        manager.register_watchdog("a".into(), tx.clone()).await;
+        let (one, _rx) = manager.request_approval("a").await;
+        let (two, _rx2) = manager.request_approval_scoped("a", "s", "render").await;
+        let render = RenderWait::start(tx.clone());
+        manager.resolve_approval(&two, true).await;
+        assert_eq!(tx.borrow().pending_approvals, 1);
+        drop(render);
+        assert_eq!(tx.borrow().bounded_renders, 0);
+        assert_eq!(tx.borrow().pending_approvals, 1);
+        manager.resolve_approval(&one, false).await;
+        assert_eq!(tx.borrow().pending_approvals, 0);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn watchdog_pauses_idle_timeout_while_awaiting_permission_and_resumes_after_resolve() {
+        let manager = AgentRunManager::default();
+        let (cancel, _) = watch::channel(false);
+        let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
+        manager.register("run-perm".into(), cancel.clone()).await;
+        manager.register_watchdog("run-perm".into(), activity_tx.clone()).await;
+        let (approval_id, _rx) = manager.request_approval("run-perm").await;
+
+        let begin = Instant::now();
+        let run = async {
+            assert_eq!(activity_tx.borrow().pending_approvals, 1);
+            tokio::time::sleep(Duration::from_secs(600)).await;
+            assert!(manager.resolve_approval(&approval_id, true).await);
+            tokio::time::sleep(Duration::from_secs(299)).await;
+            std::future::pending::<AppResult<()>>().await
+        };
+        let result =
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(1800)), activity_rx).await;
+        assert!(result.unwrap_err().contains("received no progress"));
+        assert_eq!(begin.elapsed(), Duration::from_secs(600) + AGENT_IDLE_TIMEOUT + Duration::from_secs(3));
+        manager.remove("run-perm").await;
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn watchdog_enforces_total_deadline_while_awaiting_permission() {
+        let (cancel, _) = watch::channel(false);
+        let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
+        activity_tx.send_replace(WatchdogState {
+            last_activity: Some(Instant::now()),
+            pending_approvals: 1,
+            ..Default::default()
+        });
+        let begin = Instant::now();
+        let result = run_with_watchdog(
+            std::future::pending(),
+            &cancel,
+            Some(Duration::from_secs(120)),
+            activity_rx,
+        )
+        .await;
+        assert!(result.unwrap_err().contains("task deadline reached (120 seconds)"));
+        assert_eq!(begin.elapsed(), Duration::from_secs(123));
     }
 
     #[test]

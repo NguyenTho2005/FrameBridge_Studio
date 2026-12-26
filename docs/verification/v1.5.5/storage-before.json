@@ -1,0 +1,25 @@
+{
+  "projects": 5,
+  "sessions": 5,
+  "agent_profiles": 5,
+  "project_media_assets": 0,
+  "audio_models": 1,
+  "audio_voices": 0,
+  "skill_sources": 0,
+  "render_jobs": 2,
+  "external": 2,
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_key_issues": 0,
+  "version": 7,
+  ".local/share/framebridge-rust-studio": 1357807616,
+  ".config/framebridge-rust-studio": 8192,
+  ".cache/framebridge-rust-studio": 69632,
+  ".config/HyperFrames": 608817152,
+  ".agents/skills": 5353472,
+  ".local/share/framebridge-rust-studio/audio/models": 1050636288,
+  ".local/share/framebridge-rust-studio/audio/runtimes": 294948864
+}

@@ -1,0 +1,27 @@
+$ tsc --noEmit && vite build
+vite v6.4.6 building for production...
+transforming...
+✓ 1728 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   0.57 kB │ gzip:   0.33 kB
+dist/assets/TerminalDrawer-DhzMnp0v.css           4.11 kB │ gzip:   1.67 kB
+dist/assets/AudioStudioWorkspace-0KBGEKke.css    17.83 kB │ gzip:   3.13 kB
+dist/assets/VideoEditorWorkspace-DHos3NIk.css    36.85 kB │ gzip:   6.25 kB
+dist/assets/index-B6yiXkjM.css                   87.40 kB │ gzip:  15.55 kB
+dist/assets/react-D4Prh98I.js                     4.21 kB │ gzip:   1.58 kB
+dist/assets/MediaSearchSettingsTab-C2a_O1bE.js    5.97 kB │ gzip:   1.78 kB
+dist/assets/StudioDashboard-C6S0mRGj.js           6.40 kB │ gzip:   2.10 kB
+dist/assets/TerminalDrawer-Bh-atrVh.js            7.62 kB │ gzip:   3.20 kB
+dist/assets/ScriptStudio-CZ42FdU1.js              8.00 kB │ gzip:   2.76 kB
+dist/assets/AddAgentWizard-C59GsiUU.js           11.39 kB │ gzip:   3.65 kB
+dist/assets/VoiceSettingsTab-i5wEsvn8.js         13.96 kB │ gzip:   4.06 kB
+dist/assets/SettingsModal-B-oJfuo3.js            15.63 kB │ gzip:   4.98 kB
+dist/assets/ReviewPanel-B2LVWV4y.js              28.80 kB │ gzip:   7.74 kB
+dist/assets/StudioReviewPanel-1eT3HjJW.js        34.44 kB │ gzip:   9.21 kB
+dist/assets/icons-CS00me6A.js                    55.61 kB │ gzip:  12.67 kB
+dist/assets/AudioStudioWorkspace-CFaowJNc.js     61.17 kB │ gzip:  15.50 kB
+dist/assets/VideoEditorWorkspace-9RlojXLU.js    168.87 kB │ gzip:  49.68 kB
+dist/assets/xterm-DjoIJZ_e.js                   293.54 kB │ gzip:  73.40 kB
+dist/assets/index-CBSdsp5s.js                   460.72 kB │ gzip: 138.88 kB
+✓ built in 2.03s

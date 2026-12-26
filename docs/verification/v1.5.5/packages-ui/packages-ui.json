@@ -1,0 +1,104 @@
+{
+  "packages": {
+    "appimage": {
+      "versionOutput": "framebridge-rust-studio 1.5.5",
+      "wal": true,
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "appimage-studio.png",
+      "bgPixel": [
+        25,
+        25,
+        31
+      ],
+      "exitStatus": 0,
+      "backup": {
+        "version": 6,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true
+      },
+      "current": {
+        "version": 7,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true
+      },
+      "upgrade": true,
+      "status": "PASS"
+    },
+    "deb": {
+      "versionOutput": "framebridge-rust-studio 1.5.5",
+      "wal": true,
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "deb-studio.png",
+      "bgPixel": [
+        25,
+        25,
+        31
+      ],
+      "exitStatus": 0,
+      "backup": {
+        "version": 6,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true
+      },
+      "current": {
+        "version": 7,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true
+      },
+      "upgrade": true,
+      "status": "PASS"
+    },
+    "rpm": {
+      "versionOutput": "framebridge-rust-studio 1.5.5",
+      "wal": true,
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "rpm-studio.png",
+      "bgPixel": [
+        25,
+        25,
+        31
+      ],
+      "exitStatus": 0,
+      "backup": {
+        "version": 6,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true
+      },
+      "current": {
+        "version": 7,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true
+      },
+      "upgrade": true,
+      "status": "PASS"
+    }
+  },
+  "pass": true
+}
