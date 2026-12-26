@@ -7,7 +7,7 @@ use crate::agents::runner::{execute_agent_job, AgentExecutionParams};
 use crate::db::models::{AgentProfile, ChatMessage, ChatSession};
 use crate::error::{AppError, AppResult};
 use crate::paths::{resolve_executable, validate_existing_dir};
-use crate::skills::{build_skill_prompt_context, discover_skills};
+use crate::skills::{discover_skills_with_disabled, resolve_skills_for_turn};
 use crate::state::AppState;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
@@ -29,6 +29,7 @@ pub struct SaveAgentProfileInput {
     pub env: BTreeMap<String, String>,
     pub working_dir_override: Option<String>,
     pub timeout_secs: u64,
+    pub deadline_policy: Option<crate::agents::manifest::AgentDeadlinePolicy>,
     pub endpoint_url: Option<String>,
     pub api_key: Option<String>,
     pub default_model: Option<String>,
@@ -149,9 +150,8 @@ pub fn save_agent_profile(
         .as_ref()
         .and_then(|profile| profile.secret_ref.clone());
     let profile = AgentProfile {
-        adapter_options: existing
-            .as_ref()
-            .and_then(|profile| profile.adapter_options.clone()),
+        deadline_policy: input.deadline_policy.or_else(|| existing.as_ref().and_then(|p| p.deadline_policy)),
+        adapter_options: existing.as_ref().and_then(|profile| profile.adapter_options.clone()),
         id,
         name: trimmed.to_string(),
         adapter_kind: input.adapter_kind,
@@ -174,7 +174,7 @@ pub fn save_agent_profile(
             .working_dir_override
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty()),
-        timeout_secs: input.timeout_secs.clamp(15, 3600),
+        timeout_secs: input.timeout_secs.clamp(15, 86_400),
         endpoint_url: input
             .endpoint_url
             .map(|s| s.trim().to_string())
@@ -413,7 +413,12 @@ pub fn create_session(
 pub fn list_messages(
     state: State<'_, AppState>,
     session_id: String,
+    before: Option<String>,
+    paged: Option<bool>,
 ) -> AppResult<Vec<ChatMessage>> {
+    if paged.unwrap_or(false) {
+        return state.db.message_page(&session_id, before.as_deref(), 81);
+    }
     state.db.list_messages(&session_id)
 }
 
@@ -447,7 +452,7 @@ pub async fn run_agent_prompt(
         input.attachments, input.attachment_names, Some(&profile), input.model_id.as_deref(),
     ).await?;
     let now = Utc::now().to_rfc3339();
-    let session = if let Some(ref sid) = input.session_id {
+    let mut session = if let Some(ref sid) = input.session_id {
         let sessions = state.db.list_sessions(&proj.id)?;
         sessions
             .into_iter()
@@ -472,6 +477,7 @@ pub async fn run_agent_prompt(
             updated_at: now.clone(),
         }
     };
+    session.updated_at = now.clone();
     state.db.upsert_session(&session)?;
 
     // Remember model preference on both profile and project
@@ -511,11 +517,15 @@ pub async fn run_agent_prompt(
     };
     state.db.upsert_message(&placeholder)?;
 
-    let mode = input.mode.unwrap_or(if input.expect_code_changes {
-        TaskMode::Generate
-    } else {
-        TaskMode::Chat
+    let has_prior_production_turn = state.db.has_production_history(&session.id)?;
+    let mode = input.mode.unwrap_or_else(|| {
+        if input.expect_code_changes {
+            TaskMode::Generate
+        } else {
+            infer_autonomous_task_mode(&input.prompt, has_prior_production_turn)
+        }
     });
+    let skill_trace_log: Option<String>;
     let mut full_prompt = if mode.uses_project_context() {
         let instruction = match mode {
             TaskMode::Plan => "Plan the video. Keep project files unchanged.",
@@ -524,46 +534,50 @@ pub async fn run_agent_prompt(
             TaskMode::Edit => "Modify the existing composition source in this project.",
             TaskMode::Chat => unreachable!(),
         };
-        let skill_context = if input.selected_skills.is_empty() {
-            String::new()
-        } else {
-            let skills = discover_skills(&state.db.list_skill_sources()?);
-            let compatible = profile
-                .adapter_options
-                .as_ref()
-                .map(|options| &options.compatible_skills)
-                .filter(|skills| !skills.is_empty());
-            let selected: Vec<_> = input
-                .selected_skills
-                .iter()
-                .filter(|id| {
-                    compatible.is_none_or(|allowed| {
-                        allowed.contains(id)
-                            || skills
-                                .iter()
-                                .any(|skill| &skill.id == *id && allowed.contains(&skill.name))
-                    })
-                })
-                .cloned()
-                .collect();
-            build_skill_prompt_context(&selected, &skills, &proj.engine_id)
-        };
-        let compact_skills: String = skill_context.chars().take(6000).collect();
-        let review_context = crate::studio_review::tools::studio_review_prompt_context(
-            &input.prompt,
-            mode,
+        let disabled = crate::commands::skills::read_disabled_skills(&state.db);
+        let skills = discover_skills_with_disabled(&state.db.list_skill_sources()?, &disabled);
+        let compatible = profile
+            .adapter_options
+            .as_ref()
+            .map(|options| options.compatible_skills.as_slice())
+            .filter(|skills| !skills.is_empty());
+        let project_root_path = Path::new(&proj.root_path);
+        let resolution = resolve_skills_for_turn(
             &proj.engine_id,
+            "studio",
+            mode,
+            &input.prompt,
+            &input.selected_skills,
+            Some(project_root_path),
+            &disabled,
+            &skills,
+            compatible,
         );
+        skill_trace_log = Some(resolution.trace_line);
+        let engine_context = build_engine_context(&state, &proj.engine_id, project_root_path);
+        let compact_skills: String = resolution.prompt_context.chars().take(6000).collect();
+        let review_context = if matches!(mode, TaskMode::Review)
+            || ["review", "preview", "đánh giá", "tinh chỉnh", "refine", "làm đẹp"]
+                .iter()
+                .any(|k| input.prompt.to_lowercase().contains(k))
+        {
+            crate::studio_review::tools::studio_review_prompt_context(
+                &input.prompt,
+                mode,
+                &proj.engine_id,
+            )
+        } else {
+            String::new()
+        };
         format!(
-            "{instruction} Engine: {}.
-
-{compact_skills}
-{review_context}
-
-{}",
+            "{instruction} Engine: {}.\n\n{engine_context}\n{compact_skills}\n{review_context}\n\n{}",
             proj.engine_id, input.prompt
         )
     } else {
+        skill_trace_log = Some(format!(
+            "[skill] engine={} loaded=none (chat mode: 0 skill tokens)",
+            proj.engine_id
+        ));
         input.prompt.clone()
     };
 
@@ -610,6 +624,12 @@ pub async fn run_agent_prompt(
                 full_prompt.push_str(" In RAEA compositions under compositions/, reference project-root files with ../assets/media/<file>.");
             }
         }
+        if mode.uses_project_context() {
+            full_prompt.push_str("\nUse framebridge_discover_skills and framebridge_load_skill only when additional engine-compatible skills are needed. Use framebridge_validate_composition to validate edits, and framebridge_inspect_preview to check technical metrics and keyframes of the latest render.");
+            if mode.expects_changes() {
+                full_prompt.push_str(" Use framebridge_render_video (quality: draft or final) when rendering is requested or needed for self-review.");
+            }
+        }
     } else if let Some(tts_hint) = crate::tts::tools::build_selective_tts_prompt_hint(
         &state.db, &state.paths, &state.secrets, &proj.id, &input.prompt, &delivery.paths,
     ) {
@@ -641,6 +661,7 @@ pub async fn run_agent_prompt(
             reasoning_effort: input.reasoning_effort,
             attachments: delivery.native_paths,
             mode,
+            initial_logs: skill_trace_log.into_iter().collect(),
         };
         let failure_context = (
             exec_params.run_id.clone(),
@@ -648,7 +669,8 @@ pub async fn run_agent_prompt(
             exec_params.session.id.clone(),
             exec_params.assistant_message_id.clone(),
         );
-        let stream_app = app_handle.clone();
+        let stream_app = Arc::new(app_handle.clone());
+        runs.desktops.lock().await.insert(exec_params.run_id.clone(), Arc::downgrade(&stream_app));
         if let Err(error) = execute_agent_job(
             exec_params,
             Arc::clone(&db),
@@ -693,6 +715,114 @@ pub async fn run_agent_prompt(
         "userMessageId": user_msg.id,
         "assistantMessageId": assistant_id_ret,
     }))
+}
+
+fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> TaskMode {
+    let text = prompt.trim().to_lowercase();
+    let trimmed = text.trim_end_matches(|c| c == '.' || c == '!');
+    if trimmed.contains("xóa toàn bộ dự án")
+        || trimmed.contains("delete this entire project")
+        || trimmed.contains("delete project")
+    {
+        return TaskMode::Chat;
+    }
+    if (trimmed.starts_with("review ")
+        || trimmed.starts_with("đánh giá ")
+        || trimmed.starts_with("xem lại ")
+        || trimmed.starts_with("video này có đẹp"))
+        && !trimmed.contains(" và chỉnh")
+        && !trimmed.contains(" and edit")
+        && !trimmed.contains(" and fix")
+    {
+        return TaskMode::Review;
+    }
+    if trimmed.contains('?')
+        || trimmed.contains("không sửa")
+        || trimmed.contains("do not edit")
+        || trimmed.contains("don't edit")
+    {
+        return TaskMode::Chat;
+    }
+    if matches!(trimmed, "tiếp tục" | "làm tiếp" | "continue" | "resume") {
+        return if has_prior_production_turn {
+            TaskMode::Edit
+        } else {
+            TaskMode::Chat
+        };
+    }
+    if trimmed.starts_with("lập kế hoạch")
+        || trimmed.starts_with("lên kế hoạch")
+        || trimmed.starts_with("lên ý tưởng")
+        || trimmed.starts_with("plan ")
+        || trimmed.starts_with("brainstorm ")
+    {
+        return TaskMode::Plan;
+    }
+    if ["tạo video", "dựng video", "create a video", "make a video", "build a video"]
+        .iter()
+        .any(|k| trimmed.starts_with(k))
+    {
+        return TaskMode::Generate;
+    }
+    if [
+        "thêm ", "sửa ", "chỉnh ", "đổi ", "đồng bộ ", "tạo voice", "tự đánh giá và chỉnh",
+        "làm đẹp hơn", "tinh chỉnh", "add ", "edit ", "change ", "refine ", "update ",
+    ]
+    .iter()
+    .any(|k| trimmed.starts_with(k))
+    {
+        return TaskMode::Edit;
+    }
+    TaskMode::Chat
+}
+
+fn build_engine_context(state: &State<'_, AppState>, engine_id: &str, project_root: &Path) -> String {
+    let mut lines = vec![format!("## Engine Context\n- engineId: `{engine_id}`\n- workspace: `studio`")];
+    if let Some(adapter) = state.engines.get(engine_id) {
+        let status = adapter.detect();
+        lines.push(format!("- installed: `{}`", status.installed));
+        if let Some(version) = status.version.filter(|v| !v.trim().is_empty()) {
+            lines.push(format!("- version: `{}`", version.trim()));
+        } else {
+            lines.push("- version: `unknown`".into());
+        }
+        if let Ok(comp) = adapter.inspect_composition(project_root) {
+            if let Some(entry) = comp.entry_file {
+                lines.push(format!("- entryFile: `{entry}`"));
+            }
+            lines.push(format!(
+                "- composition: `{}x{}` @ `{} fps`, `{:.2}s`",
+                comp.width, comp.height, comp.fps, comp.duration_secs
+            ));
+        }
+    }
+    if let Ok(entries) = std::fs::read_dir(project_root) {
+        let mut names: Vec<String> = entries
+            .flatten()
+            .filter_map(|e| {
+                let name = e.file_name().to_string_lossy().into_owned();
+                if matches!(name.as_str(), ".git" | "node_modules" | ".framebridge") {
+                    return None;
+                }
+                let suffix = if e.file_type().ok()?.is_dir() { "/" } else { "" };
+                Some(format!("{name}{suffix}"))
+            })
+            .collect();
+        names.sort();
+        names.truncate(30);
+        if !names.is_empty() {
+            lines.push(format!("- files: {}", names.join(", ")));
+        }
+    }
+    if engine_id == "remotion" {
+        lines.push("- engineContract: Remotion React TSX in src/index.tsx. Keep the Composition synchronized with src/composition.json (id, width, height, fps, durationInFrames, background). Animate using useCurrentFrame and interpolate. The public directory is assets/, so use staticFile('media/file') for assets/media/file. Do not install packages or create a separate project. Validate and render a draft to verify.".into());
+    } else if engine_id == "raea" {
+        lines.push("- engineContract: React/TypeScript composition in `compositions/`. Reference project-root media as `../assets/media/<file>`. Validate with `framebridge_validate_composition` (`raea check`). Never write HyperFrames HTML/GSAP structures.".into());
+    } else if engine_id == "hyperframes" {
+        lines.push("- engineContract: HTML composition (`index.html`). Store downloaded media locally in `assets/media/`. Validate with `framebridge_validate_composition`. Never write RAEA TSX structures.".into());
+    }
+    lines.push("- capabilities: validate via `framebridge_validate_composition`, inspect latest render via `framebridge_inspect_preview`, render draft/final via `framebridge_render_video` (write-scoped).".into());
+    lines.join("\n")
 }
 
 #[tauri::command]
@@ -787,6 +917,7 @@ fn empty_profile() -> AgentProfile {
         id: uuid::Uuid::new_v4().to_string(),
         name: String::new(),
         adapter_kind: String::new(),
+        deadline_policy: None,
         adapter_options: None,
         executable_path: None,
         args: vec![],

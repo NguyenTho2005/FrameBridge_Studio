@@ -1,0 +1,201 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "checks": {
+    "dark_background_token": {
+      "status": "PASS",
+      "detail": {
+        "studio": [
+          25,
+          25,
+          31
+        ],
+        "script": [
+          25,
+          25,
+          31
+        ],
+        "editor": [
+          25,
+          25,
+          31
+        ],
+        "audio": [
+          25,
+          25,
+          31
+        ],
+        "dashboard": [
+          25,
+          25,
+          31
+        ]
+      }
+    },
+    "theme_cycle_dark_to_light": {
+      "status": "PASS",
+      "detail": "light"
+    },
+    "light_background_token": {
+      "status": "PASS",
+      "detail": {
+        "studio": [
+          248,
+          239,
+          223
+        ],
+        "script": [
+          248,
+          239,
+          223
+        ],
+        "editor": [
+          248,
+          239,
+          223
+        ],
+        "audio": [
+          248,
+          239,
+          223
+        ],
+        "dashboard": [
+          248,
+          239,
+          223
+        ]
+      }
+    },
+    "theme_cycle_full": {
+      "status": "PASS",
+      "detail": {
+        "system": "system",
+        "dark": "dark"
+      }
+    },
+    "settings_dialog_opens": {
+      "status": "PASS",
+      "detail": null
+    },
+    "motion_modes_persist": {
+      "status": "PASS",
+      "detail": {
+        "reduced": "reduced",
+        "off": "off",
+        "full": "full"
+      }
+    },
+    "tactile_motion_offsets": {
+      "status": "PASS",
+      "detail": {
+        "hover": -1,
+        "press": 2,
+        "release": -1
+      }
+    },
+    "script_studio_save_roundtrip": {
+      "status": "PASS",
+      "detail": "REDESIGN-E2E-SCRIPT-1701"
+    },
+    "nle_lazy_initialized": {
+      "status": "PASS",
+      "detail": "/tmp/fb-softneo-ui-577585/profile/data/framebridge-rust-studio/video-editor/nle.db"
+    },
+    "nle_timeline_clip_created": {
+      "status": "PASS",
+      "detail": {
+        "clips": 1
+      }
+    },
+    "nle_export_dialog_opens": {
+      "status": "PASS",
+      "detail": {
+        "scrimPixel": [
+          60,
+          44,
+          53
+        ]
+      }
+    },
+    "audio_live_local_tts_generation": {
+      "status": "PASS",
+      "detail": {
+        "path": "/tmp/fb-softneo-ui-577585/profile/data/framebridge-rust-studio/audio/generated/zerotts_9bab4aab-7d8e-44c6-95f6-45cf39119a88.wav",
+        "model": "zerotts-vi-onnx",
+        "durationMs": 4000,
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "4.000000"
+          }
+        },
+        "meanVolumeDb": -19.7
+      }
+    },
+    "preview_playback_moves_frames": {
+      "status": "PASS",
+      "detail": {
+        "meanPixelDiff": 10.76,
+        "playheadBefore": 773,
+        "playheadAfter": 880
+      }
+    }
+  },
+  "screenshots": [
+    "after-dark-audio-studio-1440x900.png",
+    "after-dark-dashboard-1440x900.png",
+    "after-dark-script-studio-1440x900.png",
+    "after-dark-studio-restored.png",
+    "after-dark-video-editor-1440x900.png",
+    "after-dark-video-studio-1440x900.png",
+    "after-light-audio-studio-1440x900.png",
+    "after-light-dashboard-1440x900.png",
+    "after-light-script-studio-1440x900.png",
+    "after-light-video-editor-1440x900.png",
+    "after-light-video-studio-1440x900.png",
+    "audio-model-manager-dark.png",
+    "audio-tts-dark.png",
+    "audio-tts-generated-dark.png",
+    "audio-tts-ready-dark.png",
+    "dialog-about-dark.png",
+    "dialog-motion-off.png",
+    "dialog-new-project-dark.png",
+    "dialog-nle-export-dark.png",
+    "dialog-settings-appearance-dark.png",
+    "dialog-settings-dark.png",
+    "dropdown-model-dark.png",
+    "motion-button-hover.png",
+    "motion-button-pressed.png",
+    "motion-button-released.png",
+    "motion-button-rest.png",
+    "nle-after-export-modal.png",
+    "nle-context-menu-dark.png",
+    "nle-timeline-clip-dark.png",
+    "nle-timeline-selected-dark.png",
+    "script-studio-saved.png",
+    "studio-preview-playing.png",
+    "terminal-drawer-dark.png",
+    "tooltip-settings-dark.png"
+  ],
+  "failures": [],
+  "startedAt": "2026-12-25T03:28:38Z",
+  "bootstrapExit": 0,
+  "zeroTtsSource": {
+    "installPath": "/home/tho/.local/share/framebridge-rust-studio/audio/models/zerotts-vi-onnx/18d6681518a4"
+  },
+  "fixture": {
+    "id": "pkg-fixture",
+    "name": "Redesign Verification Project With A Very Long Name For Overflow Checks",
+    "root": "/tmp/fb-softneo-ui-577585/profile/data/framebridge-rust-studio/projects/package-fixture",
+    "mp4": "/tmp/fb-softneo-ui-577585/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_fixture.mp4"
+  },
+  "exitStatus": 0,
+  "appLogTail": "2026-12-25T03:28:41.605238Z  WARN tauri_utils: `APPDIR` or `APPIMAGE` environment variable found but this application was not detected as an AppImage; this might be a security issue.\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-25T03:28:41.697823Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 99 ms\n2026-12-25T03:28:45.084137Z  INFO framebridge_rust_studio_lib::commands::system: fb_raf_metrics phase=startup avg_ms=16.00 p95_ms=17.00 max_ms=17.00 fps=62.5 dropped=0 samples=90\n2026-12-25T03:28:50.433546Z  INFO framebridge_rust_studio_lib::video_editor: NLE Video Editor runtime lazily initialized\n",
+  "finishedAt": "2026-12-25T03:29:59Z",
+  "pass": true
+}

@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "noUserDataOrCredentialFiles": true,
+    "noBuildHostRuntimeDependency": true,
+    "canonicalDesktopAndAppStreamMetadata": true,
+    "requiredCodecPluginsPresentInAppImage": true,
+    "girepositoryRemoved": true
+  },
+  "packages": {
+    "deb": {
+      "fileCount": 8,
+      "bytes": 6390256
+    },
+    "rpm": {
+      "fileCount": 8,
+      "bytes": 6430430
+    },
+    "appimage": {
+      "fileCount": 908,
+      "extractedBytes": 423845909,
+      "gstreamerPlugins": 64,
+      "girepositoryPresent": false,
+      "bytes": 152934904
+    }
+  },
+  "desktopMetadata": {
+    "metainfoLaunchableMatchesCanonicalDesktop": true,
+    "deb": {
+      "canonical": true,
+      "legacyAbsent": true,
+      "metainfo": true
+    },
+    "rpm": {
+      "canonical": true,
+      "legacyAbsent": true,
+      "metainfo": true
+    },
+    "appimage": {
+      "canonical": true,
+      "legacyAbsent": true,
+      "rootSymlink": true,
+      "legacyRootAbsent": true,
+      "metainfo": true
+    }
+  }
+}

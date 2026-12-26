@@ -111,8 +111,8 @@ pub(crate) async fn run(
         params["excludeTurns"] = json!(true);
         "thread/resume"
     } else {
-        if broker.is_some() {
-            params["dynamicTools"] = json!(tool_broker::definitions());
+        if let Some(tools) = broker {
+            params["dynamicTools"] = json!(tool_broker::definitions_for_scope(tools.allow_audio_output));
         }
         "thread/start"
     };

@@ -1,0 +1,24 @@
+{
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "agents": [
+    {
+      "project_id": "cap",
+      "agent_profile_id": "prof-opencode",
+      "sessions": 1,
+      "status": "failed",
+      "messages": 1
+    },
+    {
+      "project_id": "pkg-fixture",
+      "agent_profile_id": "qa-agy",
+      "sessions": 1,
+      "status": "running",
+      "messages": 1
+    }
+  ],
+  "exports": []
+}

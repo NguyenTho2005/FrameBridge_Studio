@@ -1,0 +1,148 @@
+{
+  "pair/cap.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "nb_frames": "180"
+      }
+    ],
+    "format": {
+      "duration": "6.000000"
+    },
+    "sha256": "67ee423dd988a333fa5ed09e40b1989f16068db6fc4ffbd1e6b2ba3c2028dbc0"
+  },
+  "pair/pkg-fixture.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "nb_frames": "1800"
+      }
+    ],
+    "format": {
+      "duration": "60.000000"
+    },
+    "sha256": "5517b8f1220009f0da9e90316003edeae47962ea16d84f063e09a282ce730e18"
+  },
+  "deb-mixed/cap.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "nb_frames": "180"
+      }
+    ],
+    "format": {
+      "duration": "6.000000"
+    },
+    "sha256": "67ee423dd988a333fa5ed09e40b1989f16068db6fc4ffbd1e6b2ba3c2028dbc0"
+  },
+  "deb-mixed/pkg-fixture.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "nb_frames": "1800"
+      }
+    ],
+    "format": {
+      "duration": "60.000000"
+    },
+    "sha256": "5517b8f1220009f0da9e90316003edeae47962ea16d84f063e09a282ce730e18"
+  },
+  "broker/package-fixture.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "nb_frames": "120"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "nb_frames": "189"
+      }
+    ],
+    "format": {
+      "duration": "4.000000"
+    },
+    "sha256": "0a3a9b4fa84de6657aa93e50b336100cfec78dc15b3df6e24ceec2d66b26463d"
+  },
+  "broker/capcraft.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "nb_frames": "120"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "nb_frames": "189"
+      }
+    ],
+    "format": {
+      "duration": "4.000000"
+    },
+    "sha256": "7fb29bd58e3d43c93023608f549cea2adab670d1ded0c9e995ac5d6780b26c2f"
+  },
+  "remotion/draft.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 960,
+        "height": 540,
+        "nb_frames": "150",
+        "side_data_list": [
+          {}
+        ]
+      }
+    ],
+    "format": {
+      "duration": "5.000000"
+    },
+    "sha256": "e4f104272bed77e7f00ab780310958f0449095ab5322d1a981810d478376cd9c"
+  },
+  "live/tech-vi.mp4": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "nb_frames": "1260"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "nb_frames": "1970"
+      }
+    ],
+    "format": {
+      "duration": "42.000000"
+    },
+    "sha256": "277c65e3d20a770a497ad342c68801d5be9ddb8c912cdfb701521301bbf3ffce"
+  }
+}

@@ -129,10 +129,11 @@ pub fn nle_save_project(
     name: Option<String>,
     timeline: NleTimeline,
     is_autosave: Option<bool>,
+    expected_revision: Option<i64>,
 ) -> AppResult<NleProject> {
     let rt = state.nle.get_or_init(&state.paths.data_dir)?;
     rt.db
-        .save_project_timeline(&project_id, name.as_deref(), timeline, is_autosave.unwrap_or(false))
+        .save_at_revision(&project_id, name.as_deref(), timeline, is_autosave.unwrap_or(false), expected_revision)
 }
 
 #[tauri::command]
@@ -255,6 +256,301 @@ pub fn nle_relink_asset(
 pub fn nle_delete_asset(state: State<'_, AppState>, asset_id: String) -> AppResult<()> {
     let rt = state.nle.get_or_init(&state.paths.data_dir)?;
     rt.db.delete_asset(&asset_id)
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NleAssetLifecycleInfo {
+    pub asset_id: String,
+    pub reference_count: usize,
+    pub reference_locations: Vec<String>,
+    pub used_by_other_project: bool,
+    pub is_unused: bool,
+    pub is_missing: bool,
+    pub duplicate_group: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NleMediaLifecycleReport {
+    pub items: std::collections::BTreeMap<String, NleAssetLifecycleInfo>,
+    pub unused_asset_ids: Vec<String>,
+    pub missing_asset_ids: Vec<String>,
+    pub duplicate_groups: Vec<Vec<String>>,
+    pub reclaimable_unused_bytes: u64,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NleMediaTrashUndoToken {
+    pub asset: NleMediaAsset,
+    pub trash_token: Option<crate::trash_util::TrashUndoToken>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NleDeleteAssetsResult {
+    pub deleted_ids: Vec<String>,
+    pub freed_bytes: u64,
+    pub undo_tokens: Vec<NleMediaTrashUndoToken>,
+    pub updated_project: Option<NleProject>,
+}
+
+fn nle_sha256_streaming(path: &Path) -> Option<String> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let mut f = std::fs::File::open(path).ok()?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 65536];
+    loop {
+        let n = f.read(&mut buf).ok()?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Some(hex::encode(hasher.finalize()))
+}
+
+fn compute_nle_media_lifecycle(
+    nle_db: &crate::video_editor::storage::NleDatabase,
+    studio_db: &crate::db::Database,
+    project_id: &str,
+) -> AppResult<NleMediaLifecycleReport> {
+    let proj = nle_db
+        .get_project(project_id)?
+        .ok_or_else(|| AppError::NotFound(format!("NLE project '{project_id}' not found")))?;
+    let assets = nle_db.list_assets(project_id)?;
+    let other_nle_assets = nle_db.list_other_assets(project_id)?;
+
+    let mut other_paths: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
+    for oa in &other_nle_assets {
+        if let Ok(c) = std::fs::canonicalize(&oa.source_path) {
+            other_paths.insert(c);
+        } else {
+            other_paths.insert(PathBuf::from(&oa.source_path));
+        }
+    }
+    if let Ok(studio_projects) = studio_db.list_all_projects_including_removed() {
+        for sp in studio_projects {
+            if let Ok(recs) = studio_db.list_project_media_assets(&sp.id) {
+                for r in recs {
+                    if let Ok(c) = std::fs::canonicalize(&r.local_path) {
+                        other_paths.insert(c);
+                    }
+                }
+            }
+        }
+    }
+
+    // Map timeline clip references per asset_id
+    let mut refs_by_asset: std::collections::HashMap<String, Vec<String>> =
+        std::collections::HashMap::new();
+    for tr in &proj.timeline.tracks {
+        for clip in &tr.clips {
+            if let Some(ref aid) = clip.asset_id {
+                refs_by_asset
+                    .entry(aid.clone())
+                    .or_default()
+                    .push(format!("{}: {}", tr.name, clip.name));
+            }
+        }
+    }
+
+    let mut items = std::collections::BTreeMap::new();
+    let mut unused_asset_ids = Vec::new();
+    let mut missing_asset_ids = Vec::new();
+    let mut reclaimable_unused_bytes = 0u64;
+    let mut size_groups: std::collections::HashMap<u64, Vec<&NleMediaAsset>> =
+        std::collections::HashMap::new();
+
+    for a in &assets {
+        let p = Path::new(&a.source_path);
+        let is_missing = !p.is_file();
+        if is_missing {
+            missing_asset_ids.push(a.id.clone());
+        } else if a.file_size > 0 && a.file_size <= 250 * 1024 * 1024 {
+            size_groups.entry(a.file_size).or_default().push(a);
+        }
+        let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        let used_by_other_project = other_paths.contains(&canon);
+        let locs = refs_by_asset.remove(&a.id).unwrap_or_default();
+        let ref_count = locs.len();
+        let is_unused = ref_count == 0 && !used_by_other_project;
+        if is_unused && !is_missing && a.managed_copy {
+            reclaimable_unused_bytes = reclaimable_unused_bytes.saturating_add(a.file_size);
+        }
+        if is_unused {
+            unused_asset_ids.push(a.id.clone());
+        }
+        items.insert(
+            a.id.clone(),
+            NleAssetLifecycleInfo {
+                asset_id: a.id.clone(),
+                reference_count: ref_count,
+                reference_locations: locs,
+                used_by_other_project,
+                is_unused,
+                is_missing,
+                duplicate_group: None,
+            },
+        );
+    }
+
+    let mut hash_groups: std::collections::BTreeMap<String, Vec<String>> =
+        std::collections::BTreeMap::new();
+    for group in size_groups.into_values() {
+        if group.len() < 2 {
+            continue;
+        }
+        for a in group {
+            if let Some(h) = nle_sha256_streaming(Path::new(&a.source_path)) {
+                hash_groups.entry(h).or_default().push(a.id.clone());
+            }
+        }
+    }
+    let mut duplicate_groups = Vec::new();
+    for (hash, ids) in hash_groups {
+        if ids.len() > 1 {
+            for id in &ids {
+                if let Some(info) = items.get_mut(id) {
+                    info.duplicate_group = Some(hash.clone());
+                }
+            }
+            duplicate_groups.push(ids);
+        }
+    }
+
+    Ok(NleMediaLifecycleReport {
+        items,
+        unused_asset_ids,
+        missing_asset_ids,
+        duplicate_groups,
+        reclaimable_unused_bytes,
+    })
+}
+
+fn cleanup_nle_sidecar_if_unreferenced(
+    all_remaining: &[String],
+    candidate: Option<&str>,
+    cache_root: &Path,
+) {
+    let Some(path_str) = candidate else { return };
+    if all_remaining.iter().any(|p| p == path_str) {
+        return;
+    }
+    let p = Path::new(path_str);
+    if let (Ok(canon_root), Ok(canon_p)) = (std::fs::canonicalize(cache_root), std::fs::canonicalize(p)) {
+        if canon_p.starts_with(&canon_root) && canon_p.is_file() {
+            let _ = std::fs::remove_file(&canon_p);
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn nle_inspect_media_lifecycle(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> AppResult<NleMediaLifecycleReport> {
+    let rt = state.nle.get_or_init(&state.paths.data_dir)?;
+    let nle_db = rt.db.clone();
+    let studio_db = state.db.clone();
+    tokio::task::spawn_blocking(move || compute_nle_media_lifecycle(&nle_db, &studio_db, &project_id))
+        .await
+        .map_err(|e| AppError::Internal(format!("NLE lifecycle inspect failed: {e}")))?
+}
+
+#[tauri::command]
+pub fn nle_delete_assets(
+    state: State<'_, AppState>,
+    project_id: String,
+    asset_ids: Vec<String>,
+    mode: String,
+    remove_timeline_clips: Option<bool>,
+    allow_external_delete: Option<bool>,
+) -> AppResult<NleDeleteAssetsResult> {
+    let rt = state.nle.get_or_init(&state.paths.data_dir)?;
+    nle_delete_assets_impl(
+        &rt.db,
+        &state.db,
+        &rt.paths,
+        &state.paths.data_dir,
+        &project_id,
+        &asset_ids,
+        &mode,
+        remove_timeline_clips.unwrap_or(false),
+        allow_external_delete.unwrap_or(false),
+    )
+}
+
+#[tauri::command]
+pub fn nle_restore_assets(
+    state: State<'_, AppState>,
+    project_id: String,
+    tokens: Vec<NleMediaTrashUndoToken>,
+) -> AppResult<usize> {
+    let rt = state.nle.get_or_init(&state.paths.data_dir)?;
+    let trash_root = crate::trash_util::resolve_trash_root(&state.paths.data_dir);
+    let mut count = 0usize;
+    for tok in tokens {
+        if tok.asset.project_id != project_id {
+            continue;
+        }
+        if let Some(ref tt) = tok.trash_token {
+            let allowed_root = if tok.asset.managed_copy {
+                rt.paths.projects_dir.clone()
+            } else {
+                let parent = Path::new(&tt.original_path)
+                    .parent()
+                    .ok_or_else(|| AppError::InvalidPath("Invalid external restore destination".into()))?;
+                let canon_parent = crate::paths::validate_existing_dir(parent)?;
+                if let Some(msg) = crate::commands::projects::is_protected_system_or_home_path(&canon_parent) {
+                    return Err(AppError::PermissionDenied(msg));
+                }
+                canon_parent
+            };
+            crate::trash_util::restore_from_xdg_trash(&trash_root, tt, &allowed_root)?;
+        }
+        rt.db.upsert_asset(&tok.asset)?;
+        rt.allowlist.allow(Path::new(&tok.asset.source_path));
+        count += 1;
+    }
+    Ok(count)
+}
+
+#[tauri::command]
+pub async fn nle_replace_asset(
+    state: State<'_, AppState>,
+    project_id: String,
+    asset_id: String,
+    new_path: String,
+) -> AppResult<NleMediaAsset> {
+    let rt = state.nle.get_or_init(&state.paths.data_dir)?;
+    let existing = rt
+        .db
+        .get_asset(&asset_id)?
+        .ok_or_else(|| AppError::NotFound(format!("Asset '{asset_id}' not found")))?;
+    if existing.project_id != project_id {
+        return Err(AppError::PermissionDenied("Asset belongs to another project".into()));
+    }
+    let paths = rt.paths.clone();
+    let src = PathBuf::from(new_path.trim());
+    let copy_managed = existing.managed_copy;
+    let folder = existing.folder.clone();
+    let mut probed = tokio::task::spawn_blocking(move || {
+        probe_and_build_asset(&project_id, &src, copy_managed, &folder, &paths)
+    })
+    .await
+    .map_err(|e| AppError::Internal(format!("Probe worker failed: {e}")))??;
+    probed.id = existing.id;
+    probed.tags = existing.tags;
+    probed.proxy_path = None;
+    rt.db.upsert_asset(&probed)?;
+    rt.allowlist.allow(Path::new(&probed.source_path));
+    if let Some(ref tp) = probed.thumbnail_path {
+        rt.allowlist.allow(Path::new(tp));
+    }
+    Ok(probed)
 }
 
 #[tauri::command]
@@ -1519,4 +1815,439 @@ pub fn nle_review_compare_revisions(
         &serde_json::Value::Object(args),
         &crate::video_editor::review::ReviewBudget::default(),
     )
+}
+
+pub(crate) fn nle_delete_assets_impl(
+    nle_db: &crate::video_editor::storage::NleDatabase,
+    studio_db: &crate::db::Database,
+    nle_paths: &crate::video_editor::security::NlePaths,
+    data_dir: &Path,
+    project_id: &str,
+    asset_ids: &[String],
+    mode: &str,
+    remove_clips: bool,
+    allow_external_delete: bool,
+) -> AppResult<NleDeleteAssetsResult> {
+    if nle_db.has_active_render_job(project_id)? {
+        return Err(AppError::Conflict(
+            "Stop the active NLE export before deleting media assets".into(),
+        ));
+    }
+    if mode != "remove_library" && mode != "move_to_trash" && mode != "permanent_delete" {
+        return Err(AppError::Validation(format!(
+            "Unsupported NLE media delete mode: '{mode}'"
+        )));
+    }
+    let report = compute_nle_media_lifecycle(nle_db, studio_db, project_id)?;
+    let mut proj = nle_db
+        .get_project(project_id)?
+        .ok_or_else(|| AppError::NotFound(format!("NLE project '{project_id}' not found")))?;
+    let trash_root = crate::trash_util::resolve_trash_root(data_dir);
+
+    let mut targets = Vec::new();
+    for aid in asset_ids {
+        let Some(asset) = nle_db.get_asset(aid)? else {
+            continue;
+        };
+        if asset.project_id != project_id {
+            return Err(AppError::PermissionDenied("Asset belongs to another project".into()));
+        }
+        if let Some(inf) = report.items.get(aid) {
+            if inf.reference_count > 0 && !remove_clips {
+                return Err(AppError::Conflict(format!(
+                    "'{}' is used by {} timeline clip(s): {}",
+                    asset.name,
+                    inf.reference_count,
+                    inf.reference_locations.join(", ")
+                )));
+            }
+            if mode != "remove_library" && inf.used_by_other_project {
+                return Err(AppError::PermissionDenied(format!(
+                    "Cannot delete '{}' physically: referenced by another project",
+                    asset.name
+                )));
+            }
+        }
+        if mode != "remove_library" {
+            let p = Path::new(&asset.source_path);
+            let managed_root = std::fs::canonicalize(&nle_paths.projects_dir).ok();
+            let link_meta = std::fs::symlink_metadata(p).map_err(|_| {
+                AppError::NotFound(format!("Source file '{}' does not exist on disk.", asset.name))
+            })?;
+            if link_meta.file_type().is_symlink() || !link_meta.is_file() {
+                return Err(AppError::PermissionDenied(format!(
+                    "Refusing to delete non-regular or symlinked file '{}'.",
+                    asset.name
+                )));
+            }
+            let canon_p = std::fs::canonicalize(p)?;
+            let in_managed = managed_root.is_some_and(|mr| canon_p.starts_with(&mr));
+            if !asset.managed_copy || !in_managed {
+                if !allow_external_delete {
+                    return Err(AppError::PermissionDenied(format!(
+                        "External source file '{}' requires explicit authorization before physical deletion.",
+                        asset.name
+                    )));
+                }
+                crate::commands::projects::validate_external_file_delete(data_dir, &canon_p, mode)?;
+            }
+        }
+        targets.push(asset);
+    }
+
+    let mut deleted_ids = Vec::new();
+    let mut freed_bytes = 0u64;
+    let mut undo_tokens = Vec::new();
+    let target_set: std::collections::HashSet<String> =
+        targets.iter().map(|a| a.id.clone()).collect();
+
+    let mut updated_project = None;
+    if remove_clips && !target_set.is_empty() {
+        let mut changed = false;
+        for tr in &mut proj.timeline.tracks {
+            let before = tr.clips.len();
+            tr.clips
+                .retain(|c| !c.asset_id.as_ref().is_some_and(|id| target_set.contains(id)));
+            if tr.clips.len() != before {
+                changed = true;
+            }
+        }
+        if changed {
+            proj.timeline.duration_us = proj
+                .timeline
+                .tracks
+                .iter()
+                .flat_map(|t| t.clips.iter())
+                .map(|c| c.start_us + c.duration_us)
+                .max()
+                .unwrap_or(0);
+            updated_project = Some(nle_db.save_project_timeline(
+                project_id,
+                Some(&proj.name),
+                proj.timeline,
+                false,
+            )?);
+        }
+    }
+
+    for asset in targets {
+        let trash_token = if mode == "move_to_trash" {
+            Some(crate::trash_util::move_to_xdg_trash(
+                &trash_root,
+                Path::new(&asset.source_path),
+            )?)
+        } else if mode == "permanent_delete" {
+            std::fs::remove_file(&asset.source_path)?;
+            None
+        } else {
+            None
+        };
+        if mode != "remove_library" {
+            freed_bytes = freed_bytes.saturating_add(asset.file_size);
+        }
+        nle_db.delete_asset(&asset.id)?;
+        deleted_ids.push(asset.id.clone());
+        undo_tokens.push(NleMediaTrashUndoToken {
+            asset,
+            trash_token,
+        });
+    }
+
+    let remaining_paths = nle_db.all_asset_paths().unwrap_or_default();
+    for tok in &undo_tokens {
+        cleanup_nle_sidecar_if_unreferenced(
+            &remaining_paths,
+            tok.asset.proxy_path.as_deref(),
+            &nle_paths.cache_root,
+        );
+        cleanup_nle_sidecar_if_unreferenced(
+            &remaining_paths,
+            tok.asset.thumbnail_path.as_deref(),
+            &nle_paths.cache_root,
+        );
+        cleanup_nle_sidecar_if_unreferenced(
+            &remaining_paths,
+            tok.asset.waveform_path.as_deref(),
+            &nle_paths.cache_root,
+        );
+    }
+
+    Ok(NleDeleteAssetsResult {
+        deleted_ids,
+        freed_bytes,
+        undo_tokens,
+        updated_project,
+    })
+}
+
+#[cfg(test)]
+mod nle_lifecycle_tests {
+    use super::*;
+
+    fn mk_asset(id: &str, pid: &str, name: &str, path: &Path, managed: bool, size: u64) -> NleMediaAsset {
+        NleMediaAsset {
+            id: id.into(),
+            project_id: pid.into(),
+            name: name.into(),
+            source_path: path.to_string_lossy().into_owned(),
+            managed_copy: managed,
+            kind: "image".into(),
+            duration_us: 5_000_000,
+            width: Some(64),
+            height: Some(64),
+            fps_num: Some(30),
+            fps_den: Some(1),
+            video_codec: None,
+            audio_codec: None,
+            sample_rate: None,
+            channels: None,
+            file_size: size,
+            proxy_path: None,
+            thumbnail_path: None,
+            waveform_path: None,
+            folder: String::new(),
+            tags: vec![],
+            missing: false,
+            created_at: Utc::now().to_rfc3339(),
+        }
+    }
+
+    #[test]
+    fn nle_media_lifecycle_guards_refs_external_shared_active_and_restores_trash() {
+        let base = std::env::temp_dir().join(format!("fb_nle_lc_{}", uuid::Uuid::new_v4()));
+        let app_paths = crate::paths::AppPaths::from_roots(base.join("data"), base.join("config")).unwrap();
+        let studio_db = crate::db::Database::open(&app_paths).unwrap();
+        let nle_paths = crate::video_editor::security::NlePaths::from_roots(
+            app_paths.data_dir.join("video-editor"),
+            app_paths.cache_dir.join("video-editor"),
+        ).unwrap();
+        let nle_db = crate::video_editor::storage::NleDatabase::open(nle_paths.clone()).unwrap();
+
+        let tl = NleTimeline::default_for_resolution(1920, 1080, RationalFps { num: 30, den: 1 }, "16:9");
+        let p1 = nle_db.create_project("NLE One", tl.clone()).unwrap();
+        let p2 = nle_db.create_project("NLE Two", tl).unwrap();
+
+        let p1_media = nle_paths.project_dir(&p1.id).unwrap().join("media");
+        std::fs::create_dir_all(&p1_media).unwrap();
+        let ref_file = p1_media.join("used.png");
+        let unused_file = p1_media.join("unused.png");
+        let dup_file = p1_media.join("dup.png");
+        let shared_file = p1_media.join("shared.png");
+        let ext_file = base.join("external.png");
+        let proxy_file = nle_paths.proxies_dir.join("unused_proxy.mp4");
+        for (f, bytes) in [
+            (&ref_file, b"REF_BYTES_1234"),
+            (&unused_file, b"SAME_DUP_DATA!"),
+            (&dup_file, b"SAME_DUP_DATA!"),
+            (&shared_file, b"SHARED_BYTES!!"),
+            (&ext_file, b"EXTERNAL_KEEP!"),
+            (&proxy_file, b"PROXY_SIDECAR!"),
+        ] {
+            std::fs::write(f, bytes).unwrap();
+        }
+
+        let mut a_ref = mk_asset("a-ref", &p1.id, "used.png", &ref_file, true, 14);
+        a_ref.proxy_path = None;
+        let mut a_unused = mk_asset("a-unused", &p1.id, "unused.png", &unused_file, true, 14);
+        a_unused.proxy_path = Some(proxy_file.to_string_lossy().into_owned());
+        let a_dup = mk_asset("a-dup", &p1.id, "dup.png", &dup_file, true, 14);
+        let a_shared = mk_asset("a-shared", &p1.id, "shared.png", &shared_file, true, 14);
+        let a_shared_p2 = mk_asset("a-shared-p2", &p2.id, "shared.png", &shared_file, false, 14);
+        let a_ext = mk_asset("a-ext", &p1.id, "external.png", &ext_file, false, 14);
+        let a_miss = mk_asset("a-miss", &p1.id, "gone.png", &p1_media.join("gone.png"), true, 10);
+        for a in [&a_ref, &a_unused, &a_dup, &a_shared, &a_shared_p2, &a_ext, &a_miss] {
+            nle_db.upsert_asset(a).unwrap();
+        }
+
+        // Attach a-ref to timeline
+        let mut tl1 = p1.timeline.clone();
+        tl1.tracks[0].clips.push(crate::video_editor::types::NleClip {
+            id: "c1".into(),
+            name: "Used Clip".into(),
+            kind: crate::video_editor::types::ClipKind::Image,
+            asset_id: Some("a-ref".into()),
+            start_us: 0,
+            duration_us: 2_000_000,
+            source_in_us: 0,
+            source_out_us: 2_000_000,
+            speed: 1.0,
+            speed_ramp: vec![],
+            reverse: false,
+            freeze_frame_us: None,
+            transform: Default::default(),
+            crop: Default::default(),
+            flip_h: false,
+            flip_v: false,
+            opacity: 1.0,
+            blend_mode: crate::video_editor::types::BlendMode::Normal,
+            color: Default::default(),
+            masks: vec![],
+            chroma_key: Default::default(),
+            luma_key: Default::default(),
+            track_matte_clip_id: None,
+            effects: vec![],
+            transition_in: None,
+            transition_out: None,
+            keyframes: vec![],
+            audio: Default::default(),
+            text: None,
+            subtitles: vec![],
+            ass_meta: None,
+            graphic: None,
+            linked_clip_id: None,
+            group_id: None,
+            compound_id: None,
+            color_tag: None,
+            enabled: true,
+        });
+        nle_db.save_project_timeline(&p1.id, Some(&p1.name), tl1, false).unwrap();
+
+        let report = compute_nle_media_lifecycle(&nle_db, &studio_db, &p1.id).unwrap();
+        assert_eq!(report.items["a-ref"].reference_count, 1);
+        assert!(!report.items["a-ref"].is_unused);
+        assert!(report.items["a-unused"].is_unused);
+        assert!(report.items["a-shared"].used_by_other_project);
+        assert!(report.missing_asset_ids.contains(&"a-miss".to_string()));
+        assert_eq!(report.duplicate_groups.len(), 1);
+
+        // Referenced delete blocked without remove_clips
+        assert!(matches!(
+            nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-ref".into()], "move_to_trash", false, false),
+            Err(AppError::Conflict(_))
+        ));
+        // Shared cross-project delete blocked physically
+        assert!(matches!(
+            nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-shared".into()], "move_to_trash", true, true),
+            Err(AppError::PermissionDenied(_))
+        ));
+        // External source delete blocked without explicit opt-in, allowed with opt-in & restorable
+        assert!(matches!(
+            nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-ext".into()], "move_to_trash", true, false),
+            Err(AppError::PermissionDenied(_))
+        ));
+        let del_ext = nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-ext".into()], "move_to_trash", true, true).unwrap();
+        assert!(!ext_file.exists());
+        let trash_root = crate::trash_util::resolve_trash_root(&app_paths.data_dir);
+        crate::trash_util::restore_from_xdg_trash(&trash_root, del_ext.undo_tokens[0].trash_token.as_ref().unwrap(), ext_file.parent().unwrap()).unwrap();
+        assert!(ext_file.is_file());
+        // Trash managed unused asset -> cleans unreferenced proxy sidecar -> restore brings asset back
+        let del_unused = nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-unused".into()], "move_to_trash", false, false).unwrap();
+        assert!(!unused_file.exists());
+        assert!(!proxy_file.exists());
+        crate::trash_util::restore_from_xdg_trash(&trash_root, del_unused.undo_tokens[0].trash_token.as_ref().unwrap(), &nle_paths.projects_dir).unwrap();
+        assert!(unused_file.is_file());
+
+        // Remove referenced asset with remove_clips=true clears timeline clip cleanly
+        let del_ref = nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-ref".into()], "remove_library", true, false).unwrap();
+        assert!(del_ref.updated_project.unwrap().timeline.tracks[0].clips.is_empty());
+
+        // Active NLE render job blocks project & asset deletion
+        nle_db.upsert_render_job(&NleRenderJob {
+            id: "job-1".into(),
+            project_id: p1.id.clone(),
+            output_path: "/tmp/out.mp4".into(),
+            format: "mp4".into(),
+            video_codec: "libx264".into(),
+            audio_codec: Some("aac".into()),
+            width: 1920,
+            height: 1080,
+            fps: RationalFps { num: 30, den: 1 },
+            status: "running".into(),
+            progress: 0.2,
+            eta_secs: None,
+            error: None,
+            hardware_encoder: false,
+            encoder_used: Some("libx264".into()),
+            file_size_bytes: Some(0),
+            started_at: Utc::now().to_rfc3339(),
+            finished_at: None,
+        }).unwrap();
+        assert!(matches!(nle_db.delete_project(&p1.id), Err(AppError::Conflict(_))));
+        assert!(matches!(
+            nle_delete_assets_impl(&nle_db, &studio_db, &nle_paths, &app_paths.data_dir, &p1.id, &["a-dup".into()], "move_to_trash", false, false),
+            Err(AppError::Conflict(_))
+        ));
+
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn lifecycle_stress_50_projects_and_100_media_cycles_keeps_sqlite_healthy() {
+        let base = std::env::temp_dir().join(format!("fb_lc_stress_{}", uuid::Uuid::new_v4()));
+        let paths = crate::paths::AppPaths::from_roots(base.join("data"), base.join("config")).unwrap();
+        let db = crate::db::Database::open(&paths).unwrap();
+        let runs = crate::agents::runner::AgentRunManager::default();
+
+        let fd_before = std::fs::read_dir("/proc/self/fd").map(|d| d.count()).unwrap_or(0);
+        let t0 = std::time::Instant::now();
+        for i in 0..50 {
+            let pid = format!("stress-p-{i}");
+            let pdir = paths.projects_dir.join(&pid);
+            std::fs::create_dir_all(pdir.join("assets/media")).unwrap();
+            std::fs::write(pdir.join("index.html"), b"<html></html>").unwrap();
+            let now = Utc::now().to_rfc3339();
+            db.insert_project(&crate::db::models::Project {
+                id: pid.clone(),
+                name: format!("Stress {i}"),
+                root_path: pdir.to_string_lossy().into_owned(),
+                engine_id: "hyperframes".into(),
+                agent_profile_id: None,
+                model_id: None,
+                selected_skills: vec![],
+                archived: false,
+                template_id: None,
+                created_at: now.clone(),
+                updated_at: now.clone(),
+                last_opened_at: now,
+            }).unwrap();
+            crate::commands::projects::delete_project_impl(
+                &db, &paths, &runs, false, None, &pid, "permanent_delete", Some(&format!("Stress {i}")), false,
+            ).unwrap();
+        }
+        let media_pid = "stress-media";
+        let mdir = paths.projects_dir.join(media_pid);
+        std::fs::create_dir_all(mdir.join("assets/media")).unwrap();
+        let now = Utc::now().to_rfc3339();
+        db.insert_project(&crate::db::models::Project {
+            id: media_pid.into(),
+            name: "Stress Media".into(),
+            root_path: mdir.to_string_lossy().into_owned(),
+            engine_id: "hyperframes".into(),
+            agent_profile_id: None,
+            model_id: None,
+            selected_skills: vec![],
+            archived: false,
+            template_id: None,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            last_opened_at: now,
+        }).unwrap();
+        for j in 0..100 {
+            let rel = format!("assets/media/item-{j}.png");
+            std::fs::write(mdir.join(&rel), format!("IMG-{j}").as_bytes()).unwrap();
+            crate::commands::media::delete_project_media_impl(
+                &db, &paths, media_pid, &[rel], "permanent_delete", false, false, false,
+            ).unwrap();
+        }
+        let elapsed_ms = t0.elapsed().as_millis() as u64;
+        let fd_after = std::fs::read_dir("/proc/self/fd").map(|d| d.count()).unwrap_or(0);
+        let conn = rusqlite::Connection::open_with_flags(
+            &paths.db_path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        ).unwrap();
+        let integrity: String = conn.query_row("PRAGMA integrity_check", [], |r| r.get(0)).unwrap();
+        drop(conn);
+        assert_eq!(integrity, "ok");
+        assert!(std::fs::read_dir(mdir.join("assets/media")).unwrap().count() == 0);
+        let _ = std::fs::remove_dir_all(&base);
+        eprintln!("LIFECYCLE_STRESS_JSON={}", serde_json::json!({
+            "projectCycles": 50,
+            "mediaCycles": 100,
+            "elapsedMs": elapsed_ms,
+            "fdBefore": fd_before,
+            "fdAfter": fd_after,
+            "sqliteIntegrity": integrity,
+            "pass": true
+        }));
+    }
 }

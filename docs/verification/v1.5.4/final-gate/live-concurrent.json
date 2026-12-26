@@ -1,0 +1,27 @@
+{
+  "providers": [
+    "agy",
+    "gemini"
+  ],
+  "ok": true,
+  "initialStatuses": {
+    "cap": "running",
+    "pkg-fixture": "running"
+  },
+  "overlapObserved": true,
+  "messages": [
+    {
+      "project": "cap",
+      "status": "completed",
+      "content": "CAPCRAFT_OK",
+      "created_at": "2026-12-26T01:26:12.400146492+00:00"
+    },
+    {
+      "project": "pkg-fixture",
+      "status": "completed",
+      "content": "AERI_OK",
+      "created_at": "2026-12-26T01:26:08.111833426+00:00"
+    }
+  ],
+  "sqliteIntegrity": "ok"
+}

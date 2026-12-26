@@ -1,3 +1,4 @@
+pub mod engine_runtime;
 pub mod agents;
 pub mod audio_studio;
 pub mod engines;

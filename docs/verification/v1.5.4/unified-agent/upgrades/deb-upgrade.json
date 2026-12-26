@@ -1,0 +1,15 @@
+{
+  "package": "deb",
+  "schemaBefore": 6,
+  "schemaAfter": 7,
+  "integrity": "ok",
+  "backupName": "pre_v7_20261225T063028Z_dff26bef-10de-4b9e-ac6a-91b0aa5fd16a.db",
+  "backupIncludesWalSentinel": true,
+  "projectPreserved": true,
+  "sessionPreserved": true,
+  "messagePreserved": true,
+  "settingsPreserved": true,
+  "oldExit": 0,
+  "newExit": 0,
+  "result": "PASS"
+}

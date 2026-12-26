@@ -1,0 +1,56 @@
+{
+  "allPass": true,
+  "packages": {
+    "deb": {
+      "schemaBefore": 6,
+      "schemaAfter": 7,
+      "walPresentBeforeUpgrade": true,
+      "backupName": "backups/pre_v7_20261226T021244Z_07ef5cab-0212-4300-bf7b-bc5879ef491d.db",
+      "backupIntegrity": "ok",
+      "backupIncludesWalSentinel": true,
+      "sentinelPreservedAfter": true,
+      "integrity": "ok",
+      "projectPreserved": true,
+      "projectFilePreserved": true,
+      "profilePreserved": true,
+      "enginePathPreserved": true,
+      "themeAndLanguagePreserved": true,
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    "rpm": {
+      "schemaBefore": 6,
+      "schemaAfter": 7,
+      "walPresentBeforeUpgrade": true,
+      "backupName": "backups/pre_v7_20261226T021248Z_ea6b9022-8bce-45a4-b9e3-b6acb5a7b6df.db",
+      "backupIntegrity": "ok",
+      "backupIncludesWalSentinel": true,
+      "sentinelPreservedAfter": true,
+      "integrity": "ok",
+      "projectPreserved": true,
+      "projectFilePreserved": true,
+      "profilePreserved": true,
+      "enginePathPreserved": true,
+      "themeAndLanguagePreserved": true,
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    "appimage": {
+      "schemaBefore": 6,
+      "schemaAfter": 7,
+      "walPresentBeforeUpgrade": true,
+      "backupName": "backups/pre_v7_20261226T021251Z_3e06cd7a-818d-41b4-b685-56c2a2d743e3.db",
+      "backupIntegrity": "ok",
+      "backupIncludesWalSentinel": true,
+      "sentinelPreservedAfter": true,
+      "integrity": "ok",
+      "projectPreserved": true,
+      "projectFilePreserved": true,
+      "profilePreserved": true,
+      "enginePathPreserved": true,
+      "themeAndLanguagePreserved": true,
+      "exitCode": 0,
+      "result": "PASS"
+    }
+  }
+}

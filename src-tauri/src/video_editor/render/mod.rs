@@ -21,12 +21,13 @@ use std::fs;
 use std::path::Path;
 use std::process::Stdio;
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::{watch, Mutex, Semaphore};
 
 struct ActiveJob {
+    destination: std::path::PathBuf,
     cancel_tx: watch::Sender<bool>,
 }
 
@@ -86,22 +87,37 @@ impl NleRenderQueue {
             started_at,
             finished_at: None,
         };
-        db.upsert_render_job(&job)?;
-
+        let destination = output_path.parent().and_then(|p| p.canonicalize().ok())
+            .zip(output_path.file_name()).map(|(p,n)| p.join(n))
+            .ok_or_else(|| AppError::InvalidPath("Invalid export destination".into()))?;
         let (cancel_tx, mut cancel_rx) = watch::channel(false);
-        self.active
-            .lock()
-            .await
-            .insert(job_id.clone(), ActiveJob { cancel_tx });
+        {
+            let mut active = self.active.lock().await;
+            if active.values().any(|entry| entry.destination == destination) {
+                return Err(AppError::Conflict("Another export owns this destination".into()));
+            }
+            db.upsert_render_job(&job)?;
+            active.insert(job_id.clone(), ActiveJob { destination, cancel_tx });
+        }
 
         let active_map = Arc::clone(&self.active);
         let permit_sem = Arc::clone(&self.concurrency);
         let job_clone = job.clone();
+        emit_progress(&app, &job, None);
+        let production = app.as_ref().and_then(|a| a.try_state::<crate::state::AppState>())
+            .map(|state| state.db.clone());
 
         tokio::spawn(async move {
-            let _permit = permit_sem.acquire().await;
             let mut cur_job = job_clone;
-            if *cancel_rx.borrow() {
+            let _permit = tokio::select! {
+                permit = permit_sem.acquire() => permit.ok(),
+                _ = cancel_rx.changed() => None,
+            };
+            let _global = if let Some(db) = production.as_ref() {
+                db.acquire_production(&format!("nle:{}", cur_job.project_id),
+                    crate::db::production::Kind::Render, cancel_rx.clone(), || {}).await
+            } else { None };
+            if _permit.is_none() || (production.is_some() && _global.is_none()) || *cancel_rx.borrow() {
                 finish_cancelled(&app, &db, &mut cur_job, None);
                 active_map.lock().await.remove(&cur_job.id);
                 return;

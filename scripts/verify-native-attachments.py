@@ -544,9 +544,11 @@ def main():
                 record("systemScreenshotPaste", image_paste)
 
                 def draft_switch():
-                    app.click(755, 22)
+                    script_tab = min([w for w in app.ocr() if w.text.strip().lower() == "script" and w.cy < 60], key=lambda w: w.cx)
+                    app.click(script_tab.cx, script_tab.cy)
                     until(lambda: any(w.text.lower().strip(":") == "idea" for w in app.ocr()), "Script workspace was not visible", timeout=15)
-                    app.click(633, 22)
+                    video_tab = min([w for w in app.ocr() if w.text.strip().lower() == "studio" and w.cy < 60 and w.cx < 720], key=lambda w: w.cx)
+                    app.click(video_tab.cx, video_tab.cy)
                     def restored():
                         words = " ".join(word.text.lower() for word in app.ocr() if 280 < word.cx < 615 and word.cy > 600)
                         return "clipboard" in words and "sentinel" in words

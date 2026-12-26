@@ -43,6 +43,113 @@ export interface ProjectSnapshot {
   createdAt: string;
 }
 
+export interface TrashUndoToken {
+  trashedPath: string;
+  trashinfoPath: string;
+  originalPath: string;
+  wasDir: boolean;
+}
+
+export type ProjectDeleteMode = "remove_library" | "cleanup_missing" | "move_to_trash" | "permanent_delete";
+
+export interface ProjectDeletionInspection {
+  projectId: string;
+  name: string;
+  rootPath: string;
+  isManaged: boolean;
+  ownership: "managed" | "external";
+  directoryStatus: "present" | "missing" | "symlink" | "not_directory" | "inaccessible";
+  fileCount: number;
+  totalBytes: number;
+  actualDiskBytes: number;
+  snapshotBytes: number;
+  reclaimableBytes: number;
+  activeAgent: boolean;
+  activeRender: boolean;
+  activeTts: boolean;
+  sharedReferences: string[];
+  requiresExternalConfirmation: boolean;
+  canCleanupMissingMetadata: boolean;
+  canMoveToTrash: boolean;
+  canPermanentDelete: boolean;
+  trashDisabledReason: string | null;
+  permanentDeleteDisabledReason: string | null;
+  warnings: string[];
+}
+
+export interface ProjectDeleteResult {
+  projectId: string;
+  mode: string;
+  freedBytes: number;
+  filesDeleted: boolean;
+  trashToken: TrashUndoToken | null;
+  savedProject: Project | null;
+}
+
+export interface ProjectMediaAssetRecord {
+  id: string;
+  projectId: string;
+  sourceUrl: string;
+  providerId: string;
+  originalFilename: string;
+  localPath: string;
+  relativePath: string;
+  mimeType: string;
+  fileSize: number;
+  width: number | null;
+  height: number | null;
+  durationSecs: number | null;
+  contentHash: string;
+  author: string | null;
+  license: string | null;
+  licenseUrl: string | null;
+  attribution: string | null;
+  licenseVerified: boolean;
+  commercialUse: string;
+  downloadedAt: string;
+}
+
+export interface ProjectMediaUsageInfo {
+  relPath: string;
+  contentHash: string | null;
+  referenceCount: number;
+  referenceLocations: string[];
+  usedByOtherProject: boolean;
+  activeRender: boolean;
+  isUnused: boolean;
+  duplicateGroup: string | null;
+}
+
+export interface MediaDuplicateGroup {
+  contentHash: string;
+  relPaths: string[];
+  fileSize: number;
+  reclaimableBytes: number;
+}
+
+export interface ProjectMediaLifecycleReport {
+  items: Record<string, ProjectMediaUsageInfo>;
+  unusedRelPaths: string[];
+  duplicateGroups: MediaDuplicateGroup[];
+  missingAssets: ProjectMediaAssetRecord[];
+  reclaimableUnusedBytes: number;
+  reclaimableDuplicateBytes: number;
+  projectIsManaged: boolean;
+  activeTts: boolean;
+}
+
+export interface MediaTrashUndoToken {
+  relativePath: string;
+  trashToken: TrashUndoToken | null;
+  savedRecord: ProjectMediaAssetRecord | null;
+}
+
+export interface MediaDeleteResult {
+  deletedRelPaths: string[];
+  freedBytes: number;
+  undoTokens: MediaTrashUndoToken[];
+}
+
 export interface AgentCapabilities {
   supportsModelDiscovery: boolean;
   supportsSessions: boolean;
@@ -68,6 +175,8 @@ export interface DiscoveredAgent {
   notes: string;
 }
 
+export type AgentDeadlinePolicy = "standard" | "extended" | "adaptive" | "custom" | "unlimited";
+
 export interface AgentProfile {
   id: string;
   name: string;
@@ -79,6 +188,7 @@ export interface AgentProfile {
   env: Record<string, string>;
   workingDirOverride: string | null;
   timeoutSecs: number;
+  deadlinePolicy?: AgentDeadlinePolicy | null;
   endpointUrl: string | null;
   secretRef: string | null;
   hasSecret: boolean;
@@ -169,6 +279,12 @@ export interface SkillInfo {
   estimatedTokens: number;
   isMechPixel: boolean;
   bodyPreview: string;
+  version?: string | null;
+  contentHash?: string;
+  disabled?: boolean;
+  supportedWorkspaces?: string[];
+  taskTags?: string[];
+  duplicateOf?: string | null;
 }
 
 export interface SkillSource {
@@ -209,6 +325,7 @@ export interface ValidationReport {
 }
 
 export interface RenderJobRecord {
+  progress?: number;
   id: string;
   projectId: string;
   engineId: string;
@@ -222,6 +339,9 @@ export interface RenderJobRecord {
 }
 
 export interface RenderStreamEvent {
+  updatedAt?: string;
+  quality?: string;
+  engineId?: string;
   jobId: string;
   projectId: string;
   status: string;

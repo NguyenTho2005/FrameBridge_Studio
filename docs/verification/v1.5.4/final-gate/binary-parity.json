@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "target_release": {
+      "bytes": 14479920,
+      "fileSha256": "2216100f11733c34aa2d107f5ff45938c2e8894b12e5dd3b570cdd359178e7ef",
+      "textSha256": "04fc3bb1bbfc23072dfacab5ae4b5f3497154d4520dca9a0bf8118ed9ec3967b"
+    },
+    "deb": {
+      "bytes": 14479920,
+      "fileSha256": "eaa7bc3d43aee22bdd88c5171ab663e64e328c3cbbe8b183b36114460a4d6430",
+      "textSha256": "04fc3bb1bbfc23072dfacab5ae4b5f3497154d4520dca9a0bf8118ed9ec3967b"
+    },
+    "rpm": {
+      "bytes": 14479920,
+      "fileSha256": "3f8efb9dd38e1d6cd15046b8d3b92846c1623c0a092f8c5fc77c2a49c1a30cae",
+      "textSha256": "04fc3bb1bbfc23072dfacab5ae4b5f3497154d4520dca9a0bf8118ed9ec3967b"
+    },
+    "appimage": {
+      "bytes": 14517760,
+      "fileSha256": "c6912af59cdf2ed2ad5d66b5bc53101ae38b1e05122b2872fec9199fca8f0ca8",
+      "textSha256": "04fc3bb1bbfc23072dfacab5ae4b5f3497154d4520dca9a0bf8118ed9ec3967b"
+    }
+  },
+  "sourceMatchesPackaged": true
+}

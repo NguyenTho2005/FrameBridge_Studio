@@ -1,0 +1,12 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "workspace": "/tmp/fb-154-lifecycle-262elldh",
+  "checks": {
+    "external_delete_dialog_opened": false,
+    "media_filter_chips_visible": true,
+    "sqlite_integrity": true
+  },
+  "bootExit": 0,
+  "appExit": 0,
+  "pass": true
+}

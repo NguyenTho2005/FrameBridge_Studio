@@ -1,0 +1,45 @@
+Before this pass (after previous RC cleanup): 846 MiB allocated, 879734069 bytes apparent.
+Original 8.1 GB audit: ../../..//DISK_CLEANUP_REPORT.md
+Intermediate, build and test outputs present
+7599353856	.
+6308773888	./src-tauri
+6304653312	./src-tauri/target
+4559572992	./src-tauri/target/debug
+3480104960	./src-tauri/target/debug/build
+1745063936	./src-tauri/target/release
+1660702720	./src-tauri/target/debug/build/framebridge-rust-studio
+1259888640	./src-tauri/target/release/build
+1079459840	./src-tauri/target/debug/incremental
+514244608	./src-tauri/target/debug/incremental/framebridge_rust_studio_lib-3g1i1ftes9tww
+514240512	./src-tauri/target/debug/incremental/framebridge_rust_studio_lib-3g1i1ftes9tww/s-hpfdkd3f0s-052564m-epsxwu1lutmmis8xx46iqphz0
+428011520	./src-tauri/target/debug/incremental/framebridge_rust_studio_lib-2ftzpi8zb4yp6
+428007424	./src-tauri/target/debug/incremental/framebridge_rust_studio_lib-2ftzpi8zb4yp6/s-hpfdkd27k3-074dpra-55efsrm63fdqb4i34h8j5f7fr
+378376192	./.git
+377434112	./.git/objects
+375119872	./.git/objects/pack
+374968320	./.git/objects/pack/pack-df6bacfe897259696ac85a8e9ed05505c15f591d.pack
+362192896	./src-tauri/target/release/bundle
+329981952	./dist-packages
+312229888	./src-tauri/target/release/bundle/appimage
+302469120	./docs
+296206336	./docs/verification
+275820544	./src-tauri/target/release/bundle/appimage/FrameBridge Studio.AppDir
+275746816	./src-tauri/target/release/bundle/appimage/FrameBridge Studio.AppDir/usr
+256167936	./src-tauri/target/release/bundle/appimage/FrameBridge Studio.AppDir/usr/lib
+245600256	./docs/verification/v1.5.4
+200380416	./src-tauri/target/debug/build/framebridge-rust-studio/3775301e0bddd022
+200347648	./src-tauri/target/debug/build/framebridge-rust-studio/3775301e0bddd022/out
+200286208	./src-tauri/target/debug/build/framebridge-rust-studio/3775301e0bddd022/out/libframebridge_rust_studio_lib-3775301e0bddd022.rlib
+190898176	./src-tauri/target/debug/incremental/framebridge_rust_studio_lib-3g1i1ftes9tww/s-hpfdkd3f0s-052564m-epsxwu1lutmmis8xx46iqphz0/dep-graph.bin
+172539904	./src-tauri/target/debug/incremental/framebridge_rust_studio_lib-2ftzpi8zb4yp6/s-hpfdkd27k3-074dpra-55efsrm63fdqb4i34h8j5f7fr/dep-graph.bin
+164982784	./dist-packages/rollback-0ea453f0
+158650368	./node_modules
+158535680	./node_modules/.pnpm
+153649152	./src-tauri/target/debug/build/framebridge-rust-studio/49e8c9548ef48951
+7523272169	.
+Immediately before cleanup 7623087930 apparent, 7700283392 allocated
+
+After cleanup (including rollback and evidence)
+1113718745	.
+1122111488	.
+2858

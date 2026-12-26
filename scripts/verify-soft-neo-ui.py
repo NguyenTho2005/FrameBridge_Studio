@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Native GUI verification for FrameBridge Studio v1.5.3 Soft Neo-Brutalism redesign.
+"""Native GUI verification for FrameBridge Studio v1.5.4 Soft Neo-Brutalism refinement.
 
 Drives the real Tauri binary in an isolated Xephyr display + isolated XDG profile.
 Captures dark/light workspaces, dialogs, dropdowns, tooltip, responsive matrix,
@@ -109,6 +109,21 @@ class Driver:
         self.shots.append(name)
         return path
 
+    def responsive_shot(self, label: str, w: int, h: int, theme: str) -> dict:
+        geo = self.app.resize(w, h)
+        name = f"responsive-{label}-{w}x{h}-{theme}.png"
+        expected = (25, 25, 31) if theme == "dark" else (243, 240, 231)
+        # A resized WebKit window can briefly show GTK's blank backing surface.
+        for attempt in range(6):
+            wait(0.65)
+            self.app.screenshot(self.out / name)
+            with Image.open(self.out / name) as frame:
+                bg = frame.getpixel((5, 5))[:3]
+                if frame.size == (w, h) and bg == expected:
+                    self.shots.append(name)
+                    return {"actual": list(geo), "size": [w, h], "bg": list(bg), "retries": attempt}
+        raise AssertionError(f"{name} did not settle, size={frame.size}, background={bg}")
+
     def img(self, name: str) -> np.ndarray:
         return load_rgb(self.shot(name))
 
@@ -121,8 +136,8 @@ class Driver:
         wait(1.1 if name != "editor" else 2.2)
 
     def click_right(self, name: str):
-        with_bot = {"theme": 1087, "lang": 1156, "terminal": 1239, "about": 1310, "settings": 1352, "bot": 1394}
-        no_bot = {"theme": 1125, "lang": 1196, "terminal": 1281, "about": 1350, "settings": 1392}
+        with_bot = {"theme": 1169, "lang": 1220, "terminal": 1239, "about": 1310, "settings": 1352, "bot": 1394}
+        no_bot = {"theme": 1210, "lang": 1260, "terminal": 1281, "about": 1350, "settings": 1392}
         coords = with_bot if self.current == "studio" else no_bot
         self.app.click(coords[name], 35, pause=0.35)
 
@@ -167,7 +182,7 @@ def main() -> int:
         print(("PASS " if ok else "FAIL ") + name + (f" :: {detail}" if detail is not None else ""), flush=True)
 
     profile = work / "profile"
-    with Display(args.display, "1700x1100x24"):
+    with Display(args.display, "2700x1640x24"):
         env = xdg_env(profile, {**os.environ, "FRAMEBRIDGE_BENCH_RAF": "1"})
         if binary.suffix == ".AppImage":
             env.setdefault("APPIMAGE_EXTRACT_AND_RUN", "1")
@@ -180,7 +195,7 @@ def main() -> int:
         user_db = pathlib.Path.home() / ".local/share/framebridge-rust-studio/framebridge.db"
         user_audio = pathlib.Path.home() / ".local/share/framebridge-rust-studio/audio"
         if user_db.is_file() and (user_audio / "models").is_dir():
-            with sqlite3.connect(str(user_db)) as src:
+            with sqlite3.connect(user_db.as_uri() + "?mode=ro", uri=True) as src:
                 cols = [r[1] for r in src.execute("PRAGMA table_info(audio_models)")]
                 row = src.execute("SELECT * FROM audio_models WHERE id='zerotts-vi-onnx'").fetchone()
             if row:
@@ -235,7 +250,7 @@ def main() -> int:
                 d.click_tab(ws)
                 p = d.shot(f"after-light-{label}-1440x900.png")
                 light_pixels[ws] = d.theme_pixel(p)
-            check("light_background_token", max(abs(a - b) for a, b in zip(light_pixels["script"], [248, 239, 223])) <= 2, light_pixels)
+            check("light_background_token", max(abs(a - b) for a, b in zip(light_pixels["script"], [243, 240, 231])) <= 2, light_pixels)
 
             # Theme cycle light -> system -> dark persistence
             d.click_tab("studio")
@@ -254,19 +269,24 @@ def main() -> int:
             d.shot("dialog-settings-dark.png")
             # Appearance & Perf tab (rightmost tab in modal)
             app.click(1034, 370, pause=0.7)
-            d.shot("dialog-settings-appearance-dark.png")
-            check("settings_dialog_opens", True)
+            settings_image = d.shot("dialog-settings-appearance-dark.png")
+            motion_row = [w for w in app.ocr(image=settings_image) if 800 < w.cx < 1115
+                          and w.text.lower() == "motion" and 490 < w.cy < 710]
+            check("settings_dialog_opens", bool(motion_row))
+            if not motion_row:
+                raise RuntimeError("Motion controls not visible in performance settings")
+            motion_y = motion_row[0].cy
 
             # Motion modes: Full (active) -> Reduced -> Off -> Full
             motion_modes = {}
-            app.click(950, 600, pause=0.45)  # Reduced Motion
+            app.click(950, motion_y, pause=0.45)  # Reduced Motion
             wait(0.5)
             motion_modes["reduced"] = d.layout().get("motionMode")
-            app.click(1060, 600, pause=0.45)  # Motion Off
+            app.click(1060, motion_y, pause=0.45)  # Motion Off
             wait(0.5)
             motion_modes["off"] = d.layout().get("motionMode")
             d.shot("dialog-motion-off.png")
-            app.click(852, 600, pause=0.45)  # Full Motion
+            app.click(852, motion_y, pause=0.45)  # Full Motion
             wait(0.5)
             motion_modes["full"] = d.layout().get("motionMode")
             check("motion_modes_persist", motion_modes == {"reduced": "reduced", "off": "off", "full": "full"}, motion_modes)
@@ -309,9 +329,9 @@ def main() -> int:
             # ---------- Tactile motion measurement (active Video Studio tab, idempotent click) ----------
             motion = {}
             try:
-                VIDEO_TAB = (216, 202, 255)
+                VIDEO_TAB = (69, 64, 82)
                 def video_tab_box(path):
-                    boxes = color_boxes(load_rgb(path), VIDEO_TAB, tol=24, region=(420, 5, 700, 78), min_area=1500)
+                    boxes = color_boxes(load_rgb(path), VIDEO_TAB, tol=6, region=(420, 5, 700, 78), min_area=1500)
                     return boxes[0] if boxes else None
 
                 app.move(300, 400)
@@ -416,8 +436,9 @@ def main() -> int:
                 app.click(1368, 103, pause=0.9)
                 export_shot = d.shot("dialog-nle-export-dark.png")
                 export_img = load_rgb(export_shot)
-                # modal backdrop dims the topbar; detect dialog surface box presence via dark scrim pixel at (30, 300)
-                modal_open = bool(np.abs(export_img[300, 30] - np.array([25, 25, 31])).max() > 8)
+                # Require the undimmed primary action inside the dialog and a dimmed topbar.
+                modal_open = bool(color_boxes(export_img, LIME, region=(910, 550, 1060, 640), min_area=800)
+                                  and export_img[30, 75].max() < 80)
                 app.click(150, 250, pause=0.7)  # backdrop click closes modal
                 app.move(700, 400)
                 wait(0.3)
@@ -513,7 +534,7 @@ def main() -> int:
             except Exception as exc:
                 check("preview_playback_moves_frames", False, f"{type(exc).__name__}: {exc}")
 
-            # ---------- Responsive matrix (dark all sizes, light key sizes) ----------
+            # ---------- Responsive matrix (both themes, all sizes) ----------
             if not args.screenshots_only:
                 sizes = [(1024, 768), (1280, 720), (1366, 768), (1440, 900), (1600, 900), (1920, 1080), (2560, 1440)]
                 responsive = {}
@@ -521,7 +542,8 @@ def main() -> int:
                     # ensure dark theme
                     if d.layout().get("themeMode") != "dark":
                         d.click_tab("studio")
-                        while d.layout().get("themeMode") != "dark":
+                        for _ in range(3):
+                            if d.layout().get("themeMode", "dark") == "dark": break
                             d.click_right("theme")
                             wait(0.4)
                     for ws, label in (("studio", "video-studio"), ("script", "script-studio"), ("editor", "video-editor"), ("audio", "audio-studio"), ("dashboard", "dashboard")):
@@ -530,15 +552,7 @@ def main() -> int:
                         d.click_tab(ws)
                         responsive[ws] = {}
                         for w, h in sizes:
-                            geo = app.resize(w, h)
-                            wait(0.65)
-                            path = d.shot(f"responsive-{label}-{w}x{h}-dark.png")
-                            img = load_rgb(path)
-                            responsive[ws][f"{w}x{h}"] = {
-                                "actual": list(geo),
-                                "size": [int(img.shape[1]), int(img.shape[0])],
-                                "bg": [int(v) for v in img[5, 5]],
-                            }
+                            responsive[ws][f"{w}x{h}"] = d.responsive_shot(label, w, h, "dark")
                         app.resize(1440, 900)
                         wait(0.4)
                     # Light theme key breakpoints for every workspace
@@ -547,21 +561,13 @@ def main() -> int:
                     d.click_tab("studio")
                     d.click_right("theme")  # dark -> light
                     wait(0.7)
-                    light_sizes = [(1024, 768), (1366, 768), (1920, 1080), (2560, 1440)]
+                    light_sizes = sizes
                     for ws, label in (("studio", "video-studio"), ("script", "script-studio"), ("editor", "video-editor"), ("audio", "audio-studio"), ("dashboard", "dashboard")):
                         app.resize(1440, 900)
                         wait(0.5)
                         d.click_tab(ws)
                         for w, h in light_sizes:
-                            geo = app.resize(w, h)
-                            wait(0.65)
-                            path = d.shot(f"responsive-{label}-{w}x{h}-light.png")
-                            img = load_rgb(path)
-                            responsive[ws][f"{w}x{h}-light"] = {
-                                "actual": list(geo),
-                                "size": [int(img.shape[1]), int(img.shape[0])],
-                                "bg": [int(v) for v in img[5, 5]],
-                            }
+                            responsive[ws][f"{w}x{h}-light"] = d.responsive_shot(label, w, h, "light")
                         app.resize(1440, 900)
                         wait(0.4)
                     report["responsive"] = responsive

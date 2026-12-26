@@ -15,8 +15,14 @@ import type {
   MediaSearchSettings,
   ModelDiscoveryResult,
   Project,
+  ProjectDeleteMode,
+  ProjectDeleteResult,
+  ProjectDeletionInspection,
   ProjectFilesChangedEvent,
   ProjectMediaItem,
+  ProjectMediaLifecycleReport,
+  MediaDeleteResult,
+  MediaTrashUndoToken,
   ProjectSnapshot,
   ProjectTemplateInfo,
   RenderJobRecord,
@@ -95,6 +101,35 @@ export const ipc = {
 
   // Projects
   listTemplates: () => invoke<ProjectTemplateInfo[]>("list_templates"),
+  listRemovedProjects: () => invoke<Project[]>("list_removed_projects"),
+  setProjectLibraryRemoved: (projectId: string, removed: boolean) =>
+    invoke<void>("set_project_library_removed", { projectId, removed }),
+  inspectProjectDeletion: (projectId: string) =>
+    invoke<ProjectDeletionInspection>("inspect_project_deletion", { projectId }),
+  deleteProject: (
+    projectId: string,
+    mode: ProjectDeleteMode,
+    confirmName?: string,
+    allowExternalDelete?: boolean
+  ) =>
+    invoke<ProjectDeleteResult>("delete_project", {
+      projectId,
+      mode,
+      confirmName: confirmName ?? null,
+      allowExternalDelete: allowExternalDelete ?? false,
+    }),
+  restoreTrashedProject: (
+    project: Project,
+    trashToken: import("../types").TrashUndoToken,
+    allowExternalRestore?: boolean
+  ) =>
+    invoke<Project>("restore_trashed_project", {
+      project,
+      trashToken,
+      allowExternalRestore: allowExternalRestore ?? false,
+    }),
+  batchDeleteProjects: (projectIds: string[], mode: "remove_library" | "move_to_trash") =>
+    invoke<ProjectDeleteResult[]>("batch_delete_projects", { projectIds, mode }),
   listProjects: (includeArchived: boolean, query?: string) =>
     invoke<Project[]>("list_projects", {
       includeArchived,
@@ -159,6 +194,7 @@ export const ipc = {
     env: Record<string, string>;
     workingDirOverride?: string | null;
     timeoutSecs: number;
+    deadlinePolicy?: import("../types").AgentDeadlinePolicy;
     endpointUrl?: string | null;
     apiKey?: string | null;
     defaultModel?: string | null;
@@ -193,8 +229,8 @@ export const ipc = {
       agentProfileId: agentProfileId ?? null,
       title: title ?? null,
     }),
-  listMessages: (sessionId: string) =>
-    invoke<ChatMessage[]>("list_messages", { sessionId }),
+  listMessages: (sessionId: string, before?: string) =>
+    invoke<ChatMessage[]>("list_messages", { sessionId, before, paged: true }),
   runAgentPrompt: (input: {
     projectId: string;
     sessionId?: string | null;
@@ -254,6 +290,9 @@ export const ipc = {
 
   // Skills
   listSkills: () => invoke<SkillInfo[]>("list_skills"),
+  listDisabledSkills: () => invoke<string[]>("list_disabled_skills"),
+  setSkillEnabled: (skillId: string, enabled: boolean) =>
+    invoke<string[]>("set_skill_enabled", { skillId, enabled }),
   listSkillSources: () => invoke<SkillSource[]>("list_skill_sources"),
   addSkillSource: (path: string) =>
     invoke<SkillSource>("add_skill_source", { path }),
@@ -261,6 +300,13 @@ export const ipc = {
     invoke<void>("remove_skill_source", { id }),
 
   // Engines & Rendering
+  remotionPlan: () => invoke<{
+    managed: boolean; installing: boolean; available: number; version: string;
+    browser: string | null; node: string | null; npm: string | null;
+  }>("remotion_plan"),
+  manageRemotion: (action: "install" | "repair" | "remove") =>
+    invoke<void>("manage_remotion", { action }),
+  cancelRemotionInstall: () => invoke<void>("cancel_remotion_install"),
   listEngines: () => invoke<EngineStatus[]>("list_engines"),
   inspectComposition: (projectId: string) =>
     invoke<CompositionInfo>("inspect_composition", { projectId }),
@@ -360,6 +406,34 @@ export const ipc = {
   // Media
   listProjectMedia: (projectId: string) =>
     invoke<ProjectMediaItem[]>("list_project_media", { projectId }),
+  inspectProjectMediaLifecycle: (projectId: string) =>
+    invoke<ProjectMediaLifecycleReport>("inspect_project_media_lifecycle", { projectId }),
+  deleteProjectMedia: (
+    projectId: string,
+    relPaths: string[],
+    mode: "remove_library" | "move_to_trash" | "permanent_delete",
+    forceReferenced?: boolean,
+    allowExternalDelete?: boolean
+  ) =>
+    invoke<MediaDeleteResult>("delete_project_media", {
+      projectId,
+      relPaths,
+      mode,
+      forceReferenced: forceReferenced ?? false,
+      allowExternalDelete: allowExternalDelete ?? false,
+    }),
+  restoreProjectMedia: (projectId: string, tokens: MediaTrashUndoToken[]) =>
+    invoke<number>("restore_project_media", { projectId, tokens }),
+  replaceProjectMedia: (projectId: string, relPath: string, replacementPath: string) =>
+    invoke<ProjectMediaItem>("replace_project_media", { projectId, relPath, replacementPath }),
+  relinkMissingProjectMedia: (projectId: string, assetId: string, newSourcePath: string) =>
+    invoke<import("../types").ProjectMediaAssetRecord>("relink_missing_project_media", {
+      projectId,
+      assetId,
+      newSourcePath,
+    }),
+  removeMissingProjectMedia: (projectId: string, assetIds: string[]) =>
+    invoke<number>("remove_missing_project_media", { projectId, assetIds }),
   getMediaSearchSettings: () =>
     invoke<MediaSearchSettings>("get_media_search_settings"),
   saveMediaSearchSettings: (input: {

@@ -1,0 +1,22 @@
+1
+00:00:00,000 --> 00:00:03,192
+Chào mừng bạn đến với hành trình sáng tạo.
+
+2
+00:00:03,392 --> 00:00:06,560
+Công nghệ đang thay đổi
+cách chúng ta làm việc.
+
+3
+00:00:06,760 --> 00:00:12,352
+Trí tuệ nhân tạo giúp tiết kiệm thời gian,
+đặc biệt trong năm 2026!
+
+4
+00:00:12,552 --> 00:00:16,272
+FrameBridge Studio kết nối phụ đề và giọng đọc.
+
+5
+00:00:16,472 --> 00:00:19,112
+Tạm biệt và hẹn gặp lại bạn.
+

@@ -1,3 +1,4 @@
+import { ProgressRing } from "../ui/Production";
 import { useMediaStreamUrl } from "../../hooks/useMediaStreamUrl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -22,6 +23,7 @@ import { formatTimecode } from "../../lib/format";
 import { fbmediaUrl, ipc } from "../../lib/ipc";
 import type { CompositionInfo, MediaMetadata, RenderJobRecord } from "../../types";
 import { EmptyPreviewIllustration } from "../illustrations/StudioIllustrations";
+import { attachPreview, restorePreviewSeek, seekPreview } from "../../lib/previewSource";
 import { FlatSelect } from "../ui/Select";
 
 interface VideoPreviewProps {
@@ -81,7 +83,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   const [quality, setQuality] = useState<"draft" | "final">("draft");
   const [videoError, setVideoError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
-  const [posterUrl, setPosterUrl] = useState<string | undefined>(undefined);
+  const [posterUrl, setPosterUrl] = useState<string | null>();
   const [showSandboxLive, setShowSandboxLive] = useState(false);
 
   const width = mediaMeta?.width ?? composition?.width ?? 1920;
@@ -127,7 +129,9 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             setPosterUrl(fbmediaUrl(thumbPath, previewCacheBust));
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!cancelled) setPosterUrl(null);
+        });
     }
     return () => { cancelled = true; };
   }, [videoPath, previewCacheBust]);
@@ -136,17 +140,33 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     const previous = localVideoRef.current;
     if (previous && previous !== element) {
       previous.pause();
-      previous.removeAttribute("src");
-      previous.load();
+      if (previous.hasAttribute("poster")) previous.removeAttribute("poster");
+      if (previous.hasAttribute("src")) {
+        previous.removeAttribute("src");
+        previous.load();
+      }
     }
     localVideoRef.current = element;
     onVideoRef(element);
   }, [onVideoRef]);
 
+  useEffect(() => {
+    return () => {
+      const v = localVideoRef.current;
+      if (v) {
+        v.pause();
+        v.removeAttribute("poster");
+        v.removeAttribute("src");
+        v.load();
+      }
+    };
+  }, []);
+
   const togglePlay = () => {
     const v = localVideoRef.current;
     if (!v) return;
     if (v.paused) {
+      attachPreview(v);
       void v.play().catch((err) => setVideoError(String(err)));
     } else {
       v.pause();
@@ -160,9 +180,9 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     const frameDur = 1 / Math.max(1, fps);
     const next = Math.max(
       0,
-      Math.min(v.duration || duration, v.currentTime + delta * frameDur)
+      Math.min(v.duration || duration, Number(v.dataset.pendingSeek ?? v.currentTime) + delta * frameDur)
     );
-    v.currentTime = next;
+    seekPreview(v, next);
     onTimeUpdate(next);
   };
 
@@ -177,9 +197,30 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   };
 
   const { url: srcUrl, unavailable: streamUnavailable } = useMediaStreamUrl(videoPath, previewCacheBust + retryCount * 10000);
-  const isRendering = activeRenderJob?.status === "running";
+  const prevSrcUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setVideoError(null);
+    setRetryCount(0);
+    setShowSandboxLive(false);
+  }, [projectId]);
+
+  useEffect(() => {
+    const changed = prevSrcUrlRef.current !== srcUrl;
+    prevSrcUrlRef.current = srcUrl;
+    if (!changed) return;
+    const v = localVideoRef.current;
+    if (!v) return;
+    v.pause();
+    delete v.dataset.pendingSeek;
+    if (posterUrl !== null && v.hasAttribute("src")) {
+      v.removeAttribute("src");
+      v.load();
+    }
+  }, [srcUrl, posterUrl]);
+  const isRendering = activeRenderJob?.status === "queued" || activeRenderJob?.status === "running";
   const renderState = activeRenderJob?.status;
-  const renderLabel = renderState === "running" ? t("statusRendering")
+  const renderLabel = renderState === "queued" ? t("statusQueued") : renderState === "running" ? t("statusRendering")
     : renderState === "completed" ? t("statusCompleted")
     : renderState === "cancelled" ? t("statusCancelled")
     : renderState === "failed" ? t("dashRenderFailed")
@@ -208,8 +249,8 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         style={{
           minHeight: 36,
           padding: "3px 8px",
-          background: "var(--video)",
-          color: "#171717",
+          background: "var(--bg-header)",
+          color: "var(--text-primary)",
           borderBottom: "2px solid var(--editorial-outline)",
           display: "flex",
           alignItems: "center",
@@ -242,7 +283,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 activeRenderJob.status === "completed"
                   ? "preview-meta-secondary"
                   : `badge ${
-                      activeRenderJob.status === "running"
+                      isRendering
                         ? "info"
                         : activeRenderJob.status === "cancelled"
                         ? "warn"
@@ -261,7 +302,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                   : { fontSize: 10.5, padding: "1px 6px" }
               }
             >
-              {activeRenderJob.status === "completed" ? `✓ ${renderLabel}` : renderLabel}
+              <ProgressRing {...activeRenderJob} /> {activeRenderJob.status === "completed" ? `✓ ${renderLabel}` : renderLabel}
             </span>
           )}
         </div>
@@ -397,15 +438,16 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             }}
           >
             <video
-              key={srcUrl}
               ref={setRef}
-              src={srcUrl}
-              poster={posterUrl}
+              data-preview-src={srcUrl}
+              src={posterUrl === null ? (srcUrl ?? undefined) : undefined}
+              poster={posterUrl ?? undefined}
               playsInline
               preload="metadata"
               style={{ width: "100%", height: "100%", objectFit: "contain" }}
               onLoadedMetadata={(e) => {
                 const v = e.currentTarget;
+                restorePreviewSeek(v);
                 v.playbackRate = Number(playbackRate);
                 v.volume = volume;
                 v.muted = muted;
@@ -429,33 +471,17 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
 
           </div>
         ) : (
-          <div
-            style={{
-              width: stageBox.w,
-              height: stageBox.h,
-              border: "2px dashed var(--editorial-outline)",
-              borderRadius: 16,
-              boxShadow: "3px 3px 0 var(--shadow-ink)",
-              background: "var(--bg-panel)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 10,
-              padding: 24,
-              textAlign: "center",
-            }}
-          >
+          <div className="preview-empty">
             <EmptyPreviewIllustration />
             <div className="empty-state-title">{t("previewEmptyTitle")}</div>
-            <div className="muted" style={{ maxWidth: 380, maxHeight: 90, overflow: "auto", whiteSpace: "pre-line", fontSize: 12 }}>
+            <div className={isRendering || activeRenderJob?.error ? "muted render-detail" : "muted"}>
               {isRendering
                 ? renderLogs[renderLogs.length - 1] ?? t("statusRendering")
                 : activeRenderJob?.error
                 ? activeRenderJob.error
                 : t("previewEmptyDesc")}
             </div>
-            <div className="row" style={{ gap: 6, marginTop: 4 }}>
+            <div className="row">
               {projectId ? (
                 <>
                   <button
@@ -568,7 +594,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           aria-label={t("previewSeekLabel")}
           onChange={(e) => {
             const val = Number(e.target.value);
-            if (localVideoRef.current) localVideoRef.current.currentTime = val;
+            if (localVideoRef.current) seekPreview(localVideoRef.current, val);
             onTimeUpdate(val);
           }}
           style={{ flex: 1, minWidth: 60, accentColor: "var(--accent)" }}

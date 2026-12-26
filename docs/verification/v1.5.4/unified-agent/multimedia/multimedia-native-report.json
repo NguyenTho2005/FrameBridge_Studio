@@ -1,0 +1,628 @@
+{
+  "app": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "display": 244,
+  "results": {
+    "videos": {
+      "h264_aac.mp4": {
+        "fixture": "h264_aac.mp4",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16681\t54\t16675\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16681\t54\t16675\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16681\t54\t16675\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "hevc_aac.mp4": {
+        "fixture": "hevc_aac.mp4",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16699\t54\t16693\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16699\t54\t16693\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16699\t54\t16693\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.906,
+          18.621,
+          18.094,
+          19.656
+        ],
+        "playPairDiffs": [
+          18.075,
+          18.234,
+          19.34
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.63,
+          106.29,
+          105.45
+        ],
+        "playFrameStds": [
+          115.83,
+          117.1,
+          115.8,
+          116.79
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "av1_aac.mp4": {
+        "fixture": "av1_aac.mp4",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16717\t54\t16711\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16717\t54\t16711\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16717\t54\t16711\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.932,
+          18.603,
+          18.006,
+          19.548
+        ],
+        "playPairDiffs": [
+          17.883,
+          18.007,
+          19.254
+        ],
+        "playFrameMeans": [
+          106.24,
+          105.59,
+          106.33,
+          105.48
+        ],
+        "playFrameStds": [
+          116.3,
+          117.79,
+          116.5,
+          117.52
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "vp8_opus.webm": {
+        "fixture": "vp8_opus.webm",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16735\t54\t16729\tPipeWire\ts16le 1ch 48000Hz",
+          "16735\t54\t16729\tPipeWire\ts16le 1ch 48000Hz",
+          "16735\t54\t16729\tPipeWire\ts16le 1ch 48000Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          5.148,
+          18.415,
+          18.341,
+          19.481
+        ],
+        "playPairDiffs": [
+          17.313,
+          17.906,
+          18.995
+        ],
+        "playFrameMeans": [
+          106.19,
+          105.58,
+          106.2,
+          105.46
+        ],
+        "playFrameStds": [
+          116.64,
+          117.82,
+          116.66,
+          117.66
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "vp9_opus.webm": {
+        "fixture": "vp9_opus.webm",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16753\t54\t16747\tPipeWire\ts16le 1ch 48000Hz",
+          "16753\t54\t16747\tPipeWire\ts16le 1ch 48000Hz",
+          "16753\t54\t16747\tPipeWire\ts16le 1ch 48000Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          5.23,
+          18.494,
+          18.443,
+          19.547
+        ],
+        "playPairDiffs": [
+          17.573,
+          18.187,
+          19.151
+        ],
+        "playFrameMeans": [
+          106.19,
+          105.59,
+          106.19,
+          105.47
+        ],
+        "playFrameStds": [
+          116.45,
+          117.45,
+          116.39,
+          117.4
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_aac.mov": {
+        "fixture": "h264_aac.mov",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16771\t54\t16765\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16771\t54\t16765\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16771\t54\t16765\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          4.73,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.805,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.62,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "prores.mov": {
+        "fixture": "prores.mov",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16789\t54\t16783\tPipeWire\ts16le 1ch 44100Hz",
+          "16789\t54\t16783\tPipeWire\ts16le 1ch 44100Hz",
+          "16789\t54\t16783\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          5.089,
+          19.031,
+          18.407,
+          19.904
+        ],
+        "playPairDiffs": [
+          17.955,
+          18.108,
+          19.268
+        ],
+        "playFrameMeans": [
+          106.07,
+          105.46,
+          106.19,
+          105.36
+        ],
+        "playFrameStds": [
+          116.75,
+          117.9,
+          116.68,
+          117.74
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_aac.mkv": {
+        "fixture": "h264_aac.mkv",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16807\t54\t16801\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16807\t54\t16801\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16807\t54\t16801\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_opus.mkv": {
+        "fixture": "h264_opus.mkv",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16825\t54\t16819\tPipeWire\ts16le 1ch 48000Hz",
+          "16825\t54\t16819\tPipeWire\ts16le 1ch 48000Hz",
+          "16825\t54\t16819\tPipeWire\ts16le 1ch 48000Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_mp3.mp4": {
+        "fixture": "h264_mp3.mp4",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16843\t54\t16837\tPipeWire\ts16le 1ch 44100Hz",
+          "16843\t54\t16837\tPipeWire\ts16le 1ch 44100Hz",
+          "16843\t54\t16837\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_flac.mkv": {
+        "fixture": "h264_flac.mkv",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16861\t54\t16855\tPipeWire\ts16le 1ch 44100Hz",
+          "16861\t54\t16855\tPipeWire\ts16le 1ch 44100Hz",
+          "16861\t54\t16855\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_pcm.mov": {
+        "fixture": "h264_pcm.mov",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16879\t54\t16873\tPipeWire\ts16le 1ch 44100Hz",
+          "16879\t54\t16873\tPipeWire\ts16le 1ch 44100Hz",
+          "16879\t54\t16873\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "h264_vorbis.mkv": {
+        "fixture": "h264_vorbis.mkv",
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "16897\t54\t16891\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16897\t54\t16891\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16897\t54\t16891\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          1.922,
+          18.596,
+          17.98,
+          19.486
+        ],
+        "playPairDiffs": [
+          17.875,
+          17.944,
+          19.16
+        ],
+        "playFrameMeans": [
+          106.18,
+          105.58,
+          106.32,
+          105.47
+        ],
+        "playFrameStds": [
+          116.41,
+          117.77,
+          116.51,
+          117.57
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      }
+    },
+    "audio": {
+      "tone.mp3": {
+        "fixture": "tone.mp3",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.766,
+          2.286,
+          2.725,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "16914\t54\t16908\tPipeWire\ts16le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "16914\t54\t16908\tPipeWire\ts16le 1ch 44100Hz",
+          "16914\t54\t16908\tPipeWire\ts16le 1ch 44100Hz",
+          "16914\t54\t16908\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.wav": {
+        "fixture": "tone.wav",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.782,
+          2.314,
+          2.754,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "16932\t54\t16926\tPipeWire\ts16le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "16932\t54\t16926\tPipeWire\ts16le 1ch 44100Hz",
+          "16932\t54\t16926\tPipeWire\ts16le 1ch 44100Hz",
+          "16932\t54\t16926\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.flac": {
+        "fixture": "tone.flac",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.782,
+          2.314,
+          2.754,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "16950\t54\t16944\tPipeWire\ts16le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "16950\t54\t16944\tPipeWire\ts16le 1ch 44100Hz",
+          "16950\t54\t16944\tPipeWire\ts16le 1ch 44100Hz",
+          "16950\t54\t16944\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.m4a": {
+        "fixture": "tone.m4a",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.782,
+          2.314,
+          2.754,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "16968\t54\t16962\tPipeWire\tfloat32le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "16968\t54\t16962\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16968\t54\t16962\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16968\t54\t16962\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.ogg": {
+        "fixture": "tone.ogg",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.782,
+          2.314,
+          2.754,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "16986\t54\t16980\tPipeWire\tfloat32le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "16986\t54\t16980\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16986\t54\t16980\tPipeWire\tfloat32le 1ch 44100Hz",
+          "16986\t54\t16980\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      }
+    },
+    "seek": {
+      "seekClickedAt": [
+        808,
+        572
+      ],
+      "videoFrameChanged": true,
+      "frameMeanDiff": 18.337,
+      "timeBefore": "FrameBridge Studio MM Audit Fix. 88 Dashboard B Video studio \u00a9 Script studio Video Editor ih Audio Studio \u00a9 @\u00ae EN 68 oO Projects Lic} \u00a9 Al Video Agent + 320x180 2afps MP4 Preview Media & Assets iol} 3",
+      "timeAfter": [
+        "00:02.00",
+        "00:01.07"
+      ],
+      "exitCode": 0
+    }
+  }
+}

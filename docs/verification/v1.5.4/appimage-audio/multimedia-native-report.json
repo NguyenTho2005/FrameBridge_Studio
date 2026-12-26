@@ -1,0 +1,118 @@
+{
+  "app": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "display": 246,
+  "results": {
+    "audio": {
+      "tone.mp3": {
+        "fixture": "tone.mp3",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.766,
+          2.286,
+          2.725,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "3816\t54\t3810\tPipeWire\ts16le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "3816\t54\t3810\tPipeWire\ts16le 1ch 44100Hz",
+          "3816\t54\t3810\tPipeWire\ts16le 1ch 44100Hz",
+          "3816\t54\t3810\tPipeWire\ts16le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.wav": {
+        "fixture": "tone.wav",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.84,
+          2.373,
+          2.813,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3840\t54\t3834\tPipeWire\ts16le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3840\t54\t3834\tPipeWire\ts16le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3840\t54\t3834\tPipeWire\ts16le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3840\t54\t3834\tPipeWire\ts16le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz"
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.flac": {
+        "fixture": "tone.flac",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.84,
+          2.373,
+          2.813,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3858\t54\t3852\tPipeWire\ts16le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3858\t54\t3852\tPipeWire\ts16le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3858\t54\t3852\tPipeWire\ts16le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3858\t54\t3852\tPipeWire\ts16le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz"
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.m4a": {
+        "fixture": "tone.m4a",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.795,
+          2.33,
+          2.769,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3876\t54\t3870\tPipeWire\tfloat32le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3876\t54\t3870\tPipeWire\tfloat32le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3876\t54\t3870\tPipeWire\tfloat32le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz\n3876\t54\t3870\tPipeWire\tfloat32le 1ch 44100Hz",
+          "3828\t54\t3827\tPipeWire\tfloat32le 2ch 48000Hz"
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      },
+      "tone.ogg": {
+        "fixture": "tone.ogg",
+        "audioPlayback": true,
+        "inlinePlayerProgressMeanDiffs": [
+          1.782,
+          2.314,
+          2.754,
+          2.932
+        ],
+        "pulseBeforeNew": true,
+        "pulseDuringNew": true,
+        "pulseBeforeRaw": "3894\t54\t3888\tPipeWire\tfloat32le 1ch 44100Hz",
+        "pulseDuringRaw": [
+          "3894\t54\t3888\tPipeWire\tfloat32le 1ch 44100Hz",
+          "3894\t54\t3888\tPipeWire\tfloat32le 1ch 44100Hz",
+          "3894\t54\t3888\tPipeWire\tfloat32le 1ch 44100Hz",
+          ""
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      }
+    }
+  }
+}

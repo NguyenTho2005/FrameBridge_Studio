@@ -29,10 +29,10 @@ interface TimelinePanelProps {
 }
 
 const CLIP_COLORS: Record<string, { bg: string; border: string; accent: string }> = {
-  video: { bg: "var(--video)", border: "var(--editorial-outline)", accent: "var(--primary)" },
-  scene: { bg: "var(--script)", border: "var(--editorial-outline)", accent: "var(--video)" },
-  text: { bg: "var(--effects)", border: "var(--editorial-outline)", accent: "var(--primary)" },
-  audio: { bg: "var(--audio)", border: "var(--editorial-outline)", accent: "var(--audio)" },
+  video: { bg: "var(--clip-video)", border: "var(--editorial-outline)", accent: "var(--primary)" },
+  scene: { bg: "var(--clip-effects)", border: "var(--editorial-outline)", accent: "var(--video)" },
+  text: { bg: "var(--clip-subtitle)", border: "var(--editorial-outline)", accent: "var(--primary)" },
+  audio: { bg: "var(--clip-audio)", border: "var(--editorial-outline)", accent: "var(--audio)" },
 };
 
 const TRACK_H = 30;
@@ -56,6 +56,11 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
   const [editDuration, setEditDuration] = useState(1);
   const [editError, setEditError] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+
+  useEffect(() => {
+    setSelectedClip(null);
+    setEditError(null);
+  }, [timeline]);
 
   const playheadRef = useRef<HTMLDivElement>(null);
   const timecodeRef = useRef<HTMLSpanElement>(null);

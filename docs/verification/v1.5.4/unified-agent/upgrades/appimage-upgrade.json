@@ -1,0 +1,15 @@
+{
+  "package": "appimage",
+  "schemaBefore": 6,
+  "schemaAfter": 7,
+  "integrity": "ok",
+  "backupName": "pre_v7_20261225T063142Z_dd272621-41bb-46c9-a85e-84764235ab9c.db",
+  "backupIncludesWalSentinel": true,
+  "projectPreserved": true,
+  "sessionPreserved": true,
+  "messagePreserved": true,
+  "settingsPreserved": true,
+  "oldExit": 0,
+  "newExit": 0,
+  "result": "PASS"
+}

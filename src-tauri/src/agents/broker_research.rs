@@ -311,7 +311,7 @@ pub(super) async fn send_pinned_get(
             .no_proxy()
             .redirect(Policy::none())
             .timeout(Duration::from_secs(timeout_secs.clamp(5, 60)))
-            .user_agent("FrameBridge-Studio/1.5.3");
+            .user_agent(concat!("FrameBridge-Studio/", env!("CARGO_PKG_VERSION")));
         let allow_loopback = hop == 0 && allow_initial_loopback;
         let ip_ok = |ip: IpAddr| public_ip(ip) || (allow_loopback && ip.is_loopback());
         match host.trim_matches(['[', ']']).parse::<IpAddr>() {

@@ -19,7 +19,7 @@ use crate::engines::RenderManager;
 use crate::error::{AppError, AppResult};
 use crate::modality::{detect_model_capabilities, load_capability_overrides};
 use crate::paths::{AppPaths, SecretStore};
-use crate::skills::{build_skill_prompt_context, discover_skills};
+use crate::skills::{build_skill_prompt_context, discover_skills_with_disabled};
 use crate::video_editor::review::agent_review::{extract_review_json, invoke_agent_once};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -638,7 +638,8 @@ fn build_coding_prompt(
     let selected_skills: String = if project.selected_skills.is_empty() {
         String::new()
     } else {
-        let skills = discover_skills(&db.list_skill_sources().unwrap_or_default());
+        let disabled = crate::commands::skills::read_disabled_skills(db);
+        let skills = discover_skills_with_disabled(&db.list_skill_sources().unwrap_or_default(), &disabled);
         let ctx = build_skill_prompt_context(&project.selected_skills, &skills, &project.engine_id);
         ctx.chars().take(6000).collect()
     };

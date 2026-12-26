@@ -1,10 +1,4 @@
-/* FrameBridge Studio — Soft Neo-Brutalism Design System
-   Three-layer tokens: primitive palette -> semantic roles -> component shadows/radii/motion.
-   Light: warm paper (#F8EFDF) + cream surfaces (#FFFCF7) + thick ink outlines/hard shadows.
-   Dark: layered graphite (#19191F / #26262F / #34333E) + ink outlines (#080809) + edge highlights.
-   Accent pastels: primary #D5F68A · video #D8CAFF · audio #BDEEE8 · script #FFD581
-                   media #BDD4FF · effects #F7AFD3 */
-
+/* FrameBridge Studio · Neutral surfaces, semantic clips and tactile controls. */
 :root {
   /* Typography (Noto covers Vietnamese diacritics on Linux) */
   --font-display: "Noto Sans Display", "Noto Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
@@ -86,8 +80,8 @@
   color-scheme: dark;
 
   --bg-root: #19191F;
-  --bg-panel: #26262F;
-  --bg-elevated: #34333E;
+  --bg-panel: #26262E;
+  --bg-elevated: #303038;
   --bg-hover: #40404C;
   --bg-input: #1F1F27;
   --bg-stage: #0F0F13;
@@ -97,9 +91,9 @@
   --border-strong: #080809;
   --border-subtle: rgba(246, 245, 241, 0.14);
 
-  --text-primary: #F6F5F1;
+  --text-primary: #F4F3EE;
   --text-secondary: #B8B8C2;
-  --text-muted: #9A9AA6;
+  --text-muted: #B6B5C0;
 
   --accent: #D5F68A;
   --accent-hover: #E4FFA4;
@@ -131,9 +125,9 @@
   --danger: #FF8F84;
 
   --focus-ring: #E4FFA4;
-  --ink-stroke: #F6F5F1;
-  --cel-fill: #34333E;
-  --cel-paper: #26262F;
+  --ink-stroke: #F4F3EE;
+  --cel-fill: #303038;
+  --cel-paper: #26262E;
   --cel-accent: #D5F68A;
   --cel-stamp: #F7AFD3;
 
@@ -142,22 +136,28 @@
   --shadow-ink: #080809;
   --shadow-edge: #080809;
   --edge-highlight: inset 0 1px 0 rgba(246, 245, 241, 0.12);
-  --item-selected: #3D3554;
+  --bg-header: #33333C;
+  --item-selected: #454052;
+  --secondary-accent: #A69AC8;
+  --clip-video: #978AB5;
+  --clip-audio: #799E96;
+  --clip-subtitle: #B69B68;
+  --clip-effects: #AD869F;
   --track-header: #2D2D37;
 
-  --dashboard-cover: #D5F68A;
-  --dashboard-cover-ink: #171717;
-  --dashboard-cover-control: #FFFCF7;
+  --dashboard-cover: var(--bg-panel);
+  --dashboard-cover-ink: var(--text-primary);
+  --dashboard-cover-control: var(--bg-elevated);
 }
 
 /* Light Theme — Warm Paper Bento */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-root: #F8EFDF;
+  --bg-root: #F3F0E7;
   --bg-panel: #FFFCF7;
-  --bg-elevated: #FBF2E3;
-  --bg-hover: #F1E4D0;
+  --bg-elevated: #F0EDE4;
+  --bg-hover: #E8E4DA;
   --bg-input: #FFFDF9;
   --bg-stage: #1B1A18;
   --bg-scrim: rgba(23, 23, 23, 0.48);
@@ -168,7 +168,7 @@
 
   --text-primary: #171717;
   --text-secondary: #39362F;
-  --text-muted: #6B655C;
+  --text-muted: #605D59;
 
   --accent: #3F5E18;
   --accent-hover: #2F4911;
@@ -211,12 +211,18 @@
   --shadow-ink: #171717;
   --shadow-edge: #171717;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --item-selected: #EFE6FF;
+  --bg-header: #E8E4DA;
+  --item-selected: #E5DFF0;
+  --secondary-accent: #D8CAFF;
+  --clip-video: #C1B6DA;
+  --clip-audio: #ACCDC6;
+  --clip-subtitle: #DDC79E;
+  --clip-effects: #D6B3CA;
   --track-header: #F2E7D4;
 
-  --dashboard-cover: #D5F68A;
-  --dashboard-cover-ink: #171717;
-  --dashboard-cover-control: #FFFCF7;
+  --dashboard-cover: var(--bg-panel);
+  --dashboard-cover-ink: var(--text-primary);
+  --dashboard-cover-control: var(--bg-elevated);
 }
 
 /* Explicit depth system: cards 3px, controls 3px, panels/popovers 5px, modals 7px */

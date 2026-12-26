@@ -1,0 +1,4 @@
+/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri/target/release/framebridge-rust-studio 1cfb643929f76399bcdad276def8558c2c75d1610496f181393dd2b8c5e0b64b
+/tmp/ma154/parity-final/deb/usr/bin/framebridge-rust-studio 1cfb643929f76399bcdad276def8558c2c75d1610496f181393dd2b8c5e0b64b
+/tmp/ma154/parity-final/rpm/usr/bin/framebridge-rust-studio 1cfb643929f76399bcdad276def8558c2c75d1610496f181393dd2b8c5e0b64b
+/tmp/ma154/parity-final/squashfs-root/usr/bin/framebridge-rust-studio 1cfb643929f76399bcdad276def8558c2c75d1610496f181393dd2b8c5e0b64b

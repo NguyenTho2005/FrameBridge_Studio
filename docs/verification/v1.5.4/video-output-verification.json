@@ -1,0 +1,130 @@
+{
+  "antigravity": {
+    "mp4": "docs/verification/v1.5.4/agy-production/agy-hyperframes-final.mp4",
+    "bytes": 3884752,
+    "durationSec": 30.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000"
+      }
+    ],
+    "meanVolumeDb": -17.3,
+    "frames": [
+      {
+        "timeSec": 2,
+        "file": "docs/verification/v1.5.4/decoded-frames/antigravity-02s.png",
+        "std": 35.78,
+        "mean": 28.41,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 8,
+        "file": "docs/verification/v1.5.4/decoded-frames/antigravity-08s.png",
+        "std": 42.27,
+        "mean": 37.75,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 15,
+        "file": "docs/verification/v1.5.4/decoded-frames/antigravity-15s.png",
+        "std": 32.29,
+        "mean": 27.02,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 22,
+        "file": "docs/verification/v1.5.4/decoded-frames/antigravity-22s.png",
+        "std": 44.45,
+        "mean": 41.18,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 28,
+        "file": "docs/verification/v1.5.4/decoded-frames/antigravity-28s.png",
+        "std": 42.3,
+        "mean": 41.3,
+        "nonBlank": true
+      }
+    ],
+    "consecutiveMeanPixelDiffs": [
+      19.35,
+      18.51,
+      19.57,
+      16.59
+    ],
+    "maxSceneDiff": 19.57,
+    "pass": true
+  },
+  "opencode": {
+    "mp4": "docs/verification/v1.5.4/opencode-resume/opencode-hyperframes-final.mp4",
+    "bytes": 8101310,
+    "durationSec": 30.0,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000"
+      }
+    ],
+    "meanVolumeDb": -18.8,
+    "frames": [
+      {
+        "timeSec": 2,
+        "file": "docs/verification/v1.5.4/decoded-frames/opencode-02s.png",
+        "std": 52.03,
+        "mean": 37.54,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 8,
+        "file": "docs/verification/v1.5.4/decoded-frames/opencode-08s.png",
+        "std": 39.25,
+        "mean": 30.52,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 15,
+        "file": "docs/verification/v1.5.4/decoded-frames/opencode-15s.png",
+        "std": 61.96,
+        "mean": 96.79,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 22,
+        "file": "docs/verification/v1.5.4/decoded-frames/opencode-22s.png",
+        "std": 42.79,
+        "mean": 67.08,
+        "nonBlank": true
+      },
+      {
+        "timeSec": 28,
+        "file": "docs/verification/v1.5.4/decoded-frames/opencode-28s.png",
+        "std": 71.58,
+        "mean": 99.62,
+        "nonBlank": true
+      }
+    ],
+    "consecutiveMeanPixelDiffs": [
+      37.41,
+      77.52,
+      52.09,
+      67.75
+    ],
+    "maxSceneDiff": 77.52,
+    "pass": true
+  }
+}

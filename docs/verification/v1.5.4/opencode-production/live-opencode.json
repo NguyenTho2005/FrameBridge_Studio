@@ -1,0 +1,792 @@
+{
+  "binary": "/tmp/framebridge-154-final/framebridge-rust-studio",
+  "checks": {
+    "opencode_live_turn_completed": {
+      "status": "FAIL",
+      "detail": {
+        "status": "running",
+        "approvals": 28,
+        "elapsed": 720.21
+      }
+    },
+    "five_commercial_assets_inserted": {
+      "status": "FAIL",
+      "detail": [
+        [
+          "assets/media/1stvfmtbjy-75fc086b1877.jpg",
+          "cc0-1.0",
+          "allowed",
+          1
+        ],
+        [
+          "assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp",
+          "cc0-1.0",
+          "allowed",
+          1
+        ],
+        [
+          "assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ]
+      ]
+    },
+    "live_tts_generated": {
+      "status": "PASS",
+      "detail": [
+        [
+          "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-d155369f-53fe-461c-9650-8f97642a212f.wav",
+          "zerotts-vi-onnx",
+          5040
+        ],
+        [
+          "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-66fc739b-3ff1-40c0-a2e0-768fc42e3193.wav",
+          "zerotts-vi-onnx",
+          5120
+        ],
+        [
+          "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-230bab61-cdfe-4311-815f-aef78d891e40.wav",
+          "zerotts-vi-onnx",
+          5360
+        ]
+      ]
+    },
+    "opencode_edited_composition": {
+      "status": "FAIL",
+      "detail": {
+        "usesWav": false,
+        "usesImage": false
+      }
+    },
+    "live_tts_audible": {
+      "status": "PASS",
+      "detail": {
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "4.720000"
+          }
+        },
+        "meanVolumeDb": -19.4
+      }
+    },
+    "hyperframes_mp4_with_real_audio": {
+      "status": "FAIL",
+      "detail": [
+        {
+          "quality": "draft",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_013436_f22f38b4-9b1a-4c59-b2b4-6a8f929f2374.mp4",
+          "error": null,
+          "seconds": 5.07,
+          "bytes": 4696,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              }
+            ],
+            "format": {
+              "duration": "4.000000"
+            }
+          },
+          "meanVolumeDb": null,
+          "evidence": "opencode-hyperframes-draft.mp4",
+          "durationSeconds": 4.0
+        },
+        {
+          "quality": "final",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_013442_8feccaa7-a0c5-415d-9f94-dc4d14a4d41b.mp4",
+          "error": null,
+          "seconds": 4.06,
+          "bytes": 5211,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              }
+            ],
+            "format": {
+              "duration": "4.000000"
+            }
+          },
+          "meanVolumeDb": null,
+          "evidence": "opencode-hyperframes-final.mp4",
+          "durationSeconds": 4.0
+        }
+      ]
+    }
+  },
+  "approvals": [
+    {
+      "index": 1,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 427,
+        "right": 600,
+        "bottom": 660,
+        "area": 70200,
+        "cx": 450,
+        "cy": 543
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 2,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 3,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 4,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 5,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 6,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 7,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 8,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 9,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 10,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 11,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 12,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 13,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 14,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 15,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 16,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 17,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 18,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 19,
+      "ocrWord": "Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 20,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 21,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 22,
+      "ocrWord": "Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 23,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 24,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 25,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 26,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 27,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 28,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    }
+  ],
+  "startedAt": "2026-12-25T01:22:25Z",
+  "promptResult": {
+    "status": "running",
+    "content": "",
+    "approvals": 28,
+    "elapsedSeconds": 720.21
+  },
+  "assets": {
+    "wavs": [
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-0c7170be-c2be-4d93-84c9-198143737aee.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-230bab61-cdfe-4311-815f-aef78d891e40.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-66fc739b-3ff1-40c0-a2e0-768fc42e3193.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-6e4cb314-e4d4-4332-a1cd-87a2786371cb.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-799ff147-a854-47df-9e28-603ac8c06f7a.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-d155369f-53fe-461c-9650-8f97642a212f.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-edcc0ebf-3ac2-4a01-ad0d-9576ed82c296.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-fbf17290-1227-4b75-aa22-afe46f2d8077.wav"
+    ],
+    "images": [
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/1stvfmtbjy-75fc086b1877.jpg",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg"
+    ],
+    "audioAssets": [
+      [
+        "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-d155369f-53fe-461c-9650-8f97642a212f.wav",
+        "zerotts-vi-onnx",
+        5040
+      ],
+      [
+        "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-66fc739b-3ff1-40c0-a2e0-768fc42e3193.wav",
+        "zerotts-vi-onnx",
+        5120
+      ],
+      [
+        "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-230bab61-cdfe-4311-815f-aef78d891e40.wav",
+        "zerotts-vi-onnx",
+        5360
+      ]
+    ]
+  },
+  "registeredMedia": [
+    [
+      "assets/media/1stvfmtbjy-75fc086b1877.jpg",
+      "cc0-1.0",
+      "allowed",
+      1
+    ],
+    [
+      "assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp",
+      "cc0-1.0",
+      "allowed",
+      1
+    ],
+    [
+      "assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ]
+  ],
+  "ttsProbe": {
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "pcm_s16le",
+          "sample_rate": "48000"
+        }
+      ],
+      "format": {
+        "duration": "4.720000"
+      }
+    },
+    "meanVolumeDb": -19.4
+  },
+  "renders": [
+    {
+      "quality": "draft",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_013436_f22f38b4-9b1a-4c59-b2b4-6a8f929f2374.mp4",
+      "error": null,
+      "seconds": 5.07,
+      "bytes": 4696,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      },
+      "meanVolumeDb": null,
+      "evidence": "opencode-hyperframes-draft.mp4",
+      "durationSeconds": 4.0
+    },
+    {
+      "quality": "final",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_013442_8feccaa7-a0c5-415d-9f94-dc4d14a4d41b.mp4",
+      "error": null,
+      "seconds": 4.06,
+      "bytes": 5211,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      },
+      "meanVolumeDb": null,
+      "evidence": "opencode-hyperframes-final.mp4",
+      "durationSeconds": 4.0
+    }
+  ],
+  "exitStatus": 0,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-25T01:22:27.473387Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 123 ms\n",
+  "pass": false,
+  "finishedAt": "2026-12-25T01:34:47Z"
+}

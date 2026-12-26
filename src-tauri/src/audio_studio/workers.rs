@@ -55,14 +55,15 @@ impl ManagedWorker {
     }
 
     async fn shutdown(mut self) {
-        let _ = self.child.kill().await;
+        let _ = self.child.start_kill();
+        let _ = self.child.wait().await;
     }
 }
 
 #[derive(Default)]
 pub struct WorkerPool {
     workers: Arc<Mutex<HashMap<String, ManagedWorker>>>,
-    operation: Mutex<()>,
+    operation: Arc<Mutex<()>>,
     reaper_active: Arc<std::sync::atomic::AtomicBool>,
 }
 
@@ -122,6 +123,7 @@ impl WorkerPool {
         idle_timeout_secs: u64,
     ) -> AppResult<Value> {
         let _operation = self.operation.lock().await;
+        let mut evicted = Vec::new();
         {
             let mut guard = self.workers.lock().await;
             if let Some(existing) = guard.get_mut(model_id) {
@@ -147,12 +149,16 @@ impl WorkerPool {
                     .map(|(k, _)| k.clone());
                 if let Some(evict_id) = oldest_idle {
                     if let Some(old_w) = guard.remove(&evict_id) {
-                        drop(old_w);
+                        evicted.push(old_w);
                     }
                 } else {
                     break;
                 }
             }
+        }
+
+        for worker in evicted {
+            worker.shutdown().await;
         }
 
         let (script, rt_name) = match engine_id {
@@ -202,11 +208,17 @@ impl WorkerPool {
                 stdin,
                 stdout,
             };
-            let resp = worker.send_rpc(&json!({
+            let resp = match worker.send_rpc(&json!({
                 "cmd": "load",
                 "model_dir": model_dir_owned.to_string_lossy(),
                 "device": req_dev,
-            })).await?;
+            })).await {
+                Ok(resp) => resp,
+                Err(error) => {
+                    worker.shutdown().await;
+                    return Err(error);
+                }
+            };
             if resp.get("ok").and_then(|v| v.as_bool()) != Some(true) {
                 worker.shutdown().await;
                 let err = resp
@@ -244,7 +256,13 @@ impl WorkerPool {
             .ok_or_else(|| AppError::Unavailable(format!("Model '{model_id}' is not loaded")))?;
         worker.state = "running".into();
         let t0 = Instant::now();
-        let val = worker.send_rpc(&payload).await?;
+        let val = match worker.send_rpc(&payload).await {
+            Ok(val) => val,
+            Err(error) => {
+                worker.shutdown().await;
+                return Err(error);
+            }
+        };
         worker.last_gen_ms = Some(t0.elapsed().as_millis() as u64);
         worker.state = "idle".into();
         worker.last_used = Instant::now();
@@ -287,9 +305,13 @@ impl WorkerPool {
         }
         let workers = Arc::clone(&self.workers);
         let flag = Arc::clone(&self.reaper_active);
+        let operation = Arc::clone(&self.operation);
         tokio::spawn(async move {
             loop {
                 tokio::time::sleep(Duration::from_secs(5)).await;
+                // call_model temporarily removes its worker while RPC is in flight.
+                // Do not mistake that interval for an empty pool and stop reaping.
+                let Ok(_guard) = operation.try_lock() else { continue };
                 let mut expired = Vec::new();
                 let is_empty = {
                     let mut guard = workers.lock().await;
@@ -312,11 +334,69 @@ impl WorkerPool {
                     }
                     empty
                 };
-                drop(expired);
+                for worker in expired {
+                    worker.shutdown().await;
+                }
                 if is_empty {
                     break;
                 }
             }
         });
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    async fn fixture(pool: &WorkerPool) -> u32 {
+        let mut child = Command::new("python3")
+            .args(["-u", "-c", "import time; input(); print('bad rpc'); time.sleep(30)"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn().unwrap();
+        let pid = child.id().unwrap();
+        let worker = ManagedWorker {
+            model_id: "fixture".into(),
+            engine_id: "zerotts".into(),
+            device: "cpu".into(),
+            state: "idle".into(),
+            load_time_ms: 0,
+            last_gen_ms: None,
+            last_used: Instant::now(),
+            stdin: child.stdin.take().unwrap(),
+            stdout: BufReader::new(child.stdout.take().unwrap()),
+            child,
+        };
+        pool.workers.lock().await.insert("fixture".into(), worker);
+        pid
+    }
+
+    #[tokio::test]
+    async fn reaper_waits_for_inflight_operation_then_reaps_idle_worker() {
+        let pool = WorkerPool::default();
+        let pid = fixture(&pool).await;
+        let busy = pool.operation.lock().await;
+        pool.start_reaper_if_needed(0);
+        tokio::time::sleep(Duration::from_millis(5200)).await;
+        assert!(pool.is_loaded("fixture").await);
+        drop(busy);
+        tokio::time::timeout(Duration::from_secs(7), async {
+            while Path::new(&format!("/proc/{pid}")).exists() {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        }).await.unwrap();
+        assert!(!pool.is_loaded("fixture").await);
+    }
+
+    #[tokio::test]
+    async fn broken_rpc_reaps_worker_before_returning() {
+        let pool = WorkerPool::default();
+        let pid = fixture(&pool).await;
+        let result = pool.call_model("fixture", json!({"cmd": "synthesize"})).await;
+        assert!(result.is_err());
+        assert!(!pool.is_loaded("fixture").await);
+        assert!(!Path::new(&format!("/proc/{pid}")).exists());
     }
 }

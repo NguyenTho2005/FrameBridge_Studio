@@ -1,0 +1,15 @@
+# Remotion 4.0.551 · FrameBridge 1.5.4
+
+The user authorized installation only in a test folder. Native Settings installed @remotion/cli and remotion 4.0.551 with react and react-dom 19.2.4 from the pinned npm lock in a temporary XDG profile. The tests used an existing Chromium headless shell. No global installation, real project, user engine configuration or additional browser download was required. The first runtime occupied 263 MiB of allocated disk space, plus about 62 MiB of npm cache. These figures are not network transfer sizes.
+
+- [Install confirmation](plan.png) · [detected runtime](installed.png) · [native project wizard](template.png).
+- [Draft](draft.mp4) from the default template, 960×540, 30 fps, 150 frames, silent. [Native final](Aeri.mp4) at 1920×1080, with a local ZeroTTS Vietnamese recording and a local attributed Twemoji rocket from the earlier broker fixture. [Native playback](native-later.png) and [decoded frame](Aeri.mp4.png). The test edits were scripted, with no live AI provider involved.
+- [Portrait](portrait.mp4) is a separate direct CLI render at half scale from a 1080×1920 composition. It is not a native portrait workflow result.
+- [Stream and job report](verification.json) records ffprobe metadata and checksums. FFmpeg decoded all frames and audio using -xerror. Both narrated compositions measured −22.0 dB mean volume. SQLite integrity returned ok.
+- Webpack retained 268,516,958 bytes of cache in the first native project. Remotion commands now include --bundle-cache=false. A clean native project with the same source and media measured 560,089 bytes including its final export and no Webpack cache. The first project also contained a draft, so this comparison attributes only the cache itself to the fix. Both 1080p exports have identical SHA256. Existing project caches are never deleted by this change.
+- The [rebuilt binary](binary.sha256) passed [170 Rust tests](rust-tests.log), seven live tests ignored. A [second native draft](recheck/draft.mp4) used an offline npm cache in a disposable profile. The repeatable native test is scripts/verify-remotion-native.py. It requires --allow-install, an explicit --browser path, an unused output folder, and the repository's Linux GUI test environment.
+- Authenticated agent-driven Remotion production, three concurrent engines, long-session stability and package upgrade tests remain open. Classification remains Release Candidate.
+
+## Disposable profile lifecycle
+
+The first lifecycle harness failed to locate the Engines tab via OCR. After updating the harness to use the fixed test window coordinates, the [second run](lifecycle2/installed.png) exited successfully. With npm offline it installed from the isolated test cache, rendered a [draft](lifecycle2/draft.mp4), ran [repair](lifecycle2/repaired.png), verified a replaced runtime directory, and [removed the runtime](lifecycle2/removed.png). The source entry remained present and the exported MP4 was byte-identical after removal. The original test installation remains in the separate temporary profile.

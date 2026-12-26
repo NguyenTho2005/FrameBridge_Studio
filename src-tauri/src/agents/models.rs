@@ -801,6 +801,7 @@ google/gemini-2.5-pro
     #[test]
     fn unsupported_discovery_returns_honest_status_and_manual_models() {
         let profile = AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "p1".into(),
             name: "Codex".into(),

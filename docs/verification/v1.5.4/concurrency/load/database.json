@@ -1,0 +1,599 @@
+{
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "agents": [
+    {
+      "project_id": "cap",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "completed",
+      "messages": 75
+    },
+    {
+      "project_id": "pkg-fixture",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "cancelled",
+      "messages": 25
+    },
+    {
+      "project_id": "pkg-fixture",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "completed",
+      "messages": 50
+    }
+  ],
+  "exports": [
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:16:54.086423373+00:00",
+      "finished_at": "2026-12-25T10:16:58.090269556+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:16:57.809447179+00:00",
+      "finished_at": "2026-12-25T10:17:01.881346073+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:18:04.290458233+00:00",
+      "finished_at": "2026-12-25T10:18:07.868157941+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:18:08.203846071+00:00",
+      "finished_at": "2026-12-25T10:18:11.593898278+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:19:13.991341714+00:00",
+      "finished_at": "2026-12-25T10:19:17.767505304+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:19:17.940423999+00:00",
+      "finished_at": "2026-12-25T10:19:21.843819273+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:20:24.928775819+00:00",
+      "finished_at": "2026-12-25T10:20:28.713137388+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:20:28.914711158+00:00",
+      "finished_at": "2026-12-25T10:20:32.360521109+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:21:35.021063699+00:00",
+      "finished_at": "2026-12-25T10:21:38.677802006+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:21:38.901014250+00:00",
+      "finished_at": "2026-12-25T10:21:42.349183877+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:22:44.805612045+00:00",
+      "finished_at": "2026-12-25T10:22:48.552111597+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:22:48.690914713+00:00",
+      "finished_at": "2026-12-25T10:22:52.124961453+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:23:54.866286788+00:00",
+      "finished_at": "2026-12-25T10:23:59.071442460+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:23:58.894007277+00:00",
+      "finished_at": "2026-12-25T10:24:03.370100584+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:25:07.144999740+00:00",
+      "finished_at": "2026-12-25T10:25:11.626696074+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:25:11.183988382+00:00",
+      "finished_at": "2026-12-25T10:25:15.902606834+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:26:20.063991205+00:00",
+      "finished_at": "2026-12-25T10:26:24.147683451+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:26:24.000855884+00:00",
+      "finished_at": "2026-12-25T10:26:27.999427642+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:27:31.502714389+00:00",
+      "finished_at": "2026-12-25T10:27:35.982654052+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:27:35.804946335+00:00",
+      "finished_at": "2026-12-25T10:27:39.763291161+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:28:43.510388377+00:00",
+      "finished_at": "2026-12-25T10:28:47.376874479+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:28:47.544116057+00:00",
+      "finished_at": "2026-12-25T10:28:51.106756585+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:29:53.920390614+00:00",
+      "finished_at": "2026-12-25T10:29:57.938645592+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:29:57.883376702+00:00",
+      "finished_at": "2026-12-25T10:30:01.870564918+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:31:05.257727835+00:00",
+      "finished_at": "2026-12-25T10:31:08.988013753+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:31:09.207131010+00:00",
+      "finished_at": "2026-12-25T10:31:13.084843790+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:32:18.139551975+00:00",
+      "finished_at": "2026-12-25T10:32:23.789824982+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:32:22.898056364+00:00",
+      "finished_at": "2026-12-25T10:32:28.068024805+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:33:31.351922168+00:00",
+      "finished_at": "2026-12-25T10:33:35.587799156+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:33:35.345336085+00:00",
+      "finished_at": "2026-12-25T10:33:39.573016696+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:34:42.298027483+00:00",
+      "finished_at": "2026-12-25T10:34:46.296646187+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:34:46.279514977+00:00",
+      "finished_at": "2026-12-25T10:34:50.242701806+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:35:53.412228974+00:00",
+      "finished_at": "2026-12-25T10:35:56.995370471+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:35:57.397499585+00:00",
+      "finished_at": "2026-12-25T10:36:01.166852160+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:37:05.493656719+00:00",
+      "finished_at": "2026-12-25T10:37:11.169456212+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:37:10.265361175+00:00",
+      "finished_at": "2026-12-25T10:37:21.711822507+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:38:24.067164086+00:00",
+      "finished_at": "2026-12-25T10:38:27.745370217+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:38:27.944731298+00:00",
+      "finished_at": "2026-12-25T10:38:31.449449117+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:39:36.278232588+00:00",
+      "finished_at": "2026-12-25T10:39:41.623856484+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:39:40.651637538+00:00",
+      "finished_at": "2026-12-25T10:39:46.270243986+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:40:49.010756616+00:00",
+      "finished_at": "2026-12-25T10:40:53.021361304+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:40:53.014375933+00:00",
+      "finished_at": "2026-12-25T10:40:57.240473746+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:42:00.746575444+00:00",
+      "finished_at": "2026-12-25T10:42:05.117681497+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:42:04.661438373+00:00",
+      "finished_at": "2026-12-25T10:42:11.334175012+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:43:18.577059763+00:00",
+      "finished_at": "2026-12-25T10:43:24.559204087+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:43:23.003678179+00:00",
+      "finished_at": "2026-12-25T10:43:29.689232464+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:44:32.930903945+00:00",
+      "finished_at": "2026-12-25T10:44:36.647226290+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:44:36.907730052+00:00",
+      "finished_at": "2026-12-25T10:44:40.340510529+00:00"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:45:42.855034983+00:00",
+      "finished_at": "2026-12-25T10:45:46.420121457+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:45:46.706511163+00:00",
+      "finished_at": "2026-12-25T10:45:50.184939176+00:00"
+    }
+  ],
+  "duration": 1811.71,
+  "samples": 327,
+  "measurements": {
+    "agents-ended": {
+      "pssMiB": [
+        349.31,
+        452.91
+      ],
+      "rssMiB": [
+        685.9,
+        749.07
+      ],
+      "total_fds": [
+        119,
+        119
+      ],
+      "process_count": [
+        3,
+        3
+      ],
+      "cpu": [
+        28.79,
+        55.99
+      ],
+      "sockets": [
+        20,
+        20
+      ],
+      "queued": [
+        0,
+        0
+      ]
+    },
+    "baseline": {
+      "pssMiB": [
+        281.47,
+        281.47
+      ],
+      "rssMiB": [
+        555.1,
+        555.1
+      ],
+      "total_fds": [
+        115,
+        115
+      ],
+      "process_count": [
+        3,
+        3
+      ],
+      "cpu": [
+        0,
+        0
+      ],
+      "sockets": [
+        21,
+        21
+      ],
+      "queued": [
+        0,
+        0
+      ]
+    },
+    "exports": {
+      "pssMiB": [
+        506.11,
+        1099.91
+      ],
+      "rssMiB": [
+        865.86,
+        3524.65
+      ],
+      "total_fds": [
+        162,
+        1459
+      ],
+      "process_count": [
+        4,
+        38
+      ],
+      "cpu": [
+        48.19,
+        70.26
+      ],
+      "sockets": [
+        23,
+        358
+      ],
+      "queued": [
+        0,
+        1
+      ]
+    },
+    "idle": {
+      "pssMiB": [
+        442.6,
+        442.6
+      ],
+      "rssMiB": [
+        727.18,
+        727.18
+      ],
+      "total_fds": [
+        119,
+        119
+      ],
+      "process_count": [
+        3,
+        3
+      ],
+      "cpu": [
+        0.4,
+        0.4
+      ],
+      "sockets": [
+        20,
+        20
+      ],
+      "queued": [
+        0,
+        0
+      ]
+    },
+    "pair": {
+      "pssMiB": [
+        362.61,
+        460.93
+      ],
+      "rssMiB": [
+        709.47,
+        796.93
+      ],
+      "total_fds": [
+        155,
+        156
+      ],
+      "process_count": [
+        5,
+        5
+      ],
+      "cpu": [
+        40.67,
+        68.04
+      ],
+      "sockets": [
+        20,
+        21
+      ],
+      "queued": [
+        0,
+        0
+      ]
+    },
+    "recovery": {
+      "pssMiB": [
+        351.16,
+        454.27
+      ],
+      "rssMiB": [
+        687.76,
+        746.29
+      ],
+      "total_fds": [
+        119,
+        119
+      ],
+      "process_count": [
+        3,
+        3
+      ],
+      "cpu": [
+        0,
+        38.87
+      ],
+      "sockets": [
+        20,
+        20
+      ],
+      "queued": [
+        0,
+        0
+      ]
+    },
+    "single": {
+      "pssMiB": [
+        357.33,
+        457.47
+      ],
+      "rssMiB": [
+        698.77,
+        809.41
+      ],
+      "total_fds": [
+        137,
+        138
+      ],
+      "process_count": [
+        4,
+        4
+      ],
+      "cpu": [
+        25.08,
+        51.29
+      ],
+      "sockets": [
+        20,
+        21
+      ],
+      "queued": [
+        0,
+        0
+      ]
+    }
+  },
+  "medianThenMaximum": true,
+  "survivingSamplePids": [],
+  "fixtureBytes": 1404653
+}

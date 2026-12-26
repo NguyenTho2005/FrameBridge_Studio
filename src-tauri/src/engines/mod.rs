@@ -2,6 +2,7 @@ pub mod custom;
 pub mod hyperframes;
 pub mod media_probe;
 pub mod raea;
+pub mod remotion;
 
 use crate::agents::runner::kill_process_group;
 use crate::db::models::RenderJobRecord;
@@ -89,6 +90,9 @@ impl EngineRegistry {
         let mut adapters: Vec<Arc<dyn VideoEngineAdapter>> = vec![
             Arc::new(hyperframes::HyperFramesAdapter),
             Arc::new(raea::RaeaAdapter),
+            Arc::new(remotion::RemotionAdapter {
+                runtime: custom_engines_dir.join("remotion/current"),
+            }),
         ];
         for custom in custom::load_custom_adapters(custom_engines_dir) {
             adapters.push(Arc::new(custom));
@@ -107,7 +111,7 @@ impl EngineRegistry {
 
 #[derive(Default)]
 pub struct RenderManager {
-    jobs: Mutex<HashMap<String, watch::Sender<bool>>>,
+    jobs: Mutex<HashMap<String, (String, watch::Sender<bool>)>>,
 }
 
 struct RenderStaging(PathBuf);
@@ -119,6 +123,7 @@ impl Drop for RenderStaging {
 }
 
 struct PreparedRender {
+    slot: Option<crate::db::production::Permit>,
     job: RenderJobRecord,
     root: PathBuf,
     bin: PathBuf,
@@ -135,13 +140,21 @@ impl RenderManager {
             .lock()
             .await
             .get(job_id)
-            .is_some_and(|cancel| cancel.send(true).is_ok())
+            .is_some_and(|(_, cancel)| cancel.send(true).is_ok())
+    }
+
+    pub async fn has_active_project(&self, project_id: &str) -> bool {
+        self.jobs
+            .lock()
+            .await
+            .values()
+            .any(|(pid, _)| pid == project_id)
     }
 
     /// Signal every active render to stop (used during application shutdown).
     pub async fn cancel_all(&self) {
         let mut jobs = self.jobs.lock().await;
-        for (_, cancel) in jobs.drain() {
+        for (_, (_, cancel)) in jobs.drain() {
             let _ = cancel.send(true);
         }
     }
@@ -158,10 +171,20 @@ impl RenderManager {
     where
         F: Fn(RenderStreamEvent) + Send + Sync + 'static,
     {
+        let mut jobs = self.jobs.lock().await;
+        if jobs.values().any(|(project, _)| project == &project_id) {
+            return Err(AppError::Conflict(
+                "This project already has a render job".into(),
+            ));
+        }
+        let active_ids: std::collections::HashSet<String> = jobs.keys().cloned().collect();
         let prepared = self
-            .prepare_render(adapter, &db, project_id, project_dir, quality)
+            .prepare_render(adapter, &db, project_id, project_dir, quality, &active_ids)
             .await?;
+        let (prepared, tx) = prepared;
         let job = prepared.job.clone();
+        jobs.insert(job.id.clone(), (job.project_id.clone(), tx));
+        drop(jobs);
         let manager = self.clone();
         tokio::spawn(async move {
             let _ = manager.execute_render(db, prepared, emit).await;
@@ -176,7 +199,8 @@ impl RenderManager {
         project_id: String,
         project_dir: PathBuf,
         quality: String,
-    ) -> AppResult<PreparedRender> {
+        active_ids: &std::collections::HashSet<String>,
+    ) -> AppResult<(PreparedRender, watch::Sender<bool>)> {
         let root = validate_existing_dir(&project_dir)?;
         let out_dir = root.join("out");
         fs::create_dir_all(&out_dir)?;
@@ -185,6 +209,25 @@ impl RenderManager {
             return Err(AppError::PermissionDenied(
                 "Render output directory is outside the project".into(),
             ));
+        }
+        // Clean orphaned render staging dirs older than 1 hour that are not active.
+        if let Ok(entries) = fs::read_dir(&out_dir) {
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if let Some(job_id) = name.strip_prefix(".render-") {
+                    if !active_ids.contains(job_id) {
+                        let age_ok = entry
+                            .metadata()
+                            .and_then(|m| m.modified())
+                            .ok()
+                            .and_then(|t| t.elapsed().ok())
+                            .is_some_and(|d| d > std::time::Duration::from_secs(3600));
+                        if age_ok && entry.file_type().is_ok_and(|ft| ft.is_dir()) {
+                            let _ = fs::remove_dir_all(entry.path());
+                        }
+                    }
+                }
+            }
         }
         let id = uuid::Uuid::new_v4().to_string();
         let label = if quality == "final" { "final" } else { "draft" };
@@ -201,6 +244,7 @@ impl RenderManager {
             .inspect_composition(&root)
             .ok()
             .and_then(|comp| comp.entry_file);
+        let slot = db.try_production(&project_id, crate::db::production::Kind::Render);
         let job = RenderJobRecord {
             id: id.clone(),
             project_id,
@@ -208,7 +252,7 @@ impl RenderManager {
             quality,
             entry_file,
             output_path: None,
-            status: "running".into(),
+            status: if slot.is_some() { "running" } else { "queued" }.into(),
             error: None,
             started_at: Utc::now().to_rfc3339(),
             finished_at: None,
@@ -223,17 +267,20 @@ impl RenderManager {
             &root,
         );
         let (cancel_tx, cancel) = watch::channel(false);
-        self.jobs.lock().await.insert(id, cancel_tx);
-        Ok(PreparedRender {
-            job,
-            root,
-            bin,
-            args,
-            staging,
-            staged_output,
-            output,
-            cancel,
-        })
+        Ok((
+            PreparedRender {
+                slot,
+                job,
+                root,
+                bin,
+                args,
+                staging,
+                staged_output,
+                output,
+                cancel,
+            },
+            cancel_tx,
+        ))
     }
 
     async fn execute_render<F>(
@@ -246,6 +293,7 @@ impl RenderManager {
         F: Fn(RenderStreamEvent) + Send + Sync + 'static,
     {
         let PreparedRender {
+            slot,
             mut job,
             root,
             bin,
@@ -258,6 +306,58 @@ impl RenderManager {
         let job_id = job.id.clone();
         let project_id = job.project_id.clone();
 
+        let permit = if slot.is_some() {
+            slot
+        } else {
+            db.acquire_production(
+                &project_id,
+                crate::db::production::Kind::Render,
+                cancel_rx.clone(),
+                || {
+                    emit(RenderStreamEvent {
+                        job_id: job_id.clone(),
+                        project_id: project_id.clone(),
+                        status: "queued".into(),
+                        log_line: None,
+                        output_path: None,
+                        error: None,
+                    });
+                },
+            )
+            .await
+        };
+        if permit.is_none() || *cancel_rx.borrow() {
+            self.jobs.lock().await.remove(&job_id);
+            job.status = "cancelled".into();
+            job.finished_at = Some(Utc::now().to_rfc3339());
+            db.upsert_render_job(&job)?;
+            let _ = crate::studio_review::sources::update_render_artifact_status(&db, &job);
+            emit(RenderStreamEvent {
+                job_id,
+                project_id,
+                status: job.status.clone(),
+                log_line: None,
+                output_path: None,
+                error: None,
+            });
+            return Ok(job);
+        }
+
+        if job.status == "queued" {
+            job.status = "running".into();
+            if let Err(error) = db.upsert_render_job(&job) {
+                self.jobs.lock().await.remove(&job_id);
+                emit(RenderStreamEvent {
+                    job_id,
+                    project_id,
+                    status: "failed".into(),
+                    log_line: None,
+                    output_path: None,
+                    error: Some(error.to_string()),
+                });
+                return Err(error);
+            }
+        }
         emit(RenderStreamEvent {
             job_id: job_id.clone(),
             project_id: project_id.clone(),
@@ -486,7 +586,6 @@ pub fn find_latest_rendered_video(project_dir: &Path) -> Option<PathBuf> {
     best.map(|(_, p)| p)
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -495,10 +594,17 @@ mod tests {
     async fn cancel_all_signals_active_render_jobs() {
         let manager = RenderManager::default();
         let (tx, mut rx) = watch::channel(false);
-        manager.jobs.lock().await.insert("render-1".into(), tx);
+        manager
+            .jobs
+            .lock()
+            .await
+            .insert("render-1".into(), ("proj-1".into(), tx));
+        assert!(manager.has_active_project("proj-1").await);
+        assert!(!manager.has_active_project("proj-2").await);
         manager.cancel_all().await;
         assert!(rx.changed().await.is_ok());
         assert!(*rx.borrow());
         assert!(manager.jobs.lock().await.is_empty());
+        assert!(!manager.has_active_project("proj-1").await);
     }
 }

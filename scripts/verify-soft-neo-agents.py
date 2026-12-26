@@ -156,7 +156,7 @@ def main() -> int:
                     try:
                         # fresh session
                         app.click(595, 97, pause=0.4)
-                        app.click(523, 761, pause=0.45)
+                        app.click(511, 775, pause=0.45)
                         time.sleep(0.25)
                         app.paste(label)
                         time.sleep(0.4)
@@ -165,7 +165,8 @@ def main() -> int:
                         sel = app.db_query("SELECT agent_profile_id, model_id FROM projects WHERE id='pkg-fixture'")
                         entry["profileSelected"] = sel[0][0] if sel else None
                         before = app.db_query("SELECT COUNT(*) FROM messages m JOIN sessions s ON s.id=m.session_id WHERE s.project_id='pkg-fixture' AND m.role='assistant'")[0][0]
-                        app.click(450, 700, pause=0.25)
+                        app.click(400, 710, pause=0.25)
+                        app.key("a", "Control_L")
                         app.paste(prompt)
                         time.sleep(0.3)
                         app.key("Return", "Control_L")

@@ -350,6 +350,7 @@ pub async fn audio_clone_synthesize(
             "Please confirm you own or have permission to use this reference voice.".into(),
         ));
     }
+    let _permit = state.db.speech_permit("audio-studio").await?;
     let dir = resolve_audio_storage_root(&state.paths, &state.db).join("generated");
     fs::create_dir_all(&dir)?;
     let out_path = dir.join(format!("clone_{}.wav", uuid::Uuid::new_v4()));
@@ -379,6 +380,7 @@ pub async fn audio_zerotts_synthesize(
     voice: String,
     speed: Option<f64>,
 ) -> AppResult<AudioAssetRecord> {
+    let _permit = state.db.speech_permit("audio-studio").await?;
     let dir = resolve_audio_storage_root(&state.paths, &state.db).join("generated");
     fs::create_dir_all(&dir)?;
     let out_path = dir.join(format!("zerotts_{}.wav", uuid::Uuid::new_v4()));
@@ -442,6 +444,7 @@ pub async fn audio_transcribe(
     language: Option<String>,
     word_timestamps: Option<bool>,
 ) -> AppResult<SttTranscriptionResult> {
+    let _permit = state.db.speech_permit("audio-studio").await?;
     let src = PathBuf::from(&source_path);
     let tmp_dir = state.paths.audio_cache_dir.join("temporary");
     fs::create_dir_all(&tmp_dir)?;

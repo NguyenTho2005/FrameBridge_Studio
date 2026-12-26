@@ -1,34 +1,35 @@
-# Memory Profile, Subprocess Supervision & Soak (`v1.5.3`)
+# Memory Profile, Subprocess Supervision & Soak (`v1.5.4`)
 
 Evidence:
-- `v1.5.3`: [`idle-ram.json`](verification/v1.5.3/idle-ram.json) · [`stress-5min-soak.json`](verification/v1.5.3/stress-5min-soak.json)
-- `v1.5.2` historical: [`soak-30m.json`](verification/v1.5.2/soak-30m.json) · [`native-e2e.json`](verification/v1.5.2/native-e2e.json)
-- `v1.5.1` historical: [`stress-plateau.json`](verification/v1.5.1/stress-plateau.json) · [`soak-30m.json`](verification/v1.5.1/soak-30m.json)
+- `v1.5.4`: [`idle-benchmark.json`](verification/v1.5.4/idle-comparison/idle-benchmark.json) · [`soak-report.json`](verification/v1.5.4/soak/soak-report.json) · [`lifecycle-stress.json`](verification/v1.5.4/soak/lifecycle-stress.json) · [`final-targeted-checks.json`](verification/v1.5.4/final-targeted/final-targeted-checks.json)
+- `v1.5.3` historical: [`idle-ram.json`](verification/v1.5.3/idle-ram.json) · [`stress-5min-soak.json`](verification/v1.5.3/stress-5min-soak.json)
+- `v1.5.2` historical: [`soak-30m.json`](verification/v1.5.2/soak-30m.json)
 
-## Root Causes Protected (`v1.5.1` → `v1.5.3`)
-- Shared voice discovery cache (`discovery_sem = 2`, `watch::channel` single-flight dedup, `300s` TTL) and `15s` cached hardware probe remain active.
-- The Universal Tool Broker still runs in-process, with **no extra FrameBridge instance and no idle AI model or worker spawn**. The `1.5.3` loopback HTTP MCP server binds an ephemeral `127.0.0.1:0` port per active run and shuts down immediately at run end (zero idle port/RAM).
-- Public research cache remains bounded at `32` entries / `120s` TTL (`≤ 2 MiB` max body data) with single-flight coalescing; errors are never cached.
-- ACP child processes are bounded by process-group kill (`killpg(SIGKILL)`) on cancel/drop; `synth_edge_tts` bounded retry retains only a 1 KiB stderr tail and removes its `0700` temp directory on drop.
-- `Edge TTS` zero-config provider resolution adds no background worker; it only resolves the existing discovered built-in provider row.
+## Paired Idle Benchmark (`v1.5.3` vs Final `v1.5.4` AppImage)
+| Metric | `v1.5.3` AppImage | Final `v1.5.4` AppImage | Delta |
+| --- | ---: | ---: | ---: |
+| Mapped window (`ms`) | `374` | `326` | `-48 ms` |
+| Backend setup (`ms`) | `112` | `100` | `-12 ms` |
+| Startup 5 s PSS / RSS (`MiB`) | `402.29` / `621.25` | `408.63` / `629.02` | `+6.34` / `+7.77` |
+| Idle 30 s PSS / RSS (`MiB`) | `400.71` / `619.86` | `406.91` / `627.49` | **`+6.20`** / `+7.63` |
+| File descriptors / processes | `136` / `4` | `136` / `4` | `0` / `0` |
+| Startup RAF FPS / p95 / dropped | `61.8` / `17.00 ms` / `0` | `61.6` / `17.00 ms` / `0` | flat |
 
-## Final `v1.5.3` Measurements (rebuilt AppImage)
-| Check | Result | Notes |
-| --- | --- | --- |
-| Idle (`:245`, `1600×1000`, 35 s) | **`238.78 MiB` PSS** / `477.27 MiB` RSS | Startup 5 s `240.19 MiB` PSS, `133` FDs, `4` procs, `exit 0`; startup RAF `62.6 fps`, `avg 15.98 ms`, `p95 17.00 ms`, `dropped 1` |
-| Stress startup (`:242`, `2560×1440`) | `241.42 MiB` PSS / `478.31 MiB` RSS | `134` FDs, `4` procs, GPU VRAM `26 MiB` (`nvidia-smi`); RAF `62.6 fps`, `avg 15.97 ms`, `p95 17.00 ms`, `dropped 1` |
-| GUI resize matrix | **6/6 exact** | `1024×768`, `1280×720`, `1366×768`, `1440×900`, `1920×1080`, `2560×1440` |
-| After `100` workspace switches | `273.38 MiB` PSS | `134` FDs, `4` procs, GPU VRAM `26 MiB` |
-| After `100` Audio Studio toggles | `282.00 MiB` PSS | `134` FDs, `4` procs, `0` orphans |
-| Recovery over `120 s` | `282.0 → 281.8 MiB` PSS | Flat, `133` FDs, `4` procs |
-| 5-minute mixed soak (`181.8 s`, 6 samples) | **`279.89 → 280.11 MiB` PSS** | **`+0.22 MiB` drift**, FDs flat `133`, `4` procs, GPU VRAM `26 MiB`, `exit 0` |
+## Deterministic Lifecycle Stress (`v1.5.4`)
+- `50` project cycles + `100` media cycles: **`96 ms`**, `fdBefore: 121` → `fdAfter: 138`, `sqliteIntegrity: "ok"`, **`pass: true`** ([`lifecycle-stress.json`](verification/v1.5.4/soak/lifecycle-stress.json)).
 
-## Historical Comparison (30-minute soak)
-| Metric | `v1.5.2` Final (30-min soak, `:225`, `1600×1000`) | `v1.5.3` Final (5-min mixed soak, `:242`, `2560×1440`) | Notes |
-| --- | --- | --- | --- |
-| Soak start → end PSS | `341.55 → 341.93 MiB` (`+0.38 MiB` over `1,800 s`) | `279.89 → 280.11 MiB` (`+0.22 MiB` over `181.8 s`) | Different display size/run length; both flat |
-| Idle/startup PSS | `239.92 MiB` startup (`30s → 1,800s` flat) | `238.78 MiB` at 35 s idle; `241.42 MiB` stress startup | No significant idle RAM increase |
-| FDs / procs / exit | `137 → 137`, `4` procs, `exit 0` | `133 → 133`, `4` procs, `exit 0` | No FD leak — ACP/loopback shutdown clean |
-| Orphans | `0` | `0` | Process-group cleanup verified |
+## 30-Minute Active Mixed-Workload Soak (Final `v1.5.4` AppImage)
+- Duration: **`1800.2 s`** (`60` samples), **`774` soak actions**: `100` workspace switches, `100` Audio Studio toggles, `100` dropdowns, `50` theme switches, `50` project switches, `3` ZeroTTS generations, `6` play/pauses.
+- **Total tree PSS** (includes idle ZeroTTS `python` worker kept warm after the 3 TTS calls): `1932.81 → 1949.01 MiB` (**`+16.20 MiB`**, max `1971.0 MiB`); the single ZeroTTS `python` process held flat at **`1,359.6 → 1,359.0 MiB`** throughout the 30 minutes (`19` FDs).
+- **Core FrameBridge + WebKit PSS** (excluding the warm ZeroTTS worker): `605.07 → 621.86 MiB` (**`+16.79 MiB`**), `coreFirstFds: 148 → coreLastFds: 148`, `coreProcs: 4 → 4`.
+- **Stability verdict**: `memoryStable: true`, `fdsStable: true` (`167 → 167` total), `noOrphans: true` (`[]`), `exitZero: true` (`0`).
+- **Pre-soak script misses (honest note)**: the soak JSON records `counts: false`, `noErrors: false`, `pass: false` solely because the pre-soak driver concatenated `hold-openhold-open` on `agent_cancel` attempt 2 (`2/3` recorded) and clicked stale `Render Draft` coordinates (`0/2` recorded). Both checks were subsequently verified **PASS** on the exact same AppImage binary in [`final-targeted-checks.json`](verification/v1.5.4/final-targeted/final-targeted-checks.json) (`native_render_draft` PASS, `agent_cancel_3x` `3/3` cancelled / `0` orphans).
+- **GPU VRAM**: `gpuVramMb: null` (no active NVIDIA driver reported in this session — **UNVERIFIED**).
+- **120-minute extended soak**: not run (**UNVERIFIED**).
 
-*Notes: A fresh 30-minute soak was not rerun on `1.5.3`; the `1.5.3` 5-minute mixed soak (workspace switches + Audio Studio toggles + recovery) passed, and the `1.5.2` 30-minute soak remains historical reference. `nvidia-smi` reported `26 MiB` used globally during the final `:242` run; no per-process GPU attribution is claimed. The 120-minute extended soak was not run.*
+## Historical Comparison
+| Run | Duration | Core PSS Start → End | Core FDs | Orphans | Exit |
+| --- | ---: | --- | --- | ---: | ---: |
+| `v1.5.2` final soak (`:225`) | `1,800 s` | `341.55 → 341.93 MiB` (`+0.38`) | `137 → 137` | `0` | `0` |
+| `v1.5.3` final soak (`:242`) | `181.8 s` | `279.89 → 280.11 MiB` (`+0.22`) | `133 → 133` | `0` | `0` |
+| `v1.5.4` final active soak (with 3 ZeroTTS calls) | `1,800.2 s` | `605.07 → 621.86 MiB` (`+16.79`; `+1,359 MiB` flat Python worker) | `148 → 148` | `0` | `0` |

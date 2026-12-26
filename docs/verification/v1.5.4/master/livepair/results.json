@@ -1,0 +1,38 @@
+{
+  "providers": {
+    "pkg-fixture": "Antigravity",
+    "cap": "OpenCode"
+  },
+  "overlap": true,
+  "rows": [
+    [
+      "pkg-fixture",
+      "4f97d9a2-7a27-4070-8747-4f58141f52e5",
+      "completed",
+      "con người và robot cùng chung sống hài hòa để kiến tạo một thế giới bền vững, mang mã dự án ORBIT73."
+    ],
+    [
+      "cap",
+      "635ec83f-5658-4dd4-81d5-2df2ee5b07a3",
+      "completed",
+      "ai, robot và con người cùng làm việc, khép lại bằng dòng chữ “Robotics: Kiến tạo tương lai”.\n\nJADE52"
+    ],
+    [
+      "pkg-fixture",
+      "4f97d9a2-7a27-4070-8747-4f58141f52e5",
+      "completed",
+      "ORBIT73"
+    ],
+    [
+      "cap",
+      "635ec83f-5658-4dd4-81d5-2df2ee5b07a3",
+      "completed",
+      "JADE52"
+    ]
+  ],
+  "integrity": [
+    [
+      "ok"
+    ]
+  ]
+}

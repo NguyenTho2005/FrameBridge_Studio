@@ -1,0 +1,31 @@
+{
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "agents": [
+    {
+      "project_id": "cap",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "completed",
+      "messages": 1
+    },
+    {
+      "project_id": "lotus",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "completed",
+      "messages": 1
+    },
+    {
+      "project_id": "pkg-fixture",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "completed",
+      "messages": 1
+    }
+  ],
+  "exports": []
+}

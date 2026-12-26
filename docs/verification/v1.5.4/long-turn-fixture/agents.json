@@ -1,0 +1,16 @@
+{
+  "binary": "/tmp/framebridge-154-final/framebridge-rust-studio",
+  "profiles": {
+    "custom_cli": {
+      "label": "QA Custom CLI",
+      "profileSelected": "prof-opencode",
+      "elapsedSeconds": 360.36,
+      "status": "NO_MESSAGE",
+      "content": "",
+      "result": "FAIL"
+    }
+  },
+  "startedAt": "2026-12-25T01:13:59Z",
+  "exitStatus": 0,
+  "finishedAt": "2026-12-25T01:20:11Z"
+}

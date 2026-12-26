@@ -1,0 +1,10 @@
+   Compiling framebridge-rust-studio v1.5.4 (/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.04s
+     Running unittests src/lib.rs (target/debug/build/framebridge-rust-studio/8fada1e782f2598b/out/framebridge_rust_studio_lib-8fada1e782f2598b)
+
+running 2 tests
+test audio_studio::workers::tests::broken_rpc_reaps_worker_before_returning ... ok
+test audio_studio::workers::tests::reaper_waits_for_inflight_operation_then_reaps_idle_worker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 10.01s
+

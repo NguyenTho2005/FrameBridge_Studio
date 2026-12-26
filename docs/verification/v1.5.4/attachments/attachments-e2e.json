@@ -1,0 +1,39 @@
+{
+  "session": "X11 / Xephyr",
+  "checks": {
+    "systemTextPaste": "PASS",
+    "systemScreenshotPaste": "PASS",
+    "workspaceDraftSwitch": "PASS",
+    "agentAttachmentDelivery": "PASS"
+  },
+  "latencyMs": {
+    "systemTextPaste": 2216,
+    "systemScreenshotPaste": 2845,
+    "workspaceDraftSwitch": 3799,
+    "agentAttachmentDelivery": 1350
+  },
+  "resources": {
+    "systemTextPaste": {
+      "cpuPercent": 13.54,
+      "processTreePssKiB": 362748
+    },
+    "systemScreenshotPaste": {
+      "cpuPercent": 8.08,
+      "processTreePssKiB": 371776
+    },
+    "workspaceDraftSwitch": {
+      "cpuPercent": 14.74,
+      "processTreePssKiB": 383888
+    },
+    "agentAttachmentDelivery": {
+      "cpuPercent": 66.64,
+      "processTreePssKiB": 414184
+    }
+  },
+  "frameSamples": [
+    "phase=startup avg_ms=16.02 p95_ms=17.00 max_ms=17.00 fps=62.4 dropped=0 samples=90",
+    "phase=clipboard-ready avg_ms=15.58 p95_ms=17.00 max_ms=26.00 fps=64.2 dropped=1 samples=24",
+    "phase=clipboard-ready avg_ms=15.92 p95_ms=17.00 max_ms=17.00 fps=62.8 dropped=0 samples=24"
+  ],
+  "agentResponse": "Attachment transport fixture verified 1 readable files\n"
+}

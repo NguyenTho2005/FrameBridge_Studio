@@ -36,15 +36,19 @@ export const CompactVoiceBar: React.FC<CompactVoiceBarProps> = ({
 
   const { url: audioUrl } = useMediaStreamUrl(audioPath, audioVer);
 
+  const [providerCatalog, setProviderCatalog] = useState<{
+    saved: TtsProviderConfig[];
+    disc: TtsDiscoveredProvider[];
+    opts: Array<{ value: string; label: string }>;
+  } | null>(null);
+
   useEffect(() => {
-    if (!projectId) return;
     let alive = true;
     void Promise.all([
-      ipc.ttsGetProjectSettings(projectId),
       ipc.ttsListProviders(),
       ipc.ttsDiscoverProviders(),
     ])
-      .then(([s, saved, disc]: [ProjectVoiceoverSettings, TtsProviderConfig[], TtsDiscoveredProvider[]]) => {
+      .then(([saved, disc]: [TtsProviderConfig[], TtsDiscoveredProvider[]]) => {
         if (!alive) return;
         const opts = [
           ...saved.map((p) => ({ value: p.id, label: `${p.name} (${p.providerType})` })),
@@ -53,6 +57,23 @@ export const CompactVoiceBar: React.FC<CompactVoiceBarProps> = ({
             .map((d) => ({ value: d.id, label: `${d.name} (${d.status})` })),
         ];
         setProviders(opts);
+        setProviderCatalog({ saved, disc, opts });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!projectId) return;
+    let alive = true;
+    void ipc.ttsGetProjectSettings(projectId)
+      .then((s: ProjectVoiceoverSettings) => {
+        if (!alive) return;
+        const saved = providerCatalog?.saved ?? [];
+        const disc = providerCatalog?.disc ?? [];
+        const opts = providerCatalog?.opts ?? [];
         const defaultProvider =
           s.providerId ||
           saved.find((p) => p.isDefault)?.id ||
@@ -65,7 +86,7 @@ export const CompactVoiceBar: React.FC<CompactVoiceBarProps> = ({
     return () => {
       alive = false;
     };
-  }, [projectId]);
+  }, [projectId, providerCatalog]);
 
   useEffect(() => {
     if (!expanded || !settings?.providerId) return;

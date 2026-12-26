@@ -1,3 +1,5 @@
+import { RemotionRuntime } from "./RemotionRuntime";
+import { ProductionSettings } from "../ui/Production";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import {
   Activity,
@@ -43,6 +45,7 @@ interface SettingsModalProps {
   activeProject: Project | null;
   profiles: AgentProfile[];
   engines: EngineStatus[];
+  onRefreshEngines: () => Promise<void>;
   skills: SkillInfo[];
   layout: LayoutPreferences;
   onUpdateLayout: (patch: Partial<LayoutPreferences>) => void;
@@ -59,6 +62,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   activeProject,
   profiles,
   engines,
+  onRefreshEngines,
   skills,
   layout,
   onUpdateLayout,
@@ -325,13 +329,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 >
                   {skills.map((s) => (
                     <div key={s.id} className="bento-card bento-col-6" style={{ padding: 10 }}>
-                      <div className="row" style={{ justifyContent: "space-between" }}>
+                      <div className="row" style={{ justifyContent: "space-between", gap: 6 }}>
                         <strong className="ellipsis">{s.name}</strong>
-                        <span className={`badge ${s.available ? "ok" : "warn"}`}>
-                          {s.available
-                            ? t("settingsReadyBadge")
-                            : t("settingsMissingDepBadge")}
-                        </span>
+                        <div className="row" style={{ gap: 4, flexShrink: 0 }}>
+                          <span className={`badge ${s.disabled ? "warn" : s.available ? "ok" : "warn"}`}>
+                            {s.disabled
+                              ? t("settingsDisabledBadge")
+                              : s.available
+                                ? t("settingsReadyBadge")
+                                : t("settingsMissingDepBadge")}
+                          </span>
+                          <button
+                            type="button"
+                            className="secondary"
+                            style={{ padding: "1px 6px", minHeight: 22, fontSize: 10.5 }}
+                            onClick={async () => {
+                              await ipc.setSkillEnabled(s.name, !!s.disabled);
+                              await onSkillsChanged();
+                            }}
+                          >
+                            {s.disabled ? t("skillEnableBtn") : t("skillDisableBtn")}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="row" style={{ gap: 4, flexWrap: "wrap", marginTop: 2 }}>
+                        {s.supportedEngines.map((eng) => (
+                          <span key={eng} className="badge info" style={{ fontSize: 9.5 }}>{eng}</span>
+                        ))}
+                        {s.version && <span className="muted mono" style={{ fontSize: 9.5 }}>v{s.version}</span>}
                       </div>
                       <div className="muted ellipsis">{s.description}</div>
                       <div className="muted mono ellipsis" style={{ fontSize: 10 }}>
@@ -346,6 +371,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {tab === "engines" && (
             <div className="bento-grid">
+              <button className="secondary bento-col-12" onClick={() => void onRefreshEngines().catch(e => setStatusMsg(String(e)))}>
+                {layout.language === "vi" ? "Quét lại bộ kết xuất" : "Rescan engines"}
+              </button>
               {engines.map((eng) => (
                 <div key={eng.id} className="bento-card bento-col-6">
                   <div className="row" style={{ justifyContent: "space-between" }}>
@@ -362,6 +390,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       CLI: {eng.cliPath}
                     </div>
                   )}
+                  {eng.id === "remotion" && <RemotionRuntime installed={eng.installed} refresh={onRefreshEngines} />}
                   {(eng.studioGuiPath || eng.id === "raea") && (
                     <div>
                       <button
@@ -506,6 +535,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {tab === "telemetry" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <ProductionSettings />
               {metrics && (
                 <div className="bento-grid">
                   {[

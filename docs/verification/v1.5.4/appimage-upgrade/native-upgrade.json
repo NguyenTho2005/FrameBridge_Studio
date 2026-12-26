@@ -1,0 +1,19 @@
+{
+  "workspace": "/tmp/framebridge-154-upgrade-suvsncui",
+  "oldPackage": "/home/tho/VIDEO-EDITOR/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "newPackage": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "oldAppExit": 0,
+  "schemaBefore": 6,
+  "schemaAfter": 7,
+  "integrity": "ok",
+  "settingsPreserved": true,
+  "backupName": "pre_v7_20261225T022600Z_4f9cd086-4070-4e8a-a2fe-c67f2d9b38e4.db",
+  "backupIncludesWalSentinel": true,
+  "backupIntegrity": "ok",
+  "projectPreserved": true,
+  "projectFilePreserved": true,
+  "nativeRemovePreservesFile": true,
+  "nativeRestore": true,
+  "newAppExit": 0,
+  "result": "PASS"
+}

@@ -455,6 +455,7 @@ async fn live_agent_creates_advanced_keyframes_from_natural_language() {
             "arg".into()
         },
         timeout_secs: 90,
+        deadline_policy: None,
         adapter_options: None,
         args: Vec::new(),
         model_arg_flag: None,

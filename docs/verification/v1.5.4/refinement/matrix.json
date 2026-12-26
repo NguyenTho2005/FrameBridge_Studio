@@ -1,0 +1,1826 @@
+{
+  "vi": [
+    {
+      "file": "dark-audio-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-audio-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-audio-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-audio-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-audio-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-audio-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-audio-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-dashboard-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-editor-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-script-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "dark-studio-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-audio-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-dashboard-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-editor-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-script-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-1024.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-1280.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-1366.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-1440.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-1600.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-1920.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "light-studio-2560.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    }
+  ],
+  "en": [
+    {
+      "file": "responsive-audio-studio-1024x768-dark.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1024x768-light.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1280x720-dark.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1280x720-light.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1366x768-dark.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1366x768-light.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1440x900-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1440x900-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1600x900-dark.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1600x900-light.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1920x1080-dark.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-1920x1080-light.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-2560x1440-dark.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-audio-studio-2560x1440-light.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1024x768-dark.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1024x768-light.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1280x720-dark.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1280x720-light.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1366x768-dark.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1366x768-light.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1440x900-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1440x900-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1600x900-dark.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1600x900-light.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1920x1080-dark.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-1920x1080-light.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-2560x1440-dark.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-dashboard-2560x1440-light.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1024x768-dark.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1024x768-light.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1280x720-dark.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1280x720-light.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1366x768-dark.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1366x768-light.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1440x900-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1440x900-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1600x900-dark.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1600x900-light.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1920x1080-dark.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-1920x1080-light.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-2560x1440-dark.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-script-studio-2560x1440-light.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1024x768-dark.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1024x768-light.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1280x720-dark.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1280x720-light.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1366x768-dark.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1366x768-light.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1440x900-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1440x900-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1600x900-dark.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1600x900-light.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1920x1080-dark.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-1920x1080-light.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-2560x1440-dark.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-editor-2560x1440-light.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1024x768-dark.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1024x768-light.png",
+      "size": [
+        1024,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1280x720-dark.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1280x720-light.png",
+      "size": [
+        1280,
+        720
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1366x768-dark.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1366x768-light.png",
+      "size": [
+        1366,
+        768
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1440x900-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1440x900-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1600x900-dark.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1600x900-light.png",
+      "size": [
+        1600,
+        900
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1920x1080-dark.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-1920x1080-light.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-2560x1440-dark.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        25,
+        25,
+        31
+      ],
+      "match": true
+    },
+    {
+      "file": "responsive-video-studio-2560x1440-light.png",
+      "size": [
+        2560,
+        1440
+      ],
+      "background": [
+        243,
+        240,
+        231
+      ],
+      "match": true
+    }
+  ]
+}

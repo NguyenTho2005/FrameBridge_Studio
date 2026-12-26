@@ -1,0 +1,9 @@
+{
+  "test": "custom JSON-RPC net namespace and real HTTP read",
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "status": "PASS",
+  "noDirectNetwork": true,
+  "brokerReadSucceeded": true,
+  "toolCount": 13,
+  "exitStatus": 0
+}

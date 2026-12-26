@@ -280,7 +280,9 @@ pub fn ensure_video_thumbnail(video_path: &Path, previews_dir: &Path) -> AppResu
     hasher.update(video_path.to_string_lossy().as_bytes());
     let key = hex::encode(hasher.finalize());
     let thumb_path = previews_dir.join(format!("thumb_{}.jpg", &key[..16]));
-    if thumb_path.is_file() {
+    let src_mtime = fs::metadata(video_path).and_then(|m| m.modified()).ok();
+    let thumb_mtime = fs::metadata(&thumb_path).and_then(|m| m.modified()).ok();
+    if thumb_path.is_file() && match (src_mtime, thumb_mtime) { (Some(s), Some(t)) => t >= s, _ => true } {
         return Ok(thumb_path.to_string_lossy().into_owned());
     }
 
@@ -303,7 +305,44 @@ pub fn ensure_video_thumbnail(video_path: &Path, previews_dir: &Path) -> AppResu
             .status();
     }
 
+    prune_preview_files(previews_dir, "thumb_", ".jpg", 160, 48 * 1024 * 1024);
     Ok(thumb_path.to_string_lossy().into_owned())
+}
+
+pub(crate) fn prune_preview_files(
+    dir: &Path,
+    prefix: &str,
+    suffix: &str,
+    max_files: usize,
+    max_bytes: u64,
+) {
+    let Ok(entries) = fs::read_dir(dir) else { return };
+    let mut files: Vec<(PathBuf, std::time::SystemTime, u64)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            if !name.starts_with(prefix) || !name.ends_with(suffix) {
+                return None;
+            }
+            let meta = e.metadata().ok()?;
+            if !meta.is_file() {
+                return None;
+            }
+            Some((
+                e.path(),
+                meta.modified().unwrap_or(std::time::UNIX_EPOCH),
+                meta.len(),
+            ))
+        })
+        .collect();
+    files.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut total = 0u64;
+    for (idx, (path, _, len)) in files.into_iter().enumerate() {
+        total = total.saturating_add(len);
+        if idx >= max_files || total > max_bytes {
+            let _ = fs::remove_file(path);
+        }
+    }
 }
 
 fn parse_ratio(s: &str) -> Option<f64> {

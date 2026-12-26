@@ -62,6 +62,8 @@ pub struct BuiltCliCommand {
 
 #[derive(Debug, Clone)]
 pub enum ParsedAgentLine {
+    Reconnecting(u8),
+    Recovering,
     TextDelta(String),
     AssistantMessage(String),
     ToolCall(String),
@@ -74,6 +76,11 @@ pub enum ParsedAgentLine {
     Approval { id: String, detail: String },
     PermissionDenied(String),
     Error(String),
+}
+
+fn reconnect_delay(attempt: u8) -> std::time::Duration {
+    let jitter = u64::from(uuid::Uuid::new_v4().as_bytes()[0]);
+    std::time::Duration::from_millis((500 << attempt.min(2)) + jitter)
 }
 
 pub fn build_cli_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand> {

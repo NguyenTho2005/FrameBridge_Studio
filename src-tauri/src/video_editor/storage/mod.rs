@@ -333,7 +333,12 @@ impl NleDatabase {
         Ok(None)
     }
 
-    pub fn save_project_timeline(&self, id: &str, name: Option<&str>, mut timeline: NleTimeline, is_autosave: bool) -> AppResult<NleProject> {
+    pub fn save_project_timeline(&self, id: &str, name: Option<&str>, timeline: NleTimeline, is_autosave: bool) -> AppResult<NleProject> {
+        self.save_at_revision(id, name, timeline, is_autosave, None)
+    }
+
+    pub fn save_at_revision(&self, id: &str, name: Option<&str>, mut timeline: NleTimeline,
+                            is_autosave: bool, expected: Option<i64>) -> AppResult<NleProject> {
         timeline.recompute_duration();
         let now = Utc::now().to_rfc3339();
         let json = serde_json::to_string(&timeline)?;
@@ -341,15 +346,18 @@ impl NleDatabase {
             let conn = self.lock()?;
             let updated = if let Some(new_name) = name {
                 conn.execute(
-                    "UPDATE nle_projects SET name = ?1, width = ?2, height = ?3, fps_num = ?4, fps_den = ?5, duration_us = ?6, timeline_json = ?7, updated_at = ?8, last_opened_at = ?8, revision = revision + 1 WHERE id = ?9",
-                    params![new_name.trim(), timeline.width, timeline.height, timeline.fps.num, timeline.fps.den, timeline.duration_us, json, now, id],
+                    "UPDATE nle_projects SET name = ?1, width = ?2, height = ?3, fps_num = ?4, fps_den = ?5, duration_us = ?6, timeline_json = ?7, updated_at = ?8, last_opened_at = ?8, revision = revision + 1 WHERE id = ?9 AND (?10 IS NULL OR revision = ?10)",
+                    params![new_name.trim(), timeline.width, timeline.height, timeline.fps.num, timeline.fps.den, timeline.duration_us, json, now, id, expected],
                 )?
             } else {
                 conn.execute(
-                    "UPDATE nle_projects SET width = ?1, height = ?2, fps_num = ?3, fps_den = ?4, duration_us = ?5, timeline_json = ?6, updated_at = ?7, last_opened_at = ?7, revision = revision + 1 WHERE id = ?8",
-                    params![timeline.width, timeline.height, timeline.fps.num, timeline.fps.den, timeline.duration_us, json, now, id],
+                    "UPDATE nle_projects SET width = ?1, height = ?2, fps_num = ?3, fps_den = ?4, duration_us = ?5, timeline_json = ?6, updated_at = ?7, last_opened_at = ?7, revision = revision + 1 WHERE id = ?8 AND (?9 IS NULL OR revision = ?9)",
+                    params![timeline.width, timeline.height, timeline.fps.num, timeline.fps.den, timeline.duration_us, json, now, id, expected],
                 )?
             };
+            if updated == 0 && expected.is_some() {
+                return Err(AppError::Conflict("REVISION_CONFLICT: timeline changed. Reload before applying this edit.".into()));
+            }
             if updated == 0 {
                 return Err(AppError::NotFound(format!("NLE project '{id}' not found")));
             }
@@ -407,7 +415,66 @@ impl NleDatabase {
         Ok(())
     }
 
+    pub fn has_active_render_job(&self, project_id: &str) -> AppResult<bool> {
+        let conn = self.lock()?;
+        let active: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM nle_render_jobs WHERE project_id = ?1 AND status IN ('queued', 'running'))",
+            [project_id],
+            |r| r.get(0),
+        )?;
+        Ok(active)
+    }
+
+    pub fn list_other_assets(&self, exclude_project_id: &str) -> AppResult<Vec<NleMediaAsset>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, name, source_path, managed_copy, kind, duration_us, width, height,
+                    fps_num, fps_den, video_codec, audio_codec, sample_rate, channels, file_size,
+                    proxy_path, thumbnail_path, waveform_path, folder, tags_json, created_at
+             FROM nle_media_assets WHERE project_id != ?1",
+        )?;
+        let rows = stmt.query_map(params![exclude_project_id], |r| {
+            let source_path: String = r.get(3)?;
+            let tags_raw: String = r.get(20)?;
+            Ok(NleMediaAsset {
+                id: r.get(0)?,
+                project_id: r.get(1)?,
+                missing: !Path::new(&source_path).is_file(),
+                name: r.get(2)?,
+                source_path,
+                managed_copy: r.get::<_, i64>(4)? != 0,
+                kind: r.get(5)?,
+                duration_us: r.get(6)?,
+                width: r.get(7)?,
+                height: r.get(8)?,
+                fps_num: r.get(9)?,
+                fps_den: r.get(10)?,
+                video_codec: r.get(11)?,
+                audio_codec: r.get(12)?,
+                sample_rate: r.get(13)?,
+                channels: r.get(14)?,
+                file_size: r.get(15)?,
+                proxy_path: r.get(16)?,
+                thumbnail_path: r.get(17)?,
+                waveform_path: r.get(18)?,
+                folder: r.get(19)?,
+                tags: serde_json::from_str(&tags_raw).unwrap_or_default(),
+                created_at: r.get(21)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
+
     pub fn delete_project(&self, id: &str) -> AppResult<()> {
+        if self.has_active_render_job(id)? {
+            return Err(AppError::Conflict(
+                "Stop the active NLE export before deleting this project".into(),
+            ));
+        }
         let conn = self.lock()?;
         conn.execute("DELETE FROM nle_projects WHERE id = ?1", params![id])?;
         drop(conn);
@@ -1097,6 +1164,30 @@ fn collect_cache_files(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn concurrent_writes_use_the_same_revision_only_once() {
+        let tmp = std::env::temp_dir().join(format!("fb_revision_{}", uuid::Uuid::new_v4()));
+        let paths = NlePaths::from_roots(tmp.join("data"), tmp.join("cache")).unwrap();
+        let db = std::sync::Arc::new(NleDatabase::open(paths).unwrap());
+        let tl = NleTimeline::default_for_resolution(1920, 1080, RationalFps::default(), "16:9");
+        let project = db.create_project("Concurrent", tl).unwrap();
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let writers = ["first", "second"].map(|name| {
+            let db = db.clone();
+            let barrier = barrier.clone();
+            let project = project.clone();
+            std::thread::spawn(move || {
+                barrier.wait();
+                db.save_at_revision(&project.id, Some(name), project.timeline, false, Some(project.revision))
+            })
+        });
+        let results = writers.map(|w| w.join().unwrap());
+        assert_eq!(results.iter().filter(|r| r.is_ok()).count(), 1);
+        assert_eq!(results.iter().filter(|r| matches!(r, Err(AppError::Conflict(_)))).count(), 1);
+        assert_eq!(db.get_project(&project.id).unwrap().unwrap().revision, project.revision + 1);
+        let _ = fs::remove_dir_all(tmp);
+    }
 
     #[test]
     fn crud_recovery_relink_and_safe_cache_eviction() {

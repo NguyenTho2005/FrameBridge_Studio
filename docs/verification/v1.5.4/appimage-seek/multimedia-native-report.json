@@ -1,0 +1,17 @@
+{
+  "app": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "display": 246,
+  "results": {
+    "seek": {
+      "seekClickedAt": [
+        808,
+        572
+      ],
+      "videoFrameChanged": true,
+      "frameMeanDiff": 18.337,
+      "timeBefore": "\u00a9 @\u00ae EN 8) 88 Dashboard \u00a9 Script Studio +4 Audio Studio 20 0 2 \u00a9 Import Q Q ic rch pr ic 60.500) Videos \u00a9 Images Archive (0) Removed 12 Audio Source Unused (1) MM Audit Fixture hyp ra Duplicates Missi",
+      "timeAfter": [],
+      "exitCode": 0
+    }
+  }
+}

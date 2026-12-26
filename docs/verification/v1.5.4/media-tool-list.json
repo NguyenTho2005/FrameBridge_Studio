@@ -1,0 +1,380 @@
+[
+  {
+    "description": "Search public images across configured no-key/optional providers.",
+    "inputSchema": {
+      "properties": {
+        "commercialOnly": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "repoUrl": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.search_images",
+    "permission": "read"
+  },
+  {
+    "description": "Search SVG/icon assets across configured providers.",
+    "inputSchema": {
+      "properties": {
+        "commercialOnly": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.search_icons",
+    "permission": "read"
+  },
+  {
+    "description": "Search illustrations across configured providers.",
+    "inputSchema": {
+      "properties": {
+        "commercialOnly": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.search_illustrations",
+    "permission": "read"
+  },
+  {
+    "description": "Search stock video via configured optional providers (SearXNG/custom).",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.search_stock_video",
+    "permission": "read"
+  },
+  {
+    "description": "Search openly licensed audio/SFX via Openverse.",
+    "inputSchema": {
+      "properties": {
+        "commercialOnly": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.search_audio",
+    "permission": "read"
+  },
+  {
+    "description": "Inspect MIME type and size of a public media URL (SSRF-safe).",
+    "inputSchema": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.inspect_url",
+    "permission": "read"
+  },
+  {
+    "description": "Stream, verify, deduplicate, and register a remote media asset into a project.",
+    "inputSchema": {
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "author": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "licenseVerified": {
+          "type": "boolean"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "providerId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.download",
+    "permission": "write"
+  },
+  {
+    "description": "Import a local regular media file into project assets/media with SHA-256 deduplication.",
+    "inputSchema": {
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "author": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "sourcePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.import_asset",
+    "permission": "write"
+  },
+  {
+    "description": "Return resolution, duration, MIME, hash, and path for a project media asset.",
+    "inputSchema": {
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.get_metadata",
+    "permission": "read"
+  },
+  {
+    "description": "Return source URL, author, license, verification flag, and commercial-use status.",
+    "inputSchema": {
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.get_license",
+    "permission": "read"
+  },
+  {
+    "description": "Resize a project raster image while preserving the original.",
+    "inputSchema": {
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "maxHeight": {
+          "type": "integer"
+        },
+        "maxWidth": {
+          "type": "integer"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.resize_image",
+    "permission": "write"
+  },
+  {
+    "description": "Convert a project raster image format (png/jpg/webp) while preserving the original.",
+    "inputSchema": {
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "quality": {
+          "type": "integer"
+        },
+        "relativePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.convert_image",
+    "permission": "write"
+  },
+  {
+    "description": "Optimize a project raster image while preserving the original.",
+    "inputSchema": {
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "maxWidth": {
+          "type": "integer"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "quality": {
+          "type": "integer"
+        },
+        "relativePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.optimize_image",
+    "permission": "write"
+  },
+  {
+    "description": "Return verified HTML/RAEA snippet referencing a local project media asset.",
+    "inputSchema": {
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.insert_into_composition",
+    "permission": "read"
+  },
+  {
+    "description": "Link a project media asset into an NLE Video Editor project and append it to the timeline.",
+    "inputSchema": {
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "durationUs": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nleProjectId": {
+          "type": "string"
+        },
+        "sourcePath": {
+          "type": "string"
+        },
+        "startUs": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "media.insert_into_timeline",
+    "permission": "write"
+  },
+  {
+    "description": "Search public no-key sources (Wikipedia, GitHub repos) and optional SearXNG.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "web.search",
+    "permission": "read"
+  },
+  {
+    "description": "Read a public HTTP(S) page, Markdown, JSON, or PDF safely.",
+    "inputSchema": {
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "web.read_page",
+    "permission": "read"
+  },
+  {
+    "description": "Extract bounded text from a public PDF URL or local project PDF.",
+    "inputSchema": {
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "web.read_pdf",
+    "permission": "read"
+  }
+]

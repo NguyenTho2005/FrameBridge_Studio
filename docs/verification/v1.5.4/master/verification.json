@@ -1,0 +1,59 @@
+{
+  "packageChecks": {
+    "noUserDataOrCredentialFiles": true,
+    "noBuildHostRuntimeDependency": true,
+    "canonicalDesktopAndAppStreamMetadata": true,
+    "requiredCodecPluginsPresentInAppImage": true,
+    "girepositoryRemoved": true
+  },
+  "upgradeAndStart": true,
+  "textParity": true,
+  "deletion": true,
+  "twoprojects": {
+    "cap": true,
+    "pkg-fixture": true,
+    "distinct": true,
+    "overlap": true,
+    "sqlite": true
+  },
+  "adapters": {
+    "custom_cli": true,
+    "custom_rpc": true,
+    "custom_http": true,
+    "codex": true,
+    "gemini": true
+  },
+  "broker": {
+    ".png": true,
+    ".wav": true,
+    ".mp4": true
+  },
+  "gui": true,
+  "screens": true,
+  "outputs": {
+    "docs/verification/v1.5.4/master/pair/cap.mp4": true,
+    "docs/verification/v1.5.4/master/pair/pkg-fixture.mp4": true,
+    "docs/verification/v1.5.4/master/deb-mixed/cap.mp4": true,
+    "docs/verification/v1.5.4/master/deb-mixed/pkg-fixture.mp4": true,
+    "docs/verification/v1.5.4/master/broker/package-fixture.mp4": true,
+    "docs/verification/v1.5.4/master/broker/capcraft.mp4": true,
+    "docs/verification/v1.5.4/master/remotion/draft.mp4": true,
+    "docs/verification/v1.5.4/master/live/tech-vi.mp4": true
+  },
+  "media": {
+    "h264_aac.mp4": true,
+    "hevc_aac.mp4": true,
+    "av1_aac.mp4": true,
+    "vp8_opus.webm": true,
+    "vp9_opus.webm": true,
+    "h264_aac.mov": true,
+    "prores.mov": true,
+    "h264_aac.mkv": true,
+    "h264_opus.mkv": true,
+    "h264_mp3.mp4": true,
+    "h264_flac.mkv": true,
+    "h264_pcm.mov": true,
+    "h264_vorbis.mkv": true,
+    "hyperframes_preview.mp4": true
+  }
+}

@@ -1,0 +1,1 @@
+{"raea":"0.1.16","findings":[{"check":"safe-area","level":"error","about":[],"frames":[0,1],"says":"“Ảnh: 紅色死神 · CC BY-NC-SA 2.0” sits in the app's UI zone at the bottom (keep 40 px clear): its letters 194,314 252x25 in 640x360","measure":null,"fix":null,"by":"raea check"}]}

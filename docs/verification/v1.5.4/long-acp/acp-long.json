@@ -1,0 +1,56 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "testType": "deterministic ACP transport, wall-clock test",
+  "status": "PASS",
+  "observations": [
+    {
+      "status": "running",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 30.03
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 60.06
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 90.1
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 120.13
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 150.18
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 180.21
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 210.25
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 240.29
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 270.36
+    },
+    {
+      "status": "running",
+      "elapsedSeconds": 300.41
+    }
+  ],
+  "elapsedSeconds": 312.93,
+  "messageStatus": "completed",
+  "content": "Fixture started\nInput validated\nOutput verified\nFixture complete\n",
+  "externalSessionId": "fixture-session",
+  "exitStatus": -15
+}

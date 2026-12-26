@@ -343,8 +343,8 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
         style={{
           height: 32,
           minHeight: 32,
-          background: "var(--primary)",
-          color: "#171717",
+          background: "var(--bg-header)",
+          color: "var(--text-primary)",
           borderBottom: "2px solid var(--editorial-outline)",
           display: "flex",
           alignItems: "center",
@@ -372,7 +372,7 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
                   tab.tabId === activeTabId
                     ? "var(--bg-panel)"
                     : "transparent",
-                color: tab.tabId === activeTabId ? "#171717" : "#171717",
+                color: "var(--text-primary)",
                 border:
                   tab.tabId === activeTabId
                     ? "2px solid var(--editorial-outline)"

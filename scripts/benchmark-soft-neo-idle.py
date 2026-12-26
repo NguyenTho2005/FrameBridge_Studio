@@ -26,7 +26,12 @@ def tree_mem(root_pid):
         try: fds=len(list(pathlib.Path(f"/proc/{pid}/fd").iterdir()))
         except Exception: fds=0
         total_pss+=pss; total_rss+=rss; total_fds+=fds
-        rows.append({"pid":pid,"name":name,"pss_kib":pss,"rss_kib":rss,"fds":fds})
+        try:
+            fields=pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(") ",1)[1].split()
+            cpu_ticks=int(fields[11])+int(fields[12])
+        except (OSError, ValueError, IndexError):
+            cpu_ticks=None
+        rows.append({"cpu_ticks":cpu_ticks,"pid":pid,"name":name,"pss_kib":pss,"rss_kib":rss,"fds":fds})
     return {"total_pss_kib":total_pss,"total_rss_kib":total_rss,"total_fds":total_fds,"process_count":len(rows),"processes":rows}
 
 def bench(binary, work, out, display, label, seed_zerotts=False):
@@ -42,9 +47,15 @@ def bench(binary, work, out, display, label, seed_zerotts=False):
             t0=time.monotonic(); app.start(timeout=90); entry["mapped_ms"]=round((time.monotonic()-t0)*1000)
             app.resize(1440,900); time.sleep(5)
             entry["startup_5s"]=tree_mem(app.proc.pid)
+            start=time.monotonic()
             app.screenshot(out/f"{label}-idle.png"); entry["screenshot"]=f"{label}-idle.png"
             time.sleep(25)
             entry["idle_30s"]=tree_mem(app.proc.pid)
+            elapsed=time.monotonic()-start
+            initial={p["pid"]:p["cpu_ticks"] for p in entry["startup_5s"]["processes"]}
+            final={p["pid"]:p["cpu_ticks"] for p in entry["idle_30s"]["processes"]}
+            if initial.keys()==final.keys() and None not in [*initial.values(),*final.values()]:
+                entry["idleCpuPctOneCore"]=round(100*(sum(final.values())-sum(initial.values()))/os.sysconf("SC_CLK_TCK")/elapsed,3)
             raw=(work/"app.log").read_text(errors="replace")
             init=re.search(r"initialized in (\d+) ms", raw)
             raf=re.search(r"fb_raf_metrics (.*)", raw)

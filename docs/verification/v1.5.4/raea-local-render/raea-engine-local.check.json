@@ -1,0 +1,21 @@
+{
+ "object": "goal.check.file",
+ "at": "render",
+ "file": "../../../../home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.5.4/raea-local-render/raea-engine-local.mp4",
+ "passed": false,
+ "findings": [
+  {
+   "goal": null,
+   "check": "floor",
+   "level": "error",
+   "file": "../../../../home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.5.4/raea-local-render/raea-engine-local.mp4",
+   "seconds": [
+    0,
+    0.03333333333333333
+   ],
+   "says": "“Ảnh: 紅色死神 · CC BY-NC-SA 2.0” sits in the app's UI zone at the bottom (keep 40 px clear): its letters 194,314 252x25 in 640x360",
+   "fix": null,
+   "by": ""
+  }
+ ]
+}

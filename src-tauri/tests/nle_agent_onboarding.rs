@@ -241,6 +241,7 @@ else:
 
     let now = chrono::Utc::now().to_rfc3339();
     let profile = AgentProfile {
+        deadline_policy: None,
         adapter_options: None,
         id: "unknown-test-adapter-1".into(),
         name: "Brand New Unknown Test CLI".into(),
@@ -340,6 +341,7 @@ async fn live_external_ai_agent_performs_real_timeline_edit() {
     for d in &candidates {
         let now = chrono::Utc::now().to_rfc3339();
         let profile = AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: format!("live-{}", d.adapter_kind),
             name: d.display_name.clone(),

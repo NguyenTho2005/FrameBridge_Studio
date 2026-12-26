@@ -1,0 +1,18 @@
+{
+  "integrity": "ok",
+  "schema": 7,
+  "counts": {
+    "projects": 5,
+    "messages": 44,
+    "sessions": 5,
+    "agent_profiles": 5,
+    "audio_models": 1
+  },
+  "zeroTtsDirectory": true,
+  "skills": {
+    "hyperframes": true,
+    "raea": true,
+    "remotion-best-practices": true,
+    "mech-pixel": true
+  }
+}

@@ -68,6 +68,7 @@ export const nleIpc = {
     name?: string;
     timeline: NleTimeline;
     isAutosave?: boolean;
+    expectedRevision?: number;
   }) => invoke<NleProject>("nle_save_project", input),
   recoverProject: (projectId: string) => invoke<NleProject>("nle_recover_project", { projectId }),
   duplicateProject: (projectId: string, newName?: string) =>
@@ -91,6 +92,26 @@ export const nleIpc = {
   relinkAsset: (assetId: string, newPath: string) =>
     invoke<NleMediaAsset>("nle_relink_asset", { assetId, newPath }),
   deleteAsset: (assetId: string) => invoke<void>("nle_delete_asset", { assetId }),
+  inspectMediaLifecycle: (projectId: string) =>
+    invoke<import("../types").NleMediaLifecycleReport>("nle_inspect_media_lifecycle", { projectId }),
+  deleteAssets: (
+    projectId: string,
+    assetIds: string[],
+    mode: "remove_library" | "move_to_trash" | "permanent_delete",
+    removeTimelineClips?: boolean,
+    allowExternalDelete?: boolean
+  ) =>
+    invoke<import("../types").NleDeleteAssetsResult>("nle_delete_assets", {
+      projectId,
+      assetIds,
+      mode,
+      removeTimelineClips: removeTimelineClips ?? false,
+      allowExternalDelete: allowExternalDelete ?? false,
+    }),
+  restoreAssets: (projectId: string, tokens: import("../types").NleMediaTrashUndoToken[]) =>
+    invoke<number>("nle_restore_assets", { projectId, tokens }),
+  replaceAsset: (projectId: string, assetId: string, newPath: string) =>
+    invoke<NleMediaAsset>("nle_replace_asset", { projectId, assetId, newPath }),
   getWaveform: (waveformPath: string) => invoke<number[]>("nle_get_waveform", { waveformPath }),
   generateProxy: (assetId: string, targetHeight?: number) =>
     invoke<NleMediaAsset>("nle_generate_proxy", { assetId, targetHeight: targetHeight ?? null }),

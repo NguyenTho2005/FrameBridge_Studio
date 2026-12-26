@@ -6,7 +6,7 @@ use crate::state::AppState;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 #[tauri::command]
 pub async fn list_engines(state: State<'_, AppState>) -> AppResult<Vec<EngineStatus>> {
@@ -70,11 +70,15 @@ pub async fn start_render(
         .ok_or_else(|| AppError::Validation(format!("Unknown engine '{}'", proj.engine_id)))?;
 
     let db = Arc::clone(&state.db);
+    let _lease = state.agent_runs.claim_project(&project_id)?;
     let app_handle = app.clone();
+    let engine = proj.engine_id.clone();
+    let requested = quality.clone();
     state
         .renders
         .start_render(adapter, db, proj.id, root, quality, move |ev| {
-            let _ = app_handle.emit("render:event", &ev);
+            let _ = &_lease;
+            publish(&app_handle, &ev, &engine, &requested, None);
         })
         .await
 }
@@ -149,4 +153,77 @@ pub fn open_external_studio(engine_id: String, project_path: Option<String>) -> 
             "No external studio launcher configured for engine '{other}'"
         ))),
     }
+}
+
+fn publish(
+    app: &AppHandle,
+    ev: &crate::engines::RenderStreamEvent,
+    engine: &str,
+    quality: &str,
+    task: Option<&str>,
+) {
+    let mut event = serde_json::json!(ev);
+    event["quality"] = quality.into();
+    event["engineId"] = engine.into();
+    event["taskId"] = task.unwrap_or(&ev.job_id).into();
+    event["updatedAt"] = chrono::Utc::now().to_rfc3339().into();
+    let _ = app.emit("render:event", &event);
+}
+
+/// The calling agent already owns the project lease. Use the desktop renderer
+/// so the same job can be observed and cancelled from the library or preview.
+pub(crate) async fn render_for_agent(
+    app: Arc<AppHandle>,
+    project: String,
+    root: PathBuf,
+    engine: String,
+    quality: String,
+    run_id: String,
+    mut cancelled: tokio::sync::watch::Receiver<bool>,
+) -> AppResult<serde_json::Value> {
+    let state = app.state::<AppState>();
+    let adapter = state
+        .engines
+        .get(&engine)
+        .ok_or_else(|| AppError::Unavailable(format!("Engine {engine} unavailable")))?;
+    let (done, mut result) = tokio::sync::mpsc::channel(1);
+    let emitter = app.clone();
+    let job = state
+        .renders
+        .start_render(
+            adapter,
+            state.db.clone(),
+            project.clone(),
+            root,
+            quality.clone(),
+            move |ev| {
+                publish(&emitter, &ev, &engine, &quality, Some(&run_id));
+                if !matches!(ev.status.as_str(), "running" | "queued") {
+                    let _ = done.try_send(ev);
+                }
+            },
+        )
+        .await?;
+    let reason = tokio::select! {
+        _ = cancelled.wait_for(|v| *v) => Some("Agent cancelled"),
+        _ = tokio::time::sleep(std::time::Duration::from_secs(1200)) => Some("Render timed out"),
+        event = result.recv() => {
+            let ev = event.ok_or_else(|| AppError::Process("Renderer stopped before reporting its result".into()))?;
+            if ev.status != "completed" {
+                return Err(AppError::Process(ev.error.unwrap_or(ev.status)));
+            }
+            None
+        }
+    };
+    if let Some(reason) = reason {
+        state.renders.cancel(&job.id).await;
+        return Err(AppError::Process(reason.into()));
+    }
+    let saved = state
+        .db
+        .list_render_jobs(&project)?
+        .into_iter()
+        .find(|j| j.id == job.id && j.status == "completed")
+        .ok_or_else(|| AppError::Internal("Verified render could not be read back".into()))?;
+    Ok(serde_json::json!({"job":saved,"artifactId":job.id}))
 }

@@ -1,7 +1,9 @@
+import { ipc } from "../../lib/ipc";
 import { AttachmentComposer, pickChatAttachments } from "../attachments/AttachmentComposer";
 import type { AttachmentDraft } from "../attachments/attachmentState";
 import { AgentMarkdown } from "./AgentMarkdown";
-import type { TaskMode } from "../../types";
+import { agentDisplayStatus, deriveAgentActivityKey, extractUsedSkills } from "../../lib/agentRuns";
+import { studioIntent } from "../../lib/studioIntent";
 import { FloatingMenu } from "../ui/FloatingMenu";
 import { useExitPresence } from "../ui/AnimatedPresence";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -53,6 +55,7 @@ interface AgentPanelProps {
   activeSessionId: string | null;
   messages: ChatMessage[];
   activeRunId: string | null;
+  runStartedAt?: number;
   activeStatus: string | null;
   attachmentDraft: AttachmentDraft;
   language: "en" | "vi";
@@ -70,9 +73,7 @@ interface AgentPanelProps {
   onToggleSkill: (skillId: string) => void;
   onSelectSession: (sessionId: string) => void;
   onNewSession: () => void;
-  onSendPrompt: (prompt: string, mode: TaskMode, effort?: string) => void;
-  taskMode: TaskMode;
-  onSelectTaskMode: (mode: TaskMode) => void;
+  onSendPrompt: (prompt: string, effort?: string) => void;
   approval: { id: string; detail: string } | null;
   pendingApprovalCount?: number;
   onApproval: (accept: boolean, grantSession?: boolean) => void;
@@ -84,6 +85,11 @@ interface AgentPanelProps {
 }
 
 const STATUS_BADGE_MAP: Record<string, { key: TranslationKey; cls: string }> = {
+  queued: { key: "statusQueued", cls: "warn" },
+  connecting: { key: "statusConnecting", cls: "info" },
+  reconnecting: { key: "statusReconnecting", cls: "warn" },
+  recovering: { key: "statusRecovering", cls: "info" },
+  waiting_tool: { key: "statusWaitingTool", cls: "info" },
   connected: { key: "statusConnected", cls: "info" },
   running: { key: "statusRunning", cls: "info" },
   awaiting_permission: { key: "statusAwaitingPermission", cls: "warn" },
@@ -94,10 +100,21 @@ const STATUS_BADGE_MAP: Record<string, { key: TranslationKey; cls: string }> = {
   rendering: { key: "statusRendering", cls: "info" },
   preview_ready: { key: "statusPreviewReady", cls: "ok" },
   completed: { key: "statusCompleted", cls: "ok" },
+  login_required: { key: "statusLoginRequired", cls: "warn" },
+  quota_exhausted: { key: "statusQuotaExhausted", cls: "warn" },
+  rate_limited: { key: "statusRateLimited", cls: "warn" },
+  plan_required: { key: "statusPlanRequired", cls: "warn" },
+  disconnected: { key: "statusDisconnected", cls: "warn" },
   failed: { key: "statusFailed", cls: "err" },
   cancelled: { key: "statusCancelled", cls: "warn" },
   interrupted: { key: "statusInterrupted", cls: "warn" },
 };
+
+function messageBadge(msg: ChatMessage) {
+  const lastLog = msg.logs[msg.logs.length - 1];
+  const status = agentDisplayStatus(msg.status, lastLog ?? "");
+  return STATUS_BADGE_MAP[status === msg.status ? agentDisplayStatus(status, msg.content) : status];
+}
 
 function shortModelLabel(id: string): string {
   const parts = id.split("/");
@@ -117,6 +134,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   activeSessionId,
   messages,
   activeRunId,
+  runStartedAt,
   activeStatus,
   attachmentDraft,
   language,
@@ -135,8 +153,6 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   onSelectSession,
   onNewSession,
   onSendPrompt,
-  taskMode,
-  onSelectTaskMode,
   approval,
   pendingApprovalCount = 0,
   onApproval,
@@ -157,8 +173,33 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   const [expandedLogs, setExpandedLogs] = useState<Record<string, boolean>>({});
   const [showSessions, setShowSessions] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const stickToBottomRef = useRef(true);
   const skillsWrapRef = useRef<HTMLDivElement>(null);
-  const [visibleCap, setVisibleCap] = useState(80);
+  const [historyPage, setHistoryPage] = useState<ChatMessage[] | null>(null);
+  const [paging, setPaging] = useState(false);
+  const [pageError, setPageError] = useState("");
+  const pageRequest = useRef(0);
+  useEffect(() => {
+    pageRequest.current++;
+    setHistoryPage(null);
+    setPaging(false);
+    setPageError("");
+    stickToBottomRef.current = true;
+  }, [activeSessionId]);
+  const [elapsedSecs, setElapsedSecs] = useState(0);
+
+  useEffect(() => {
+    if (!activeRunId) {
+      setElapsedSecs(0);
+      return;
+    }
+    const started = runStartedAt ?? Date.now();
+    setElapsedSecs(Math.floor((Date.now() - started) / 1000));
+    const id = window.setInterval(() => {
+      setElapsedSecs(Math.floor((Date.now() - started) / 1000));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activeRunId, runStartedAt]);
 
   useEffect(() => {
     if (prefillPrompt) {
@@ -168,8 +209,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   }, [prefillPrompt, onClearPrefill, setPrompt]);
 
   useEffect(() => {
-    if (listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
+    const el = listRef.current;
+    if (el && stickToBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
     }
   }, [messages.length, activeStatus]);
 
@@ -265,20 +307,46 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
       .reduce((acc, s) => acc + s.estimatedTokens, 0);
   }, [skills, selectedSkillsSet]);
 
-  const renderedMessages = useMemo(() => {
-    if (messages.length <= visibleCap) return messages;
-    return messages.slice(messages.length - visibleCap);
-  }, [messages, visibleCap]);
+  // The extra row indicates another page. Only keep the latest and viewed pages.
+  const page = historyPage?.[0]?.sessionId === activeSessionId && historyPage ? historyPage : messages;
+  const renderedMessages = useMemo(() => page.slice(-80), [page]);
+  const loadEarlier = async () => {
+    if (!activeSessionId || paging || page.length <= 80) return;
+    const request = ++pageRequest.current;
+    setPaging(true);
+    setPageError("");
+    try {
+      const older = await ipc.listMessages(activeSessionId, renderedMessages[0].id);
+      if (request !== pageRequest.current) return;
+      stickToBottomRef.current = false;
+      setHistoryPage(older.length ? older : null);
+      requestAnimationFrame(() => {
+        if (request === pageRequest.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+      });
+    } catch (error) {
+      if (request === pageRequest.current) setPageError(String(error));
+    } finally {
+      if (request === pageRequest.current) setPaging(false);
+    }
+  };
+
+  const intent = studioIntent(prompt);
+  const localRender = intent === "render" || intent === "final";
+  const sendDisabled = !project || !!activeRunId || !prompt.trim() || attachmentDraft.blocked ||
+    attachmentDraft.busy || (!localRender && (!activeProfileId || terminalOnly));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!project || activeRunId || (taskMode !== "render" && (!prompt.trim() || !activeProfileId || terminalOnly || attachmentDraft.blocked || attachmentDraft.busy))) return;
-    onSendPrompt(prompt.trim(), taskMode, availableEfforts.includes(effort) ? effort : undefined);
+    if (sendDisabled) return;
+    onSendPrompt(prompt.trim(), availableEfforts.includes(effort) ? effort : undefined);
   };
 
-  const statusMeta = activeStatus
-    ? STATUS_BADGE_MAP[activeStatus] ?? null
-    : null;
+  const latest = messages[messages.length - 1];
+  const dynamicActivityKey = activeRunId ? deriveAgentActivityKey(activeStatus, latest?.logs ?? []) : null;
+  const statusMeta = latest?.role === "assistant" && latest.status === activeStatus
+    ? messageBadge(latest)
+    : STATUS_BADGE_MAP[activeStatus ?? ""];
+  const headerBadgeKey: TranslationKey | null = dynamicActivityKey ?? statusMeta?.key ?? null;
   const showHeaderStatus =
     activeStatus &&
     activeStatus !== "completed" &&
@@ -293,9 +361,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
           <span>{t("agentPanelTitle")}</span>
         </span>
         <div className="row" style={{ gap: 3 }}>
-          {showHeaderStatus && statusMeta && (
+          {showHeaderStatus && statusMeta && headerBadgeKey && (
             <span className={`badge ${statusMeta.cls}`} style={{ fontSize: 10 }}>
-              {t(statusMeta.key)}
+              {t(headerBadgeKey)}
+              {activeRunId ? ` ${Math.floor(elapsedSecs / 60)}:${String(elapsedSecs % 60).padStart(2, "0")}` : ""}
             </span>
           )}
           <button
@@ -311,7 +380,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
             title={t("newSessionTip")}
             aria-label={t("newSessionTip")}
             onClick={onNewSession}
-            disabled={!project}
+            disabled={!project || !!activeRunId}
           >
             <Plus size={13} />
           </button>
@@ -336,6 +405,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
             <button
               type="button"
               key={s.id}
+              disabled={!!activeRunId && s.agentProfileId !== activeProfileId}
               aria-pressed={s.id === activeSessionId}
               onClick={() => {
                 onSelectSession(s.id);
@@ -350,9 +420,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                 textAlign: "start",
                 background:
                   s.id === activeSessionId
-                    ? "var(--primary)"
+                    ? "var(--item-selected)"
                     : "var(--bg-panel)",
-                color: s.id === activeSessionId ? "#171717" : "var(--text-primary)",
+                color: "var(--text-primary)",
                 border: "2px solid var(--editorial-outline)",
                 boxShadow: "2px 2px 0 var(--shadow-ink)",
                 fontSize: 12,
@@ -368,6 +438,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
       {/* Chat-First Conversation Feed */}
       <div
         ref={listRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        }}
         style={{
           flex: 1,
           overflowY: "auto",
@@ -377,16 +451,29 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
           gap: 10,
         }}
       >
-        {messages.length > visibleCap && (
+        {pageError && <div role="alert">{pageError}</div>}
+        {page.length > 80 && (
           <button
             className="secondary"
             style={{ alignSelf: "center", fontSize: 11 }}
-            onClick={() => setVisibleCap((v) => v + 80)}
+            disabled={paging} onClick={loadEarlier}
           >
-            {t("loadEarlierMessages")} ({messages.length - visibleCap})
+            {t("loadEarlierMessages")}
           </button>
         )}
 
+        {historyPage && (
+          <button className="secondary" onClick={() => {
+            pageRequest.current++;
+            setHistoryPage(null);
+            setPaging(false);
+            setPageError("");
+            stickToBottomRef.current = true;
+            requestAnimationFrame(() => {
+              if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+            });
+          }}>{t("latestMessages")}</button>
+        )}
         {!project || renderedMessages.length === 0 ? (
           <div className="empty-state" style={{ margin: "auto 0", padding: "24px 12px" }}>
             <EmptyAgentIllustration />
@@ -443,15 +530,16 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
         ) : (
           renderedMessages.map((msg) => {
             const isUser = msg.role === "user";
-            const badge = STATUS_BADGE_MAP[msg.status];
+            const badge = messageBadge(msg);
+            const usedSkills = isUser ? [] : extractUsedSkills(msg.logs);
             const logsExpanded = !!expandedLogs[msg.id];
             return (
               <div
                 key={msg.id}
                 className="chat-message"
                 style={{
-                  background: isUser ? "var(--video)" : "var(--bg-elevated)",
-                  color: isUser ? "#171717" : "var(--text-primary)",
+                  background: isUser ? "var(--item-selected)" : "var(--bg-elevated)",
+                  color: "var(--text-primary)",
                   border: "2px solid var(--editorial-outline)",
                   borderLeft: isUser
                     ? "6px solid var(--editorial-outline)"
@@ -469,7 +557,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                     style={{
                       fontSize: 10.5,
                       letterSpacing: "0.05em",
-                      color: isUser ? "#171717" : "var(--text-muted)",
+                      color: "var(--text-muted)",
                     }}
                   >
                     {isUser ? t("youLabel") : t("agentLabel")}
@@ -530,6 +618,15 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                         +{msg.changedFiles.length - 8}
                       </span>
                     )}
+                  </div>
+                )}
+
+                {usedSkills.length > 0 && (
+                  <div className="row" style={{ flexWrap: "wrap", gap: 4 }}>
+                    <span className="muted" style={{ fontSize: 10 }}>{t("usedSkillsLabel")}:</span>
+                    {usedSkills.map((sk) => (
+                      <span key={sk} className="badge info" style={{ fontSize: 9.5 }}>{sk}</span>
+                    ))}
                   </div>
                 )}
 
@@ -649,14 +746,14 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               <FlatSelect
                 compact
                 openUp
-                disabled={!project}
+                disabled={!project || !!activeRunId}
                 triggerClassName="pill"
                 leadingIcon={<Layers size={11} />}
                 value={project?.engineId ?? "hyperframes"}
                 options={engineOptions}
                 onChange={onChangeEngine}
                 ariaLabel={t("engineField")}
-                title={t("engineField")}
+                title={activeRunId ? t("stopRunToSwitchEngine") : t("engineField")}
               />
             </div>
 
@@ -795,12 +892,12 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                       ? "var(--ochre-text)"
                       : "var(--text-secondary)",
                 }}
-                title={`${t("skillsBtnLabel")} (~${selectedTokenEstimate} tok)`}
+                title={`${t("engineSkillsAutoTip")}${project?.engineId ? ` (${project.engineId})` : ""} · ${t("skillsBtnLabel")} (~${selectedTokenEstimate} tok)`}
                 aria-expanded={skillsOpen}
                 onClick={() => setSkillsOpen((v) => !v)}
               >
                 <Sparkles size={11} color="var(--ochre)" />
-                <span className="mono">{project?.selectedSkills.length ?? 0}</span>
+                <span className="mono">{(project?.selectedSkills.length ?? 0) > 0 ? project?.selectedSkills.length : "Auto"}</span>
               </button>
 
               {skillsPresent && (
@@ -808,7 +905,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                   style={{ width: 296, maxHeight: 280, overflowY: "auto" }}
                 >
                   <div className="row" style={{ justifyContent: "space-between", padding: "0 2px" }}>
-                    <strong style={{ fontSize: 11.5 }}>{t("skillsBtnLabel")}</strong>
+                    <strong style={{ fontSize: 11.5 }}>{t("engineSkillsAutoTip")}{project?.engineId ? ` (${project.engineId})` : ""}</strong>
                     <span className="muted mono" style={{ fontSize: 10.5 }}>
                       ~{selectedTokenEstimate} tok
                     </span>
@@ -873,7 +970,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
           </div>
 
           {/* Action Footer */}
-          <div className="row" style={{ justifyContent: "space-between", gap: 6 }}>
+          <div className="row composer-actions" style={{ justifyContent: "space-between", gap: 6 }}>
             <div className="row" style={{ gap: 2 }}>
               <button
                 type="button"
@@ -895,15 +992,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               >
                 <RotateCcw size={13} />
               </button>
-              <select className="task-mode-select" aria-label={t("taskMode")} value={taskMode} onChange={(event) => onSelectTaskMode(event.target.value as TaskMode)} disabled={!!activeRunId}>
-                <option value="chat">{t("taskChat")}</option>
-                <option value="plan">{t("taskPlan")}</option>
-                <option value="generate">{t("taskGenerate")}</option>
-                <option value="edit">{t("taskEdit")}</option>
-                <option value="review">{t("taskReview")}</option>
-                <option value="render">{t("taskRender")}</option>
-              </select>
-              {availableEfforts.length > 0 && taskMode !== "render" && <select className="reasoning-effort-select" aria-label={t("reasoningEffort")}
+              {availableEfforts.length > 0 && <select className="reasoning-effort-select" aria-label={t("reasoningEffort")}
                 value={availableEfforts.includes(effort) ? effort : ""} onChange={(event) => setEffort(event.target.value)}>
                 <option value="">{t("autoModelShort")}</option>
                 {availableEfforts.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -924,9 +1013,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                 type="submit"
                 className="primary"
                 style={{ minHeight: 28, padding: "3px 11px", fontSize: 12 }}
-                disabled={!project || (taskMode !== "render" && (!activeProfileId || terminalOnly || !prompt.trim() || attachmentDraft.blocked || attachmentDraft.busy))}
+                disabled={sendDisabled}
               >
-                <Send size={12} /> {t(taskMode === "render" ? "taskRender" : taskMode === "generate" ? "generateBtn" : "sendAgentPrompt")}
+                <Send size={12} /> {t("sendAgentPrompt")}
               </button>
             )}
           </div>

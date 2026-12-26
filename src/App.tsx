@@ -1,3 +1,7 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { listen } from "@tauri-apps/api/event";
+import { applyRender, type LiveRender } from "./lib/production";
+import { studioIntent, studioSkills } from "./lib/studioIntent";
 import { attachmentError, finishAttachmentSubmission, useAttachmentDraft, type AttachmentDraft } from "./components/attachments/attachmentState";
 import { enableAttachmentTiming } from "./components/attachments/attachmentTiming";
 import type { TerminalAgentLaunch } from "./components/terminal/TerminalDrawer";
@@ -116,6 +120,32 @@ const DEFAULT_LAYOUT: LayoutPreferences = {
   themeMode: "dark",
 };
 
+const MAX_RETAINED_RENDER_HISTORY = 24;
+const MAX_RETAINED_LAST_AGENT = 24;
+
+function pruneRenderCache(cache: Map<string, LiveRender>) {
+  if (cache.size <= MAX_RETAINED_RENDER_HISTORY) return;
+  const completed = [...cache.entries()]
+    .filter(([, j]) => !!j.finishedAt)
+    .sort((a, b) => a[1].updatedAt.localeCompare(b[1].updatedAt));
+  while (cache.size > MAX_RETAINED_RENDER_HISTORY && completed.length > 0) {
+    const oldest = completed.shift();
+    if (oldest) cache.delete(oldest[0]);
+  }
+}
+
+function pruneLastAgent(prev: ReadonlyMap<string, { status: string; at: number }>, id: string, entry: { status: string; at: number }) {
+  const next = new Map(prev);
+  next.delete(id);
+  next.set(id, entry);
+  while (next.size > MAX_RETAINED_LAST_AGENT) {
+    const first = next.keys().next().value;
+    if (first === undefined) break;
+    next.delete(first);
+  }
+  return next;
+}
+
 function resolveTheme(mode: ThemeMode, sysLight: boolean): "light" | "dark" {
   if (mode === "system") return sysLight ? "light" : "dark";
   return mode;
@@ -148,7 +178,6 @@ const StudioWorkspace: React.FC<{
     scriptText?: string;
     scenes?: Array<{ title: string; durationSecs: number; narration: string }>;
   } | null>(null);
-  const [nleExportCount, setNleExportCount] = useState(0);
   const [beginProjectSelection] = useState(createLatestRequest);
   const [beginProjectLoad] = useState(createLatestRequest);
   const [beginVideoProbe] = useState(createLatestRequest);
@@ -168,6 +197,7 @@ const StudioWorkspace: React.FC<{
     useState<ProjectTemplateInfo | null>(null);
 
   const [engines, setEngines] = useState<EngineStatus[]>([]);
+  const refreshEngines = useCallback(async () => setEngines(await ipc.listEngines()), []);
   const [discoveredAgents, setDiscoveredAgents] = useState<DiscoveredAgent[]>(
     []
   );
@@ -181,6 +211,7 @@ const StudioWorkspace: React.FC<{
 
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [lastAgent, setLastAgent] = useState<ReadonlyMap<string, {status:string; at:number}>>(() => new Map());
   const [agentRuns, setAgentRuns] = useState<Parameters<typeof updateAgentRuns>[0]>(() => new Map());
   const [agentLaunch, setAgentLaunch] = useState<TerminalAgentLaunch | null>(null);
   const [agentError, setAgentError] = useState("");
@@ -192,7 +223,12 @@ const StudioWorkspace: React.FC<{
       setSessionGrants([]);
       return;
     }
-    void ipc.listSessionGrants(activeSessionId).then(setSessionGrants).catch(() => setSessionGrants([]));
+    let stale = false;
+    setSessionGrants([]);
+    void ipc.listSessionGrants(activeSessionId).then((grants) => {
+      if (!stale) setSessionGrants(grants);
+    }).catch(() => {});
+    return () => { stale = true; };
   }, [activeSessionId]);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -223,6 +259,34 @@ const StudioWorkspace: React.FC<{
   const [timeline, setTimeline] = useState<TimelineData | null>(null);
   const [activeRenderJob, setActiveRenderJob] =
     useState<RenderJobRecord | null>(null);
+  const renderCache = useRef(new Map<string, LiveRender>());
+  const [projectRenders, setProjectRenders] = useState<ReadonlyMap<string, LiveRender>>(() => new Map());
+  const [closing, setClosing] = useState(false);
+  const [nleJobs, setNleJobs] = useState<ReadonlySet<string>>(() => new Set());
+  const activeProjects = new Set([...agentRuns.keys(), ...[...projectRenders.values()]
+    .filter(job => !job.finishedAt).map(job => job.projectId)]);
+  const hasJobs = activeProjects.size > 0 || nleJobs.size > 0 || activeRenderJob?.id === "pending";
+  useEffect(() => {
+    const stop = listen<{jobId:string;status:string}>("nle:render-progress", ({payload}) => {
+      const active = ["running","queued"].includes(payload.status);
+      setNleJobs(prev => {
+        if (prev.has(payload.jobId) === active) return prev;
+        const next = new Set(prev);
+        if (active) next.add(payload.jobId);
+        else next.delete(payload.jobId);
+        return next;
+      });
+    });
+    return () => { void stop.then(unlisten => unlisten()); };
+  }, []);
+  useEffect(() => {
+    if (!hasJobs) { setClosing(false); return; }
+    const stop = getCurrentWindow().onCloseRequested(event => {
+      event.preventDefault();
+      setClosing(true);
+    });
+    return () => { void stop.then(unlisten => unlisten()); };
+  }, [hasJobs]);
   const [renderLogs, setRenderLogs] = useState<string[]>([]);
 
   const [showWizard, setShowWizard] = useState(false);
@@ -302,12 +366,13 @@ const StudioWorkspace: React.FC<{
     [beginModelDiscovery]
   );
 
-  const selectPreview = useCallback(async (path: string | null) => {
+  const selectPreview = useCallback(async (path: string | null, forceRefresh = false) => {
     const current = beginVideoProbe();
+    const changed = previewPathRef.current !== path;
     previewPathRef.current = path;
     setPreviewVideoPath(path);
-    setPreviewMeta(null);
-    setPreviewCacheBust((version) => version + 1);
+    if (changed || forceRefresh) setPreviewMeta(null);
+    if (forceRefresh && !changed) setPreviewCacheBust((version) => version + 1);
     if (!path) return;
     const metadata = await ipc.probeMediaFile(path).catch(() => null);
     if (current()) setPreviewMeta(metadata);
@@ -330,7 +395,7 @@ const StudioWorkspace: React.FC<{
       if (!ownsProject()) return;
       setSessions(sessList);
       if (sessionCurrent()) {
-        const first = sessList[0]?.id ?? null;
+        const first = sessList.find((s) => !proj.agentProfileId || s.agentProfileId === proj.agentProfileId)?.id ?? null;
         setActiveSessionId(first);
         setMessages([]);
         if (first) {
@@ -343,7 +408,10 @@ const StudioWorkspace: React.FC<{
       setMediaItems(media);
       setTimeline(tl);
       setComposition(comp);
-      setActiveRenderJob(renders[0] ?? null);
+      const live = renderCache.current.get(proj.id);
+      const useLive = live && (!renders[0] || live.id === renders[0].id || !live.finishedAt);
+      setActiveRenderJob(useLive ? live : renders[0] ?? null);
+      setRenderLogs(useLive ? live.logs : []);
 
       const latestOut =
         comp?.latestOutputPath ??
@@ -536,8 +604,10 @@ const StudioWorkspace: React.FC<{
         messages.push(event);
         byMessage.set(event.messageId, messages);
       }
-      setActiveStatus(batch.at(-1)?.status ?? null);
+      const latest = batch.at(-1);
+      if (latest && isFinalAgentStatus(latest.status)) setActiveStatus(latest.status);
       setMessages((previous) => previous.map((message) => {
+        if (isFinalAgentStatus(message.status)) return message;
         const updates = byMessage.get(message.id);
         if (!updates) return message;
         let { status, changedFiles } = message;
@@ -555,11 +625,13 @@ const StudioWorkspace: React.FC<{
 
     void ipc.onAgentEvent((event) => {
       if (disposed) return;
-      if (event.status === "connected" || event.approvalId || isFinalAgentStatus(event.status)) {
-        setAgentRuns((runs) => updateAgentRuns(runs, event));
+      const receivedAt = Date.now();
+      if (isFinalAgentStatus(event.status)) {
+        setLastAgent((prev) => pruneLastAgent(prev, event.projectId, { status: event.status, at: receivedAt }));
       }
+      setAgentRuns((runs) => updateAgentRuns(runs, event, receivedAt));
       const pending = pendingDraftRuns.current.get(event.projectId);
-      if (pending && event.status === "connected" && !pending.runId) pending.runId = event.runId;
+      if (pending && event.status === "connecting" && !pending.runId) pending.runId = event.runId;
       if (pending && isFinalAgentStatus(event.status)) {
         if (!pending.runId) pending.completion = event;
         if (pending.runId === event.runId) {
@@ -587,17 +659,33 @@ const StudioWorkspace: React.FC<{
       }
     }).then(keep).catch(() => {});
 
+    let renderTimer: number | undefined;
+    const changed = new Set<string>();
+    const flushRenders = () => {
+      window.clearTimeout(renderTimer);
+      renderTimer = undefined;
+      const id = projectIdRef.current;
+      const job = id && changed.has(id) && renderCache.current.get(id);
+      if (job) {
+        setActiveRenderJob(job);
+        setRenderLogs(job.logs);
+      }
+      changed.clear();
+      setProjectRenders(new Map(renderCache.current));
+    };
     void ipc.onRenderEvent((event) => {
+      if (disposed) return;
+      const previous = renderCache.current.get(event.projectId);
+      const job = applyRender(previous, event);
+      if (previous === job) return;
+      renderCache.current.set(event.projectId, job);
+      pruneRenderCache(renderCache.current);
+      changed.add(event.projectId);
+      if (job.finishedAt || job.status !== previous?.status) flushRenders();
+      else renderTimer ??= window.setTimeout(flushRenders, 100);
       if (!ownsProject(event.projectId)) return;
-      setActiveRenderJob((previous) =>
-        (previous?.id === event.jobId || previous?.id === "pending")
-          ? { ...previous, id: event.jobId, status: event.status, outputPath: event.outputPath ?? previous.outputPath, error: event.error ?? previous.error }
-          : previous
-      );
-      const line = event.logLine;
-      if (line) setRenderLogs((previous) => [...previous.slice(-79), line]);
       if (event.status === "completed" && event.outputPath) {
-        void selectPreview(event.outputPath);
+        void selectPreview(event.outputPath, true);
         refreshAssets(event.projectId);
         refreshTimeline(event.projectId);
       }
@@ -610,7 +698,7 @@ const StudioWorkspace: React.FC<{
         void ipc.inspectComposition(event.projectId).then((comp) => {
           if (!ownsProject(event.projectId)) return;
           setComposition(comp);
-          if (comp.latestOutputPath) void selectPreview(comp.latestOutputPath);
+          if (comp.latestOutputPath) void selectPreview(comp.latestOutputPath, true);
         }).catch(() => {});
         refreshTimeline(event.projectId);
       }
@@ -618,13 +706,27 @@ const StudioWorkspace: React.FC<{
 
     return () => {
       disposed = true;
+      window.clearTimeout(renderTimer);
       cancelAnimationFrame(frame);
       for (const unlisten of unlisteners) unlisten();
     };
   }, [selectPreview]);
 
   const refreshProjects = useCallback(async (includeArchived = true) => {
-    setProjects(await ipc.listProjects(includeArchived));
+    const list = await ipc.listProjects(includeArchived);
+    setProjects(list);
+    if (projectIdRef.current && !list.some((p) => p.id === projectIdRef.current)) {
+      projectIdRef.current = null;
+      setActiveProject(null);
+      setMediaItems([]);
+      setPreviewVideoPath(null);
+      previewPathRef.current = null;
+      setComposition(null);
+      setTimeline(null);
+      setSessions([]);
+      setActiveSessionId(null);
+      setMessages([]);
+    }
   }, []);
 
   const handleSelectProject = useCallback(
@@ -637,6 +739,11 @@ const StudioWorkspace: React.FC<{
         if (!current()) return;
         if (projectIdRef.current !== opened.id) {
           projectIdRef.current = opened.id;
+          const fallback = profiles.find(profile => profile.isDefault) ?? profiles[0];
+          setActiveProfileId(opened.agentProfileId ?? fallback?.id ?? null);
+          setSelectedModel(opened.modelId ?? (!opened.agentProfileId && fallback?.lastUsedModel || ""));
+          if (!opened.agentProfileId && fallback) void refreshModels(fallback.id, false);
+          activeSessionRef.current = null;
           setActiveSessionId(null);
           setSessions([]);
           setMessages([]);
@@ -651,31 +758,54 @@ const StudioWorkspace: React.FC<{
         }
         setActiveProject(opened);
         await loadProjectData(opened);
-        if (current()) await refreshProjects(true);
-      } catch {
+        if (current()) setProjects(list => [opened, ...list.filter(item => item.id !== opened.id)]);
+      } catch (error) {
+        console.error("Project load failed", proj.id, error);
         if (current()) setProjectLoadError(true);
       }
     },
-    [beginProjectSelection, loadProjectData, refreshProjects, selectPreview]
+    [beginProjectSelection, loadProjectData, selectPreview, profiles, refreshModels]
   );
 
   const handleChangeEngine = useCallback(
     async (engineId: string) => {
-      if (!activeProject) return;
-      const updated = await ipc.updateProject({
-        id: activeProject.id,
-        engineId,
-      });
-      if (projectIdRef.current !== updated.id) return;
-      setActiveProject(updated);
-      await refreshProjects(true);
-      await loadProjectData(updated);
+      if (!activeProject || engineId === activeProject.engineId) return;
+      if (activeRunId || ["running", "queued"].includes(activeRenderJob?.status ?? "")) {
+        setAgentError(t("stopRunToSwitchEngine"));
+        return;
+      }
+      try {
+        const updated = await ipc.updateProject({
+          id: activeProject.id,
+          engineId,
+        });
+        if (projectIdRef.current !== updated.id) return;
+        setActiveProject(updated);
+        // Refresh composition/timeline/skills while preserving active session & messages.
+        await Promise.all([
+          refreshProjects(true),
+          ipc.listSkills().then(setSkills).catch(() => {}),
+          ipc.inspectComposition(updated.id).then(setComposition).catch(() => {}),
+          ipc.getProjectTimeline(updated.id).then(setTimeline).catch(() => {}),
+        ]);
+      } catch (err) {
+        if (projectIdRef.current === activeProject.id) setAgentError(String(err));
+      }
     },
-    [activeProject, loadProjectData, refreshProjects]
+    [activeProject, activeRenderJob?.status, activeRunId, refreshProjects, t]
   );
 
   const handleSelectProfile = useCallback(
     async (profileId: string, saved?: AgentProfile) => {
+      if (profileId !== activeProfileId && activeProject) {
+        const current = beginSessionLoad();
+        const sid = sessions.find((s) => s.projectId === activeProject.id && s.agentProfileId === profileId)?.id ?? null;
+        setActiveSessionId(sid);
+        setMessages([]);
+        if (sid) void ipc.listMessages(sid).then((list) => {
+          if (current() && projectIdRef.current === activeProject.id) setMessages(list);
+        }).catch((error) => { if (current()) setAgentError(String(error)); });
+      }
       setActiveProfileId(profileId);
       const prof = saved ?? profiles.find((p) => p.id === profileId);
       const prefModel = prof?.lastUsedModel ?? prof?.defaultModel ?? "";
@@ -691,7 +821,7 @@ const StudioWorkspace: React.FC<{
       }
       void refreshModels(profileId, false);
     },
-    [activeProject, profiles, refreshModels]
+    [activeProject, activeProfileId, beginSessionLoad, profiles, refreshModels, sessions]
   );
 
   const handleSelectModel = useCallback(
@@ -766,7 +896,7 @@ const StudioWorkspace: React.FC<{
     const id = activeProject.id;
     const pending = { key: retryPaths ? "" : draft.key, prompt, paths: retryPaths ?? draft.paths, runId: undefined as string | undefined, completion: undefined as AgentStreamEvent | undefined };
     pendingDraftRuns.current.set(id, pending);
-    setActiveStatus("connected");
+    setActiveStatus("connecting");
     setAgentError("");
     try {
       const res = await ipc.runAgentPrompt({
@@ -774,7 +904,7 @@ const StudioWorkspace: React.FC<{
         sessionId: activeSessionId,
         agentProfileId: activeProfileId,
         modelId: selectedModel || null,
-        selectedSkills: activeProject.selectedSkills,
+        selectedSkills: mode === "chat" ? [] : studioSkills(activeProject.selectedSkills, skills, activeProject.engineId, prompt),
         prompt,
         attachments: pending.paths,
         attachmentNames: retryPaths ? undefined : draft.originalNames,
@@ -832,7 +962,7 @@ const StudioWorkspace: React.FC<{
         const job = await ipc.startRender(activeProject.id, quality);
         if (projectIdRef.current === activeProject.id) {
           setActiveRenderJob((previous) =>
-            previous?.id === job.id && previous.status !== "running" ? previous : job
+            previous?.id === "pending" ? job : previous
           );
         }
       } catch (err: unknown) {
@@ -855,6 +985,7 @@ const StudioWorkspace: React.FC<{
   );
 
   const handleRefreshPreview = useCallback(() => {
+    setPreviewCacheBust((version) => version + 1);
     if (activeProject) void loadProjectData(activeProject);
   }, [activeProject, loadProjectData]);
 
@@ -894,6 +1025,20 @@ const StudioWorkspace: React.FC<{
       data-motion={motionMode}
       data-workspace={workspaceTab}
     >
+      {closing && <div className="modal-backdrop" onKeyDown={e => { if (e.key === "Escape") setClosing(false); }}>
+        <div className="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="exit-title">
+          <div className="modal-header" id="exit-title">{layout.language === "vi" ? "Dừng tác vụ và thoát?" : "Stop jobs and quit?"}</div>
+          <div className="modal-body">
+            {[...activeProjects].map(id => <div key={id}>{projects.find(p => p.id === id)?.name ?? id} · {agentRuns.has(id) ? "Agent" : "Render"}</div>)}
+            {nleJobs.size > 0 && <div>NLE × {nleJobs.size}</div>}
+            <p>{layout.language === "vi" ? "Các bước đã lưu được giữ lại. Tác vụ bị ngắt có thể cần chạy lại." : "Saved steps are retained. Interrupted jobs may need to be restarted."}</p>
+          </div>
+          <div className="modal-footer">
+            <button autoFocus onClick={() => setClosing(false)}>{layout.language === "vi" ? "Quay lại" : "Go back"}</button>
+            <button className="btn danger" onClick={() => void getCurrentWindow().destroy()}>{layout.language === "vi" ? "Dừng và thoát" : "Stop and quit"}</button>
+          </div>
+        </div>
+      </div>}
       {/* Top Editorial Header */}
       <header className="topbar">
         <div className="topbar-left">
@@ -960,9 +1105,9 @@ const StudioWorkspace: React.FC<{
                 onClick={() => setWorkspaceTab("editor")}
               >
                 <Scissors size={13} /> {t("tabVideoEditor")}
-                {nleExportCount > 0 && (
+                {nleJobs.size > 0 && (
                   <span className="badge info" style={{ marginLeft: 4, padding: "0 4px", fontSize: 9 }}>
-                    {nleExportCount}
+                    {nleJobs.size}
                   </span>
                 )}
               </button>
@@ -1073,6 +1218,7 @@ const StudioWorkspace: React.FC<{
       <div className={`studio-body workspace-${workspaceTab} ${workspaceTab === "studio" ? "video-workspace" : "secondary-workspace"}`}>
         <AnimatedPresence open={layout.sidebarOpen && workspaceTab !== "editor" && workspaceTab !== "audio"}>
             <ProjectSidebar
+              lastAgent={lastAgent} agentRuns={agentRuns} renders={projectRenders} profiles={profiles}
               projects={projects}
               activeProjectId={activeProject?.id ?? null}
               templates={templates}
@@ -1205,7 +1351,6 @@ const StudioWorkspace: React.FC<{
               language={layout.language}
               handoff={editorHandoff}
               onClearHandoff={() => setEditorHandoff(null)}
-              onBackgroundExportCount={setNleExportCount}
             />
           </Suspense>
         ) : (
@@ -1225,7 +1370,8 @@ const StudioWorkspace: React.FC<{
               activeSessionId={activeSessionId}
               messages={messages}
               activeRunId={activeRunId}
-              activeStatus={activeStatus}
+              activeStatus={activeRun?.status ?? activeStatus}
+              runStartedAt={activeRun?.startedAt}
               attachmentDraft={studioDraft}
               language={layout.language}
               composerVisible={layout.agentOpen}
@@ -1255,6 +1401,13 @@ const StudioWorkspace: React.FC<{
               onAddManualModel={(m) => void handleAddManualModel(m)}
               onToggleSkill={(id) => void handleToggleSkill(id)}
               onSelectSession={async (sid) => {
+                const selected = sessions.find((s) => s.id === sid);
+                if (!selected || selected.projectId !== activeProjectId) return;
+                if (selected.agentProfileId && selected.agentProfileId !== activeProfileId) {
+                  if (!profiles.some((p) => p.id === selected.agentProfileId)) return;
+                  await handleSelectProfile(selected.agentProfileId);
+                  if (projectIdRef.current !== activeProjectId) return;
+                }
                 const current = beginSessionLoad();
                 setActiveSessionId(sid);
                 setMessages([]);
@@ -1273,8 +1426,6 @@ const StudioWorkspace: React.FC<{
                 setActiveSessionId(s.id);
                 setMessages([]);
               }}
-              taskMode={(studioDraft.preferences.mode as TaskMode | undefined) ?? "chat"}
-              onSelectTaskMode={(mode) => studioDraft.setPreference("mode", mode)}
               approval={approval}
               pendingApprovalCount={approval ? 1 + (activeRun?.queuedApprovals?.length ?? 0) : 0}
               sessionGrants={sessionGrants}
@@ -1298,9 +1449,14 @@ const StudioWorkspace: React.FC<{
                   });
                 }
               }}
-              onSendPrompt={(prompt, mode, effort) => mode === "render"
-                ? void handleStartRender("draft")
-                : void handleSendPrompt(prompt, mode, effort)}
+              onSendPrompt={(prompt, effort) => {
+                const lastUser = [...messages].reverse().find((m) => m.role === "user");
+                const prevMode = lastUser ? studioIntent(lastUser.content) : null;
+                const mode = studioIntent(prompt, { previousMode: prevMode === "final" ? "render" : prevMode });
+                if (mode === "render" || mode === "final") {
+                  if (!["running", "queued"].includes(activeRenderJob?.status ?? "")) void handleStartRender(mode === "final" ? "final" : "draft");
+                } else void handleSendPrompt(prompt, mode, effort);
+              }}
               onStopRun={() => {
                 if (activeRunId) void ipc.cancelAgentRun(activeRunId);
               }}
@@ -1308,8 +1464,8 @@ const StudioWorkspace: React.FC<{
                 const lastUser = [...messages]
                   .reverse()
                   .find((m) => m.role === "user");
-                const mode = (studioDraft.preferences.mode as TaskMode | undefined) ?? "chat";
-                if (lastUser && mode !== "render") void handleSendPrompt(lastUser.content, mode, undefined, studioDraft, lastUser.attachments);
+                const mode = studioIntent(lastUser?.content ?? "");
+                if (lastUser && mode !== "render" && mode !== "final") void handleSendPrompt(lastUser.content, mode, undefined, studioDraft, lastUser.attachments);
               }}
               onOpenTerminal={() => {
                 const profile = profiles.find((p) => p.id === activeProfileId);
@@ -1332,7 +1488,6 @@ const StudioWorkspace: React.FC<{
             )}
 
             <StudioStage
-              key={activeProjectId ?? "empty"}
               projectId={activeProject?.id ?? null}
               engineId={activeProject?.engineId ?? null}
               language={layout.language}
@@ -1391,7 +1546,16 @@ const StudioWorkspace: React.FC<{
                     await ipc.importProjectMedia(activeProject.id, paths);
                     setMediaItems(await ipc.listProjectMedia(activeProject.id));
                   }}
-                  onSelectVideoForPreview={selectPreview}
+                  onMediaChanged={async (deletedPaths) => {
+                    if (!activeProject) return;
+                    if (deletedPaths?.length && previewPathRef.current && deletedPaths.includes(previewPathRef.current)) {
+                      previewPathRef.current = null;
+                      setPreviewVideoPath(null);
+                      setPreviewMeta(null);
+                    }
+                    setMediaItems(await ipc.listProjectMedia(activeProject.id));
+                  }}
+                  onSelectVideoForPreview={(p) => void selectPreview(p, false)}
                   onAttachToAgent={(absPath) => studioDraft.addPaths([absPath])}
                   onOpenInVideoEditor={
                     appInfo?.videoEditorEnabled !== false
@@ -1479,6 +1643,7 @@ const StudioWorkspace: React.FC<{
 
       <AnimatedPresence open={showSettings}>
         <SettingsModal
+          onRefreshEngines={refreshEngines}
           initialTab={settingsTab}
           activeProject={activeProject}
           profiles={profiles}

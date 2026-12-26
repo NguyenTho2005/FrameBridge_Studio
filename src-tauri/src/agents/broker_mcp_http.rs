@@ -40,6 +40,7 @@ pub(crate) struct BrokerHttpContext {
     pub audio: AudioToolContext,
     pub project_id: String,
     pub project_root: PathBuf,
+    pub engine_id: String,
     pub allow_write: bool,
     pub session_id: String,
     pub run_id: String,
@@ -274,6 +275,7 @@ async fn handle_request(
                 audio: &ctx.audio,
                 project_id: &ctx.project_id,
                 project_root: &ctx.project_root,
+                engine_id: &ctx.engine_id,
                 allow_audio_output: ctx.allow_write,
                 session_id: &ctx.session_id,
             };
@@ -336,6 +338,7 @@ mod tests {
             audio: AudioToolContext { db, paths, secrets, tts, audio },
             project_id: "proj-1".into(),
             project_root,
+            engine_id: "hyperframes".into(),
             allow_write,
             session_id: "sess-1".into(),
             run_id: "run-1".into(),
@@ -428,9 +431,12 @@ mod tests {
             .await
             .unwrap();
         let tools = list["result"]["tools"].as_array().unwrap();
-        assert_eq!(tools.len(), 10);
+        assert_eq!(tools.len(), 14);
         assert!(tools.iter().any(|t| t["name"] == "framebridge_media_search"));
+        assert!(tools.iter().any(|t| t["name"] == "framebridge_discover_skills"));
+        assert!(tools.iter().any(|t| t["name"] == "framebridge_load_skill"));
         assert!(!tools.iter().any(|t| t["name"] == "framebridge_media_download"));
+        assert!(!tools.iter().any(|t| t["name"] == "framebridge_render_video"));
 
         let call: Value = client
             .post(&server.url)

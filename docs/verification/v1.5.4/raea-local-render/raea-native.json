@@ -1,0 +1,8 @@
+{
+  "binary": "/tmp/framebridge-154-final/framebridge-rust-studio",
+  "fixture": "/tmp/framebridge-154-raea-jt3f4zy1/workspace/raea-local-media",
+  "license": "CC BY-NC-SA 2.0 (internal verification)",
+  "status": "FAIL",
+  "exitStatus": 0,
+  "detail": "TimeoutError('DB condition timed out after 100s; last=[]; error=None')"
+}

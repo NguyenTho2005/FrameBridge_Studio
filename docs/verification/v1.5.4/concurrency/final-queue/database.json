@@ -1,0 +1,39 @@
+{
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "agents": [
+    {
+      "project_id": "cap",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "completed",
+      "messages": 1
+    },
+    {
+      "project_id": "pkg-fixture",
+      "agent_profile_id": "qa-cli",
+      "sessions": 1,
+      "status": "cancelled",
+      "messages": 1
+    }
+  ],
+  "exports": [
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:42:25.893367287+00:00",
+      "finished_at": "2026-12-25T10:42:42.367278259+00:00"
+    },
+    {
+      "project_id": "cap",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-25T10:42:30.649861783+00:00",
+      "finished_at": "2026-12-25T10:42:52.508943801+00:00"
+    }
+  ]
+}

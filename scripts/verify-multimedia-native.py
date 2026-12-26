@@ -201,6 +201,15 @@ def test_video(app_path: pathlib.Path, fixture: pathlib.Path, out_dir: pathlib.P
                 pulse_during.append(pulse_inputs())
             im0 = Image.open(loaded).convert("RGB")
             box = (int(im0.width * 0.452), int(im0.height * 0.175), int(im0.width * 0.779), int(im0.height * 0.506))
+            # Measure the picture, excluding static pillarboxes on portrait clips.
+            width, height = map(int, subprocess.check_output([
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=width,height", "-of", "csv=p=0", str(fixture),
+            ], text=True).strip().split(","))
+            if 0 < width < height:
+                center = (box[0] + box[2]) // 2
+                half = max(1, int((box[3] - box[1]) * width / height / 2))
+                box = (center - half, box[1], center + half, box[3])
             crops = [im0.crop(box)] + [Image.open(p).convert("RGB").crop(box) for p in samples]
             diffs = [round(float(np.asarray(ImageChops.difference(crops[0], c), dtype=float).mean()), 3) for c in crops[1:]]
             pair_diffs = [round(float(np.asarray(ImageChops.difference(crops[i], crops[i + 1]), dtype=float).mean()), 3) for i in range(1, len(crops) - 1)]
@@ -208,10 +217,14 @@ def test_video(app_path: pathlib.Path, fixture: pathlib.Path, out_dir: pathlib.P
             play_stds = [round(float(np.asarray(c, dtype=float).std()), 2) for c in crops[1:]]
             raw = log.read_text(errors="replace")
             warnings = [line for line in raw.splitlines() if re.search(r"(not found|No such|not-negotiated|missing plugin)", line, re.I)]
-            video_played = (max(diffs) > 2.0) and (max(play_means) > 15.0) and (max(play_stds) > 5.0)
+            # A static error pane or first frame can differ from the cached poster.
+            # Moving fixtures must also change between post-click samples.
+            video_played = (max(pair_diffs) > 0.5 and max(diffs) > 2.0
+                            and max(play_means) > 15.0 and max(play_stds) > 5.0)
             audio_started = any(p and p != base_pulse for p in pulse_during)
             return {
                 "fixture": fixture.name,
+                "sampleRegion": box,
                 "videoFramesDecoded": video_played,
                 "audioStreamStarted": audio_started,
                 "pulseBeforeClick": pulse_before,
@@ -243,8 +256,12 @@ def test_audio(app_path: pathlib.Path, fixture: pathlib.Path, out_dir: pathlib.P
             left, top, W, H = app.origin()
             d = out_dir / "screens" / ("audio_" + fixture.name.replace(".", "_"))
             d.mkdir(parents=True, exist_ok=True)
-            # Select the media item (second row: index.html first, audio file second).
-            app.click(int(W * 0.865), int(H * 0.36), pause=0.9)
+            # Select the audio fixture row via OCR (layout rows shift with filter chip wrapping).
+            fixture_hits = [w for w in app.ocr() if fixture.name.lower() in w.text.lower() and w.cx > int(W * 0.78)]
+            if fixture_hits:
+                app.click(fixture_hits[0].cx, fixture_hits[0].cy, pause=0.9)
+            else:
+                app.click(int(W * 0.865), int(H * 0.435), pause=0.9)
             time.sleep(0.8)
             selected = d / "selected.png"
             app.screenshot(selected)
@@ -266,7 +283,8 @@ def test_audio(app_path: pathlib.Path, fixture: pathlib.Path, out_dir: pathlib.P
             after_text = " ".join(w.text.lower() for w in app.ocr())
             raw = log.read_text(errors="replace")
             warnings = [line for line in raw.splitlines() if re.search(r"(not found|No such|not-negotiated|missing plugin)", line, re.I)]
-            audio_played = (max(diffs) > 0.3) and ("00:02" in selected_text or "00:02" in after_text)
+            duration_visible = re.search(r"\b0?0:02\b", selected_text + " " + after_text)
+            audio_played = max(diffs) > 0.3 and duration_visible is not None
             return {
                 "fixture": fixture.name,
                 "audioPlayback": audio_played,
@@ -305,7 +323,7 @@ def test_seek(app_path: pathlib.Path, fixture: pathlib.Path, out_dir: pathlib.Pa
             # Find the white seek thumb in the preview transport slider row.
             white = (im[:, :, 0] > 200) & (im[:, :, 1] > 200) & (im[:, :, 2] > 200)
             yy, xx = np.mgrid[0:hh, 0:ww]
-            region = white & (xx > ww * 0.44) & (xx < ww * 0.56) & (yy > hh * 0.63) & (yy < hh * 0.75)
+            region = white & (xx > ww * 0.44) & (xx < ww * 0.56) & (yy > hh * 0.628) & (yy < hh * 0.648)
             ys, xs = np.where(region)
             if len(xs) == 0:
                 raise RuntimeError("seek thumb not found")

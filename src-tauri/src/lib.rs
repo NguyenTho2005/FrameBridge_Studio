@@ -18,6 +18,7 @@ pub mod state;
 pub mod studio_review;
 pub mod terminal;
 pub mod timeline;
+pub mod trash_util;
 pub mod tts;
 pub mod video_editor;
 pub mod watcher;
@@ -156,6 +157,12 @@ pub fn run() {
             // Projects
             commands::projects::list_templates,
             commands::projects::list_projects,
+            commands::projects::list_removed_projects,
+            commands::projects::set_project_library_removed,
+            commands::projects::inspect_project_deletion,
+            commands::projects::delete_project,
+            commands::projects::restore_trashed_project,
+            commands::projects::batch_delete_projects,
             commands::projects::create_project,
             commands::projects::inspect_import_directory,
             commands::projects::import_project,
@@ -197,11 +204,16 @@ pub fn run() {
             commands::terminal::terminal_list_tabs,
             // Skills
             commands::skills::list_skills,
+            commands::skills::list_disabled_skills,
+            commands::skills::set_skill_enabled,
             commands::skills::list_skill_sources,
             commands::skills::add_skill_source,
             commands::skills::remove_skill_source,
             // Engines & Render
             commands::engines::list_engines,
+            commands::engine_runtime::remotion_plan,
+            commands::engine_runtime::manage_remotion,
+            commands::engine_runtime::cancel_remotion_install,
             commands::engines::inspect_composition,
             commands::engines::validate_project,
             commands::engines::start_render,
@@ -218,6 +230,12 @@ pub fn run() {
             attachments::chat_attachment_thumbnail,
             commands::media::list_project_media,
             commands::media::import_project_media,
+            commands::media::inspect_project_media_lifecycle,
+            commands::media::delete_project_media,
+            commands::media::restore_project_media,
+            commands::media::replace_project_media,
+            commands::media::relink_missing_project_media,
+            commands::media::remove_missing_project_media,
             commands::media::probe_media_file,
             commands::media::get_waveform_peaks,
             commands::media::get_video_thumbnail,
@@ -253,6 +271,10 @@ pub fn run() {
             video_editor::commands::nle_import_media,
             video_editor::commands::nle_relink_asset,
             video_editor::commands::nle_delete_asset,
+            video_editor::commands::nle_inspect_media_lifecycle,
+            video_editor::commands::nle_delete_assets,
+            video_editor::commands::nle_restore_assets,
+            video_editor::commands::nle_replace_asset,
             video_editor::commands::nle_get_waveform,
             video_editor::commands::nle_generate_proxy,
             video_editor::commands::nle_generate_reverse_clip,

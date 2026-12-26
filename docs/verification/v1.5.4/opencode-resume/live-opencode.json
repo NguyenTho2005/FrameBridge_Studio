@@ -1,0 +1,312 @@
+{
+  "binary": "/tmp/framebridge-154-final/framebridge-rust-studio",
+  "checks": {
+    "opencode_live_turn_completed": {
+      "status": "PASS",
+      "detail": {
+        "status": "completed",
+        "approvals": 0,
+        "elapsed": 320.96
+      }
+    },
+    "resumed_session": {
+      "status": "PASS",
+      "detail": [
+        true,
+        true
+      ]
+    },
+    "five_commercial_assets_inserted": {
+      "status": "PASS",
+      "detail": [
+        [
+          "assets/media/1stvfmtbjy-75fc086b1877.jpg",
+          "cc0-1.0",
+          "allowed",
+          1
+        ],
+        [
+          "assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp",
+          "cc0-1.0",
+          "allowed",
+          1
+        ],
+        [
+          "assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ]
+      ]
+    },
+    "live_tts_generated": {
+      "status": "PASS",
+      "detail": [
+        [
+          "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-d155369f-53fe-461c-9650-8f97642a212f.wav",
+          "zerotts-vi-onnx",
+          5040
+        ],
+        [
+          "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-66fc739b-3ff1-40c0-a2e0-768fc42e3193.wav",
+          "zerotts-vi-onnx",
+          5120
+        ],
+        [
+          "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-230bab61-cdfe-4311-815f-aef78d891e40.wav",
+          "zerotts-vi-onnx",
+          5360
+        ]
+      ]
+    },
+    "opencode_edited_composition": {
+      "status": "PASS",
+      "detail": {
+        "usesWav": true,
+        "usesImage": true
+      }
+    },
+    "live_tts_audible": {
+      "status": "PASS",
+      "detail": {
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "4.720000"
+          }
+        },
+        "meanVolumeDb": -19.4
+      }
+    },
+    "hyperframes_mp4_with_real_audio": {
+      "status": "PASS",
+      "detail": [
+        {
+          "quality": "draft",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_014105_24cc61a9-ea95-4c90-a315-ff437648c06b.mp4",
+          "error": null,
+          "seconds": 8.57,
+          "bytes": 3404160,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "30.000000"
+            }
+          },
+          "meanVolumeDb": -18.8,
+          "evidence": "opencode-hyperframes-draft.mp4",
+          "durationSeconds": 30.0
+        },
+        {
+          "quality": "final",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_014115_3c4e9af9-2605-4644-943e-2ed776eeae7c.mp4",
+          "error": null,
+          "seconds": 8.07,
+          "bytes": 8101310,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "30.000000"
+            }
+          },
+          "meanVolumeDb": -18.8,
+          "evidence": "opencode-hyperframes-final.mp4",
+          "durationSeconds": 30.0
+        }
+      ]
+    }
+  },
+  "approvals": [],
+  "startedAt": "2026-12-25T01:35:36Z",
+  "promptResult": {
+    "status": "completed",
+    "content": "`index.html` written once — done.\n\n**What's in the composition**\n\n- Root: `data-composition-id=\"main\"`, 640×360, 30 fps, `data-duration=\"30\"`, five 6-second scenes at 0 / 6 / 12 / 18 / 24.\n- Pinned GSAP kept verbatim: `assets/gsap-3.14.2.min.js` with the original `sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2` integrity hash; paused timeline registered as `window.__timelines.main`.\n- One real image + one real WAV per scene (local paths only, no remote URLs, no music):\n\n| # | Image | Voice WAV | voice |\n|---|---|---|---|\n| 1 | `assets/media/1stvfmtbjy-75fc086b1877.jpg` | `…799ff147….wav` | 5.04 s |\n| 2 | `assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp` | `…edcc0ebf….wav` | 5.60 s |\n| 3 | `assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg` | `…fbf17290….wav` | 4.72 s |\n| 4 | `assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg` | `…0c7170be….wav` | 5.36 s |\n| 5 | `assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg` | `…230bab61….wav` | 5.36 s |\n\n- Motion is GSAP-only on a single paused timeline: `fromTo` scale 1.08→1 on each image, fade-in on caption/credit, and one karaoke `to({color:\"#ffd166\"})` per word at absolute times that land inside each scene's actual narration window (last highlight 29.3 s). No CSS keyframes/transitions, no `repeat:-1`, no CSS transforms on animated elements, no `+=`/`-=` writes.\n- Captions sit in a dedicated `data-track-kind=\"captions\"` host inside the 80 % title-safe box; scenes carry `data-track-kind=\"graphics\"`; each `<audio>` has an id, `class=\"clip\"` and its measured duration.\n- Attribution is visible on screen per scene: One Idea LLC · CC0 1.0; Markus Spiske · CC0 1.0; wocintechchat.com · CC BY 2.0; qubodup · CC BY 2.0; brungrrl · CC BY 2.0 — all `licenseVerified`, `commercialUse` allowed/attribution_required, from the `commercialOnly=true` search.\n\nNo shell commands, re-searches, re-downloads or validation runs were performed after writing.",
+    "approvals": 0,
+    "elapsedSeconds": 320.96
+  },
+  "sameFrameBridgeSession": true,
+  "sameProviderSession": true,
+  "assets": {
+    "wavs": [
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-0c7170be-c2be-4d93-84c9-198143737aee.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-230bab61-cdfe-4311-815f-aef78d891e40.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-66fc739b-3ff1-40c0-a2e0-768fc42e3193.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-6e4cb314-e4d4-4332-a1cd-87a2786371cb.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-799ff147-a854-47df-9e28-603ac8c06f7a.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-d155369f-53fe-461c-9650-8f97642a212f.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-edcc0ebf-3ac2-4a01-ad0d-9576ed82c296.wav",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-fbf17290-1227-4b75-aa22-afe46f2d8077.wav"
+    ],
+    "images": [
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/1stvfmtbjy-75fc086b1877.jpg",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp",
+      "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg"
+    ],
+    "audioAssets": [
+      [
+        "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-d155369f-53fe-461c-9650-8f97642a212f.wav",
+        "zerotts-vi-onnx",
+        5040
+      ],
+      [
+        "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-66fc739b-3ff1-40c0-a2e0-768fc42e3193.wav",
+        "zerotts-vi-onnx",
+        5120
+      ],
+      [
+        "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-230bab61-cdfe-4311-815f-aef78d891e40.wav",
+        "zerotts-vi-onnx",
+        5360
+      ]
+    ]
+  },
+  "registeredMedia": [
+    [
+      "assets/media/1stvfmtbjy-75fc086b1877.jpg",
+      "cc0-1.0",
+      "allowed",
+      1
+    ],
+    [
+      "assets/media/cznmcy1wcml2yxrll3jhd3bpegvsx2ltywdlcy93zwjzaxrl-79da2cf8f925.webp",
+      "cc0-1.0",
+      "allowed",
+      1
+    ],
+    [
+      "assets/media/22543241611_6d163802d4_b-ab2e7082fa07.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/16709340375_da967364f2_b-8b43400bfab7.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/10987315355_7ded0d5bd3_b-85d7b4323ad7.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ]
+  ],
+  "ttsProbe": {
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "pcm_s16le",
+          "sample_rate": "48000"
+        }
+      ],
+      "format": {
+        "duration": "4.720000"
+      }
+    },
+    "meanVolumeDb": -19.4
+  },
+  "renders": [
+    {
+      "quality": "draft",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_014105_24cc61a9-ea95-4c90-a315-ff437648c06b.mp4",
+      "error": null,
+      "seconds": 8.57,
+      "bytes": 3404160,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "30.000000"
+        }
+      },
+      "meanVolumeDb": -18.8,
+      "evidence": "opencode-hyperframes-draft.mp4",
+      "durationSeconds": 30.0
+    },
+    {
+      "quality": "final",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-188278/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_014115_3c4e9af9-2605-4644-943e-2ed776eeae7c.mp4",
+      "error": null,
+      "seconds": 8.07,
+      "bytes": 8101310,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "30.000000"
+        }
+      },
+      "meanVolumeDb": -18.8,
+      "evidence": "opencode-hyperframes-final.mp4",
+      "durationSeconds": 30.0
+    }
+  ],
+  "exitStatus": 0,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-25T01:35:36.655465Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 118 ms\n",
+  "pass": true,
+  "finishedAt": "2026-12-25T01:41:24Z"
+}

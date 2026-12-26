@@ -1,0 +1,81 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "bootExit": 0,
+  "mapped_ms": 542,
+  "startup_5s": {
+    "total_pss_kib": 371981,
+    "total_rss_kib": 643608,
+    "total_fds": 137,
+    "process_count": 4,
+    "processes": [
+      {
+        "pid": 29236,
+        "name": "framebridge-rus",
+        "pss_kib": 1450,
+        "rss_kib": 1608,
+        "fds": 4
+      },
+      {
+        "pid": 29263,
+        "name": "framebridge-rus",
+        "pss_kib": 99177,
+        "rss_kib": 217964,
+        "fds": 56
+      },
+      {
+        "pid": 29295,
+        "name": "WebKitNetworkPr",
+        "pss_kib": 27947,
+        "rss_kib": 59964,
+        "fds": 25
+      },
+      {
+        "pid": 29350,
+        "name": "WebKitWebProces",
+        "pss_kib": 243407,
+        "rss_kib": 364072,
+        "fds": 52
+      }
+    ]
+  },
+  "screenshot": "v1.5.3-idle.png",
+  "idle_30s": {
+    "total_pss_kib": 366030,
+    "total_rss_kib": 637872,
+    "total_fds": 136,
+    "process_count": 4,
+    "processes": [
+      {
+        "pid": 29236,
+        "name": "framebridge-rus",
+        "pss_kib": 1450,
+        "rss_kib": 1608,
+        "fds": 4
+      },
+      {
+        "pid": 29263,
+        "name": "framebridge-rus",
+        "pss_kib": 97892,
+        "rss_kib": 216728,
+        "fds": 55
+      },
+      {
+        "pid": 29295,
+        "name": "WebKitNetworkPr",
+        "pss_kib": 27740,
+        "rss_kib": 59816,
+        "fds": 25
+      },
+      {
+        "pid": 29350,
+        "name": "WebKitWebProces",
+        "pss_kib": 238948,
+        "rss_kib": 359720,
+        "fds": 52
+      }
+    ]
+  },
+  "backend_setup_ms": 163,
+  "raf_metrics": "phase=startup avg_ms=16.29 p95_ms=18.00 max_ms=29.00 fps=61.4 dropped=1 samples=90",
+  "exitStatus": 0
+}

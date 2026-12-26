@@ -304,6 +304,7 @@ async fn e2e_project_persistence_engines_timeline_media_and_cancel() {
     db.upsert_session(&sess).unwrap();
 
     let perm_profile = AgentProfile {
+        deadline_policy: None,
         adapter_options: None,
         id: "prof-perm".into(),
         name: "PermCheck".into(),
@@ -340,6 +341,7 @@ async fn e2e_project_persistence_engines_timeline_media_and_cancel() {
             attachments: vec![],
             reasoning_effort: None,
             mode: framebridge_rust_studio_lib::agents::adapters::TaskMode::Generate,
+            initial_logs: vec![],
         },
         Arc::clone(&db),
         Arc::clone(&paths),
@@ -356,6 +358,7 @@ async fn e2e_project_persistence_engines_timeline_media_and_cancel() {
         name: "NoopCheck".into(),
         executable_path: Some(noop_script.to_string_lossy().into_owned()),
         ..AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "".into(),
             name: "".into(),
@@ -393,6 +396,7 @@ async fn e2e_project_persistence_engines_timeline_media_and_cancel() {
             attachments: vec![],
             reasoning_effort: None,
             mode: framebridge_rust_studio_lib::agents::adapters::TaskMode::Generate,
+            initial_logs: vec![],
         },
         Arc::clone(&db),
         Arc::clone(&paths),
@@ -476,6 +480,7 @@ async fn e2e_host_agents_models_skills_and_raea_probe() {
         .find(|a| a.adapter_kind == "opencode" && a.installed)
     {
         let profile = AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "oc-host".into(),
             name: "OpenCode".into(),
@@ -511,6 +516,7 @@ async fn e2e_host_agents_models_skills_and_raea_probe() {
     // Codex uses model/list where the host app-server can start.
     if let Some(cx) = agents.iter().find(|a| a.adapter_kind == "codex") {
         let profile = AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "cx-host".into(),
             name: "Codex".into(),
@@ -572,6 +578,7 @@ fn acceptance_profile(kind: &str, id: &str) -> AgentProfile {
         id: id.into(),
         name: kind.into(),
         adapter_kind: kind.into(),
+        deadline_policy: None,
         adapter_options: None,
         executable_path: None,
         args: vec![],
@@ -669,6 +676,7 @@ async fn acceptance_run(
             attachments: vec![],
             reasoning_effort: None,
             mode,
+            initial_logs: vec![],
         },
         db,
         paths,
@@ -1101,6 +1109,42 @@ fn legacy_tool_discovery_does_not_interrupt_active_studio_jobs() {
         assert!(result.status.success(), "{flag}: {:?}", result.stderr);
         assert_eq!(db.list_render_jobs(&project.id).unwrap()[0].status, "running", "{flag}");
     }
+
+    // The stdio bridge resolves desktop paths from XDG, so isolate the full
+    // process before calling tools that open the application database.
+    let mut mcp = Command::new(env!("CARGO_BIN_EXE_framebridge-rust-studio"))
+        .arg("--nle-mcp")
+        .env("XDG_DATA_HOME", base.join("data"))
+        .env("XDG_CONFIG_HOME", base.join("config"))
+        .env("XDG_CACHE_HOME", base.join("cache"))
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    use std::io::Write;
+    writeln!(
+        mcp.stdin.take().unwrap(),
+        "{}",
+        serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+                "name": "subtitle.extract_spoken_text",
+                "arguments": {"text": r"{\pos(10,20)\kf40}Xin {\c&H00FFFF&}chào"}
+            }
+        })
+    )
+    .unwrap();
+    let response = mcp.wait_with_output().unwrap();
+    assert!(response.status.success());
+    let result: serde_json::Value = serde_json::from_slice(&response.stdout).unwrap();
+    assert_eq!(result["result"]["isError"], false, "{result}");
+    assert!(result["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains("Xin chào"), "{result}");
+    assert_eq!(db.list_render_jobs(&project.id).unwrap()[0].status, "running");
 
     drop(db);
     let _ = fs::remove_dir_all(base);

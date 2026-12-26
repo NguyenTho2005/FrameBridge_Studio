@@ -44,6 +44,16 @@ impl Transport {
     }
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AgentDeadlinePolicy {
+    Standard,
+    Extended,
+    Adaptive,
+    Custom,
+    Unlimited,
+}
+
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AdapterOptions {
@@ -64,6 +74,9 @@ pub struct AdapterOptions {
     pub input_mode: Option<String>,
     pub output: Option<OutputFormat>,
     pub timeout_seconds: Option<u64>,
+    /// Additional attempts before HTTP delivery or during ACP initialization (0 disables, maximum 3).
+    pub connect_retries: Option<u8>,
+    pub deadline_policy: Option<AgentDeadlinePolicy>,
     /// Map child environment variable names to variables in the app's environment.
     #[serde(default)]
     pub environment: BTreeMap<String, String>,
@@ -194,12 +207,13 @@ impl AdapterManifest {
         profile.default_model = self.default_model.clone();
         profile.model_arg_flag = self.options.model_arg.clone();
         profile.working_dir_override = self.options.working_directory.clone();
-        profile.timeout_secs = self.options.timeout_seconds.unwrap_or(300).clamp(15, 3600);
+        profile.timeout_secs = self.options.timeout_seconds.unwrap_or(300).clamp(15, 86_400);
         profile.input_mode = self
             .options
             .input_mode
             .clone()
             .unwrap_or_else(|| "arg".into());
+        profile.deadline_policy = self.options.deadline_policy;
         profile.adapter_options = Some(self.options.clone());
     }
 
@@ -221,6 +235,7 @@ impl AdapterManifest {
         options.model_arg = profile.model_arg_flag.clone();
         options.working_directory = profile.working_dir_override.clone();
         options.timeout_seconds = Some(profile.timeout_secs);
+        options.deadline_policy = profile.deadline_policy;
         Ok(Self {
             version: 1,
             name: profile.name.clone(),

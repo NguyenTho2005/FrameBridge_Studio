@@ -140,6 +140,14 @@ impl ProjectWatcher {
             *guard = None;
         }
     }
+
+    pub fn stop_if_project(&self, project_id: &str) {
+        if let Ok(mut guard) = self.inner.lock() {
+            if guard.as_ref().is_some_and(|w| w._project_id == project_id) {
+                *guard = None;
+            }
+        }
+    }
 }
 
 fn should_ignore_path(root: &Path, path: &Path) -> bool {

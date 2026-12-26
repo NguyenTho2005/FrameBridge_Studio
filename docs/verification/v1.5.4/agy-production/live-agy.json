@@ -1,0 +1,854 @@
+{
+  "binary": "/tmp/framebridge-154-final/framebridge-rust-studio",
+  "checks": {
+    "agy_live_turn_completed": {
+      "status": "PASS",
+      "detail": {
+        "status": "completed",
+        "approvals": 30,
+        "elapsed": 440.27
+      }
+    },
+    "five_commercial_assets_inserted": {
+      "status": "PASS",
+      "detail": [
+        [
+          "assets/media/astral-aa06bfc21711.svg",
+          "Apache-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/44661017890_eb4f288ffe_b-9e620eafc9af.jpg",
+          "cc0-1.0",
+          "allowed",
+          1
+        ],
+        [
+          "assets/media/17397919896_836893be8a_b-bd8dd199f336.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/5021507401_9e74731c19_b-b70b8d4e3086.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ],
+        [
+          "assets/media/technician_with_laptop_working_on_server_rack_at-a709bdaf5c9e.jpg",
+          "CC0",
+          "allowed",
+          1
+        ],
+        [
+          "assets/media/13506614143_555271a8db_b-6cb65bf14b46.jpg",
+          "by-2.0",
+          "attribution_required",
+          1
+        ]
+      ]
+    },
+    "live_tts_generated": {
+      "status": "PASS",
+      "detail": [
+        [
+          "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-077dea45-d325-4681-a34d-7e32e85a2704.wav",
+          "zerotts-vi-onnx",
+          6240
+        ],
+        [
+          "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-c6a03c29-da46-4804-bc66-026576e46307.wav",
+          "zerotts-vi-onnx",
+          5920
+        ],
+        [
+          "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-0dedfc0d-0a02-4504-acfb-f8746d8da256.wav",
+          "zerotts-vi-onnx",
+          5920
+        ]
+      ]
+    },
+    "agy_edited_composition": {
+      "status": "PASS",
+      "detail": {
+        "usesWav": true,
+        "usesImage": true
+      }
+    },
+    "live_tts_audible": {
+      "status": "PASS",
+      "detail": {
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "5.920000"
+          }
+        },
+        "meanVolumeDb": -17.7
+      }
+    },
+    "hyperframes_mp4_with_real_audio": {
+      "status": "PASS",
+      "detail": [
+        {
+          "quality": "draft",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_012946_c2c54779-d415-4dc6-b8b6-bad2b21671e2.mp4",
+          "error": null,
+          "seconds": 12.59,
+          "bytes": 2422200,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "30.000000"
+            }
+          },
+          "meanVolumeDb": -17.3,
+          "evidence": "agy-hyperframes-draft.mp4",
+          "durationSeconds": 30.0
+        },
+        {
+          "quality": "final",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_013000_278c163c-d932-40c2-84b5-686eac0e8622.mp4",
+          "error": null,
+          "seconds": 9.58,
+          "bytes": 3884752,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "30.000000"
+            }
+          },
+          "meanVolumeDb": -17.3,
+          "evidence": "agy-hyperframes-final.mp4",
+          "durationSeconds": 30.0
+        }
+      ]
+    }
+  },
+  "approvals": [
+    {
+      "index": 1,
+      "ocrWord": "Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 2,
+      "ocrWord": "Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 3,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 4,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 427,
+        "right": 600,
+        "bottom": 660,
+        "area": 70200,
+        "cx": 450,
+        "cy": 543
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 5,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 427,
+        "right": 600,
+        "bottom": 660,
+        "area": 70200,
+        "cx": 450,
+        "cy": 543
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 6,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 7,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 8,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 9,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 10,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 11,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 12,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 13,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 14,
+      "ocrWord": "Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 15,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 427,
+        "right": 600,
+        "bottom": 660,
+        "area": 70200,
+        "cx": 450,
+        "cy": 543
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 16,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 427,
+        "right": 600,
+        "bottom": 660,
+        "area": 70200,
+        "cx": 450,
+        "cy": 543
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 17,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 427,
+        "right": 600,
+        "bottom": 660,
+        "area": 70200,
+        "cx": 450,
+        "cy": 543
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 18,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 19,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 20,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 21,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 22,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 23,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 24,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 25,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 26,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 27,
+      "ocrWord": "Approve",
+      "xy": [
+        351,
+        601
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 28,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 29,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 30,
+      "ocrWord": "Approve once (card geometry)",
+      "xy": [
+        370,
+        600
+      ],
+      "card": {
+        "left": 301,
+        "top": 411,
+        "right": 600,
+        "bottom": 660,
+        "area": 75000,
+        "cx": 450,
+        "cy": 535
+      },
+      "messageStatus": "running"
+    }
+  ],
+  "startedAt": "2026-12-25T01:22:15Z",
+  "promptResult": {
+    "status": "completed",
+    "content": "BUTION.md)\n\n### Registered Local Images & Attribution\n1. [44661017890_eb4f288ffe_b-9e620eafc9af.jpg](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/44661017890_eb4f288ffe_b-9e620eafc9af.jpg) — *\"Python Source Code\"* by **joncutrer** (`CC0 1.0`, commercial use allowed).\n2. [technician_with_laptop_working_on_server_rack_at-a709bdaf5c9e.jpg](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/technician_with_laptop_working_on_server_rack_at-a709bdaf5c9e.jpg) — *\"Technician with laptop working on server rack at NERSC.jpg\"* by **Derrick Coetzee from Berkeley, CA, USA** (`CC0 1.0`, commercial use allowed).\n3. [17397919896_836893be8a_b-bd8dd199f336.jpg](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/17397919896_836893be8a_b-bd8dd199f336.jpg) — *\"Programming\"* by **fwalloe** (`CC BY 2.0`, commercial use allowed with attribution).\n4. [5021507401_9e74731c19_b-b70b8d4e3086.jpg](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/5021507401_9e74731c19_b-b70b8d4e3086.jpg) — *\"Coding Dojo UFRGS\"* by **Cristiano Dalbem** (`CC BY 2.0`, commercial use allowed with attribution).\n5. [13506614143_555271a8db_b-6cb65bf14b46.jpg](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/13506614143_555271a8db_b-6cb65bf14b46.jpg) — *\"SGI Indy :: Retrocomputing on the green\"* by **br1dotcom** (`CC BY 2.0`, commercial use allowed with attribution).\n\n### Local ZeroTTS Vietnamese Narration\n- Scene 1 (`0.02s–5.70s`): [framebridge-narration-9f6d060a-8afe-42f7-86ac-863ea114fc3d.wav](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-9f6d060a-8afe-42f7-86ac-863ea114fc3d.wav) (`5.68s`)\n- Scene 2 (`5.74s–11.82s`): [framebridge-narration-bc84ec0a-ada7-434c-b23c-c03d0c7a87fb.wav](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-bc84ec0a-ada7-434c-b23c-c03d0c7a87fb.wav) (`6.08s`)\n- Scene 3 (`11.86s–17.78s`): [framebridge-narration-0dedfc0d-0a02-4504-acfb-f8746d8da256.wav](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-0dedfc0d-0a02-4504-acfb-f8746d8da256.wav) (`5.92s`)\n- Scene 4 (`17.82s–23.74s`): [framebridge-narration-c6a03c29-da46-4804-bc66-026576e46307.wav](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-c6a03c29-da46-4804-bc66-026576e46307.wav) (`5.92s`)\n- Scene 5 (`23.76s–30.00s`): [framebridge-narration-077dea45-d325-4681-a34d-7e32e85a2704.wav](file:///tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-077dea45-d325-4681-a34d-7e32e85a2704.wav) (`6.24s`)",
+    "approvals": 30,
+    "elapsedSeconds": 440.27
+  },
+  "assets": {
+    "wavs": [
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-077dea45-d325-4681-a34d-7e32e85a2704.wav",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-0dedfc0d-0a02-4504-acfb-f8746d8da256.wav",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-9f6d060a-8afe-42f7-86ac-863ea114fc3d.wav",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-bc84ec0a-ada7-434c-b23c-c03d0c7a87fb.wav",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-c6a03c29-da46-4804-bc66-026576e46307.wav"
+    ],
+    "images": [
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/13506614143_555271a8db_b-6cb65bf14b46.jpg",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/5021507401_9e74731c19_b-b70b8d4e3086.jpg",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/17397919896_836893be8a_b-bd8dd199f336.jpg",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/44661017890_eb4f288ffe_b-9e620eafc9af.jpg",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/astral-aa06bfc21711.svg",
+      "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/technician_with_laptop_working_on_server_rack_at-a709bdaf5c9e.jpg"
+    ],
+    "audioAssets": [
+      [
+        "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-077dea45-d325-4681-a34d-7e32e85a2704.wav",
+        "zerotts-vi-onnx",
+        6240
+      ],
+      [
+        "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-c6a03c29-da46-4804-bc66-026576e46307.wav",
+        "zerotts-vi-onnx",
+        5920
+      ],
+      [
+        "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-0dedfc0d-0a02-4504-acfb-f8746d8da256.wav",
+        "zerotts-vi-onnx",
+        5920
+      ]
+    ]
+  },
+  "registeredMedia": [
+    [
+      "assets/media/astral-aa06bfc21711.svg",
+      "Apache-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/44661017890_eb4f288ffe_b-9e620eafc9af.jpg",
+      "cc0-1.0",
+      "allowed",
+      1
+    ],
+    [
+      "assets/media/17397919896_836893be8a_b-bd8dd199f336.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/5021507401_9e74731c19_b-b70b8d4e3086.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ],
+    [
+      "assets/media/technician_with_laptop_working_on_server_rack_at-a709bdaf5c9e.jpg",
+      "CC0",
+      "allowed",
+      1
+    ],
+    [
+      "assets/media/13506614143_555271a8db_b-6cb65bf14b46.jpg",
+      "by-2.0",
+      "attribution_required",
+      1
+    ]
+  ],
+  "ttsProbe": {
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "pcm_s16le",
+          "sample_rate": "48000"
+        }
+      ],
+      "format": {
+        "duration": "5.920000"
+      }
+    },
+    "meanVolumeDb": -17.7
+  },
+  "renders": [
+    {
+      "quality": "draft",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_012946_c2c54779-d415-4dc6-b8b6-bad2b21671e2.mp4",
+      "error": null,
+      "seconds": 12.59,
+      "bytes": 2422200,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "30.000000"
+        }
+      },
+      "meanVolumeDb": -17.3,
+      "evidence": "agy-hyperframes-draft.mp4",
+      "durationSeconds": 30.0
+    },
+    {
+      "quality": "final",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-185924/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_013000_278c163c-d932-40c2-84b5-686eac0e8622.mp4",
+      "error": null,
+      "seconds": 9.58,
+      "bytes": 3884752,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "30.000000"
+        }
+      },
+      "meanVolumeDb": -17.3,
+      "evidence": "agy-hyperframes-final.mp4",
+      "durationSeconds": 30.0
+    }
+  ],
+  "exitStatus": 0,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-25T01:22:17.939074Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 135 ms\n",
+  "pass": true,
+  "finishedAt": "2026-12-25T01:30:10Z"
+}

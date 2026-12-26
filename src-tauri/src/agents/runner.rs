@@ -7,6 +7,7 @@ use crate::agents::adapters::{
     AgentInvocationRequest, ParsedAgentLine, TaskMode,
 };
 use crate::agents::broker_mcp_http::{BrokerHttpContext, BrokerMcpHttpServer};
+use crate::agents::manifest::AgentDeadlinePolicy;
 use crate::db::models::{AgentProfile, ChatMessage, ChatSession, Project};
 use crate::db::Database;
 use crate::error::{AppError, AppResult};
@@ -22,7 +23,7 @@ use std::sync::Arc;
 use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::{watch, Mutex};
-use tokio::time::{timeout, Duration};
+use tokio::time::{sleep_until, timeout, Duration, Instant};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,6 +50,7 @@ struct PendingApproval {
 
 #[derive(Default)]
 pub struct AgentRunManager {
+    pub(crate) desktops: Mutex<HashMap<String, std::sync::Weak<tauri::AppHandle>>>,
     runs: Mutex<HashMap<String, watch::Sender<bool>>>,
     projects: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
     approvals: Mutex<HashMap<String, PendingApproval>>,
@@ -63,7 +65,7 @@ impl AgentRunManager {
             .map_err(|_| AppError::Internal("Agent project lock poisoned".into()))?;
         if !projects.insert(project_id.into()) {
             return Err(AppError::Conflict(
-                "An agent is already running in this project".into(),
+                "An agent or render is already active in this project".into(),
             ));
         }
         Ok(AgentProjectLease {
@@ -72,8 +74,19 @@ impl AgentRunManager {
         })
     }
 
+    pub fn is_project_active(&self, project_id: &str) -> bool {
+        self.projects
+            .lock()
+            .map(|projects| projects.contains(project_id))
+            .unwrap_or(false)
+    }
+
     pub async fn register(&self, run_id: String, cancel: watch::Sender<bool>) {
         self.runs.lock().await.insert(run_id, cancel);
+    }
+
+    pub async fn cancellation(&self, id: &str) -> Option<watch::Receiver<bool>> {
+        self.runs.lock().await.get(id).map(|sender| sender.subscribe())
     }
 
     pub async fn cancel(&self, run_id: &str) -> bool {
@@ -193,6 +206,7 @@ impl AgentRunManager {
     }
 
     pub async fn remove(&self, run_id: &str) {
+        self.desktops.lock().await.remove(run_id);
         self.approvals
             .lock()
             .await
@@ -238,6 +252,103 @@ pub struct AgentExecutionParams {
     pub reasoning_effort: Option<String>,
     pub attachments: Vec<String>,
     pub mode: TaskMode,
+    pub initial_logs: Vec<String>,
+}
+
+const AGENT_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
+
+fn total_duration(
+    policy: Option<AgentDeadlinePolicy>,
+    configured_secs: u64,
+    production: bool,
+) -> Option<Duration> {
+    use AgentDeadlinePolicy::*;
+    let policy = policy.unwrap_or(if configured_secs == 300 { Adaptive } else { Custom });
+    Some(Duration::from_secs(match policy {
+        Standard => 1800,
+        Extended => 7200,
+        Adaptive => if production { 7200 } else { 1800 },
+        Custom => configured_secs.clamp(15, 86_400),
+        Unlimited => return None,
+    }))
+}
+
+fn has_response(mode: TaskMode, mut content: &str) -> bool {
+    if !matches!(mode, TaskMode::Review) {
+        return !content.trim().is_empty();
+    }
+    // A provider can end a review after streaming only a reasoning marker.
+    // Preserve the raw transcript, but require visible review text for success.
+    while let Some((visible, rest)) = content.split_once("<think>") {
+        if visible.chars().any(char::is_alphanumeric) {
+            return true;
+        }
+        let Some((_, remaining)) = rest.split_once("</think>") else {
+            return false;
+        };
+        content = remaining;
+    }
+    content.chars().any(char::is_alphanumeric)
+}
+
+fn is_agent_progress(event: &ParsedAgentLine) -> bool {
+    match event {
+        ParsedAgentLine::TextDelta(text)
+        | ParsedAgentLine::AssistantMessage(text)
+        | ParsedAgentLine::ToolCall(text)
+        | ParsedAgentLine::ToolResult(text)
+        | ParsedAgentLine::Progress(text) => !text.trim().is_empty(),
+        ParsedAgentLine::Approval { .. } => true,
+        _ => false,
+    }
+}
+
+async fn wait_for_run_deadline(
+    start: Instant,
+    total: Option<Duration>,
+    activity: &watch::Receiver<Option<Instant>>,
+) -> String {
+    let total_deadline = total.map(|duration| start + duration);
+    loop {
+        let idle_deadline = activity.borrow().unwrap_or(start) + AGENT_IDLE_TIMEOUT;
+        let next_deadline = total_deadline.map_or(idle_deadline, |end| end.min(idle_deadline));
+        sleep_until(next_deadline).await;
+        let now = Instant::now();
+        if let Some(total) = total.filter(|duration| now >= start + *duration) {
+            return format!("FrameBridge agent task deadline reached ({} seconds)", total.as_secs());
+        }
+        let last_activity = *activity.borrow();
+        if now >= last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT {
+            let stage = if last_activity.is_some() {
+                "received no progress"
+            } else {
+                "received no initial response"
+            };
+            return format!("FrameBridge {stage} for {} seconds", AGENT_IDLE_TIMEOUT.as_secs());
+        }
+    }
+}
+
+async fn run_with_watchdog(
+    run: impl std::future::Future<Output = AppResult<()>>,
+    cancel_tx: &watch::Sender<bool>,
+    total: Option<Duration>,
+    activity: &watch::Receiver<Option<Instant>>,
+) -> Result<AppResult<()>, String> {
+    let mut cancellation = cancel_tx.subscribe();
+    tokio::pin!(run);
+    let reason = tokio::select! {
+        biased;
+        _ = cancellation.wait_for(|cancelled| *cancelled) => None,
+        output = &mut run => return Ok(output),
+        reason = wait_for_run_deadline(Instant::now(), total, activity) => Some(reason),
+    };
+    if reason.is_some() {
+        let _ = cancel_tx.send(true);
+    }
+    // Give the adapter time to send its interrupt before process guards take over.
+    let _ = timeout(Duration::from_secs(3), &mut run).await;
+    reason.map_or(Ok(Ok(())), Err)
 }
 
 pub async fn execute_agent_job<F>(
@@ -284,13 +395,13 @@ where
         ));
     }
     let before_hashes = expects_changes.then(|| compute_source_hashes(&project_dir));
-    let history = if matches!(adapter.transport, Transport::Http) {
+    let history = if matches!(adapter.transport, Transport::Http | Transport::Acp) {
         db.recent_conversation(&params.session.id, &params.user_message_id)?
     } else {
         vec![]
     };
     let (cancel_tx, mut cancel_rx) = watch::channel(false);
-    run_manager.register(params.run_id.clone(), cancel_tx).await;
+    let (activity_tx, activity_rx) = watch::channel(None);
 
     let emit_event = |status: &str,
                       text_delta,
@@ -313,7 +424,7 @@ where
             approval_id,
         });
     };
-    emit_event("connected", None, None, None, None, None, None);
+    emit_event("connecting", None, None, None, None, None, None);
 
     let mut content = String::new();
     let mut pending_delta = String::new();
@@ -328,13 +439,38 @@ where
                 .map(|(_, message)| message.len())
                 .sum::<usize>(),
     )]);
+    for line in &params.initial_logs {
+        logs.push_back(line.clone());
+        emit_event("running", None, Some(line.clone()), None, None, None, None);
+    }
     let mut session_id = params.session.external_session_id.clone();
     let mut permission_denied = None;
     let mut reported_error = None;
+    let mut last_checkpoint = Instant::now();
     let mut capture = |event| {
+        if is_agent_progress(&event) {
+            activity_tx.send_replace(Some(Instant::now()));
+        }
+        let checkpoint = matches!(&event, ParsedAgentLine::ToolResult(_))
+            || (matches!(&event, ParsedAgentLine::TextDelta(_)) && last_checkpoint.elapsed() >= Duration::from_secs(5));
+        let mut phase = "running";
         let (log, raw) = match event {
+            ParsedAgentLine::Reconnecting(attempt) => {
+                phase = "reconnecting";
+                (format!("[transport] Reconnecting, attempt {attempt}"), false)
+            }
+            ParsedAgentLine::Recovering => {
+                phase = "recovering";
+                ("[transport] Restoring provider session".into(), false)
+            }
             ParsedAgentLine::TextDelta(text) => {
                 content.push_str(&text);
+                if checkpoint {
+                    if let Err(error) = db.checkpoint_agent_message(&params.assistant_message_id, &params.session.id, &content, &logs) {
+                        reported_error = Some(format!("Message checkpoint failed: {error}"));
+                    }
+                    last_checkpoint = Instant::now();
+                }
                 pending_delta.push_str(&text);
                 if pending_delta.len() >= 1024 || last_flush.elapsed() >= Duration::from_millis(32)
                 {
@@ -359,7 +495,16 @@ where
                 return;
             }
             ParsedAgentLine::SessionId(id) => {
-                session_id = Some(id);
+                if !id.trim().is_empty() && session_id.as_ref() != Some(&id) {
+                    let mut saved = params.session.clone();
+                    saved.external_session_id = Some(id.clone());
+                    saved.updated_at = Utc::now().to_rfc3339();
+                    if let Err(error) = db.upsert_session(&saved) {
+                        reported_error = Some(format!("Session checkpoint failed: {error}"));
+                    } else {
+                        session_id = Some(id);
+                    }
+                }
                 return;
             }
             ParsedAgentLine::Error(error) => {
@@ -394,7 +539,10 @@ where
                 );
                 (detail, true)
             }
-            ParsedAgentLine::ToolCall(tool) => (format!("[tool] {tool}"), false),
+            ParsedAgentLine::ToolCall(tool) => {
+                phase = "waiting_tool";
+                (format!("[tool] {tool}"), false)
+            },
             ParsedAgentLine::ToolResult(result) => (format!("[tool result] {result}"), false),
             ParsedAgentLine::Progress(detail) => (format!("[progress] {detail}"), false),
             ParsedAgentLine::Usage(usage) => (format!("[agent usage] {usage}"), false),
@@ -406,9 +554,15 @@ where
         }
         let log: String = log.chars().take(8192).collect();
         if !raw {
-            emit_event("running", None, Some(log.clone()), None, None, None, None);
+            emit_event(phase, None, Some(log.clone()), None, None, None, None);
         }
         logs.push_back(log);
+        if checkpoint {
+            if let Err(error) = db.checkpoint_agent_message(&params.assistant_message_id, &params.session.id, &content, &logs) {
+                reported_error = Some(format!("Tool checkpoint failed: {error}"));
+            }
+            last_checkpoint = Instant::now();
+        }
     };
 
     let mut request = AgentInvocationRequest {
@@ -431,13 +585,28 @@ where
             audio,
             project_id: &params.project.id,
             project_root: root,
+            engine_id: &params.project.engine_id,
             allow_audio_output: expects_changes && root == project_dir,
             session_id: &params.session.id,
         }
     });
-    let duration = Duration::from_secs(params.profile.timeout_secs.max(15));
+    let total = total_duration(
+        params.profile.deadline_policy,
+        params.profile.timeout_secs,
+        expects_changes,
+    );
+    run_manager.register(params.run_id.clone(), cancel_tx.clone()).await;
+    let mut queued = false;
+    let permit = db.acquire_production(&params.project.id, crate::db::production::Kind::Agent, cancel_rx.clone(), || {
+        queued = true;
+        emit_event("queued", None, None, None, None, None, None);
+    }).await;
+    if queued && permit.is_some() {
+        emit_event("connecting", None, None, None, None, None, None);
+    }
     let mut cli_cancel = cancel_rx.clone();
-    let outcome = timeout(duration, async {
+    let run = async {
+        if permit.is_none() { return Ok(()); }
         if matches!(adapter.transport, Transport::Http) {
             tokio::select! {
                 _ = cancel_rx.wait_for(|cancelled| *cancelled) => return Ok(()),
@@ -453,6 +622,7 @@ where
                     audio: audio.clone(),
                     project_id: params.project.id.clone(),
                     project_root: root.to_path_buf(),
+                    engine_id: params.project.engine_id.clone(),
                     allow_write: expects_changes && root == project_dir,
                     session_id: params.session.id.clone(),
                     run_id: params.run_id.clone(),
@@ -524,6 +694,7 @@ where
                 audio: audio.clone(),
                 project_id: params.project.id.clone(),
                 project_root: root.to_path_buf(),
+                engine_id: params.project.engine_id.clone(),
                 allow_write: expects_changes && root == project_dir,
                 session_id: params.session.id.clone(),
                 run_id: params.run_id.clone(),
@@ -543,7 +714,8 @@ where
         let res = run_cli(&request, &extra_cli_args, cli_broker_rx, &mut cli_cancel, &mut capture).await;
         drop(mcp_guard);
         res
-    }).await;
+    };
+    let outcome = run_with_watchdog(run, &cancel_tx, total, &activity_rx).await;
     run_manager.remove(&params.run_id).await;
     if !pending_delta.is_empty() {
         emit_event("running", Some(pending_delta), None, None, None, None, None);
@@ -629,14 +801,8 @@ where
         .unwrap_or_default();
 
     let (status, error) = match outcome {
+        Err(reason) => ("failed", Some(reason)),
         _ if *cancel_rx.borrow() => ("cancelled", Some("Agent run cancelled".into())),
-        Err(_) => (
-            "failed",
-            Some(format!(
-                "Agent timed out after {} seconds",
-                duration.as_secs()
-            )),
-        ),
         Ok(_) if permission_denied.is_some() => ("permission_denied", permission_denied),
         Ok(_) if reported_error.is_some() => ("failed", reported_error),
         Ok(Err(AppError::PermissionDenied(detail))) => ("permission_denied", Some(detail)),
@@ -645,18 +811,12 @@ where
             "source_unchanged",
             Some("Agent completed without changing composition or asset files".into()),
         ),
-        Ok(Ok(())) if !expects_changes && content.trim().is_empty() => (
+        Ok(Ok(())) if !expects_changes && !has_response(params.mode, &content) => (
             "failed",
             Some("Agent returned no assistant response. See execution logs for details.".into()),
         ),
         Ok(Ok(())) => ("completed", None),
     };
-    if session_id != params.session.external_session_id {
-        let mut session = params.session.clone();
-        session.external_session_id = session_id.clone();
-        session.updated_at = Utc::now().to_rfc3339();
-        db.upsert_session(&session)?;
-    }
     if let Some(detail) = &error {
         if content.trim().is_empty() {
             content = detail.clone();
@@ -869,6 +1029,77 @@ async fn run_cli(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn review_requires_a_visible_answer() {
+        for partial in [",<think>", "<think>working", "<think>only notes</think> ...", "  "] {
+            assert!(!has_response(TaskMode::Review, partial));
+        }
+        assert!(has_response(TaskMode::Review, "<think>notes</think>Ổn."));
+        assert!(has_response(TaskMode::Chat, "👍"));
+    }
+
+    #[test]
+    fn legacy_profiles_and_explicit_policies_resolve_distinct_deadlines() {
+        use AgentDeadlinePolicy::*;
+        assert_eq!(total_duration(None, 300, false), Some(Duration::from_secs(1800)));
+        assert_eq!(total_duration(None, 300, true), Some(Duration::from_secs(7200)));
+        assert_eq!(total_duration(None, 120, true), Some(Duration::from_secs(120)));
+        assert_eq!(total_duration(Some(Standard), 300, true), Some(Duration::from_secs(1800)));
+        assert_eq!(total_duration(Some(Custom), 300, true), Some(Duration::from_secs(300)));
+        assert_eq!(total_duration(Some(Extended), 300, false), Some(Duration::from_secs(7200)));
+        assert_eq!(total_duration(Some(Unlimited), 300, false), None);
+        assert!(!is_agent_progress(&ParsedAgentLine::Log("still alive".into())));
+        assert!(!is_agent_progress(&ParsedAgentLine::TextDelta(" ".into())));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn progress_extends_idle_beyond_five_minutes() {
+        let (cancel, _) = watch::channel(false);
+        let (activity_tx, activity_rx) = watch::channel(None);
+        let run = async {
+            for _ in 0..3 {
+                tokio::time::sleep(Duration::from_secs(240)).await;
+                activity_tx.send_replace(Some(Instant::now()));
+            }
+            Ok(())
+        };
+        assert!(matches!(
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(1800)), &activity_rx).await,
+            Ok(Ok(()))
+        ));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn ignored_cancellation_and_idle_timeout_are_bounded() {
+        let (cancel, _) = watch::channel(false);
+        let (_activity_tx, activity_rx) = watch::channel(None);
+        let begin = Instant::now();
+        let idle = run_with_watchdog(std::future::pending(), &cancel, None, &activity_rx).await;
+        assert!(idle.unwrap_err().contains("no initial response"));
+        assert!(*cancel.borrow());
+        assert_eq!(begin.elapsed(), AGENT_IDLE_TIMEOUT + Duration::from_secs(3));
+
+        let begin = Instant::now();
+        let cancelled = run_with_watchdog(std::future::pending(), &cancel, None, &activity_rx).await;
+        assert!(matches!(cancelled, Ok(Ok(()))));
+        assert_eq!(begin.elapsed(), Duration::from_secs(3));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn continuous_activity_cannot_extend_total_deadline() {
+        let (cancel, _) = watch::channel(false);
+        let (activity_tx, activity_rx) = watch::channel(None);
+        let run = async {
+            loop {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                activity_tx.send_replace(Some(Instant::now()));
+            }
+        };
+        let result =
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(60)), &activity_rx).await;
+        assert!(result.unwrap_err().contains("task deadline reached"));
+    }
 
     #[test]
     fn permission_and_unchanged_source_detection() {

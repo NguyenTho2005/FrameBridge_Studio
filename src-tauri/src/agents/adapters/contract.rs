@@ -21,6 +21,9 @@ pub struct Capabilities {
     pub model_selection: bool,
     pub sessions: bool,
     pub streaming: bool,
+    pub reconnection: bool,
+    pub skill_discovery: bool,
+    pub negotiates_session_resume: bool,
     pub structured_events: bool,
     pub tool_execution: bool,
     pub native_tool_broker: bool,
@@ -109,6 +112,10 @@ impl AdapterContract {
                                 .as_ref()
                                 .is_some_and(|rpc| rpc.params.to_string().contains("\"{session}\""))
                     }),
+                reconnection: matches!(transport, Transport::Http | Transport::Acp)
+                    && opts.and_then(|o| o.connect_retries) != Some(0),
+                skill_discovery: !matches!(transport, Transport::Pty),
+                negotiates_session_resume: matches!(transport, Transport::Acp),
                 streaming: match transport {
                     Transport::Pty => false,
                     Transport::Http => profile.input_mode == "sse",

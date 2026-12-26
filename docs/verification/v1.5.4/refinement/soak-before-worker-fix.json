@@ -1,0 +1,2985 @@
+{
+  "binary": "/tmp/fb-native-new",
+  "durationTargetSeconds": 1800,
+  "countsTarget": {
+    "workspace": 100,
+    "audio_toggle": 100,
+    "dropdown": 100,
+    "theme": 50,
+    "project": 50
+  },
+  "actions": {
+    "workspace_switch": 100,
+    "audio_open_close": 100,
+    "dropdown_open_close": 100,
+    "theme_switch": 50,
+    "project_switch": 50,
+    "tts_generations": 3,
+    "agent_cancellations": 3,
+    "preview_play_pauses": 6,
+    "renders": 2,
+    "soak_actions": 673
+  },
+  "samples": [
+    {
+      "time": "2026-12-25T03:42:49Z",
+      "label": "soak",
+      "total_pss_kib": 1787216,
+      "total_rss_kib": 1876584,
+      "total_fds": 574,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 84508,
+          "rss_kib": 118980,
+          "fds": 67,
+          "cpu_percent": 15.09
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 12721,
+          "rss_kib": 20080,
+          "fds": 27,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 315235,
+          "rss_kib": 362768,
+          "fds": 462,
+          "cpu_percent": 141.0
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1374752,
+          "rss_kib": 1374756,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 0.2
+    },
+    {
+      "time": "2026-12-25T03:43:20Z",
+      "label": "soak",
+      "total_pss_kib": 1752322,
+      "total_rss_kib": 1883200,
+      "total_fds": 594,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 79548,
+          "rss_kib": 126964,
+          "fds": 63,
+          "cpu_percent": 2.51
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10672,
+          "rss_kib": 20308,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 288126,
+          "rss_kib": 361948,
+          "fds": 486,
+          "cpu_percent": 11.85
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373976,
+          "rss_kib": 1373980,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 30.9
+    },
+    {
+      "time": "2026-12-25T03:43:50Z",
+      "label": "soak",
+      "total_pss_kib": 1782978,
+      "total_rss_kib": 1946992,
+      "total_fds": 601,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 77986,
+          "rss_kib": 129740,
+          "fds": 63,
+          "cpu_percent": 2.45
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10144,
+          "rss_kib": 20260,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 289815,
+          "rss_kib": 369108,
+          "fds": 471,
+          "cpu_percent": 13.35
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 678823,
+          "name": "ffmpeg",
+          "pss_kib": 31185,
+          "rss_kib": 54032,
+          "fds": 22,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 61.5
+    },
+    {
+      "time": "2026-12-25T03:44:21Z",
+      "label": "soak",
+      "total_pss_kib": 1746778,
+      "total_rss_kib": 1894944,
+      "total_fds": 585,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 79298,
+          "rss_kib": 134348,
+          "fds": 63,
+          "cpu_percent": 3.19
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10100,
+          "rss_kib": 21068,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 283532,
+          "rss_kib": 365676,
+          "fds": 477,
+          "cpu_percent": 15.05
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 92.2
+    },
+    {
+      "time": "2026-12-25T03:44:51Z",
+      "label": "soak",
+      "total_pss_kib": 1746027,
+      "total_rss_kib": 1843864,
+      "total_fds": 612,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 78689,
+          "rss_kib": 119536,
+          "fds": 63,
+          "cpu_percent": 3.06
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10085,
+          "rss_kib": 16724,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 283405,
+          "rss_kib": 333752,
+          "fds": 504,
+          "cpu_percent": 16.79
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 122.6
+    },
+    {
+      "time": "2026-12-25T03:45:22Z",
+      "label": "soak",
+      "total_pss_kib": 1795401,
+      "total_rss_kib": 1886388,
+      "total_fds": 617,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 83767,
+          "rss_kib": 120084,
+          "fds": 63,
+          "cpu_percent": 2.35
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10355,
+          "rss_kib": 16292,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 279875,
+          "rss_kib": 322376,
+          "fds": 487,
+          "cpu_percent": 12.94
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 689273,
+          "name": "ffmpeg",
+          "pss_kib": 47556,
+          "rss_kib": 53784,
+          "fds": 22,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 153.6
+    },
+    {
+      "time": "2026-12-25T03:45:53Z",
+      "label": "soak",
+      "total_pss_kib": 1742629,
+      "total_rss_kib": 1819856,
+      "total_fds": 601,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 79625,
+          "rss_kib": 113328,
+          "fds": 63,
+          "cpu_percent": 2.96
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10047,
+          "rss_kib": 15196,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 279109,
+          "rss_kib": 317480,
+          "fds": 493,
+          "cpu_percent": 16.14
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 184.3
+    },
+    {
+      "time": "2026-12-25T03:46:24Z",
+      "label": "soak",
+      "total_pss_kib": 1731282,
+      "total_rss_kib": 1806288,
+      "total_fds": 626,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 75752,
+          "rss_kib": 104996,
+          "fds": 63,
+          "cpu_percent": 2.63
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10439,
+          "rss_kib": 16772,
+          "fds": 27,
+          "cpu_percent": 0.13
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 271243,
+          "rss_kib": 310668,
+          "fds": 518,
+          "cpu_percent": 15.69
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 215.1
+    },
+    {
+      "time": "2026-12-25T03:46:56Z",
+      "label": "soak",
+      "total_pss_kib": 1707921,
+      "total_rss_kib": 1733272,
+      "total_fds": 606,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 70720,
+          "rss_kib": 89456,
+          "fds": 62,
+          "cpu_percent": 3.22
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9056,
+          "rss_kib": 9580,
+          "fds": 27,
+          "cpu_percent": 0.03
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 254297,
+          "rss_kib": 260384,
+          "fds": 499,
+          "cpu_percent": 4.47
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 246.2
+    },
+    {
+      "time": "2026-12-25T03:47:37Z",
+      "label": "soak",
+      "total_pss_kib": 1729889,
+      "total_rss_kib": 1822544,
+      "total_fds": 607,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 77330,
+          "rss_kib": 114588,
+          "fds": 63,
+          "cpu_percent": 6.03
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9319,
+          "rss_kib": 12568,
+          "fds": 27,
+          "cpu_percent": 0.17
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 269392,
+          "rss_kib": 321536,
+          "fds": 499,
+          "cpu_percent": 6.87
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 287.7
+    },
+    {
+      "time": "2026-12-25T03:48:07Z",
+      "label": "soak",
+      "total_pss_kib": 1733816,
+      "total_rss_kib": 1763488,
+      "total_fds": 634,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 71057,
+          "rss_kib": 90376,
+          "fds": 63,
+          "cpu_percent": 4.3
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9174,
+          "rss_kib": 9532,
+          "fds": 27,
+          "cpu_percent": 0.16
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 279737,
+          "rss_kib": 289728,
+          "fds": 526,
+          "cpu_percent": 23.24
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 318.7
+    },
+    {
+      "time": "2026-12-25T03:48:38Z",
+      "label": "soak",
+      "total_pss_kib": 1788912,
+      "total_rss_kib": 1861188,
+      "total_fds": 640,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 84870,
+          "rss_kib": 118504,
+          "fds": 64,
+          "cpu_percent": 3.65
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11375,
+          "rss_kib": 18820,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 318819,
+          "rss_kib": 350012,
+          "fds": 531,
+          "cpu_percent": 14.76
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 349.1
+    },
+    {
+      "time": "2026-12-25T03:49:08Z",
+      "label": "soak",
+      "total_pss_kib": 1799911,
+      "total_rss_kib": 1873680,
+      "total_fds": 645,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92048,
+          "rss_kib": 125952,
+          "fds": 64,
+          "cpu_percent": 2.32
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11359,
+          "rss_kib": 18844,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 322656,
+          "rss_kib": 355032,
+          "fds": 536,
+          "cpu_percent": 13.02
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 379.3
+    },
+    {
+      "time": "2026-12-25T03:49:38Z",
+      "label": "soak",
+      "total_pss_kib": 1813251,
+      "total_rss_kib": 1887536,
+      "total_fds": 651,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92159,
+          "rss_kib": 126072,
+          "fds": 64,
+          "cpu_percent": 2.59
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11340,
+          "rss_kib": 18952,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 335904,
+          "rss_kib": 368660,
+          "fds": 542,
+          "cpu_percent": 12.83
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 409.5
+    },
+    {
+      "time": "2026-12-25T03:50:08Z",
+      "label": "soak",
+      "total_pss_kib": 1791931,
+      "total_rss_kib": 1888920,
+      "total_fds": 656,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 88921,
+          "rss_kib": 126132,
+          "fds": 64,
+          "cpu_percent": 2.2
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10446,
+          "rss_kib": 19064,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 318716,
+          "rss_kib": 369872,
+          "fds": 547,
+          "cpu_percent": 11.66
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 439.5
+    },
+    {
+      "time": "2026-12-25T03:50:38Z",
+      "label": "soak",
+      "total_pss_kib": 1786910,
+      "total_rss_kib": 1892956,
+      "total_fds": 661,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 80986,
+          "rss_kib": 121732,
+          "fds": 64,
+          "cpu_percent": 2.48
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10054,
+          "rss_kib": 19028,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 322022,
+          "rss_kib": 378344,
+          "fds": 552,
+          "cpu_percent": 11.8
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1373848,
+          "rss_kib": 1373852,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 469.8
+    },
+    {
+      "time": "2026-12-25T03:51:08Z",
+      "label": "soak",
+      "total_pss_kib": 1787367,
+      "total_rss_kib": 1882892,
+      "total_fds": 666,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 82871,
+          "rss_kib": 120724,
+          "fds": 64,
+          "cpu_percent": 2.49
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9705,
+          "rss_kib": 17340,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 323435,
+          "rss_kib": 373468,
+          "fds": 557,
+          "cpu_percent": 11.48
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1371356,
+          "rss_kib": 1371360,
+          "fds": 18,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 499.8
+    },
+    {
+      "time": "2026-12-25T03:51:39Z",
+      "label": "soak",
+      "total_pss_kib": 1732775,
+      "total_rss_kib": 1758584,
+      "total_fds": 664,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 71318,
+          "rss_kib": 90388,
+          "fds": 64,
+          "cpu_percent": 2.38
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9084,
+          "rss_kib": 9652,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 277700,
+          "rss_kib": 283668,
+          "fds": 540,
+          "cpu_percent": 11.65
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1371356,
+          "rss_kib": 1371360,
+          "fds": 18,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 708086,
+          "name": "ffmpeg",
+          "pss_kib": 3317,
+          "rss_kib": 3516,
+          "fds": 15,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 530.0
+    },
+    {
+      "time": "2026-12-25T03:53:50Z",
+      "label": "soak",
+      "total_pss_kib": 362777,
+      "total_rss_kib": 400628,
+      "total_fds": 653,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 73016,
+          "rss_kib": 95704,
+          "fds": 63,
+          "cpu_percent": 6.74
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9126,
+          "rss_kib": 11792,
+          "fds": 27,
+          "cpu_percent": 0.05
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 280635,
+          "rss_kib": 293132,
+          "fds": 563,
+          "cpu_percent": 31.02
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.05
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 661.7
+    },
+    {
+      "time": "2026-12-25T03:54:21Z",
+      "label": "soak",
+      "total_pss_kib": 442371,
+      "total_rss_kib": 554148,
+      "total_fds": 639,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 99078,
+          "rss_kib": 135532,
+          "fds": 64,
+          "cpu_percent": 3.26
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11586,
+          "rss_kib": 21248,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 331707,
+          "rss_kib": 397368,
+          "fds": 548,
+          "cpu_percent": 16.71
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 692.2
+    },
+    {
+      "time": "2026-12-25T03:54:52Z",
+      "label": "soak",
+      "total_pss_kib": 422212,
+      "total_rss_kib": 555392,
+      "total_fds": 666,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 89970,
+          "rss_kib": 135852,
+          "fds": 64,
+          "cpu_percent": 2.73
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10752,
+          "rss_kib": 21368,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 321490,
+          "rss_kib": 398172,
+          "fds": 575,
+          "cpu_percent": 15.91
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 723.0
+    },
+    {
+      "time": "2026-12-25T03:55:23Z",
+      "label": "soak",
+      "total_pss_kib": 425122,
+      "total_rss_kib": 550856,
+      "total_fds": 670,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 89260,
+          "rss_kib": 135944,
+          "fds": 64,
+          "cpu_percent": 2.39
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10811,
+          "rss_kib": 21188,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 325051,
+          "rss_kib": 393724,
+          "fds": 579,
+          "cpu_percent": 13.24
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 753.9
+    },
+    {
+      "time": "2026-12-25T03:55:53Z",
+      "label": "soak",
+      "total_pss_kib": 435409,
+      "total_rss_kib": 561176,
+      "total_fds": 654,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 89124,
+          "rss_kib": 135888,
+          "fds": 64,
+          "cpu_percent": 2.91
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10738,
+          "rss_kib": 21120,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 335547,
+          "rss_kib": 404168,
+          "fds": 563,
+          "cpu_percent": 13.9
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 784.2
+    },
+    {
+      "time": "2026-12-25T03:56:23Z",
+      "label": "soak",
+      "total_pss_kib": 437504,
+      "total_rss_kib": 562004,
+      "total_fds": 682,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 87972,
+          "rss_kib": 135876,
+          "fds": 64,
+          "cpu_percent": 2.32
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10881,
+          "rss_kib": 21224,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 338651,
+          "rss_kib": 404904,
+          "fds": 591,
+          "cpu_percent": 12.01
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 814.4
+    },
+    {
+      "time": "2026-12-25T03:56:54Z",
+      "label": "soak",
+      "total_pss_kib": 434234,
+      "total_rss_kib": 564268,
+      "total_fds": 687,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 88046,
+          "rss_kib": 136008,
+          "fds": 64,
+          "cpu_percent": 2.17
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10688,
+          "rss_kib": 21256,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 335500,
+          "rss_kib": 407004,
+          "fds": 596,
+          "cpu_percent": 12.2
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 845.7
+    },
+    {
+      "time": "2026-12-25T03:57:26Z",
+      "label": "soak",
+      "total_pss_kib": 439173,
+      "total_rss_kib": 570432,
+      "total_fds": 672,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 87276,
+          "rss_kib": 136032,
+          "fds": 65,
+          "cpu_percent": 2.15
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10724,
+          "rss_kib": 21292,
+          "fds": 27,
+          "cpu_percent": 0.03
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 341173,
+          "rss_kib": 413108,
+          "fds": 580,
+          "cpu_percent": 10.75
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 753047,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 876.9
+    },
+    {
+      "time": "2026-12-25T03:57:56Z",
+      "label": "soak",
+      "total_pss_kib": 468161,
+      "total_rss_kib": 574752,
+      "total_fds": 698,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 98983,
+          "rss_kib": 136040,
+          "fds": 64,
+          "cpu_percent": 2.37
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11126,
+          "rss_kib": 21216,
+          "fds": 27,
+          "cpu_percent": 0.13
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 358052,
+          "rss_kib": 417496,
+          "fds": 607,
+          "cpu_percent": 12.03
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 907.8
+    },
+    {
+      "time": "2026-12-25T03:58:27Z",
+      "label": "soak",
+      "total_pss_kib": 478429,
+      "total_rss_kib": 585068,
+      "total_fds": 702,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 99038,
+          "rss_kib": 136112,
+          "fds": 64,
+          "cpu_percent": 2.48
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11199,
+          "rss_kib": 21288,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 368192,
+          "rss_kib": 427668,
+          "fds": 611,
+          "cpu_percent": 13.94
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 938.0
+    },
+    {
+      "time": "2026-12-25T03:58:58Z",
+      "label": "soak",
+      "total_pss_kib": 521785,
+      "total_rss_kib": 635980,
+      "total_fds": 688,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 99135,
+          "rss_kib": 136216,
+          "fds": 65,
+          "cpu_percent": 2.12
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11169,
+          "rss_kib": 21260,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 373882,
+          "rss_kib": 433404,
+          "fds": 596,
+          "cpu_percent": 10.39
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 759321,
+          "name": "python",
+          "pss_kib": 37599,
+          "rss_kib": 45100,
+          "fds": 0,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 969.2
+    },
+    {
+      "time": "2026-12-25T03:59:29Z",
+      "label": "soak",
+      "total_pss_kib": 484372,
+      "total_rss_kib": 591100,
+      "total_fds": 713,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 95061,
+          "rss_kib": 132148,
+          "fds": 64,
+          "cpu_percent": 2.92
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11174,
+          "rss_kib": 21268,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 378137,
+          "rss_kib": 437684,
+          "fds": 622,
+          "cpu_percent": 15.8
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1000.0
+    },
+    {
+      "time": "2026-12-25T03:59:59Z",
+      "label": "soak",
+      "total_pss_kib": 493213,
+      "total_rss_kib": 599948,
+      "total_fds": 719,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 95111,
+          "rss_kib": 132200,
+          "fds": 64,
+          "cpu_percent": 2.28
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11177,
+          "rss_kib": 21272,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 386925,
+          "rss_kib": 446476,
+          "fds": 628,
+          "cpu_percent": 12.14
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1030.4
+    },
+    {
+      "time": "2026-12-25T04:00:29Z",
+      "label": "soak",
+      "total_pss_kib": 526995,
+      "total_rss_kib": 649024,
+      "total_fds": 722,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 95196,
+          "rss_kib": 132284,
+          "fds": 65,
+          "cpu_percent": 2.25
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11169,
+          "rss_kib": 21264,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 390931,
+          "rss_kib": 450484,
+          "fds": 612,
+          "cpu_percent": 12.85
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 764645,
+          "name": "python",
+          "pss_kib": 29699,
+          "rss_kib": 44992,
+          "fds": 18,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1060.5
+    },
+    {
+      "time": "2026-12-25T04:00:59Z",
+      "label": "soak",
+      "total_pss_kib": 505421,
+      "total_rss_kib": 612116,
+      "total_fds": 730,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 95219,
+          "rss_kib": 132304,
+          "fds": 64,
+          "cpu_percent": 2.35
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 11170,
+          "rss_kib": 21264,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 399032,
+          "rss_kib": 458548,
+          "fds": 639,
+          "cpu_percent": 12.27
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1090.8
+    },
+    {
+      "time": "2026-12-25T04:01:31Z",
+      "label": "soak",
+      "total_pss_kib": 492941,
+      "total_rss_kib": 625256,
+      "total_fds": 734,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92836,
+          "rss_kib": 132296,
+          "fds": 64,
+          "cpu_percent": 2.46
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10005,
+          "rss_kib": 21232,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 390100,
+          "rss_kib": 471728,
+          "fds": 643,
+          "cpu_percent": 12.9
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1122.1
+    },
+    {
+      "time": "2026-12-25T04:02:01Z",
+      "label": "soak",
+      "total_pss_kib": 488504,
+      "total_rss_kib": 620920,
+      "total_fds": 719,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92191,
+          "rss_kib": 131652,
+          "fds": 65,
+          "cpu_percent": 2.38
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10056,
+          "rss_kib": 21284,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 386257,
+          "rss_kib": 467984,
+          "fds": 627,
+          "cpu_percent": 11.17
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 771284,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1152.8
+    },
+    {
+      "time": "2026-12-25T04:02:32Z",
+      "label": "soak",
+      "total_pss_kib": 496535,
+      "total_rss_kib": 628928,
+      "total_fds": 746,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92178,
+          "rss_kib": 131636,
+          "fds": 64,
+          "cpu_percent": 2.97
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10040,
+          "rss_kib": 21268,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 394317,
+          "rss_kib": 476024,
+          "fds": 655,
+          "cpu_percent": 15.13
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1183.4
+    },
+    {
+      "time": "2026-12-25T04:03:02Z",
+      "label": "soak",
+      "total_pss_kib": 507937,
+      "total_rss_kib": 640412,
+      "total_fds": 729,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92193,
+          "rss_kib": 131664,
+          "fds": 64,
+          "cpu_percent": 2.43
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10028,
+          "rss_kib": 21256,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 405716,
+          "rss_kib": 487492,
+          "fds": 638,
+          "cpu_percent": 12.4
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1213.5
+    },
+    {
+      "time": "2026-12-25T04:03:32Z",
+      "label": "soak",
+      "total_pss_kib": 508708,
+      "total_rss_kib": 641316,
+      "total_fds": 756,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92012,
+          "rss_kib": 131568,
+          "fds": 64,
+          "cpu_percent": 2.44
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 9973,
+          "rss_kib": 21204,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 406723,
+          "rss_kib": 488544,
+          "fds": 665,
+          "cpu_percent": 11.76
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1243.8
+    },
+    {
+      "time": "2026-12-25T04:04:03Z",
+      "label": "soak",
+      "total_pss_kib": 514544,
+      "total_rss_kib": 639316,
+      "total_fds": 761,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92894,
+          "rss_kib": 131616,
+          "fds": 64,
+          "cpu_percent": 2.55
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10339,
+          "rss_kib": 21216,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 411311,
+          "rss_kib": 486484,
+          "fds": 670,
+          "cpu_percent": 13.76
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1274.7
+    },
+    {
+      "time": "2026-12-25T04:04:34Z",
+      "label": "soak",
+      "total_pss_kib": 522302,
+      "total_rss_kib": 646868,
+      "total_fds": 745,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92900,
+          "rss_kib": 131544,
+          "fds": 64,
+          "cpu_percent": 2.06
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10316,
+          "rss_kib": 21192,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 419086,
+          "rss_kib": 494132,
+          "fds": 654,
+          "cpu_percent": 10.58
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1305.2
+    },
+    {
+      "time": "2026-12-25T04:05:04Z",
+      "label": "soak",
+      "total_pss_kib": 533407,
+      "total_rss_kib": 649264,
+      "total_fds": 772,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 91851,
+          "rss_kib": 130108,
+          "fds": 64,
+          "cpu_percent": 2.63
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10499,
+          "rss_kib": 21204,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 431057,
+          "rss_kib": 497952,
+          "fds": 681,
+          "cpu_percent": 13.7
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1335.7
+    },
+    {
+      "time": "2026-12-25T04:05:36Z",
+      "label": "soak",
+      "total_pss_kib": 534171,
+      "total_rss_kib": 650056,
+      "total_fds": 778,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 91845,
+          "rss_kib": 130140,
+          "fds": 64,
+          "cpu_percent": 2.55
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10417,
+          "rss_kib": 21128,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 431909,
+          "rss_kib": 498788,
+          "fds": 687,
+          "cpu_percent": 13.15
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1367.1
+    },
+    {
+      "time": "2026-12-25T04:06:07Z",
+      "label": "soak",
+      "total_pss_kib": 532417,
+      "total_rss_kib": 658552,
+      "total_fds": 761,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 91539,
+          "rss_kib": 130204,
+          "fds": 64,
+          "cpu_percent": 1.97
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10150,
+          "rss_kib": 21096,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 430728,
+          "rss_kib": 507252,
+          "fds": 670,
+          "cpu_percent": 11.2
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1398.1
+    },
+    {
+      "time": "2026-12-25T04:06:38Z",
+      "label": "soak",
+      "total_pss_kib": 527513,
+      "total_rss_kib": 652008,
+      "total_fds": 788,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 85178,
+          "rss_kib": 123860,
+          "fds": 64,
+          "cpu_percent": 2.53
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10332,
+          "rss_kib": 21208,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 432003,
+          "rss_kib": 506940,
+          "fds": 697,
+          "cpu_percent": 13.15
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1429.0
+    },
+    {
+      "time": "2026-12-25T04:07:08Z",
+      "label": "soak",
+      "total_pss_kib": 529543,
+      "total_rss_kib": 654128,
+      "total_fds": 794,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 85257,
+          "rss_kib": 123944,
+          "fds": 64,
+          "cpu_percent": 2.42
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10316,
+          "rss_kib": 21200,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 433970,
+          "rss_kib": 508984,
+          "fds": 703,
+          "cpu_percent": 12.45
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1459.6
+    },
+    {
+      "time": "2026-12-25T04:07:39Z",
+      "label": "soak",
+      "total_pss_kib": 533765,
+      "total_rss_kib": 658032,
+      "total_fds": 777,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 85302,
+          "rss_kib": 123968,
+          "fds": 64,
+          "cpu_percent": 2.19
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10331,
+          "rss_kib": 21204,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 438132,
+          "rss_kib": 512860,
+          "fds": 686,
+          "cpu_percent": 11.52
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1490.6
+    },
+    {
+      "time": "2026-12-25T04:08:09Z",
+      "label": "soak",
+      "total_pss_kib": 535417,
+      "total_rss_kib": 659588,
+      "total_fds": 804,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 85145,
+          "rss_kib": 123660,
+          "fds": 64,
+          "cpu_percent": 2.38
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10225,
+          "rss_kib": 21100,
+          "fds": 27,
+          "cpu_percent": 0.07
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 440047,
+          "rss_kib": 514828,
+          "fds": 713,
+          "cpu_percent": 11.98
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1520.8
+    },
+    {
+      "time": "2026-12-25T04:08:41Z",
+      "label": "soak",
+      "total_pss_kib": 545974,
+      "total_rss_kib": 664024,
+      "total_fds": 810,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 85241,
+          "rss_kib": 123716,
+          "fds": 64,
+          "cpu_percent": 2.74
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10481,
+          "rss_kib": 21200,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 450252,
+          "rss_kib": 519108,
+          "fds": 719,
+          "cpu_percent": 14.4
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1551.9
+    },
+    {
+      "time": "2026-12-25T04:09:11Z",
+      "label": "soak",
+      "total_pss_kib": 601631,
+      "total_rss_kib": 665856,
+      "total_fds": 793,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 91669,
+          "rss_kib": 123768,
+          "fds": 64,
+          "cpu_percent": 2.49
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 13007,
+          "rss_kib": 21168,
+          "fds": 27,
+          "cpu_percent": 0.03
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 496955,
+          "rss_kib": 520920,
+          "fds": 702,
+          "cpu_percent": 12.32
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1582.4
+    },
+    {
+      "time": "2026-12-25T04:09:42Z",
+      "label": "soak",
+      "total_pss_kib": 603231,
+      "total_rss_kib": 667624,
+      "total_fds": 820,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 91952,
+          "rss_kib": 124200,
+          "fds": 64,
+          "cpu_percent": 2.69
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 12957,
+          "rss_kib": 21120,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 498322,
+          "rss_kib": 522304,
+          "fds": 729,
+          "cpu_percent": 14.64
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1612.9
+    },
+    {
+      "time": "2026-12-25T04:10:12Z",
+      "label": "soak",
+      "total_pss_kib": 609164,
+      "total_rss_kib": 673820,
+      "total_fds": 825,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92087,
+          "rss_kib": 124340,
+          "fds": 64,
+          "cpu_percent": 2.68
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 13015,
+          "rss_kib": 21180,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 504062,
+          "rss_kib": 528300,
+          "fds": 734,
+          "cpu_percent": 14.45
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1643.8
+    },
+    {
+      "time": "2026-12-25T04:10:44Z",
+      "label": "soak",
+      "total_pss_kib": 606092,
+      "total_rss_kib": 673060,
+      "total_fds": 809,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 91918,
+          "rss_kib": 124324,
+          "fds": 64,
+          "cpu_percent": 2.79
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 12845,
+          "rss_kib": 21088,
+          "fds": 27,
+          "cpu_percent": 0.06
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 501329,
+          "rss_kib": 527648,
+          "fds": 718,
+          "cpu_percent": 14.42
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1675.0
+    },
+    {
+      "time": "2026-12-25T04:11:14Z",
+      "label": "soak",
+      "total_pss_kib": 609280,
+      "total_rss_kib": 675624,
+      "total_fds": 836,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92120,
+          "rss_kib": 124424,
+          "fds": 64,
+          "cpu_percent": 2.51
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 12972,
+          "rss_kib": 21208,
+          "fds": 27,
+          "cpu_percent": 0.03
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 504188,
+          "rss_kib": 529992,
+          "fds": 745,
+          "cpu_percent": 13.68
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1705.3
+    },
+    {
+      "time": "2026-12-25T04:11:45Z",
+      "label": "soak",
+      "total_pss_kib": 610509,
+      "total_rss_kib": 674384,
+      "total_fds": 841,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92309,
+          "rss_kib": 124440,
+          "fds": 64,
+          "cpu_percent": 2.7
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 13045,
+          "rss_kib": 21200,
+          "fds": 27,
+          "cpu_percent": 0.13
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 505155,
+          "rss_kib": 528744,
+          "fds": 750,
+          "cpu_percent": 14.91
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1736.4
+    },
+    {
+      "time": "2026-12-25T04:12:15Z",
+      "label": "soak",
+      "total_pss_kib": 612677,
+      "total_rss_kib": 676556,
+      "total_fds": 825,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 92332,
+          "rss_kib": 124464,
+          "fds": 64,
+          "cpu_percent": 2.0
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 12944,
+          "rss_kib": 21100,
+          "fds": 27,
+          "cpu_percent": 0.03
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 507401,
+          "rss_kib": 530992,
+          "fds": 734,
+          "cpu_percent": 11.6
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1766.8
+    },
+    {
+      "time": "2026-12-25T04:12:46Z",
+      "label": "soak",
+      "total_pss_kib": 567273,
+      "total_rss_kib": 679576,
+      "total_fds": 852,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 87402,
+          "rss_kib": 124528,
+          "fds": 64,
+          "cpu_percent": 2.6
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10904,
+          "rss_kib": 21208,
+          "fds": 27,
+          "cpu_percent": 0.1
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 468967,
+          "rss_kib": 533840,
+          "fds": 761,
+          "cpu_percent": 12.51
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1797.6
+    },
+    {
+      "time": "2026-12-25T04:12:49Z",
+      "label": "soak-final",
+      "total_pss_kib": 555786,
+      "total_rss_kib": 678796,
+      "total_fds": 831,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 86001,
+          "rss_kib": 124532,
+          "fds": 64,
+          "cpu_percent": 2.06
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 10235,
+          "rss_kib": 21104,
+          "fds": 27,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 459550,
+          "rss_kib": 533160,
+          "fds": 740,
+          "cpu_percent": 7.81
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1800.1
+    }
+  ],
+  "stress": {
+    "workspaceSwitch": {
+      "count": 100,
+      "seconds": 21.89,
+      "snapshot": {
+        "time": "2026-12-25T03:38:11Z",
+        "label": "after-workspace",
+        "total_pss_kib": 296609,
+        "total_rss_kib": 403344,
+        "total_fds": 517,
+        "process_count": 4,
+        "processes": [
+          {
+            "pid": 653378,
+            "name": "fb-native-new",
+            "pss_kib": 65114,
+            "rss_kib": 99748,
+            "fds": 61,
+            "cpu_percent": 6.42
+          },
+          {
+            "pid": 653392,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 10838,
+            "rss_kib": 23560,
+            "fds": 24,
+            "cpu_percent": 0.46
+          },
+          {
+            "pid": 653441,
+            "name": "WebKitWebProces",
+            "pss_kib": 177194,
+            "rss_kib": 226484,
+            "fds": 410,
+            "cpu_percent": 26.33
+          },
+          {
+            "pid": 657008,
+            "name": "ffmpeg",
+            "pss_kib": 43463,
+            "rss_kib": 53552,
+            "fds": 22,
+            "cpu_percent": null
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "audioStudioToggle": {
+      "count": 100,
+      "seconds": 43.36,
+      "snapshot": {
+        "time": "2026-12-25T03:38:56Z",
+        "label": "after-audio-toggle",
+        "total_pss_kib": 260766,
+        "total_rss_kib": 282948,
+        "total_fds": 498,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 653378,
+            "name": "fb-native-new",
+            "pss_kib": 62324,
+            "rss_kib": 76400,
+            "fds": 60,
+            "cpu_percent": 14.32
+          },
+          {
+            "pid": 653392,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 8966,
+            "rss_kib": 9628,
+            "fds": 24,
+            "cpu_percent": 1.08
+          },
+          {
+            "pid": 653441,
+            "name": "WebKitWebProces",
+            "pss_kib": 189476,
+            "rss_kib": 196920,
+            "fds": 414,
+            "cpu_percent": 49.45
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "dropdown": {
+      "count": 100,
+      "seconds": 25.38,
+      "snapshot": {
+        "time": "2026-12-25T03:39:22Z",
+        "label": "after-dropdown",
+        "total_pss_kib": 325620,
+        "total_rss_kib": 376556,
+        "total_fds": 520,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 653378,
+            "name": "fb-native-new",
+            "pss_kib": 64720,
+            "rss_kib": 86972,
+            "fds": 59,
+            "cpu_percent": 24.55
+          },
+          {
+            "pid": 653392,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 9137,
+            "rss_kib": 11416,
+            "fds": 24,
+            "cpu_percent": 1.57
+          },
+          {
+            "pid": 653441,
+            "name": "WebKitWebProces",
+            "pss_kib": 251763,
+            "rss_kib": 278168,
+            "fds": 437,
+            "cpu_percent": 105.37
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "theme": {
+      "count": 50,
+      "seconds": 8.81,
+      "snapshot": {
+        "time": "2026-12-25T03:39:31Z",
+        "label": "after-theme",
+        "total_pss_kib": 384540,
+        "total_rss_kib": 464580,
+        "total_fds": 521,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 653378,
+            "name": "fb-native-new",
+            "pss_kib": 70762,
+            "rss_kib": 104064,
+            "fds": 60,
+            "cpu_percent": 8.64
+          },
+          {
+            "pid": 653392,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 9416,
+            "rss_kib": 12908,
+            "fds": 24,
+            "cpu_percent": 0.22
+          },
+          {
+            "pid": 653441,
+            "name": "WebKitWebProces",
+            "pss_kib": 304362,
+            "rss_kib": 347608,
+            "fds": 437,
+            "cpu_percent": 101.08
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "projectSwitch": {
+      "count": 50,
+      "seconds": 12.52,
+      "firstCard": {
+        "left": 24,
+        "top": 260,
+        "right": 244,
+        "bottom": 322,
+        "area": 13923,
+        "cx": 134,
+        "cy": 291
+      },
+      "snapshot": {
+        "time": "2026-12-25T03:39:43Z",
+        "label": "after-project-switch",
+        "total_pss_kib": 459591,
+        "total_rss_kib": 566696,
+        "total_fds": 567,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 653378,
+            "name": "fb-native-new",
+            "pss_kib": 80324,
+            "rss_kib": 127284,
+            "fds": 60,
+            "cpu_percent": 44.84
+          },
+          {
+            "pid": 653392,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 12714,
+            "rss_kib": 21096,
+            "fds": 24,
+            "cpu_percent": 3.1
+          },
+          {
+            "pid": 653441,
+            "name": "WebKitWebProces",
+            "pss_kib": 366553,
+            "rss_kib": 418316,
+            "fds": 483,
+            "cpu_percent": 147.46
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "previewPlayback": {
+      "count": 6,
+      "seconds": 4.25
+    },
+    "tts": {
+      "count": 3,
+      "assets": [
+        {
+          "path": "/tmp/fb-softneo-soak-653056/profile/data/framebridge-rust-studio/audio/generated/zerotts_79f49f7f-aacc-4dae-b156-14c2cbb9284b.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3040
+        },
+        {
+          "path": "/tmp/fb-softneo-soak-653056/profile/data/framebridge-rust-studio/audio/generated/zerotts_4b91c1d9-6a5a-4e03-b450-4e6c912e5df5.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3200
+        },
+        {
+          "path": "/tmp/fb-softneo-soak-653056/profile/data/framebridge-rust-studio/audio/generated/zerotts_fc37a3ea-6750-489a-b1e0-2f672a162f36.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3200
+        }
+      ]
+    },
+    "agentCancellation": {
+      "count": 3,
+      "results": [
+        {
+          "status": "cancelled",
+          "orphans": []
+        },
+        {
+          "status": "cancelled",
+          "orphans": []
+        },
+        {
+          "status": "running",
+          "orphans": [
+            {
+              "pid": 670731,
+              "name": "python3"
+            }
+          ]
+        }
+      ]
+    },
+    "rendering": {
+      "count": 2,
+      "jobs": [
+        {
+          "status": "completed",
+          "output": "/tmp/fb-softneo-soak-653056/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_034238_73e376ec-6f23-4eaa-a564-53720c54d1d1.mp4",
+          "error": null,
+          "seconds": 6.47
+        },
+        {
+          "status": "completed",
+          "output": "/tmp/fb-softneo-soak-653056/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_034245_874fa23c-859e-482f-a443-1ed4d1c3a01a.mp4",
+          "error": null,
+          "seconds": 3.96
+        }
+      ]
+    },
+    "postStressSnapshot": {
+      "time": "2026-12-25T03:42:49Z",
+      "label": "post-stress",
+      "total_pss_kib": 1779308,
+      "total_rss_kib": 1865528,
+      "total_fds": 590,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 653378,
+          "name": "fb-native-new",
+          "pss_kib": 84348,
+          "rss_kib": 118792,
+          "fds": 63,
+          "cpu_percent": 6.62
+        },
+        {
+          "pid": 653392,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 12778,
+          "rss_kib": 20080,
+          "fds": 27,
+          "cpu_percent": 0.23
+        },
+        {
+          "pid": 653441,
+          "name": "WebKitWebProces",
+          "pss_kib": 307430,
+          "rss_kib": 351900,
+          "fds": 482,
+          "cpu_percent": 12.04
+        },
+        {
+          "pid": 666285,
+          "name": "python",
+          "pss_kib": 1374752,
+          "rss_kib": 1374756,
+          "fds": 18,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null
+    }
+  },
+  "errors": [],
+  "startedAt": "2026-12-25T03:37:42Z",
+  "zeroTtsSeeded": true,
+  "initial": {
+    "time": "2026-12-25T03:37:49Z",
+    "label": "initial",
+    "total_pss_kib": 210732,
+    "total_rss_kib": 287736,
+    "total_fds": 515,
+    "process_count": 3,
+    "processes": [
+      {
+        "pid": 653378,
+        "name": "fb-native-new",
+        "pss_kib": 62757,
+        "rss_kib": 91732,
+        "fds": 55,
+        "cpu_percent": null
+      },
+      {
+        "pid": 653392,
+        "name": "WebKitNetworkPr",
+        "pss_kib": 10443,
+        "rss_kib": 21780,
+        "fds": 24,
+        "cpu_percent": null
+      },
+      {
+        "pid": 653441,
+        "name": "WebKitWebProces",
+        "pss_kib": 137532,
+        "rss_kib": 174224,
+        "fds": 436,
+        "cpu_percent": null
+      }
+    ],
+    "gpu_vram_mb": null
+  },
+  "activeProjectAfterSwitch": [
+    [
+      "pkg-fixture"
+    ]
+  ],
+  "soakDurationSeconds": 1800.1,
+  "exitStatus": 0,
+  "orphanProcesses": [],
+  "appLogTail": ": pad `0x58c4b4d754e0' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:33.778: ../gst/gstpad.c:1586: pad `0x58c4b52a2a30' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:34.008: ../gst/gstpad.c:1586: pad `0x58c4b5808e80' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:34.218: ../gst/gstpad.c:1586: pad `0x58c4b4dc5e10' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:36.364: ../gst/gstpad.c:1586: pad `0x58c4b50d9120' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:36.626: ../gst/gstpad.c:1586: pad `0x58c4b4d326d0' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:42.444: ../gst/gstpad.c:1586: pad `0x58c4b5806a30' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:42.691: ../gst/gstpad.c:1586: pad `0x58c4b57bd810' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:39:42.923: ../gst/gstpad.c:1586: pad `0x58c4b57d2900' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:47:37.776: ../gst/gstpad.c:1586: pad `0x58c4b57ee5f0' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:47:40.627: ../gst/gstpad.c:1586: pad `0x58c4b58390c0' has no probe with id `1'\n\n(WebKitWebProcess:653441): GStreamer-WARNING **: 10:52:00.886: ../gst/gstpad.c:1586: pad `0x58c4b4dbaa60' has no probe with id `1'\n",
+  "memory": {
+    "firstPssMiB": 1745.33,
+    "lastPssMiB": 542.76,
+    "deltaPssMiB": -1202.57,
+    "maxPssMiB": 1770.75,
+    "coreFirstPssMiB": 320.27,
+    "coreLastPssMiB": 458.77,
+    "coreDeltaPssMiB": 138.5,
+    "coreFirstFds": 489,
+    "coreLastFds": 767,
+    "coreProcs": 2,
+    "firstFds": 574,
+    "lastFds": 831,
+    "firstProcs": 4,
+    "lastProcs": 4,
+    "maxProcs": 5,
+    "gpuVramMb": null
+  },
+  "verdict": {
+    "counts": true,
+    "soakDuration": true,
+    "exitZero": true,
+    "noErrors": true,
+    "noOrphans": true,
+    "memoryStable": true,
+    "fdsStable": false
+  },
+  "pass": false,
+  "finishedAt": "2026-12-25T04:12:49Z"
+}

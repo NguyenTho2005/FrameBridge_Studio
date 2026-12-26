@@ -1,0 +1,57 @@
+{
+  "backup": "/home/tho/.local/share/framebridge-rust-studio/backups/pre_v7_20261225T010504Z_452cd2f8-0703-44d6-9191-17578b36fa2b.db",
+  "comparedTables": {
+    "projects": {
+      "backupRows": 5,
+      "currentRows": 5,
+      "missingKeys": 0
+    },
+    "sessions": {
+      "backupRows": 5,
+      "currentRows": 5,
+      "missingKeys": 0
+    },
+    "messages": {
+      "backupRows": 44,
+      "currentRows": 44,
+      "missingKeys": 0
+    },
+    "agent_profiles": {
+      "backupRows": 5,
+      "currentRows": 5,
+      "missingKeys": 0
+    },
+    "skill_sources": {
+      "backupRows": 0,
+      "currentRows": 0,
+      "missingKeys": 0
+    },
+    "audio_models": {
+      "backupRows": 1,
+      "currentRows": 1,
+      "missingKeys": 0
+    },
+    "audio_voices": {
+      "backupRows": 0,
+      "currentRows": 0,
+      "missingKeys": 0
+    },
+    "audio_assets": {
+      "backupRows": 6,
+      "currentRows": 6,
+      "missingKeys": 0
+    },
+    "project_media_assets": {
+      "backupRows": 0,
+      "currentRows": 0,
+      "missingKeys": 0
+    },
+    "audio_settings": {
+      "backupRows": 0,
+      "currentRows": 0,
+      "missingKeys": 0
+    }
+  },
+  "backupIntegrity": "ok",
+  "currentIntegrity": "ok"
+}

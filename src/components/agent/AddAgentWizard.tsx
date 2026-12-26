@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, RefreshCw, TerminalSquare, Upload } from "lucide-react";
 import { useI18n } from "../../i18n/I18nContext";
 import { ipc } from "../../lib/ipc";
-import type { AgentProfile, ConnectionTestResult, DiscoveredAgent, ModelDiscoveryResult } from "../../types";
+import type { AgentDeadlinePolicy, AgentProfile, ConnectionTestResult, DiscoveredAgent, ModelDiscoveryResult } from "../../types";
 import { SearchableSelect } from "../ui/Select";
 
 interface AddAgentWizardProps {
@@ -31,6 +31,9 @@ export function AddAgentWizard({ discoveredAgents, editingProfile, onSaved, onCl
   const [modelFlag, setModelFlag] = useState(editingProfile?.modelArgFlag ?? initial?.defaultModelFlag ?? "");
   const [cwd, setCwd] = useState(editingProfile?.workingDirOverride ?? "");
   const [timeout, setTimeoutSeconds] = useState(editingProfile?.timeoutSecs ?? 300);
+  const [deadlinePolicy, setDeadlinePolicy] = useState<AgentDeadlinePolicy>(
+    editingProfile?.deadlinePolicy ?? (timeout === 300 ? "adaptive" : "custom"),
+  );
   const [isDefault, setIsDefault] = useState(editingProfile?.isDefault ?? false);
   const [catalog, setCatalog] = useState<ModelDiscoveryResult | null>(null);
   const [nativeAgents, setNativeAgents] = useState<string[]>([]);
@@ -102,7 +105,7 @@ export function AddAgentWizard({ discoveredAgents, editingProfile, onSaved, onCl
     const saved = await ipc.saveAgentProfile({
       id: editingProfile?.id, name, adapterKind: kind, executablePath: binary || null,
       args: argv, inputMode, modelArgFlag: modelFlag || null, env: variables as Record<string, string>,
-      workingDirOverride: cwd || null, timeoutSecs: timeout, endpointUrl: http ? endpoint : null,
+      workingDirOverride: cwd || null, timeoutSecs: Number.isFinite(timeout) ? timeout : 300, deadlinePolicy, endpointUrl: http ? endpoint : null,
       apiKey: apiKey || null, defaultModel: selectableModel ? model.trim() || null : null,
       manualModels: manual.split(",").map((value) => value.trim()).filter(Boolean), isDefault,
     });
@@ -214,7 +217,19 @@ export function AddAgentWizard({ discoveredAgents, editingProfile, onSaved, onCl
                 <label>{t("wizardModelFlagLabel")}<input value={modelFlag} onChange={(event) => setModelFlag(event.target.value)} /></label>
                 <label>{t("adapterArgv")}<textarea rows={3} value={args} onChange={(event) => setArgs(event.target.value)} /></label>
                 <label>{t("adapterEnv")}<textarea rows={3} value={env} onChange={(event) => setEnv(event.target.value)} /></label>
-                <label>{t("wizardTimeoutLabel")}<input type="number" min={15} max={3600} value={timeout} onChange={(event) => setTimeoutSeconds(event.target.valueAsNumber)} /></label>
+                <label>{t("wizardDeadlinePolicy")}
+                  <select value={deadlinePolicy} aria-describedby="agent-deadline-help" onChange={(event) => setDeadlinePolicy(event.target.value as AgentDeadlinePolicy)}>
+                    <option value="adaptive">{t("wizardDeadlineAdaptive")}</option>
+                    <option value="standard">{t("wizardDeadlineStandard")}</option>
+                    <option value="extended">{t("wizardDeadlineExtended")}</option>
+                    <option value="custom">{t("wizardDeadlineCustom")}</option>
+                    <option value="unlimited">{t("wizardDeadlineUnlimited")}</option>
+                  </select>
+                </label>
+                <small id="agent-deadline-help">{t("wizardDeadlineHelp")}</small>
+                {deadlinePolicy === "custom" && <label>{t("wizardTimeoutLabel")}
+                  <input required type="number" min={15} max={86400} value={Number.isFinite(timeout) ? timeout : ""} onChange={(event) => setTimeoutSeconds(event.target.valueAsNumber)} />
+                </label>}
                 <label>{t("wizardCwdOverrideLabel")}<input value={cwd} onChange={(event) => setCwd(event.target.value)} /></label>
                 <label>{t("wizardManualModelsLabel")}<input value={manual} onChange={(event) => setManual(event.target.value)} /></label>
                 <label className="row"><input type="checkbox" checked={isDefault} onChange={(event) => setIsDefault(event.target.checked)} /> {t("wizardSetDefaultLabel")}</label>

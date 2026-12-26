@@ -669,6 +669,7 @@ mod tests {
         );
         let now = now_iso();
         AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "coding-fixture".into(),
             name: "Fixture Coding Agent".into(),
@@ -922,6 +923,7 @@ mod tests {
         );
         let now = now_iso();
         let profile = AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "reviewer-fixture".into(),
             name: "Fixture Reviewer".into(),

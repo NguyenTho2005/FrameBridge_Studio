@@ -89,7 +89,7 @@ def color_boxes(img, rgb, tol=10, region=None, min_area=200):
 def seed_zerotts(profile: pathlib.Path):
     user_db = pathlib.Path.home() / ".local/share/framebridge-rust-studio/framebridge.db"
     user_audio = pathlib.Path.home() / ".local/share/framebridge-rust-studio/audio"
-    with sqlite3.connect(str(user_db)) as src:
+    with sqlite3.connect(user_db.as_uri() + "?mode=ro", uri=True) as src:
         cols = [r[1] for r in src.execute("PRAGMA table_info(audio_models)")]
         row = src.execute("SELECT * FROM audio_models WHERE id='zerotts-vi-onnx'").fetchone()
     if not row:

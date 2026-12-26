@@ -1,0 +1,244 @@
+{
+  "profile": "oc",
+  "integrity": "ok",
+  "turns": [
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "interrupted",
+      "created": "2026-12-26T02:21:06.234061179+00:00",
+      "deadline": false,
+      "denied": false
+    },
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "interrupted",
+      "created": "2026-12-26T02:37:20.688611834+00:00",
+      "deadline": false,
+      "denied": false
+    },
+    {
+      "session": "c438b82d-156d-4580-b339-4a37b57c76cd",
+      "status": "failed",
+      "created": "2026-12-26T02:51:57.790872008+00:00",
+      "deadline": false,
+      "denied": false
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/media/active_support_6rwo-302eed76168c.svg",
+      "bytes": 5141,
+      "sha256": "302eed76168cda89e6c2f35cf6167fd7d518883b305ed30cc56ef93aa8975b51"
+    },
+    {
+      "path": "assets/media/artificial_intelligence_upfn-182e072a3e79.svg",
+      "bytes": 28834,
+      "sha256": "182e072a3e79b081dd606257a6bb95bb58b5bc370051691ff5db13dded2932fa"
+    },
+    {
+      "path": "assets/media/audio/tech-pulse-bed.wav",
+      "bytes": 8160044,
+      "sha256": "c005eb1289dcca1105b5733ac69c3fe755059f0de7fd6d52596f4ebe6e2fb505",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "42.500000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/computer_retro-7a178f98a4c8.svg",
+      "bytes": 511326,
+      "sha256": "7a178f98a4c8e54fc230ff61ef4b06cf9d74e9a099f9070aa29875ab3e8cc28b"
+    },
+    {
+      "path": "assets/media/creativity_wqmm-3cff69904168.svg",
+      "bytes": 92348,
+      "sha256": "3cff6990416835458e356a00cf131f123e0cc0655d1501d48836fba736c85063"
+    },
+    {
+      "path": "assets/media/data_report_bi6l-c8dea328b898.svg",
+      "bytes": 30467,
+      "sha256": "c8dea328b89805a36b9c5e14c5693d8e713d1b06b31c7783e204a85fd00b5211"
+    },
+    {
+      "path": "assets/media/maker_launch_crhe-ecdc8542e39b.svg",
+      "bytes": 34525,
+      "sha256": "ecdc8542e39b1e46822481c693e97592796be57da9bc73c12be52c361400ea8b"
+    },
+    {
+      "path": "assets/media/questions_75e0-661d1c21c254.svg",
+      "bytes": 24213,
+      "sha256": "661d1c21c254d4d5c0f6f25468184920b3db45ea6f0495919886c2b365d862f9"
+    },
+    {
+      "path": "assets/media/robotics_kep0-9d638a5edda7.svg",
+      "bytes": 49783,
+      "sha256": "9d638a5edda7a59e9c62080bf52fe6a3591c5c3ba4bbfc2ed1cd980f3742c723"
+    },
+    {
+      "path": "assets/media/twemoji/1f310.png",
+      "bytes": 674,
+      "sha256": "d2bd985becebae9f434bb53fa48fc26ad6b73d01e80070c488af62d72375bd69"
+    },
+    {
+      "path": "assets/media/twemoji/1f4bb.png",
+      "bytes": 511,
+      "sha256": "819bc014b47155dcf02f579f114823affaecab4a19d0e0346a280037b5fd1728"
+    },
+    {
+      "path": "assets/media/twemoji/1f4f1.png",
+      "bytes": 239,
+      "sha256": "ddb21560c53ca7dfc6f15e4fe85a1e58b7fc7914bf2b50ca2127183547aea18a"
+    },
+    {
+      "path": "assets/media/twemoji/1f680.png",
+      "bytes": 1064,
+      "sha256": "a4d8b439357e38510505048dfc85c54c9cbb08c04ef4d9d4bacd03572a17c9a5"
+    },
+    {
+      "path": "assets/media/twemoji/1f916.png",
+      "bytes": 797,
+      "sha256": "3ee07ef63a271f85d7ae80d9f1a70b021cd1d31df387c603fa24c8f0ee7f8b2f"
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-057fe51d-3050-45f2-af3b-72fb0f575a27.wav",
+      "bytes": 453164,
+      "sha256": "414b498791afef2227e87ad17c088af611e0243ef18e4e3b186722783b285c10",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "4.720000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-3d8dec20-006a-4020-ae29-821358cdc2dc.wav",
+      "bytes": 560684,
+      "sha256": "d49088e9a59819ecf60d41c0842b068d0244cc41613ac8dee7b2b501393e91b2",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "5.840000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-9daf399a-d86d-4c0e-ad7b-e05534f0b581.wav",
+      "bytes": 576044,
+      "sha256": "ada92b219b06897cfcdf13d49532bada1ffc600c2f8109226a0efeb02e98edfe",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "6.000000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-b3c84e77-58bb-4782-ac61-4fdf62170a67.wav",
+      "bytes": 445484,
+      "sha256": "72e3c0bc44f61ffd06628a848b0304cb8fdc660881a4d2ae0bfcea19dd84fd90",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "4.640000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-bca83932-acd8-406a-835d-b807b32b8d5b.wav",
+      "bytes": 499244,
+      "sha256": "2e174a4e0e8c3c7e2c995d731d9cf9fafaec326a88ac2fe5b86ce749994708fb",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "5.200000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-c51f08d1-f326-479d-a34f-002e29fdb2d8.wav",
+      "bytes": 553004,
+      "sha256": "a1896661ec539f248286aab8ab8395642ac6d14529e3841f2dd6f2fdbecf6c0c",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "5.760000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-ce0e9642-949a-4690-9851-743c00349d45.wav",
+      "bytes": 176684,
+      "sha256": "5da2c0538439e2cf167af457cefbefb4959a7e5d540ce7fa743358129d8c96ed",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "1.840000"
+        }
+      }
+    },
+    {
+      "path": "assets/media/voiceover/framebridge-narration-e5e41a73-7a74-464e-9bd2-e94dfb9e234a.wav",
+      "bytes": 583724,
+      "sha256": "ee31f7ad4aa7ddce4f0fb692f261b4634782c425beb79b909554b8ee1ee343db",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "6.080000"
+        }
+      }
+    },
+    {
+      "path": "index.html",
+      "bytes": 251,
+      "sha256": "f189f7f185ccaef05323cd56ca1a1cc31d7261632b1f0cd745c19f8e7f6fc212"
+    }
+  ],
+  "renders": []
+}

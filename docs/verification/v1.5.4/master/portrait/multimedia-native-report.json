@@ -1,0 +1,52 @@
+{
+  "app": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "display": 293,
+  "results": {
+    "videos": {
+      "hyperframes_preview.mp4": {
+        "fixture": "hyperframes_preview.mp4",
+        "sampleRegion": [
+          802,
+          157,
+          968,
+          455
+        ],
+        "videoFramesDecoded": true,
+        "audioStreamStarted": true,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "1952\t54\t1946\tPipeWire\tfloat32le 2ch 48000Hz",
+          "1952\t54\t1946\tPipeWire\tfloat32le 2ch 48000Hz",
+          "1952\t54\t1946\tPipeWire\tfloat32le 2ch 48000Hz",
+          "1952\t54\t1946\tPipeWire\tfloat32le 2ch 48000Hz"
+        ],
+        "videoRegionMeanDiffs": [
+          6.336,
+          6.496,
+          6.603,
+          7.034
+        ],
+        "playPairDiffs": [
+          1.217,
+          0.899,
+          1.345
+        ],
+        "playFrameMeans": [
+          29.24,
+          29.61,
+          29.4,
+          29.15
+        ],
+        "playFrameStds": [
+          38.06,
+          38.85,
+          38.59,
+          37.95
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "session": [
+    {
+      "id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "project_id": "pkg-fixture",
+      "external_session_id": "ses_d54baa7e1ffek1bZMxtzEdkEgq"
+    }
+  ],
+  "messages": [
+    {
+      "id": "c1e82336-b5d3-43e9-a4f7-e08511e7e286",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "cancelled",
+      "created_at": "2026-12-25T03:36:15.255084219+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 19
+    },
+    {
+      "id": "f50c6a2f-a191-4a6e-8aaa-6d32c0469ffd",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "completed",
+      "created_at": "2026-12-25T03:43:24.362494601+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 740
+    },
+    {
+      "id": "075b5ec5-6fb4-43bb-993b-4b3fe683140c",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "cancelled",
+      "created_at": "2026-12-25T03:45:28.112252174+00:00",
+      "changed_files_json": "[]",
+      "chars": 798
+    },
+    {
+      "id": "3f385a3d-ae96-4a83-8ef8-97dc97c2cc8b",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "failed",
+      "created_at": "2026-12-25T03:57:42.083588765+00:00",
+      "changed_files_json": "[]",
+      "chars": 65
+    },
+    {
+      "id": "d2d6bc25-5c6e-4dfb-b40d-d1468a38bb7d",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "completed",
+      "created_at": "2026-12-25T03:58:25.031031891+00:00",
+      "changed_files_json": "[\"framebridge-narration-a97b5fbd-bc7a-40cb-b421-d321666c1b1e.wav\",\"index.html\"]",
+      "chars": 856
+    },
+    {
+      "id": "ad5c7eb6-001f-42aa-a783-288ad95acff0",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "failed",
+      "created_at": "2026-12-25T04:01:09.328556429+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 1188
+    },
+    {
+      "id": "8b450a28-6c49-4d56-b799-008c6f922106",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "failed",
+      "created_at": "2026-12-25T04:04:55.770550587+00:00",
+      "changed_files_json": "[]",
+      "chars": 65
+    },
+    {
+      "id": "2ae66830-e669-43f0-9202-7fc5f5bafc93",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "completed",
+      "created_at": "2026-12-25T04:05:29.393041264+00:00",
+      "changed_files_json": "[]",
+      "chars": 8
+    },
+    {
+      "id": "e31ffc41-8185-4a7e-8593-8b82c2d9df63",
+      "session_id": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "status": "failed",
+      "created_at": "2026-12-25T04:07:04.080561238+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 65
+    }
+  ],
+  "renders": [
+    {
+      "id": "37f4c35b-4922-481d-932f-2e2bd0ce491d",
+      "quality": "draft",
+      "status": "completed",
+      "output_path": "/tmp/fb-session-opencode-gdwxk81x/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_040439_37f4c35b-4922-481d-932f-2e2bd0ce491d.mp4"
+    },
+    {
+      "id": "def743b9-de8a-417c-ac8b-65f4abda036e",
+      "quality": "final",
+      "status": "completed",
+      "output_path": "/tmp/fb-session-opencode-gdwxk81x/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_040848_def743b9-de8a-417c-ac8b-65f4abda036e.mp4"
+    }
+  ],
+  "media": [],
+  "turnSamples": [
+    {
+      "stepIndex": "1",
+      "elapsedSeconds": "122.9",
+      "status": "completed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "1a80c96737bc459a16ffe3159a8bb8fbb1d697849c6df7cc29e90eb0adb697e7"
+    },
+    {
+      "stepIndex": "2",
+      "elapsedSeconds": "28.4",
+      "status": "failed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "1a80c96737bc459a16ffe3159a8bb8fbb1d697849c6df7cc29e90eb0adb697e7"
+    },
+    {
+      "stepIndex": "3",
+      "elapsedSeconds": "163.5",
+      "status": "completed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "0641625a3beac0dd623ebfe247e10de60a7aa575c662671b8b9c752d9e70a38e"
+    },
+    {
+      "stepIndex": "4",
+      "elapsedSeconds": "185.5",
+      "status": "failed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "0e538296227c3a6ac05374a64b359db6d0dfd9c99211b2ef8b46ed1db72185fc"
+    },
+    {
+      "stepIndex": "5",
+      "elapsedSeconds": "16.3",
+      "status": "failed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "0e538296227c3a6ac05374a64b359db6d0dfd9c99211b2ef8b46ed1db72185fc"
+    },
+    {
+      "stepIndex": "6",
+      "elapsedSeconds": "93.9",
+      "status": "completed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "0e538296227c3a6ac05374a64b359db6d0dfd9c99211b2ef8b46ed1db72185fc"
+    },
+    {
+      "stepIndex": "7",
+      "elapsedSeconds": "85.7",
+      "status": "failed",
+      "session": "b3cedb5e-dd27-4311-a57b-baa7a8f51b73",
+      "providerSession": "ses_d54baa7e1ffek1bZMxtzEdkEgq",
+      "indexSha256": "756f511fe1e8272f2bdb0f113527a01b12ddef06452c47e3f4ff5ef82d935c79"
+    }
+  ],
+  "localFiles": [
+    {
+      "path": "framebridge-narration-a97b5fbd-bc7a-40cb-b421-d321666c1b1e.wav",
+      "bytes": 222764,
+      "sha256": "f29a0932248832bde1c0e373cd96ab853585b854966d46501de98807f2640b13",
+      "inSource": true
+    },
+    {
+      "path": "index.html",
+      "bytes": 8416,
+      "sha256": "756f511fe1e8272f2bdb0f113527a01b12ddef06452c47e3f4ff5ef82d935c79",
+      "inSource": false
+    },
+    {
+      "path": "out/draft_20261225_040439_37f4c35b-4922-481d-932f-2e2bd0ce491d.mp4",
+      "bytes": 209835,
+      "sha256": "8ffbe35ee71c161dbcac1ad07e39a11f9bc5427b58abcad84f15c1be0208830d",
+      "inSource": false
+    },
+    {
+      "path": "out/final_20261225_040848_def743b9-de8a-417c-ac8b-65f4abda036e.mp4",
+      "bytes": 277215,
+      "sha256": "da8991ba7e9bd7e9707deb1044c06510fab3d67f9d781f233cc16aa165f0a182",
+      "inSource": false
+    }
+  ]
+}

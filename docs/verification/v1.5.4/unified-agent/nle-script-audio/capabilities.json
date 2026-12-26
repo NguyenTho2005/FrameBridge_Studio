@@ -1,0 +1,111 @@
+{
+  "audioEncoders": [
+    "aac",
+    "mp3",
+    "opus",
+    "flac",
+    "pcm"
+  ],
+  "audioInputDevices": [
+    "alsa_output.pci-0000_00_1f.3.analog-stereo.monitor",
+    "alsa_input.pci-0000_00_1f.3.analog-stereo"
+  ],
+  "ffmpegVersion": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "ffprobeAvailable": true,
+  "gstreamerAvailable": true,
+  "hardwareAccels": [
+    "vdpau",
+    "cuda",
+    "vaapi",
+    "qsv",
+    "drm",
+    "opencl",
+    "vulkan"
+  ],
+  "libassAvailable": true,
+  "rubberbandAvailable": true,
+  "screenCaptureAvailable": true,
+  "supportedContainers": [
+    "mp4",
+    "mov",
+    "webm",
+    "mkv",
+    "gif",
+    "mp3",
+    "wav",
+    "aac",
+    "opus",
+    "flac",
+    "png_seq",
+    "jpg_seq"
+  ],
+  "videoCaptureDevices": [
+    "/dev/video0",
+    "/dev/video1"
+  ],
+  "videoEncoders": [
+    {
+      "codec": "h264",
+      "encoder": "libx264",
+      "hardware": false,
+      "note": "Software H.264 (universal compatibility)",
+      "verified": true
+    },
+    {
+      "codec": "h264",
+      "encoder": "h264_nvenc",
+      "hardware": true,
+      "note": "NVIDIA NVENC H.264 hardware encoder (listed by FFmpeg, runtime encode unavailable — software fallback active)",
+      "verified": false
+    },
+    {
+      "codec": "h264",
+      "encoder": "h264_vaapi",
+      "hardware": true,
+      "note": "VAAPI H.264 hardware encoder (listed by FFmpeg, runtime encode unavailable — software fallback active)",
+      "verified": false
+    },
+    {
+      "codec": "h265",
+      "encoder": "libx265",
+      "hardware": false,
+      "note": "Software H.265 / HEVC",
+      "verified": true
+    },
+    {
+      "codec": "h265",
+      "encoder": "hevc_nvenc",
+      "hardware": true,
+      "note": "NVIDIA NVENC H.265 hardware encoder (listed by FFmpeg, runtime encode unavailable — software fallback active)",
+      "verified": false
+    },
+    {
+      "codec": "vp9",
+      "encoder": "libvpx-vp9",
+      "hardware": false,
+      "note": "Software VP9 (supports alpha transparency in WebM)",
+      "verified": true
+    },
+    {
+      "codec": "av1",
+      "encoder": "libsvtav1",
+      "hardware": false,
+      "note": "Software SVT-AV1",
+      "verified": true
+    },
+    {
+      "codec": "av1",
+      "encoder": "av1_nvenc",
+      "hardware": true,
+      "note": "NVIDIA NVENC AV1 hardware encoder (listed by FFmpeg, runtime encode unavailable — software fallback active)",
+      "verified": false
+    },
+    {
+      "codec": "prores",
+      "encoder": "prores_ks",
+      "hardware": false,
+      "note": "Apple ProRes (supports 4444 alpha in MOV)",
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 640,
+            "height": 360,
+            "duration": "4.000000"
+        },
+        {
+            "codec_name": "aac",
+            "duration": "4.000000"
+        }
+    ]
+}

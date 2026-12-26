@@ -33,6 +33,8 @@ pub struct AgentProfile {
     pub env: BTreeMap<String, String>,
     pub working_dir_override: Option<String>,
     pub timeout_secs: u64,
+    #[serde(default)]
+    pub deadline_policy: Option<crate::agents::manifest::AgentDeadlinePolicy>,
     pub endpoint_url: Option<String>,
     pub secret_ref: Option<String>,
     pub has_secret: bool,

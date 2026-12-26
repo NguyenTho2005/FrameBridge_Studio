@@ -1,0 +1,19 @@
+{
+  "workspace": "/tmp/framebridge-154-upgrade-s6tv3rnq",
+  "oldPackage": "/home/tho/VIDEO-EDITOR/framebridge-rust-studio_1.5.3_amd64.AppImage",
+  "newPackage": "/tmp/fb-154-up-rpm/root/usr/bin/framebridge-rust-studio",
+  "oldAppExit": 0,
+  "schemaBefore": 6,
+  "schemaAfter": 7,
+  "integrity": "ok",
+  "settingsPreserved": true,
+  "backupName": "pre_v7_20261225T022548Z_c8d412ef-fd65-4343-a7e0-c0140a602d6a.db",
+  "backupIncludesWalSentinel": true,
+  "backupIntegrity": "ok",
+  "projectPreserved": true,
+  "projectFilePreserved": true,
+  "nativeRemovePreservesFile": true,
+  "nativeRestore": true,
+  "newAppExit": 0,
+  "result": "PASS"
+}

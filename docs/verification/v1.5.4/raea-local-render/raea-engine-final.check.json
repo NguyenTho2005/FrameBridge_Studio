@@ -1,0 +1,7 @@
+{
+ "object": "goal.check.file",
+ "at": "render",
+ "file": "../../../../home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.5.4/raea-local-render/raea-engine-final.mp4",
+ "passed": true,
+ "findings": []
+}

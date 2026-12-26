@@ -1,0 +1,150 @@
+{
+  "before": {
+    "binary": "/tmp/fb-before-deb/usr/bin/framebridge-rust-studio",
+    "bootExit": 0,
+    "mapped_ms": 115,
+    "startup_5s": {
+      "total_pss_kib": 289371,
+      "total_rss_kib": 632920,
+      "total_fds": 515,
+      "process_count": 3,
+      "processes": [
+        {
+          "cpu_ticks": 32,
+          "pid": 785687,
+          "name": "framebridge-rus",
+          "pss_kib": 86310,
+          "rss_kib": 215828,
+          "fds": 55
+        },
+        {
+          "cpu_ticks": 6,
+          "pid": 785702,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 15729,
+          "rss_kib": 56540,
+          "fds": 24
+        },
+        {
+          "cpu_ticks": 139,
+          "pid": 785763,
+          "name": "WebKitWebProces",
+          "pss_kib": 187332,
+          "rss_kib": 360552,
+          "fds": 436
+        }
+      ]
+    },
+    "screenshot": "before-idle.png",
+    "idle_30s": {
+      "total_pss_kib": 287691,
+      "total_rss_kib": 631356,
+      "total_fds": 514,
+      "process_count": 3,
+      "processes": [
+        {
+          "cpu_ticks": 35,
+          "pid": 785687,
+          "name": "framebridge-rus",
+          "pss_kib": 85732,
+          "rss_kib": 215360,
+          "fds": 54
+        },
+        {
+          "cpu_ticks": 6,
+          "pid": 785702,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 15714,
+          "rss_kib": 56604,
+          "fds": 24
+        },
+        {
+          "cpu_ticks": 140,
+          "pid": 785763,
+          "name": "WebKitWebProces",
+          "pss_kib": 186245,
+          "rss_kib": 359392,
+          "fds": 436
+        }
+      ]
+    },
+    "idleCpuPctOneCore": 0.16,
+    "backend_setup_ms": 156,
+    "raf_metrics": "phase=startup avg_ms=16.16 p95_ms=17.00 max_ms=19.00 fps=61.9 dropped=0 samples=90",
+    "exitStatus": 0
+  },
+  "after": {
+    "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri/target/release/framebridge-rust-studio",
+    "bootExit": 0,
+    "mapped_ms": 112,
+    "startup_5s": {
+      "total_pss_kib": 284685,
+      "total_rss_kib": 632388,
+      "total_fds": 515,
+      "process_count": 3,
+      "processes": [
+        {
+          "cpu_ticks": 28,
+          "pid": 788831,
+          "name": "framebridge-rus",
+          "pss_kib": 82056,
+          "rss_kib": 215884,
+          "fds": 55
+        },
+        {
+          "cpu_ticks": 5,
+          "pid": 788843,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 15706,
+          "rss_kib": 56580,
+          "fds": 24
+        },
+        {
+          "cpu_ticks": 135,
+          "pid": 788892,
+          "name": "WebKitWebProces",
+          "pss_kib": 186923,
+          "rss_kib": 359924,
+          "fds": 436
+        }
+      ]
+    },
+    "screenshot": "after-idle.png",
+    "idle_30s": {
+      "total_pss_kib": 283022,
+      "total_rss_kib": 630752,
+      "total_fds": 514,
+      "process_count": 3,
+      "processes": [
+        {
+          "cpu_ticks": 30,
+          "pid": 788831,
+          "name": "framebridge-rus",
+          "pss_kib": 81470,
+          "rss_kib": 215376,
+          "fds": 54
+        },
+        {
+          "cpu_ticks": 5,
+          "pid": 788843,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 15776,
+          "rss_kib": 56644,
+          "fds": 24
+        },
+        {
+          "cpu_ticks": 137,
+          "pid": 788892,
+          "name": "WebKitWebProces",
+          "pss_kib": 185776,
+          "rss_kib": 358732,
+          "fds": 436
+        }
+      ]
+    },
+    "idleCpuPctOneCore": 0.16,
+    "backend_setup_ms": 103,
+    "raf_metrics": "phase=startup avg_ms=16.14 p95_ms=17.00 max_ms=17.00 fps=61.9 dropped=0 samples=90",
+    "exitStatus": 0
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "samples": 288,
+  "cycles": 64,
+  "exports": 44,
+  "cancellations": 22,
+  "duration_s": 1946.54,
+  "exitCode": 0,
+  "baseline": {
+    "label": "baseline",
+    "elapsed_s": 0.03,
+    "webkit_pss_mib": 179.09,
+    "webkit_rss_mib": 298.52,
+    "network_pss_mib": 15.18,
+    "rust_pss_mib": 86.87,
+    "rust_rss_mib": 212.34,
+    "total_pss_mib": 281.13,
+    "total_rss_mib": 559.12,
+    "total_fds": 115,
+    "process_count": 3,
+    "messages": 0
+  },
+  "cycle2_warm": {
+    "label": "recovery",
+    "elapsed_s": 68.99,
+    "webkit_pss_mib": 207.11,
+    "webkit_rss_mib": 326.8,
+    "network_pss_mib": 15.47,
+    "rust_pss_mib": 90.62,
+    "rust_rss_mib": 216.36,
+    "total_pss_mib": 313.21,
+    "total_rss_mib": 591.95,
+    "total_fds": 119,
+    "process_count": 3,
+    "messages": 8
+  },
+  "cycle64_end": {
+    "label": "recovery",
+    "elapsed_s": 1826.47,
+    "webkit_pss_mib": 309.87,
+    "webkit_rss_mib": 429.63,
+    "network_pss_mib": 15.5,
+    "rust_pss_mib": 100.46,
+    "rust_rss_mib": 228.73,
+    "total_pss_mib": 425.82,
+    "total_rss_mib": 707.22,
+    "total_fds": 119,
+    "process_count": 3,
+    "messages": 256
+  },
+  "idle_120s": {
+    "label": "idle",
+    "elapsed_s": 1946.54,
+    "webkit_pss_mib": 301.86,
+    "webkit_rss_mib": 421.66,
+    "network_pss_mib": 15.5,
+    "rust_pss_mib": 98.89,
+    "rust_rss_mib": 227.19,
+    "total_pss_mib": 416.25,
+    "total_rss_mib": 697.71,
+    "total_fds": 118,
+    "process_count": 3,
+    "messages": 256
+  },
+  "deltas_base_to_idle": {
+    "total_pss_mib": 135.12,
+    "webkit_pss_mib": 122.77,
+    "rust_pss_mib": 12.02,
+    "network_pss_mib": 0.32,
+    "fds": 3
+  },
+  "deltas_warm_to_end": {
+    "webkit_pss_mib": 102.76,
+    "rust_pss_mib": 9.84,
+    "total_pss_mib": 112.61
+  },
+  "idle_120s_reclaimed_mib": {
+    "webkit_pss_mib": 8.01,
+    "total_pss_mib": 9.57
+  },
+  "orphanPids": [],
+  "webkitMonotonicGrowthObserved": true,
+  "classificationImpact": "Release Candidate (WebKitWebProcess +94.75 MiB post-warmup / 30 min; 120-min soak UNVERIFIED)"
+}

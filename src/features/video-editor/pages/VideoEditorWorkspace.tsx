@@ -50,7 +50,6 @@ export interface VideoEditorWorkspaceProps {
   language: NleLang;
   handoff?: NleBridgeHandoff | null;
   onClearHandoff?: () => void;
-  onBackgroundExportCount?: (count: number) => void;
 }
 
 const DEFAULT_PERF: NlePerformanceSettings = {
@@ -70,13 +69,14 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
   language,
   handoff,
   onClearHandoff,
-  onBackgroundExportCount,
 }) => {
   const nleIpc = useNleIpc();
   const [projects, setProjects] = useState<NleProjectSummary[]>([]);
   const [project, setProject] = useState<NleProject | null>(null);
   const [timeline, setTimeline] = useState<NleTimeline | null>(null);
   const [assets, setAssets] = useState<NleMediaAsset[]>([]);
+  const [mediaLifecycle, setMediaLifecycle] = useState<import("../types").NleMediaLifecycleReport | null>(null);
+  const [undoAssets, setUndoAssets] = useState<{ label: string; tokens: import("../types").NleMediaTrashUndoToken[] } | null>(null);
   const attachmentProject = useRef<string | undefined>(undefined);
   attachmentProject.current = project?.id;
 
@@ -109,6 +109,28 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
   const undoStack = useRef<NleTimeline[]>([]);
   const redoStack = useRef<NleTimeline[]>([]);
   const saveTimer = useRef<number | null>(null);
+  const savePending = useRef<(() => Promise<void>) | null>(null);
+  const projectLoad = useRef(0);
+  const projectSelection = useRef(0);
+  const saveRevision = useRef({ value: 0 });
+  const saving = useRef<Promise<void> | null>(null);
+  const flushSave = useCallback(async () => {
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    while (saving.current) await saving.current;
+    const write = savePending.current;
+    if (!write) return;
+    savePending.current = null;
+    saving.current = write();
+    try {
+      await saving.current;
+    } catch (error) {
+      savePending.current ??= write;
+      throw error;
+    } finally {
+      saving.current = null;
+    }
+  }, []);
   const rafRef = useRef<number | null>(null);
   const lastFrameMs = useRef<number>(0);
 
@@ -117,7 +139,8 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
   // Clean teardown when leaving Video Editor workspace
   useEffect(() => {
     return () => {
-      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      projectLoad.current++;
+      void flushSave().catch(console.warn);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       compositor.clearCacheAndDispose();
       void nleIpc.suspendWorkspace().catch(() => {});
@@ -126,6 +149,12 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
 
   const loadProjectIntoState = useCallback(
     async (proj: NleProject) => {
+      const load = ++projectLoad.current;
+      saveRevision.current = { value: proj.revision };
+      setAssets([]);
+      setRenderJobs([]);
+      setWaveforms(new Map());
+      setMediaLifecycle(null);
       setProject(proj);
       setTimeline(proj.timeline);
       setPlayheadUs(0);
@@ -133,16 +162,20 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
       setSelectedClipIds(new Set());
       undoStack.current = [];
       redoStack.current = [];
-      const [assetList, jobs] = await Promise.all([
+      const [assetList, jobs, lc] = await Promise.all([
         nleIpc.listAssets(proj.id).catch(() => []),
         nleIpc.listRenderJobs(proj.id).catch(() => []),
+        nleIpc.inspectMediaLifecycle(proj.id).catch(() => null),
       ]);
+      if (load !== projectLoad.current) return;
       setAssets(assetList);
+      setMediaLifecycle(lc);
       setRenderJobs(jobs);
       const wfMap = new Map<string, number[]>();
       for (const a of assetList) {
         if (a.waveformPath) {
           const peaks = await nleIpc.getWaveform(a.waveformPath).catch(() => []);
+          if (load !== projectLoad.current) return;
           if (peaks.length) wfMap.set(a.id, peaks);
         }
       }
@@ -200,6 +233,7 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
     let unlisten: (() => void) | null = null;
     void nleIpc
       .onRenderProgress((evt) => {
+        if (!active || attachmentProject.current !== evt.projectId) return;
         setRenderJobs((prev) => {
           const idx = prev.findIndex((j) => j.id === evt.jobId);
           let next: NleRenderJob[];
@@ -215,13 +249,12 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
               fileSizeBytes: evt.fileSizeBytes ?? next[idx].fileSizeBytes,
             };
           }
-          const activeCount = next.filter((j) => j.status === "queued" || j.status === "running").length;
-          onBackgroundExportCount?.(activeCount);
           return next;
         });
       })
       .then((fn) => {
-        unlisten = fn;
+        if (active) unlisten = fn;
+        else fn();
       });
 
     return () => {
@@ -310,21 +343,32 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
   }, [playing, timeline, playbackRate, loop, compositor]);
 
   const scheduleAutosave = useCallback(
-    (projId: string, nextTl: NleTimeline) => {
+    (projId: string, nextTl: NleTimeline, isAutosave = true) => {
       setSaveState("unsaved");
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      const load = projectLoad.current;
+      const revision = saveRevision.current;
+      const write = async () => {
+        if (load === projectLoad.current) setSaveState("saving");
+        const saved = await nleIpc.saveProject({
+          projectId: projId, timeline: nextTl, isAutosave, expectedRevision: revision.value,
+        });
+        revision.value = saved.revision;
+        if (load !== projectLoad.current) return;
+        setProject(saved);
+        if (!savePending.current) setSaveState("saved");
+      };
+      savePending.current = write;
+      if (!isAutosave) return;
       saveTimer.current = window.setTimeout(() => {
-        setSaveState("saving");
-        void nleIpc
-          .saveProject({ projectId: projId, timeline: nextTl, isAutosave: true })
-          .then((saved) => {
-            setProject(saved);
-            setSaveState("saved");
-          })
-          .catch(() => setSaveState("unsaved"));
+        void flushSave().catch(e => {
+          if (load !== projectLoad.current) return;
+          setSaveState("unsaved");
+          setAiStatusMsg(e?.message ?? String(e));
+        });
       }, 900);
     },
-    [nleIpc]
+    [nleIpc, flushSave]
   );
 
   const commitTimeline = useCallback(
@@ -358,11 +402,18 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
 
   const handleSaveNow = useCallback(async () => {
     if (!project || !timeline) return;
-    setSaveState("saving");
-    const saved = await nleIpc.saveProject({ projectId: project.id, timeline, isAutosave: false });
-    setProject(saved);
-    setSaveState("saved");
-  }, [project, timeline, nleIpc]);
+    const load = projectLoad.current;
+    scheduleAutosave(project.id, timeline, false);
+    try {
+      await flushSave();
+    } catch (e) {
+      if (load === projectLoad.current) {
+        setSaveState("unsaved");
+        setAiStatusMsg(e instanceof Error ? e.message : String(e));
+      }
+      throw e;
+    }
+  }, [project, timeline, scheduleAutosave, flushSave]);
 
   // Keyboard shortcuts scoped to NLE workspace
   useEffect(() => {
@@ -458,7 +509,15 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
             aria-label={nleT(language, "projectsList")}
             value={project.id}
             onChange={async (e) => {
-              const opened = await nleIpc.openProject(e.target.value);
+              const id = e.target.value;
+              const selection = ++projectSelection.current;
+              try { await flushSave(); } catch (e) {
+                setSaveState("unsaved");
+                setAiStatusMsg((e as Error).message);
+                return;
+              }
+              const opened = await nleIpc.openProject(id);
+              if (selection !== projectSelection.current) return;
               await loadProjectIntoState(opened);
             }}
           >
@@ -469,12 +528,18 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
           <button
             className="nle-btn-secondary"
             onClick={async () => {
+              const selection = ++projectSelection.current;
+              try { await flushSave(); } catch (e) {
+                setSaveState("unsaved");
+                setAiStatusMsg((e as Error).message);
+                return;
+              }
               const created = await nleIpc.createProject({
                 name: `${nleT(language, "newProject")} ${projects.length + 1}`,
                 aspect: "16:9",
               });
               setProjects(await nleIpc.listProjects(false));
-              await loadProjectIntoState(created);
+              if (selection === projectSelection.current) await loadProjectIntoState(created);
             }}
           >
             <FolderPlus size={13} /> {nleT(language, "newProject")}
@@ -541,6 +606,7 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
           activeTab={leftTab}
           onSelectTab={setLeftTab}
           assets={assets}
+          mediaLifecycle={mediaLifecycle}
           templates={templates}
           aiModels={aiModels}
           agentPlan={agentPlan}
@@ -555,6 +621,7 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
                 copyManaged,
               });
               setAssets((prev) => [...imported, ...prev]);
+              void nleIpc.inspectMediaLifecycle(project.id).then(setMediaLifecycle).catch(() => {});
               for (const a of imported) {
                 if (a.waveformPath) {
                   const peaks = await nleIpc.getWaveform(a.waveformPath).catch(() => []);
@@ -592,13 +659,57 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
             tr.clips.push(clip);
             commitTimeline(recomputeDuration(next));
             setSelectedClipIds(new Set([clip.id]));
+            void nleIpc.inspectMediaLifecycle(project.id).then(setMediaLifecycle).catch(() => {});
           }}
           onRelinkAsset={async (assetId) => {
             const picked = await nleIpc.pickPaths(false).catch(() => []);
             if (picked[0]) {
               const updated = await nleIpc.relinkAsset(assetId, picked[0]);
               setAssets((prev) => prev.map((a) => (a.id === assetId ? updated : a)));
+              void nleIpc.inspectMediaLifecycle(project.id).then(setMediaLifecycle).catch(() => {});
             }
+          }}
+          onReplaceAsset={async (assetId) => {
+            const picked = await nleIpc.pickPaths(false).catch(() => []);
+            if (picked[0]) {
+              const updated = await nleIpc.replaceAsset(project.id, assetId, picked[0]);
+              setAssets((prev) => prev.map((a) => (a.id === assetId ? updated : a)));
+              void nleIpc.inspectMediaLifecycle(project.id).then(setMediaLifecycle).catch(() => {});
+            }
+          }}
+          onDeleteAssets={async (targets, mode, removeClips, allowExternalDelete) => {
+            const res = await nleIpc.deleteAssets(
+              project.id,
+              targets.map((t) => t.id),
+              mode,
+              removeClips,
+              allowExternalDelete
+            );
+            if (attachmentProject.current !== project.id) return;
+            if (res.updatedProject) {
+              saveRevision.current.value = res.updatedProject.revision;
+              setProject(res.updatedProject);
+              setTimeline(res.updatedProject.timeline);
+              setSelectedClipIds(new Set());
+            }
+            const freshAssets = await nleIpc.listAssets(project.id);
+            setAssets(freshAssets);
+            void nleIpc.inspectMediaLifecycle(project.id).then(setMediaLifecycle).catch(() => {});
+            if (mode !== "permanent_delete" && res.undoTokens.length > 0) {
+              setUndoAssets({
+                label: `${language === "vi" ? "Đã gỡ/chuyển Thùng rác" : "Removed"} (${res.deletedIds.length})`,
+                tokens: res.undoTokens,
+              });
+            }
+          }}
+          undoAssetsLabel={undoAssets?.label ?? null}
+          onUndoDeleteAssets={async () => {
+            if (!undoAssets) return;
+            const toks = undoAssets.tokens;
+            setUndoAssets(null);
+            await nleIpc.restoreAssets(project.id, toks);
+            setAssets(await nleIpc.listAssets(project.id));
+            void nleIpc.inspectMediaLifecycle(project.id).then(setMediaLifecycle).catch(() => {});
           }}
           onGenerateProxy={async (assetId) => {
             setAiStatusMsg("Generating proxy...");
@@ -893,6 +1004,8 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
             project={project}
             selectedClipIds={selectedClipIds}
             onProjectMutated={(fresh) => {
+              if (attachmentProject.current !== fresh.id) return;
+              saveRevision.current.value = fresh.revision;
               setProject(fresh);
               setTimeline(fresh.timeline);
               setSaveState("saved");
@@ -1034,7 +1147,15 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
           onStartExport={async (req) => {
             await handleSaveNow();
             const job = await nleIpc.startExport(req);
-            setRenderJobs((prev) => [job, ...prev]);
+            if (attachmentProject.current !== job.projectId) return;
+            setRenderJobs((prev) => [job, ...prev.filter(item => item.id !== job.id)]);
+            const latest = await nleIpc.listRenderJobs(job.projectId);
+            if (attachmentProject.current === job.projectId) {
+              setRenderJobs(prev => prev.map(item => {
+                const current = latest.find(j => j.id === item.id);
+                return current && !["queued", "running"].includes(current.status) ? current : item;
+              }));
+            }
           }}
           onCancelExport={async (jobId) => {
             await nleIpc.cancelExport(jobId);
@@ -1052,6 +1173,8 @@ export const VideoEditorWorkspace: React.FC<VideoEditorWorkspaceProps> = ({
             selectedClipIds={selectedClipIds}
             onSeek={(us) => setPlayheadUs(us)}
             onProjectMutated={(fresh) => {
+              if (attachmentProject.current !== fresh.id) return;
+              saveRevision.current.value = fresh.revision;
               setProject(fresh);
               setTimeline(fresh.timeline);
               setSaveState("saved");

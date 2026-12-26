@@ -1,0 +1,15 @@
+{
+  "package": "rpm",
+  "schemaBefore": 6,
+  "schemaAfter": 7,
+  "integrity": "ok",
+  "backupName": "pre_v7_20261225T063106Z_a65fb38e-a0fb-4877-ab08-9d36ef91e892.db",
+  "backupIncludesWalSentinel": true,
+  "projectPreserved": true,
+  "sessionPreserved": true,
+  "messagePreserved": true,
+  "settingsPreserved": true,
+  "oldExit": 0,
+  "newExit": 0,
+  "result": "PASS"
+}

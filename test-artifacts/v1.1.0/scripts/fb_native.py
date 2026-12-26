@@ -278,7 +278,9 @@ class App:
         left, top, width, height = self.origin()
         # Open the display explicitly: Gdk may have cached the shell's DISPLAY :0
         # before this driver switched to the isolated Xephyr display.
-        display = Gdk.Display.open(os.environ["DISPLAY"])
+        display = getattr(self, "_capture_display", None)
+        if display is None or display.is_closed():
+            display = self._capture_display = Gdk.Display.open(os.environ["DISPLAY"])
         win = GdkX11.X11Window.foreign_new_for_display(display, int(self.wid, 16))
         if win is None:
             raise RuntimeError(f"Invalid X11 window {self.wid} on {os.environ['DISPLAY']}")
@@ -408,6 +410,9 @@ class App:
         raise TimeoutError(f"DB condition timed out after {timeout}s; last={last!r}; error={last_error}")
 
     def close_gracefully(self, timeout=12):
+        if getattr(self, "_capture_display", None) is not None:
+            self._capture_display.close()
+            self._capture_display = None
         if not self._log_handle:
             return 0
         if self.proc and self.proc.poll() is None and self.wid:

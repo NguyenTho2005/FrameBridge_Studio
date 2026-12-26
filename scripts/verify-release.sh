@@ -49,15 +49,10 @@ DEB_VERSION="$("$TMP/deb/usr/bin/framebridge-rust-studio" --version)"
 APPIMAGE_VERSION="$(APPIMAGE_EXTRACT_AND_RUN=1 "./$APPIMAGE" --version)"
 test "$DEB_VERSION" = "framebridge-rust-studio $VERSION"
 test "$APPIMAGE_VERSION" = "framebridge-rust-studio $VERSION"
-if command -v 7z >/dev/null 2>&1; then
-  7z l "$RPM" 2>/dev/null | grep -q "frame-bridge-studio-${VERSION}-1.x86_64.cpio.gz"
-  7z x -y "$RPM" -o"$TMP/rpmraw" >/dev/null
-  mkdir -p "$TMP/rpm"
-  (cd "$TMP/rpm" && cpio -idm --quiet < "$TMP/rpmraw/frame-bridge-studio-${VERSION}-1.x86_64.cpio")
-  chmod +x "$TMP/rpm/usr/bin/framebridge-rust-studio"
-  RPM_VERSION="$("$TMP/rpm/usr/bin/framebridge-rust-studio" --version)"
-  test "$RPM_VERSION" = "framebridge-rust-studio $VERSION"
-fi
+mkdir -p "$TMP/rpm"
+python3 "$ROOT_DIR/test-artifacts/v1.1.0/scripts/extract_rpm.py" "$RPM" "$TMP/rpm"
+RPM_VERSION="$("$TMP/rpm/usr/bin/framebridge-rust-studio" --version)"
+test "$RPM_VERSION" = "framebridge-rust-studio $VERSION"
 mkdir -p "$TMP/ai"
 (cd "$TMP/ai" && "$(cd "$ROOT_DIR/dist-packages" && pwd)/$APPIMAGE" --appimage-extract >/dev/null)
 for root in "$TMP/deb" "$TMP/rpm" "$TMP/ai/squashfs-root"; do
@@ -81,9 +76,7 @@ if command -v appstreamcli >/dev/null 2>&1; then
 fi
 echo "[verify-release] DEB executable: $DEB_VERSION"
 echo "[verify-release] AppImage executable: $APPIMAGE_VERSION"
-if command -v 7z >/dev/null 2>&1; then
-  echo "[verify-release] RPM executable: $RPM_VERSION"
-fi
+echo "[verify-release] RPM executable: $RPM_VERSION"
 echo "[verify-release] RPM archive contains ${VERSION} payload: OK"
 echo "[verify-release] desktop entry and AppStream metadata canonical identity: OK"
 echo "[verify-release] release $VERSION verified"

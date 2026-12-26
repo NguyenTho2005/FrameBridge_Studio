@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "jobs": [
+    {
+      "project_id": "cap",
+      "engine_id": "raea",
+      "status": "completed",
+      "started_at": "2026-12-26T01:24:40.245057451+00:00",
+      "finished_at": "2026-12-26T01:24:45.947770143+00:00",
+      "output_path": "/tmp/fb-pair-sd4yhhe9/profile/data/framebridge-rust-studio/projects/capcraft/out/final_20261226_012440_0aafb863-9b67-44be-9738-41347e06a1dd.mp4"
+    },
+    {
+      "project_id": "pkg-fixture",
+      "engine_id": "hyperframes",
+      "status": "completed",
+      "started_at": "2026-12-26T01:24:35.794822175+00:00",
+      "finished_at": "2026-12-26T01:24:41.379896945+00:00",
+      "output_path": "/tmp/fb-pair-sd4yhhe9/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261226_012435_5708bf6c-49fd-4e03-9cfe-bc7f945c2382.mp4"
+    }
+  ],
+  "sqliteIntegrity": "ok"
+}

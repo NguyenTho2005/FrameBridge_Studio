@@ -1,0 +1,14 @@
+{
+  "uniqueSkillCount": 151,
+  "coldFilesystemScanMs": 8.61,
+  "fullLibraryChars": 1339729,
+  "fullLibraryEstimatedTokens": 334932,
+  "chatModeSkillTokens": 0,
+  "selectiveHyperFramesPlanTokens": 629,
+  "selectiveRaeaPlanTokens": 696,
+  "selectiveMechPixelPlanTokens": 1020,
+  "chatTokenReductionPct": 100.0,
+  "hfTokenReductionPct": 99.81,
+  "raeaTokenReductionPct": 99.79,
+  "warmCacheResolutionMs": 0
+}

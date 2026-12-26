@@ -1,0 +1,227 @@
+{
+  "profile": "agy",
+  "integrity": "ok",
+  "turns": [
+    {
+      "session": "5518c59b-0db1-4f0e-9c38-2e728394faf8",
+      "status": "failed",
+      "created": "2026-12-26T02:21:06.281909357+00:00",
+      "deadline": true,
+      "denied": false
+    },
+    {
+      "session": "5518c59b-0db1-4f0e-9c38-2e728394faf8",
+      "status": "completed",
+      "created": "2026-12-26T02:37:20.656286763+00:00",
+      "deadline": false,
+      "denied": false
+    },
+    {
+      "session": "5518c59b-0db1-4f0e-9c38-2e728394faf8",
+      "status": "completed",
+      "created": "2026-12-26T02:40:44.937736826+00:00",
+      "deadline": false,
+      "denied": true
+    },
+    {
+      "session": "5518c59b-0db1-4f0e-9c38-2e728394faf8",
+      "status": "completed",
+      "created": "2026-12-26T02:44:28.013246730+00:00",
+      "deadline": false,
+      "denied": false
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/media/1f310-d2bd985beceb.png",
+      "bytes": 674,
+      "sha256": "d2bd985becebae9f434bb53fa48fc26ad6b73d01e80070c488af62d72375bd69"
+    },
+    {
+      "path": "assets/media/1f4bb-819bc014b471.png",
+      "bytes": 511,
+      "sha256": "819bc014b47155dcf02f579f114823affaecab4a19d0e0346a280037b5fd1728"
+    },
+    {
+      "path": "assets/media/1f4f1-ddb21560c53c.png",
+      "bytes": 239,
+      "sha256": "ddb21560c53ca7dfc6f15e4fe85a1e58b7fc7914bf2b50ca2127183547aea18a"
+    },
+    {
+      "path": "assets/media/1f680-a4d8b439357e.png",
+      "bytes": 1064,
+      "sha256": "a4d8b439357e38510505048dfc85c54c9cbb08c04ef4d9d4bacd03572a17c9a5"
+    },
+    {
+      "path": "assets/media/1f916-3ee07ef63a27.png",
+      "bytes": 797,
+      "sha256": "3ee07ef63a271f85d7ae80d9f1a70b021cd1d31df387c603fa24c8f0ee7f8b2f"
+    },
+    {
+      "path": "assets/media/cline-mcp-ac830c94b56b.png",
+      "bytes": 569400,
+      "sha256": "ac830c94b56b3a2c13a0bcf15eaee071f6843fe06d46f7b6857e1e31905196d2"
+    },
+    {
+      "path": "assets/media/codex-app-home-6fdf179293a6.png",
+      "bytes": 624807,
+      "sha256": "6fdf179293a60a46cec74c03a8eb0a2efff7f058cfc96000bc77860304ecf8c1"
+    },
+    {
+      "path": "assets/media/ecosystem-vite4-0e4f5a322f65.webp",
+      "bytes": 1559606,
+      "sha256": "0e4f5a322f650b22cafc532e6d310847928a69cbe10833bd13d442266934a419"
+    },
+    {
+      "path": "assets/media/graph-054a98a70b74.svg",
+      "bytes": 6220,
+      "sha256": "054a98a70b742f37a99e2a80a0fd79283fc2328d1019d45b7fd67dd437d033dd"
+    },
+    {
+      "path": "assets/media/hermes-4e891254a53b.png",
+      "bytes": 1426824,
+      "sha256": "4e891254a53b882c8e846d6ccff1db2d50c3eb937ee8ba2332e2070347017c7d"
+    },
+    {
+      "path": "assets/media/local-80755d05d4ba.png",
+      "bytes": 29798,
+      "sha256": "80755d05d4bae2067cd45ecb37347972ccd4ef0962a7c634c9270243dcf47f6b"
+    },
+    {
+      "path": "assets/media/splash-067dd67f78aa.png",
+      "bytes": 60411,
+      "sha256": "067dd67f78aa654be50a26fe020b3cadff39f350d0931302348491d9be8af573"
+    },
+    {
+      "path": "assets/media/vite-environments-0318eb9f807d.svg",
+      "bytes": 265939,
+      "sha256": "0318eb9f807d72c6b52a1a669774024c4d5247d4074ed993033d2c2350835fa1"
+    },
+    {
+      "path": "assets/media/vite-plugin-inspect-fdad7bb73549.webp",
+      "bytes": 245580,
+      "sha256": "fdad7bb73549165626a0229961a6680c2f1924a3475e06c069810edf53c8d2be"
+    },
+    {
+      "path": "framebridge-narration-0eb65886-f506-4b55-b8d5-9e2f6d926a23.wav",
+      "bytes": 913964,
+      "sha256": "f6a7f253ea189eae54a02f1745b148148e784663f43b3ca220710a94edfff574",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "9.520000"
+        }
+      }
+    },
+    {
+      "path": "framebridge-narration-27667a5c-1718-44e5-92d2-bd34d4249d95.wav",
+      "bytes": 906284,
+      "sha256": "ff5de99477b2773f608160c2314c2569953237efaf542868381cb85d4504318b",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "9.440000"
+        }
+      }
+    },
+    {
+      "path": "framebridge-narration-47d5fb46-2a30-4be2-a87f-d5b8bf8d2569.wav",
+      "bytes": 975404,
+      "sha256": "fe63007bc8d675a8465fd4ab129c8f32b7707803de771b44fbba9e0df7a4023d",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "10.160000"
+        }
+      }
+    },
+    {
+      "path": "framebridge-narration-cb19562b-5f6e-477a-ae5a-6e6810b85f67.wav",
+      "bytes": 921644,
+      "sha256": "a6f7f1e953856917ec264d5e90b4220e51a47b3601425301ec21c859d4c1fe3c",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "pcm_s16le"
+          }
+        ],
+        "format": {
+          "duration": "9.600000"
+        }
+      }
+    },
+    {
+      "path": "index.html",
+      "bytes": 42437,
+      "sha256": "290f2fa7d0d191720666fddd11b086b9723838b833fde7db83a2cf2777fdc880"
+    },
+    {
+      "path": "out/draft_20261226_024804_ce83917a-79e9-4250-bd6c-fd7df833f6c7.mp4",
+      "bytes": 7199819,
+      "sha256": "d8613a80f4c49c77524db1a587b00d284a1da9eed2c33f25ffd91b1147212011",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1080,
+            "height": 1920
+          },
+          {
+            "codec_name": "aac"
+          }
+        ],
+        "format": {
+          "duration": "42.000000"
+        }
+      }
+    },
+    {
+      "path": "out/final_20261226_025005_5ad0d78b-ad08-41b3-aa61-f17c773f1c5d.mp4",
+      "bytes": 10655356,
+      "sha256": "277c65e3d20a770a497ad342c68801d5be9ddb8c912cdfb701521301bbf3ffce",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1080,
+            "height": 1920
+          },
+          {
+            "codec_name": "aac"
+          }
+        ],
+        "format": {
+          "duration": "42.000000"
+        }
+      }
+    }
+  ],
+  "renders": [
+    [
+      "draft",
+      "completed"
+    ],
+    [
+      "final",
+      "completed"
+    ]
+  ]
+}

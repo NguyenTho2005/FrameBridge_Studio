@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 6;
+pub const CURRENT_SCHEMA_VERSION: i64 = 7;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
     conn.execute_batch(
@@ -30,8 +30,10 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
     if current < CURRENT_SCHEMA_VERSION && current > 0 && db_path.exists() {
         fs::create_dir_all(backups_dir)?;
         let ts = Utc::now().format("%Y%m%dT%H%M%SZ");
-        let backup = backups_dir.join(format!("pre_v{CURRENT_SCHEMA_VERSION}_{ts}.db"));
-        let _ = fs::copy(db_path, backup);
+        let nonce = uuid::Uuid::new_v4();
+        let backup = backups_dir.join(format!("pre_v{CURRENT_SCHEMA_VERSION}_{ts}_{nonce}.db"));
+        // SQLite includes committed pages still present in WAL in this snapshot.
+        conn.execute("VACUUM INTO ?1", [backup.to_string_lossy().as_ref()])?;
     }
 
     if current < 1 {
@@ -396,6 +398,22 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         migration.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
             rusqlite::params![6i64, Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
+
+    if current < 7 {
+        let migration = conn.unchecked_transaction()?;
+        migration.execute_batch(
+            "ALTER TABLE agent_profiles ADD COLUMN deadline_policy_json TEXT;
+             CREATE TABLE removed_library_projects (
+                 project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+                 removed_at TEXT NOT NULL
+             );",
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![7i64, Utc::now().to_rfc3339()],
         )?;
         migration.commit()?;
     }

@@ -1,0 +1,2 @@
+7e16ac7c1144660d25260ed6c0314cda058d2699a357ca53f1889051a0a592a3  docs/verification/v1.5.4/refinement/production/frame.png
+7e16ac7c1144660d25260ed6c0314cda058d2699a357ca53f1889051a0a592a3  /tmp/fb-lifecycle-dvt5glwi/profile/data/framebridge-rust-studio/projects/package-fixture/assets/attachments/7e16ac7c1144660d25260ed6c0314cda-frame.png

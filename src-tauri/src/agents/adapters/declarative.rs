@@ -169,8 +169,8 @@ pub(crate) async fn run_with_broker(
                     let (line, event) = client.receive().await?;
                     if let Some(id) = event.get("id") {
                         match (event["method"].as_str(), broker.filter(|_| rpc.tool_broker)) {
-                            (Some("framebridge/tools/list"), Some(_)) => {
-                                client.write(json!({"id":id,"result":{"tools":tool_broker::definitions()}})).await?;
+                            (Some("framebridge/tools/list"), Some((tools, _, _))) => {
+                                client.write(json!({"id":id,"result":{"tools":tool_broker::definitions_for_scope(tools.allow_audio_output)}})).await?;
                             }
                             (Some("framebridge/tools/call"), Some((tools, manager, run_id))) => {
                                 let params = &event["params"];

@@ -1,0 +1,263 @@
+   Compiling framebridge-rust-studio v1.5.4 (/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.38s
+     Running unittests src/lib.rs (src-tauri/target/debug/build/framebridge-rust-studio/8fada1e782f2598b/out/framebridge_rust_studio_lib-8fada1e782f2598b)
+
+running 131 tests
+test agents::adapters::agy::tests::reads_assistant_delta_from_antigravity_step ... ok
+test agents::adapters::agy::tests::reads_plain_json_result_and_session ... ok
+test agents::broker_media::tests::license_classifier_is_conservative_and_accurate ... ok
+test agents::adapters::opencode::tests::surfaces_provider_error_without_exposing_structured_event_ids ... ok
+test agents::broker_media::tests::svg_sanitizer_rejects_scripts_and_javascript_uris ... ok
+test agents::broker_research::tests::rate_limit_header_and_search_parsers_work ... ok
+test agents::broker_research::tests::rejects_credential_urls_and_github_lookalikes ... ok
+test agents::adapters::custom_http::tests::truncated_sse_keeps_partial_output_and_reports_failure ... ok
+test agents::broker_media::tests::streaming_download_enforces_size_limit_and_cleans_stage ... ok
+test agents::broker_media::tests::raea_snippet_uses_parent_relative_path_when_compositions_dir_exists ... ok
+test agents::models::tests::parses_opencode_models_without_noise ... ok
+test agents::models::tests::unsupported_discovery_returns_honest_status_and_manual_models ... ok
+test agents::broker_research::tests::restricted_literal_never_reaches_network ... ok
+test agents::runner::tests::legacy_profiles_and_explicit_policies_resolve_distinct_deadlines ... ok
+test agents::runner::tests::cancel_all_signals_every_registered_run ... ok
+test agents::broker_research::tests::local_pdf_rejects_escape_and_invalid_signature ... ok
+test agents::runner::tests::ignored_cancellation_and_idle_timeout_are_bounded ... ok
+test agents::runner::tests::continuous_activity_cannot_extend_total_deadline ... ok
+test agents::runner::tests::progress_extends_idle_beyond_five_minutes ... ok
+test agents::broker_media::tests::openverse_and_wikimedia_parsers_handle_metadata_and_busy_errors ... ok
+test agents::tool_broker::tests::media_download_rejects_agent_controlled_output_path_and_project ... ok
+test agents::runner::tests::review_requires_a_visible_answer ... ok
+test agents::tool_broker::tests::definitions_filter_write_tools_by_scope ... ok
+test agents::runner::tests::permission_and_unchanged_source_detection ... ok
+test agents::tool_broker::tests::speech_rejects_agent_controlled_output_and_provider ... ok
+test agents::tool_broker::tests::project_file_guard_blocks_traversal_and_absolute_paths ... ok
+test agents::broker_media::tests::github_readme_extractor_skips_badges_and_resolves_relative_assets ... ok
+test attachments::tests::native_file_references_accept_only_local_file_uris ... ok
+test attachments::tests::attachment_directory_cannot_be_redirected_through_symlink ... ok
+test attachments::tests::incomplete_import_is_removed_and_can_be_retried ... ok
+test attachments::tests::rejects_unsupported_signatures_and_project_escape ... ok
+test attachments::tests::isolates_projects_and_deduplicates_content_without_overwriting ... ok
+test audio_studio::workers::tests::broken_rpc_reaps_worker_before_returning ... ok
+test agents::broker_media::tests::download_rejects_restricted_ssrf_urls ... ok
+test commands::engine_runtime::tests::pinned_registry_and_integrity ... ok
+test audio_studio::agent_bridge::tests::audio_tools_enforce_approval_policy ... ok
+test agents::tool_broker::tests::online_speech_resolves_builtin_edge_provider_without_saved_row ... ok
+test commands::system::tests::reads_self_pss_and_rss_cleanly ... ok
+test agents::broker_media::tests::media_cleanup_blocks_referenced_shared_permanent_and_external_paths ... ok
+test agents::broker_mcp_http::tests::enforces_bearer_host_size_and_serves_scoped_tools ... ok
+test db::production::tests::parallel_projects_and_resource_pressure ... ok
+test commands::media::lifecycle_tests::media_lifecycle_tracks_refs_duplicates_cross_project_and_trash_restore ... ok
+test engines::hyperframes::tests::bundled_agent_cli_wrapper_is_discovered_outside_gui_launcher ... ok
+test db::audio::tests::schema_v5_upgrades_from_v4_preserving_existing_data ... ok
+test engines::hyperframes::tests::managed_gsap_is_rejected_if_modified_and_never_overwritten ... ok
+test engines::hyperframes::tests::local_gsap_script_with_a_stale_integrity_is_corrected ... ok
+test commands::projects::delete_tests::safe_project_deletion_enforces_managed_active_shared_and_confirm_guards ... ok
+test engines::hyperframes::tests::new_composition_uses_a_local_pinned_script_with_matching_integrity ... ok
+test engines::media_probe::tests::waveform_preserves_a_peak_at_the_end_of_the_pcm_stream ... ok
+test engines::hyperframes::tests::remote_gsap_script_is_replaced_by_the_verified_local_pinned_script ... ok
+test engines::raea::tests::starter_template_uses_noto_sans_instead_of_inter ... ok
+test engines::remotion::tests::templates_and_bounds ... ok
+test engines::tests::cancel_all_signals_active_render_jobs ... ok
+test db::tests::migrations_project_crud_and_crash_recovery ... ok
+test agents::discovery::tests::collects_output_larger_than_a_pipe_buffer_from_both_streams ... ok
+test modality::tests::adapters_without_attachment_flags_report_file_references_only ... ok
+test modality::tests::explicit_override_can_enable_custom_capability ... ok
+test modality::tests::text_only_models_never_claim_image_input ... ok
+test paths::tests::appimage_python_environment_is_scrubbed_only_when_polluted ... ok
+test paths::tests::enforces_root_containment ... ok
+test paths::tests::rejects_path_traversal ... ok
+test paths::tests::secret_store_permissions_are_0600 ... ok
+test agents::broker_research::tests::research_cache_coalesces_reuses_skips_errors_expires_and_bounds ... ok
+test skills::tests::parses_skill_frontmatter_and_limits_prompt_context ... ok
+test media_protocol::tests::serves_206_range_and_blocks_outside_files ... ok
+test engines::raea::tests::reads_registered_composition_properties_from_constants ... ok
+test media_transport::tests::serves_range_head_cors_keepalive_and_blocks_outside_paths ... ok
+test skills::tests::resolves_engine_skills_disables_and_invalidates_stale_cache ... ok
+test db::media_v6_tests::schema_v6_upgrades_from_v5_preserving_existing_data ... ok
+test terminal::tests::real_pty_echo_resize_and_shutdown ... ok
+test terminal::tests::shutdown_all_closes_active_tabs ... ok
+test agents::tool_broker::tests::skill_tools_enforce_engine_isolation_disabled_and_write_scope ... ok
+test trash_util::tests::restore_rejects_escape_outside_allowed_root ... ok
+test tts::adapters::tests::edge_retry_classifier_rejects_auth_permission_and_permanent_errors ... ok
+test trash_util::tests::move_and_restore_file_and_dir_using_isolated_trash ... ok
+test timeline::tests::reads_multiline_hyperframes_scene_and_audio_tags ... ok
+test tts::adapters::tests::edge_tts_cancellation_aborts_retry_backoff ... ok
+test tts::adapters::tests::parses_edge_vtt_and_json_word_timings ... ok
+test attachments::tests::wav_attachment_registers_audio_codec_metadata ... ok
+test agents::broker_media::tests::transform_image_resizes_and_preserves_original_and_license ... ok
+test tts::discovery::tests::validates_and_rejects_bad_manifests ... ok
+test tts::adapters::tests::zerotts_http_protocol_roundtrip_and_cancellation ... ok
+test agents::adapters::custom_http::tests::response_timeout_after_delivery_never_retries_the_post ... ok
+test attachments::tests::clipboard_png_persists_and_produces_a_cached_thumbnail ... ok
+test video_editor::ai::agent_orchestrator::tests::agent_plan_is_scoped_to_its_active_project ... ok
+test tts::tools::tests::tts_and_subtitle_tools_dispatch_correctly ... ok
+test video_editor::ai::agent_orchestrator::tests::selective_context_omits_timeline_on_greeting ... ok
+test video_editor::color::tests::builds_empty_filters_for_neutral_grade_and_validates_cube_lut ... ok
+test agents::adapters::custom_http::tests::refused_connection_is_bounded_and_lost_response_is_not_replayed ... ok
+test video_editor::ai::mcp::tests::mcp_handles_initialize_tools_list_and_editor_call ... ok
+test video_editor::effects::tests::builds_filters_for_all_33_effects ... ok
+test video_editor::keyframes::tests::evaluates_loop_and_ping_pong_keyframes ... ok
+test video_editor::keyframes::tests::integrates_narrow_speed_ramp_with_exact_segment_boundaries ... ok
+test video_editor::keyframes::tests::integrates_speed_ramp_accurately ... ok
+test video_editor::keyframes::tests::interpolates_linear_hold_eases_and_bezier ... ok
+test video_editor::masking::tests::builds_chroma_luma_and_shape_mask_filters ... ok
+test video_editor::plugins::tests::validates_plugin_manifest_and_blocks_traversal_and_unknown_permissions ... ok
+test attachments::tests::streams_in_bounded_reads_and_releases_temporary_files_on_cancellation ... ok
+test studio_review::tests::studio_tool_registry_and_custom_engine_artifact_registration ... ok
+test video_editor::commands::nle_lifecycle_tests::nle_media_lifecycle_guards_refs_external_shared_active_and_restores_trash ... ok
+test video_editor::commands::nle_lifecycle_tests::lifecycle_stress_50_projects_and_100_media_cycles_keeps_sqlite_healthy ... ok
+test video_editor::review::tests::speed_curve_smoothing_preserves_slow_motion_and_ratio_bound ... ok
+test engines::media_probe::tests::probes_real_ffmpeg_generated_video_and_waveform ... ok
+test agents::adapters::acp::tests::acp_roundtrip_initializes_selects_model_streams_and_handles_permission ... ok
+test video_editor::storage::tests::concurrent_writes_use_the_same_revision_only_once ... ok
+test video_editor::storage::tests::crud_recovery_relink_and_safe_cache_eviction ... ok
+test video_editor::subtitles::tests::parses_advanced_ass_strips_spoken_tags_detects_duplicates_and_preserves_styles ... ok
+test video_editor::subtitles::tests::rejects_empty_and_malformed_subtitles_with_clear_errors ... ok
+test video_editor::subtitles::tests::round_trips_vietnamese_srt_vtt_and_compiles_ass ... ok
+test video_editor::timeline::tests::history_bounds_at_max_entries ... ok
+test video_editor::timeline::tests::rational_fps_and_timecode_math_avoid_drift ... ok
+test video_editor::timeline::tests::split_trim_ripple_roll_slip_slide_and_undo_redo ... ok
+test video_editor::transactions::tests::add_clip_infers_clip_kind_from_registered_asset_when_omitted ... ok
+test video_editor::transactions::tests::resolves_refs_enforces_revision_and_rolls_back_on_error ... ok
+test video_editor::transitions::tests::catalog_contains_15_transitions_and_validates_handles ... ok
+test tts::audio_validate::tests::validates_audible_vs_silent_wav_and_missing_file ... ok
+test tts::adapters::tests::edge_tts_retries_transient_no_audio_and_succeeds ... ok
+test watcher::tests::watcher_detects_new_media_file_with_debounce ... ok
+test tts::sub_to_voice::tests::subtitle_to_voice_handles_modes_and_skips_drawing_and_duplicates ... ok
+test tts::tests::voice_discovery_cache_single_flight_refresh_invalidate_ttl ... ok
+test tts::adapters::tests::edge_tts_stops_after_bounded_retries ... ok
+test video_editor::review::tests::multimodal_adapter_fixture_proves_real_image_delivery_and_structured_findings ... ok
+test studio_review::tests::studio_technical_review_observes_real_rendered_fixture_and_rejects_stale_or_invalid ... ok
+test video_editor::review::tests::observation_engine_renders_real_frames_and_rejects_invalid_or_stale_access ... ok
+test video_editor::review::tests::tool_registry_mcp_and_skill_expose_review_capabilities ... ok
+test video_editor::review::tests::keyframe_speed_curve_and_subtitle_refinements_verify_and_preserve_endpoints ... ok
+test studio_review::tests::studio_refinement_agent_edit_validate_render_verify_accept_revert_and_conflict ... ok
+test studio_review::tests::studio_multimodal_reviewer_fixture_receives_real_frames_and_text_only_is_refused ... ok
+test video_editor::review::tests::technical_review_self_refines_real_fixture_verifies_reverts_and_preserves_editability ... ok
+test audio_studio::workers::tests::reaper_waits_for_inflight_operation_then_reaps_idle_worker ... ok
+test video_editor::render::tests::real_ffmpeg_export_with_vietnamese_text_audio_and_cancel ... ok
+
+test result: ok. 131 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.22s
+
+     Running unittests src/main.rs (src-tauri/target/debug/build/framebridge-rust-studio/818b617ad0d82342/out/framebridge_rust_studio-818b617ad0d82342)
+
+running 1 test
+test tests::cli_version_and_help_reflect_package_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/audio_studio_e2e.rs (src-tauri/target/debug/build/framebridge-rust-studio/0c519726f77b1bf8/out/audio_studio_e2e-0c519726f77b1bf8)
+
+running 3 tests
+test zero_config_audio_defaults_and_deleted_model_guard ... ok
+test model_lifecycle_delete_reclaim_refs_import_corrupt_cleanup_migrate ... ok
+test real_ffmpeg_audio_editor_ducking_and_custom_engines_and_bridge ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/e2e_acceptance.rs (src-tauri/target/debug/build/framebridge-rust-studio/ddb78ce953b06c08/out/e2e_acceptance-ddb78ce953b06c08)
+
+running 8 tests
+test real_agent_conversation_and_optional_generation ... ignored, uses configured agent accounts and may consume provider quota
+test custom_http_streams_sse_over_loopback ... ok
+test imported_json_cli_runs_a_real_process_and_completes_chat_without_source_changes ... ok
+test custom_rpc_broker_discovery_and_user_denial_are_enforced ... ok
+test portable_rpc_retains_events_sent_before_the_request_response ... ok
+test legacy_tool_discovery_does_not_interrupt_active_studio_jobs ... ok
+test e2e_project_persistence_engines_timeline_media_and_cancel ... ok
+test e2e_host_agents_models_skills_and_raea_probe ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.64s
+
+     Running tests/live_review_e2e.rs (src-tauri/target/debug/build/framebridge-rust-studio/9c5c007a813fbaba/out/live_review_e2e-9c5c007a813fbaba)
+
+running 3 tests
+test live_codex_hyperframes_generation_validation_preview_review_refinement_export ... ignored
+test live_codex_nle_visual_review_and_self_refinement ... ignored
+test live_codex_raea_studio_visual_review_and_source_refinement ... ignored
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/media_pipeline_regression.rs (src-tauri/target/debug/build/framebridge-rust-studio/1af6afe30027622c/out/media_pipeline_regression-1af6afe30027622c)
+
+running 1 test
+test real_media_import_thumbnail_waveform_proxy_frame_export_and_hardware_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.48s
+
+     Running tests/media_transport.rs (src-tauri/target/debug/build/framebridge-rust-studio/7291edff853a91bc/out/media_transport-7291edff853a91bc)
+
+running 1 test
+test authorized_media_stream_supports_full_and_partial_reads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/nle_advanced_contract.rs (src-tauri/target/debug/build/framebridge-rust-studio/d599899f8e5b738f/out/nle_advanced_contract-d599899f8e5b738f)
+
+running 12 tests
+test live_agent_creates_advanced_keyframes_from_natural_language ... ignored, uses a real authenticated CLI and may consume model credits
+test keyframes_respect_locked_tracks ... ok
+test invalid_keyframes_do_not_advance_revision ... ok
+test advanced_curve_tools_store_and_update_real_keyframes ... ok
+test catalog_distinguishes_missing_handlers_from_working_tools ... ok
+test effect_and_mask_followups_modify_only_the_target_instances ... ok
+test export_mask_filters_intersect_existing_alpha ... ok
+test audio_tools_apply_pan_and_fades_to_decoded_samples ... ok
+test ffmpeg_export_matches_speed_curve_source_frames ... ok
+test speed_curve_tools_validate_points_and_load_selected_context ... ok
+test animation_skill_includes_enum_values_and_coordinate_units ... ok
+test ffmpeg_export_follows_bezier_position_keyframes ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.86s
+
+     Running tests/nle_agent_onboarding.rs (src-tauri/target/debug/build/framebridge-rust-studio/c8c38c17bcc75a8a/out/nle_agent_onboarding-c8c38c17bcc75a8a)
+
+running 4 tests
+test live_external_ai_agent_performs_real_timeline_edit ... ignored, live external AI agent test
+test capability_registry_and_ordinary_model_ergonomics ... ok
+test unknown_custom_test_adapter_auto_onboards_and_edits_without_recompilation ... ok
+test skill_generator_tracks_live_tool_api_and_skips_greetings ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.54s
+
+     Running tests/nle_e2e_acceptance.rs (src-tauri/target/debug/build/framebridge-rust-studio/93f0b28fab08a25a/out/nle_e2e_acceptance-93f0b28fab08a25a)
+
+running 1 test
+test full_nle_25_step_acceptance_and_isolation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.01s
+
+     Running tests/nle_release_e2e.rs (src-tauri/target/debug/build/framebridge-rust-studio/8a4f3abc9bec3a76/out/nle_release_e2e-8a4f3abc9bec3a76)
+
+running 7 tests
+test live_external_ai_agents_full_e2e ... ignored, live external AI agent E2E
+test e2e_scenario_c_continuous_hybrid_and_revision_conflict ... ok
+test e2e_stress_50_transactions_30_project_switches_and_cache_safety ... ok
+test e2e_scenario_d_failures_security_and_cancellation ... ok
+test e2e_scenario_b_precise_operations_and_mp4_validation ... ok
+test e2e_custom_agent_protocols_and_skill_routing ... ok
+test e2e_export_format_matrix_and_local_analysis ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.98s
+
+     Running tests/pty_stream.rs (src-tauri/target/debug/build/framebridge-rust-studio/6568524f70004baf/out/pty_stream-6568524f70004baf)
+
+running 1 test
+test streams_one_mib_from_a_real_pty_without_reordering_or_losing_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/security_broker_matrix.rs (src-tauri/target/debug/build/framebridge-rust-studio/6e59d9aa683805b7/out/security_broker_matrix-6e59d9aa683805b7)
+
+running 4 tests
+test all_compatible_builtin_agents_negotiate_broker_transport ... ok
+test manifest_supports_custom_acp_and_mcp_cli_and_rejects_bad_flags ... ok
+test session_grant_is_scoped_and_revokable ... ok
+test prompt_injection_payloads_cannot_bypass_media_approval_or_scope ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests framebridge_rust_studio_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

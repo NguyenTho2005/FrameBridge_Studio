@@ -104,6 +104,36 @@ export interface MaskPoint {
   cp2Y: number | null;
 }
 
+export interface NleAssetLifecycleInfo {
+  assetId: string;
+  referenceCount: number;
+  referenceLocations: string[];
+  usedByOtherProject: boolean;
+  isUnused: boolean;
+  isMissing: boolean;
+  duplicateGroup: string | null;
+}
+
+export interface NleMediaLifecycleReport {
+  items: Record<string, NleAssetLifecycleInfo>;
+  unusedAssetIds: string[];
+  missingAssetIds: string[];
+  duplicateGroups: string[][];
+  reclaimableUnusedBytes: number;
+}
+
+export interface NleMediaTrashUndoToken {
+  asset: NleMediaAsset;
+  trashToken: import("../../../types").TrashUndoToken | null;
+}
+
+export interface NleDeleteAssetsResult {
+  deletedIds: string[];
+  freedBytes: number;
+  undoTokens: NleMediaTrashUndoToken[];
+  updatedProject: NleProject | null;
+}
+
 export interface ClipMask {
   id: string;
   shape: MaskShape;

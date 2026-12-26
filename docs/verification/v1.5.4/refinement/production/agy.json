@@ -1,0 +1,219 @@
+{
+  "session": [
+    {
+      "id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "project_id": "pkg-fixture",
+      "external_session_id": "889f266f-da35-4afe-9709-6b408a915cf6"
+    }
+  ],
+  "messages": [
+    {
+      "id": "71b5be8e-1a12-4159-984f-c7dec8731097",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:36:52.852595401+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 761
+    },
+    {
+      "id": "80b8ab90-307e-4e96-bba1-6a996c626a78",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:39:14.135720525+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 322
+    },
+    {
+      "id": "04300782-9b4d-47b5-b362-88d76c863f49",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:39:43.856068801+00:00",
+      "changed_files_json": "[\"assets/media/linux_tux_circle_logo-7798688ba7a3.svg\",\"index.html\"]",
+      "chars": 921
+    },
+    {
+      "id": "88e7eeb2-bda7-4075-865f-4d1794942da4",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:43:45.178932316+00:00",
+      "changed_files_json": "[\"framebridge-narration-a0eab67e-4006-4c74-83ad-83951a9d95c4.wav\",\"index.html\"]",
+      "chars": 773
+    },
+    {
+      "id": "34a09604-55a8-48f8-9228-4a437325691d",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:44:43.950416893+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 958
+    },
+    {
+      "id": "99313ec5-2a2a-47cf-9d96-633a09a4542c",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:46:19.287981216+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 643
+    },
+    {
+      "id": "233f70a0-95bb-4660-9d73-d78bf9ec0394",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "interrupted",
+      "created_at": "2026-12-25T03:47:57.822911531+00:00",
+      "changed_files_json": "[]",
+      "chars": 0
+    },
+    {
+      "id": "fd31e23d-04b4-49ff-8dac-ff46ae856bce",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:50:54.044667707+00:00",
+      "changed_files_json": "[]",
+      "chars": 2295
+    },
+    {
+      "id": "2bd4fbbc-0f6b-4b63-b3fe-aa04ae18635c",
+      "session_id": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "status": "completed",
+      "created_at": "2026-12-25T03:54:07.417544867+00:00",
+      "changed_files_json": "[\"index.html\"]",
+      "chars": 996
+    }
+  ],
+  "renders": [
+    {
+      "id": "9cb70314-4438-4344-b09f-3e24c3dec644",
+      "quality": "draft",
+      "status": "completed",
+      "output_path": "/tmp/fb-session-agy-if47x9g6/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261225_035041_9cb70314-4438-4344-b09f-3e24c3dec644.mp4"
+    },
+    {
+      "id": "91de9ee6-dd95-42f7-9ce3-3546897b43a2",
+      "quality": "final",
+      "status": "completed",
+      "output_path": "/tmp/fb-session-agy-if47x9g6/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261225_035451_91de9ee6-dd95-42f7-9ce3-3546897b43a2.mp4"
+    }
+  ],
+  "media": [
+    {
+      "id": "10918843-022b-4274-8d59-a5e32c8fcbac",
+      "project_id": "pkg-fixture",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Linux_tux_circle_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "provider_id": "wikimedia",
+      "original_filename": "Linux_tux_circle_logo.svg",
+      "local_path": "/tmp/fb-session-agy-if47x9g6/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/linux_tux_circle_logo-7798688ba7a3.svg",
+      "relative_path": "assets/media/linux_tux_circle_logo-7798688ba7a3.svg",
+      "mime_type": "image/svg+xml",
+      "file_size": 299,
+      "width": null,
+      "height": null,
+      "duration_secs": null,
+      "content_hash": "7798688ba7a367c1f4ac3ae7bd023c34d0eb430d7135d8424fa47064d49ca92f",
+      "author": "Roberto Guido and Virginia Foti",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Linux tux circle logo.svg by Roberto Guido and Virginia Foti (CC0)",
+      "license_verified": 1,
+      "commercial_use": "allowed",
+      "downloaded_at": "2026-12-25T03:43:07.988217905+00:00"
+    }
+  ],
+  "turnSamples": [
+    {
+      "stepIndex": "0",
+      "elapsedSeconds": "140.4",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "9bd47e106c21207812123bd42e117a6154aa27bfba447ee97945405aa0d289c5"
+    },
+    {
+      "stepIndex": "1",
+      "elapsedSeconds": "29.0",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "30065db12857318bf2f40921a4c8f8323ddf5f8fb20865dffa4d54a534ff32a4"
+    },
+    {
+      "stepIndex": "2",
+      "elapsedSeconds": "240.6",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "f45176943a4a6940079d7f02220c190b4be2bc63c7fc95001c83eb9590e24fab"
+    },
+    {
+      "stepIndex": "3",
+      "elapsedSeconds": "57.9",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "e1931b0393941dfa83b23c7e6f4ad898fa64088604b0f7f901104b8559964b0b"
+    },
+    {
+      "stepIndex": "4",
+      "elapsedSeconds": "94.5",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "f3e887dfdc2f45e5f834e1d5771c555abb3034e41ff141a15ef498fd19c8216f"
+    },
+    {
+      "stepIndex": "5",
+      "elapsedSeconds": "97.7",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "88c8dd703b0c6f815c4f78cb309cb79b42c7b7a5aeb227aca6c041823f87e535"
+    },
+    {
+      "stepIndex": "6",
+      "elapsedSeconds": "192.4",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "88c8dd703b0c6f815c4f78cb309cb79b42c7b7a5aeb227aca6c041823f87e535"
+    },
+    {
+      "stepIndex": "7",
+      "elapsedSeconds": "43.3",
+      "status": "completed",
+      "session": "e740eef9-c8e1-42b2-b77d-9832a15994e6",
+      "providerSession": "889f266f-da35-4afe-9709-6b408a915cf6",
+      "indexSha256": "a31174c55f0b0b9883b9503fd7a895442f31e161515d9e78812fa31b95872dbf"
+    }
+  ],
+  "localFiles": [
+    {
+      "path": "index.html",
+      "bytes": 15654,
+      "sha256": "a31174c55f0b0b9883b9503fd7a895442f31e161515d9e78812fa31b95872dbf",
+      "inSource": false
+    },
+    {
+      "path": "framebridge-narration-a0eab67e-4006-4c74-83ad-83951a9d95c4.wav",
+      "bytes": 215084,
+      "sha256": "51e59031262833401416247311d6588fcbdf4c476c8d4daee48887779691c7fe",
+      "inSource": true
+    },
+    {
+      "path": "out/draft_20261225_035041_9cb70314-4438-4344-b09f-3e24c3dec644.mp4",
+      "bytes": 338515,
+      "sha256": "391928b831d211f74cad37771324e4210bc9d11b21bcebf18e1ea33a996ca931",
+      "inSource": false
+    },
+    {
+      "path": "out/final_20261225_035451_91de9ee6-dd95-42f7-9ce3-3546897b43a2.mp4",
+      "bytes": 469058,
+      "sha256": "25cc5883e869cc9ef2bd21b7cfaaa51836092e55de38c5a7f4a459d37026bb9a",
+      "inSource": false
+    },
+    {
+      "path": "assets/media/linux_tux_circle_logo-7798688ba7a3.svg",
+      "bytes": 299,
+      "sha256": "7798688ba7a367c1f4ac3ae7bd023c34d0eb430d7135d8424fa47064d49ca92f",
+      "inSource": true
+    }
+  ]
+}

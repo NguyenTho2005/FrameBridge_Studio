@@ -107,25 +107,21 @@ pub fn classify_license(
     {
         return (Some(clean.into()), verified_source, "non_commercial");
     }
-    if low == "cc0"
-        || low.starts_with("cc0")
-        || low == "pdm"
-        || low.contains("public domain")
-        || low == "unlicense"
-    {
-        return (Some(clean.into()), verified_source, "allowed");
+    // A provider hint, repository SPDX label or agent claim is not file-level evidence.
+    if !verified_source {
+        return (Some(clean.into()), false, "unknown");
     }
-    if low.contains("mit")
-        || low.contains("apache")
-        || low.contains("bsd")
-        || low == "isc"
-        || low == "by"
-        || low.starts_with("by-")
-        || low.starts_with("by ")
-        || low.starts_with("cc-by")
-        || low.starts_with("cc by")
+    let normalized = low.split_whitespace().collect::<Vec<_>>().join("-");
+    if matches!(normalized.as_str(), "cc0" | "cc0-1.0" | "pdm" | "public-domain" | "unlicense") {
+        return (Some(clean.into()), true, "allowed");
+    }
+    let name = normalized.strip_prefix("cc-").unwrap_or(&normalized);
+    let family = name.rsplit_once('-').filter(|(_, v)| matches!(*v, "1.0" | "2.0" | "2.5" | "3.0" | "4.0"))
+        .map_or(name, |(family, _)| family);
+    if matches!(family, "by" | "by-sa")
+        || matches!(normalized.as_str(), "mit" | "isc" | "apache-2.0" | "bsd-2-clause" | "bsd-3-clause")
     {
-        return (Some(clean.into()), verified_source, "attribution_required");
+        return (Some(clean.into()), true, "attribution_required");
     }
     (Some(clean.into()), false, "unknown")
 }
@@ -343,7 +339,7 @@ pub fn extract_github_readme_assets(
             return;
         }
         let (license, verified, commercial_use) = if same_repo {
-            classify_license(spdx_license, true)
+            classify_license(spdx_license, false)
         } else {
             (None, false, "unknown")
         };
@@ -585,7 +581,7 @@ pub async fn search_media(
                                             if results.iter().any(|r| r["url"].as_str() == Some(dl)) {
                                                 continue;
                                             }
-                                            let (license, verified, commercial_use) = classify_license(spdx, true);
+                                            let (license, verified, commercial_use) = classify_license(spdx, false);
                                             results.push(json!({
                                                 "providerId": "github_assets",
                                                 "kind": if low.ends_with(".svg") { "svg" } else { "image" },
@@ -761,6 +757,12 @@ pub async fn search_media(
         }
     }
 
+    // Apply the same policy to every adapter, including custom search and GitHub.
+    if req.commercial_only {
+        results.retain(|row| row["licenseVerified"] == true
+            && matches!(row["commercialUse"].as_str(), Some("allowed" | "attribution_required")));
+    }
+    results.truncate(limit);
     Ok(json!({
         "query": query,
         "kind": kind,
@@ -1206,7 +1208,7 @@ pub async fn download_and_register_media(
         publish_into_project_media(project_root, &staged_file, &file_name)?;
 
     let (license, license_verified, commercial_use) =
-        classify_license(req.license.as_deref(), req.license_verified);
+        classify_license(req.license.as_deref(), false);
     let record = ProjectMediaAssetRecord {
         id,
         project_id: project_id.to_owned(),
@@ -1441,6 +1443,11 @@ pub fn media_tool_definitions() -> Vec<Value> {
         def("media.optimize_image", "write", "Optimize a project raster image while preserving the original.", json!({"projectId":{"type":"string"},"relativePath":{"type":"string"},"maxWidth":{"type":"integer"},"quality":{"type":"integer"},"approved":{"type":"boolean"}})),
         def("media.insert_into_composition", "read", "Return verified HTML/RAEA snippet referencing a local project media asset.", json!({"projectId":{"type":"string"},"assetId":{"type":"string"},"relativePath":{"type":"string"},"engine":{"type":"string"}})),
         def("media.insert_into_timeline", "write", "Link a project media asset into an NLE Video Editor project and append it to the timeline.", json!({"nleProjectId":{"type":"string"},"sourcePath":{"type":"string"},"startUs":{"type":"integer"},"durationUs":{"type":"integer"},"name":{"type":"string"},"approved":{"type":"boolean"}})),
+        def("media.list_assets", "read", "List project media assets with reference counts, missing flags, and disk usage.", json!({"projectId":{"type":"string"}})),
+        def("media.find_unused_assets", "read", "Identify safely unused media assets and reclaimable bytes in a project.", json!({"projectId":{"type":"string"}})),
+        def("media.find_duplicates", "read", "Identify duplicate media files by SHA-256 hash in a project.", json!({"projectId":{"type":"string"}})),
+        def("media.replace_asset", "write", "Replace a project-scoped media asset atomically while updating metadata.", json!({"projectId":{"type":"string"},"relativePath":{"type":"string"},"sourcePath":{"type":"string"},"approved":{"type":"boolean"}})),
+        def("media.remove_asset", "write", "Remove an unreferenced library entry or move an unreferenced project-local media file to Trash (never permanent delete, never external/shared/referenced/model files).", json!({"projectId":{"type":"string"},"relativePath":{"type":"string"},"mode":{"type":"string","enum":["remove_library","move_to_trash"]},"approved":{"type":"boolean"}})),
         def("web.search", "read", "Search public no-key sources (Wikipedia, GitHub repos) and optional SearXNG.", json!({"query":{"type":"string"},"limit":{"type":"integer"}})),
         def("web.read_page", "read", "Read a public HTTP(S) page, Markdown, JSON, or PDF safely.", json!({"url":{"type":"string"}})),
         def("web.read_pdf", "read", "Extract bounded text from a public PDF URL or local project PDF.", json!({"url":{"type":"string"},"projectId":{"type":"string"},"relativePath":{"type":"string"}})),
@@ -1683,6 +1690,121 @@ pub fn invoke_media_tool(
             let snippet = composition_snippet(engine, &root, rel);
             Ok(json!({ "relativePath": rel, "engine": engine, "snippet": snippet }))
         }
+        "media.list_assets" => {
+            let (pid, root) = project_info(args)?;
+            let active = ctx.db.has_active_render_job(&pid).unwrap_or(false);
+            let report = crate::commands::media::scan_project_media_lifecycle(
+                &ctx.db,
+                &ctx.paths.data_dir,
+                &pid,
+                &root,
+                active,
+            )?;
+            let assets = ctx.db.list_project_media_assets(&pid)?;
+            Ok(json!({ "assets": assets, "lifecycle": report }))
+        }
+        "media.find_unused_assets" => {
+            let (pid, root) = project_info(args)?;
+            let active = ctx.db.has_active_render_job(&pid).unwrap_or(false);
+            let report = crate::commands::media::scan_project_media_lifecycle(
+                &ctx.db,
+                &ctx.paths.data_dir,
+                &pid,
+                &root,
+                active,
+            )?;
+            Ok(json!({
+                "unusedRelPaths": report.unused_rel_paths,
+                "reclaimableUnusedBytes": report.reclaimable_unused_bytes,
+                "missingCount": report.missing_assets.len(),
+            }))
+        }
+        "media.find_duplicates" => {
+            let (pid, root) = project_info(args)?;
+            let active = ctx.db.has_active_render_job(&pid).unwrap_or(false);
+            let report = crate::commands::media::scan_project_media_lifecycle(
+                &ctx.db,
+                &ctx.paths.data_dir,
+                &pid,
+                &root,
+                active,
+            )?;
+            Ok(json!({
+                "duplicateGroups": report.duplicate_groups,
+                "reclaimableDuplicateBytes": report.reclaimable_duplicate_bytes,
+            }))
+        }
+        "media.replace_asset" => {
+            require_approved(args, "media.replace_asset")?;
+            let (_pid, root) = project_info(args)?;
+            let rel = args
+                .get("relativePath")
+                .and_then(Value::as_str)
+                .ok_or_else(|| AppError::Validation("relativePath is required".into()))?;
+            let src = args
+                .get("sourcePath")
+                .and_then(Value::as_str)
+                .ok_or_else(|| AppError::Validation("sourcePath is required".into()))?;
+            let clean = crate::paths::validate_clean_subpath(rel)?;
+            let candidate = root.join(&clean);
+            let link_meta = fs::symlink_metadata(&candidate)?;
+            if link_meta.file_type().is_symlink() || !link_meta.is_file() {
+                return Err(AppError::PermissionDenied("Cannot replace symlink or non-file".into()));
+            }
+            let target = crate::paths::ensure_within_root(&root, &candidate)?;
+            let src_path = Path::new(src.trim());
+            let src_meta = fs::symlink_metadata(src_path)?;
+            if src_meta.file_type().is_symlink() || !src_meta.is_file() {
+                return Err(AppError::PermissionDenied("Replacement source must be a regular file".into()));
+            }
+            // Source must be inside the same project directory (no arbitrary external reads via broker)
+            let _ = crate::paths::ensure_within_root(&root, src_path)?;
+            let tmp = target.with_extension(format!("replace-{}.tmp", uuid::Uuid::new_v4()));
+            fs::copy(src_path, &tmp)?;
+            fs::rename(&tmp, &target)?;
+            Ok(json!({ "replaced": clean.to_string_lossy(), "bytes": src_meta.len() }))
+        }
+        "media.remove_asset" => {
+            require_approved(args, "media.remove_asset")?;
+            let (pid, root) = project_info(args)?;
+            let rel = args
+                .get("relativePath")
+                .and_then(Value::as_str)
+                .ok_or_else(|| AppError::Validation("relativePath is required".into()))?;
+            let mode = args
+                .get("mode")
+                .and_then(Value::as_str)
+                .unwrap_or("remove_library");
+            if mode != "remove_library" && mode != "move_to_trash" {
+                return Err(AppError::PermissionDenied(
+                    "Agents may only use 'remove_library' or 'move_to_trash' (never permanent deletion).".into(),
+                ));
+            }
+            let clean = crate::paths::validate_clean_subpath(rel)?;
+            let rel_str = clean.to_string_lossy().into_owned();
+            // Idempotent if already absent
+            if mode == "move_to_trash" && !root.join(&clean).exists() && fs::symlink_metadata(root.join(&clean)).is_err() {
+                let _ = ctx.db.delete_project_media_asset_by_rel(&pid, &rel_str)?;
+                return Ok(json!({ "deleted": false, "alreadyAbsent": true, "relativePath": rel_str }));
+            }
+            let active = ctx.db.has_active_render_job(&pid).unwrap_or(false);
+            let res = crate::commands::media::delete_project_media_impl(
+                &ctx.db,
+                &ctx.paths,
+                &pid,
+                &[rel_str.clone()],
+                mode,
+                false,
+                active,
+                false,
+            )?;
+            Ok(json!({
+                "deleted": true,
+                "mode": mode,
+                "deletedRelPaths": res.deleted_rel_paths,
+                "freedBytes": res.freed_bytes,
+            }))
+        }
         "web.search" => {
             let query = args
                 .get("query")
@@ -1806,6 +1928,10 @@ mod tests {
         assert_eq!(classify_license(Some("MIT"), true).2, "attribution_required");
         assert_eq!(classify_license(Some("by-nc-nd-2.0"), true).2, "non_commercial");
         assert_eq!(classify_license(Some("Custom Unknown"), true), (Some("Custom Unknown".into()), false, "unknown"));
+        for label in ["Limited license", "CC BY-ND 4.0", "cc0-except-commercial", "not public domain"] {
+            assert_eq!(classify_license(Some(label), true).2, "unknown");
+        }
+        assert_eq!(classify_license(Some("MIT"), false).2, "unknown");
         assert_eq!(classify_license(None, true), (None, false, "unknown"));
     }
 
@@ -1846,8 +1972,8 @@ mod tests {
         let assets = extract_github_readme_assets(md, "astral-sh", "uv", "main", Some("Apache-2.0"));
         assert_eq!(assets.len(), 3);
         let by_url = |needle: &str| assets.iter().find(|a| a["url"].as_str().is_some_and(|u| u.contains(needle))).unwrap();
-        assert_eq!(by_url("raw.githubusercontent.com/astral-sh/uv/main/assets/logo.png")["licenseVerified"], true);
-        assert_eq!(by_url("raw.githubusercontent.com/astral-sh/uv/main/docs/shot.png")["licenseVerified"], true);
+        assert_eq!(by_url("raw.githubusercontent.com/astral-sh/uv/main/assets/logo.png")["licenseVerified"], false);
+        assert_eq!(by_url("raw.githubusercontent.com/astral-sh/uv/main/docs/shot.png")["licenseVerified"], false);
         assert_eq!(by_url("other.example/hero.webp")["licenseVerified"], false);
         assert_eq!(by_url("other.example/hero.webp")["commercialUse"], "unknown");
     }
@@ -2018,6 +2144,59 @@ mod tests {
         assert_eq!(res["asset"]["mimeType"], "image/jpeg");
         assert_eq!(res["asset"]["license"], "cc0-1.0");
         assert_eq!(res["asset"]["licenseVerified"], true);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn media_cleanup_blocks_referenced_shared_permanent_and_external_paths() {
+        let base = std::env::temp_dir().join(format!("fb_broker_clean_{}", uuid::Uuid::new_v4()));
+        let paths = Arc::new(crate::paths::AppPaths::from_roots(base.join("data"), base.join("config")).unwrap());
+        let db = Arc::new(crate::db::Database::open(&paths).unwrap());
+        let secrets = Arc::new(crate::paths::SecretStore::new(paths.secrets_path.clone()));
+        let tts = Arc::new(crate::tts::TtsManager::new(&paths.data_dir));
+        let audio = Arc::new(crate::audio_studio::AudioStudioManager::new());
+        let ctx = AudioToolContext {
+            db: db.clone(),
+            paths: paths.clone(),
+            secrets,
+            tts,
+            audio,
+        };
+        let p_dir = paths.projects_dir.join("p1");
+        fs::create_dir_all(p_dir.join("assets/media")).unwrap();
+        let now = chrono::Utc::now().to_rfc3339();
+        db.insert_project(&crate::db::models::Project {
+            id: "p1".into(),
+            name: "Broker Clean".into(),
+            root_path: p_dir.to_string_lossy().into_owned(),
+            engine_id: "hyperframes".into(),
+            agent_profile_id: None,
+            model_id: None,
+            selected_skills: vec![],
+            archived: false,
+            template_id: None,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            last_opened_at: now,
+        }).unwrap();
+        let used = p_dir.join("assets/media/used.png");
+        let unused = p_dir.join("assets/media/unused.png");
+        fs::write(&used, b"USED").unwrap();
+        fs::write(&unused, b"UNUSED").unwrap();
+        fs::write(p_dir.join("index.html"), r#"<img src="assets/media/used.png">"#).unwrap();
+
+        assert!(invoke_media_tool(&ctx, None, "media.remove_asset", &json!({"projectId":"p1","relativePath":"assets/media/unused.png","mode":"move_to_trash"})).is_err());
+        assert!(invoke_media_tool(&ctx, None, "media.remove_asset", &json!({"projectId":"p1","relativePath":"assets/media/unused.png","mode":"permanent_delete","approved":true})).is_err());
+        assert!(invoke_media_tool(&ctx, None, "media.remove_asset", &json!({"projectId":"p1","relativePath":"../../etc/passwd","mode":"move_to_trash","approved":true})).is_err());
+        assert!(invoke_media_tool(&ctx, None, "media.remove_asset", &json!({"projectId":"p1","relativePath":"assets/media/used.png","mode":"move_to_trash","approved":true})).is_err());
+        let found = invoke_media_tool(&ctx, None, "media.find_unused_assets", &json!({"projectId":"p1"})).unwrap();
+        assert_eq!(found["unusedRelPaths"], json!(["assets/media/unused.png"]));
+        let res1 = invoke_media_tool(&ctx, None, "media.remove_asset", &json!({"projectId":"p1","relativePath":"assets/media/unused.png","mode":"move_to_trash","approved":true})).unwrap();
+        assert_eq!(res1["deleted"], true);
+        assert!(!unused.exists());
+        let res2 = invoke_media_tool(&ctx, None, "media.remove_asset", &json!({"projectId":"p1","relativePath":"assets/media/unused.png","mode":"move_to_trash","approved":true})).unwrap();
+        assert_eq!(res2["alreadyAbsent"], true);
+
         let _ = fs::remove_dir_all(&base);
     }
 

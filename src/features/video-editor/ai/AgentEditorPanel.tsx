@@ -14,6 +14,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import { nleAutoIntent } from "../../../lib/studioIntent";
 import { nleIpc } from "../hooks/useNleIpc";
 import { nleT, type NleLang } from "../i18n/nleTranslations";
 import { AgentCompatibilityWizard } from "./AgentCompatibilityWizard";
@@ -22,7 +23,6 @@ import type {
   EditorTransaction,
   GeneratedEditorSkill,
   NleAgentMessage,
-  NleAgentMode,
   NleCheckpoint,
   NlePermissionPolicy,
   NleProject,
@@ -38,16 +38,6 @@ interface AgentEditorPanelProps {
   onClose: () => void;
   onAttachmentImported: (id: string) => void;
 }
-
-const MODES: Array<{ id: NleAgentMode; label: string; labelVi: string }> = [
-  { id: "chat", label: "Chat", labelVi: "Trò chuyện" },
-  { id: "analyze", label: "Analyze", labelVi: "Phân tích" },
-  { id: "plan", label: "Plan", labelVi: "Lập kế hoạch" },
-  { id: "edit", label: "Edit", labelVi: "Chỉnh sửa" },
-  { id: "auto_edit", label: "Auto Edit", labelVi: "Tự động dựng" },
-  { id: "review", label: "Review", labelVi: "Đánh giá" },
-  { id: "export", label: "Export", labelVi: "Xuất" },
-];
 
 const QUICK_PROMPTS = [
   "Cut the silent parts.",
@@ -73,8 +63,6 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
   const [models, setModels] = useState<Array<{ id: string; name: string }>>([]);
   const modelId = draft.preferences["model:" + profileId] ?? "";
   const setModelId = (value: string) => draft.setPreference("model:" + profileId, value);
-  const mode = (draft.preferences.mode as NleAgentMode | undefined) ?? "edit";
-  const setMode = (value: NleAgentMode) => draft.setPreference("mode", value);
   const [policy, setPolicy] = useState<NlePermissionPolicy>("confirm_before_apply");
   const [includeTimeline, setIncludeTimeline] = useState(true);
   const [includeMedia, setIncludeMedia] = useState(true);
@@ -131,12 +119,13 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
     if (skillViewTab === "capabilities") {
       void nleIpc.getCapabilityRegistry(policy).then(setCapRegistry).catch(() => {});
     } else {
+      const previewMode = prompt.trim() ? nleAutoIntent(prompt) : "edit";
       void nleIpc
-        .getEditorSkill({ tier: skillViewTab, mode, promptHint: prompt || null, policy })
+        .getEditorSkill({ tier: skillViewTab, mode: previewMode, promptHint: prompt || null, policy })
         .then(setGeneratedSkill)
         .catch(() => {});
     }
-  }, [showSkillModal, skillViewTab, mode, policy, prompt]);
+  }, [showSkillModal, skillViewTab, policy, prompt]);
 
   useEffect(() => {
     let unlisten: (() => void) | null = null;
@@ -153,7 +142,7 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
                 id: evt.messageId,
                 sessionId: evt.sessionId,
                 role: "assistant",
-                mode,
+                mode: nleAutoIntent(runDraft.current?.text ?? ""),
                 content: evt.textDelta ?? "",
                 transactionJson: evt.transactionJson,
                 status: evt.status,
@@ -211,6 +200,7 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
   const handleSend = async (textOverride?: string) => {
     const content = (textOverride ?? prompt).trim();
     if (!content || activeRunId || !draft.beginSubmission()) return;
+    const inferredMode = nleAutoIntent(content);
     const sent = { text: content, paths: draft.paths, id: undefined as string | undefined };
     runDraft.current = sent;
     setStatusNote(null);
@@ -228,7 +218,7 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
         sessionId,
         agentProfileId: profileId,
         modelId: modelId || null,
-        mode,
+        mode: inferredMode,
         policy,
         prompt: content,
         includeTimeline,
@@ -315,7 +305,7 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
           title={compat?.notes?.join(" ") ?? ""}
           style={{ maxWidth: "100%", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
         >
-          {compat ? `${compat.selectedProtocol} · ${compat.adapterKind}` : profileId}
+          {compat ? `${compat.selectedProtocol} · ${compat.adapterKind}` : profileId} · {lang === "vi" ? "Skill NLE: Tự động" : "NLE skills: Auto"}
         </span>
         <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
           <button className="nle-btn-ghost" style={{ fontSize: 10, padding: "1px 5px", minHeight: 20 }} onClick={() => setShowSkillModal(true)}>
@@ -366,19 +356,6 @@ export const AgentEditorPanel: React.FC<AgentEditorPanelProps> = ({
             ))}
           </select>
         )}
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              className={`nle-btn-ghost ${mode === m.id ? "active" : ""}`}
-              style={{ fontSize: 10, padding: "1px 5px", minHeight: 20 }}
-              onClick={() => setMode(m.id)}
-            >
-              {lang === "vi" ? m.labelVi : m.label}
-            </button>
-          ))}
-        </div>
 
         <div style={{ display: "flex", gap: 8, fontSize: 10, color: "var(--text-muted)" }}>
           <label><input type="checkbox" checked={includeTimeline} onChange={(e) => setIncludeTimeline(e.target.checked)} /> Timeline</label>

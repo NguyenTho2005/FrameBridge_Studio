@@ -1,10 +1,20 @@
 # Changelog
 
 All notable changes to FrameBridge Studio Rust Edition are documented here.
-Application ID, executable name, SQLite schema version, custom adapter
+Application ID, executable name, custom adapter
 manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
+
+## 1.5.4 — 2026-12-25 (Stable — Adaptive Agent Runtime, Safe Project & Media Lifecycle)
+
+- Replace the shared agent turn's default 300-second wall-clock cutoff with independent initial-response, inactivity, and total deadlines across ACP, CLI, RPC, and HTTP. Add **Adaptive** (30 min regular, 2 h Generate/Edit), **Standard**, **Extended**, **Custom**, and **Unlimited** controls in Agent Profile, plus `mm:ss` elapsed timer and stick-to-bottom scroll preservation.
+- Bound ACP initialization and HTTP connection establishment at 30 seconds, preserve partial output and session IDs on timeout, and allow cooperative cancel before process/broker cleanup.
+- Add SQLite schema **v7** (`deadline_policy_json` + `removed_library_projects`) with a WAL-consistent `pre_v7_*.db` backup snapshot prior to migration.
+- Add **Safe Project Deletion & Multi-Select** with FreeDesktop XDG Trash Spec v1.0 (`trash_util.rs`, symlink refusal, atomic `.trashinfo`, `EXDEV` `gio trash` fallback, restore), active render/agent/watcher guards, Open Folder & Trash actions, multi-select batch bar, `Delete` key shortcut, Undo toast, and 3-mode modal (Remove from Library / Move to Trash / Permanently Delete Files requiring exact name).
+- Add **Studio & NLE Media Lifecycle Management** (`Unused`/`Duplicates`/`Missing` filters, multi-select batch delete, reference badges, Replace, Relink, Remove Missing, Delete modal, Undo toast) and Tool Broker contracts (`media.list_assets`, `media.find_unused_assets`, `media.find_duplicates`, `media.replace_asset`, `media.remove_asset`, `framebridge_media_cleanup`).
+- Fix `1440×900` topbar `Audio Studio` right-edge clipping, dark-on-dark selected Media row contrast, and `Delete` key handling inside sidebar project buttons; update native E2E scripts to use OCR selectors.
+- Verified on final rebuilt `1.5.4` packages (`AppImage` `151,734,776 B`, `DEB` `6,306,018 B`, `RPM` `6,343,294 B`): `158` Rust tests passed (`0` failed, `7` ignored, isolated XDG), `34/34` Vitest tests, `release 1.5.4 verified`, package audit `5/5` (`64` GStreamer plugins), ELF `.text` parity, isolated `v1.5.3 → v1.5.4` DEB/RPM/AppImage upgrades, live Antigravity (`440.27 s`) and resumed OpenCode (`320.96 s`) 30 s HyperFrames productions, targeted native render/cancel/trash probe, `13/13` video + `5/5` audio + seek playback checks, paired idle benchmark (`400.71` vs `406.91 MiB` PSS), and 30-min active soak (`core +16.79 MiB`, `148→148` FDs, `0` orphans, `exit 0`). See [RELEASE_1.5.4.md](docs/RELEASE_1.5.4.md) for explicit `BLOCKED`/`FAIL`/`UNVERIFIED` items.
 
 ## 1.5.3 — Soft Neo-Brutalism UI/UX Redesign Override (2026-12-24, same package version)
 

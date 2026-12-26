@@ -1,0 +1,1 @@
+Second file-manager URI in the clipboard

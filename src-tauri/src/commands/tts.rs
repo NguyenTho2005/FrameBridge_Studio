@@ -346,7 +346,15 @@ pub async fn tts_preview_voice(
         ),
         bypass_cache: false,
     };
-    state.tts.synthesize(&cfg, &state.secrets, &req, None, None).await
+    let res = state.tts.synthesize(&cfg, &state.secrets, &req, None, None).await;
+    crate::engines::media_probe::prune_preview_files(
+        &state.paths.previews_dir,
+        "tts_preview_",
+        ".wav",
+        24,
+        64 * 1024 * 1024,
+    );
+    res
 }
 
 #[tauri::command]
@@ -354,6 +362,7 @@ pub async fn tts_generate_audio(
     state: State<'_, AppState>,
     req: TtsSynthesisRequest,
 ) -> AppResult<TtsSynthesisResult> {
+    let _permit = state.db.speech_permit("audio-studio").await?;
     let cfg = resolve_saved_or_discovered(&state, &req.provider_id)?;
     state.tts.synthesize(&cfg, &state.secrets, &req, None, None).await
 }
@@ -363,6 +372,7 @@ pub async fn tts_generate_from_subtitles(
     state: State<'_, AppState>,
     req: SubtitleToVoiceRequest,
 ) -> AppResult<SubtitleToVoiceResult> {
+    let _permit = state.db.speech_permit("audio-studio").await?;
     let cfg = resolve_saved_or_discovered(&state, &req.provider_id)?;
     generate_voice_from_subtitles(&state.tts, &cfg, &state.secrets, &req).await
 }
@@ -463,6 +473,7 @@ pub async fn tts_generate_project_voiceover(
     volume: Option<f64>,
     output_format: Option<String>,
 ) -> AppResult<TtsSynthesisResult> {
+    let _permit = state.db.speech_permit(&project_id).await?;
     let proj = state
         .db
         .get_project(&project_id)?
@@ -470,7 +481,7 @@ pub async fn tts_generate_project_voiceover(
     let vo_dir = Path::new(&proj.root_path).join("assets/voiceover");
     std::fs::create_dir_all(&vo_dir)?;
     let fmt = output_format.unwrap_or_else(|| "wav".into());
-    let dest = vo_dir.join(format!("narration_{}.{}", Utc::now().format("%Y%m%d_%H%M%S"), fmt));
+    let dest = vo_dir.join(format!("narration_{}_{}.{}", Utc::now().format("%Y%m%d_%H%M%S"), uuid::Uuid::new_v4(), fmt));
     let cfg = resolve_saved_or_discovered(&state, &provider_id)?;
     let req = TtsSynthesisRequest {
         provider_id: cfg.id.clone(),

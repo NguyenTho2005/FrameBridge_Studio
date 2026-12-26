@@ -19,6 +19,7 @@ fn make_profile(kind: &str, args: Vec<&str>) -> AgentProfile {
         id: Uuid::new_v4().to_string(),
         name: kind.into(),
         adapter_kind: kind.into(),
+        deadline_policy: None,
         adapter_options: None,
         executable_path: Some("/usr/bin/env".into()),
         args: args.into_iter().map(String::from).collect(),

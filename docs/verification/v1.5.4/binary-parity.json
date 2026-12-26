@@ -1,0 +1,19 @@
+{
+  "build": {
+    "binaryBytes": 14007824,
+    "textSha256": "f25631f1cb1b1f455e82c02f19003ca68d482151c0d4361e97f016230c36de5d"
+  },
+  "deb": {
+    "binaryBytes": 14007824,
+    "textSha256": "f25631f1cb1b1f455e82c02f19003ca68d482151c0d4361e97f016230c36de5d"
+  },
+  "rpm": {
+    "binaryBytes": 14007824,
+    "textSha256": "f25631f1cb1b1f455e82c02f19003ca68d482151c0d4361e97f016230c36de5d"
+  },
+  "appimage": {
+    "binaryBytes": 14007824,
+    "textSha256": "f25631f1cb1b1f455e82c02f19003ca68d482151c0d4361e97f016230c36de5d",
+    "sourceMatchesPackaged": true
+  }
+}

@@ -1,3 +1,4 @@
+import { ProgressRing } from "../../../components/ui/Production";
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { nleIpc } from "../hooks/useNleIpc";
@@ -217,7 +218,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             renderJobs.map((j) => (
               <div key={j.id} className="nle-asset-card" style={{ flexDirection: "column", alignItems: "stretch", gap: 4 }}>
                 <div className="nle-field-row">
-                  <strong style={{ fontSize: 11 }}>{j.format.toUpperCase()} · {j.width}×{j.height} · {j.status}</strong>
+                  <strong style={{ fontSize: 11 }}><ProgressRing status={j.status} progress={j.progress} /> {j.format.toUpperCase()} · {j.width}×{j.height} · {j.status}</strong>
                   {(j.status === "queued" || j.status === "running") && (
                     <button className="nle-btn-secondary" onClick={() => void onCancelExport(j.id)}>
                       {nleT(lang, "cancelExport")}
@@ -225,7 +226,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   )}
                 </div>
                 <div className="nle-progress-track">
-                  <div className="nle-progress-fill" style={{ width: `${Math.round(j.progress * 100)}%` }} />
+                  <div className="nle-progress-fill" style={{ width: `${j.status === "completed" ? 100 : Math.min(99, Math.floor(j.progress * 100))}%` }} />
                 </div>
                 <span className="nle-asset-meta">{j.outputPath}{j.error ? ` — ${j.error}` : ""}</span>
               </div>

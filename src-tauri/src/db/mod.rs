@@ -1,3 +1,4 @@
+pub mod production;
 pub mod audio;
 pub mod migrations;
 pub mod models;
@@ -12,7 +13,36 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+const MAX_STORED_MESSAGE_LOG_LINES: usize = 120;
+const MAX_STORED_MESSAGE_LOG_BYTES: usize = 32 * 1024;
+
+fn cap_message_logs<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let all: Vec<&str> = lines.collect();
+    let start = all.len().saturating_sub(MAX_STORED_MESSAGE_LOG_LINES);
+    let mut kept = Vec::new();
+    let mut total_bytes = 0usize;
+    for line in all[start..].iter().rev() {
+        let len = line.len().min(2048);
+        if !kept.is_empty() && total_bytes.saturating_add(len) > MAX_STORED_MESSAGE_LOG_BYTES {
+            break;
+        }
+        total_bytes = total_bytes.saturating_add(len);
+        kept.push(if line.len() > 2048 {
+            let mut end = 2048;
+            while end > 0 && !line.is_char_boundary(end) {
+                end -= 1;
+            }
+            line[..end].to_string()
+        } else {
+            (*line).to_string()
+        });
+    }
+    kept.reverse();
+    kept
+}
+
 pub struct Database {
+    production: std::sync::Arc<production::Production>,
     conn: Mutex<Connection>,
     pub db_path: PathBuf,
     pub backups_dir: PathBuf,
@@ -31,6 +61,7 @@ impl Database {
         migrations::run_migrations(&conn, &paths.db_path, &paths.backups_dir)?;
 
         Ok(Self {
+            production: Default::default(),
             conn: Mutex::new(conn),
             db_path: paths.db_path.clone(),
             backups_dir: paths.backups_dir.clone(),
@@ -53,7 +84,7 @@ impl Database {
             [],
         )?;
         let render_count = conn.execute(
-            "UPDATE render_jobs SET status = 'interrupted', finished_at = COALESCE(finished_at, ?1), error = COALESCE(error, 'Interrupted by unexpected application exit') WHERE status = 'running'",
+            "UPDATE render_jobs SET status = 'interrupted', finished_at = COALESCE(finished_at, ?1), error = COALESCE(error, 'Interrupted by unexpected application exit') WHERE status IN ('running','queued')",
             params![now],
         )?;
         Ok(msg_count + render_count)
@@ -86,16 +117,28 @@ impl Database {
         include_archived: bool,
         query: Option<&str>,
     ) -> AppResult<Vec<Project>> {
+        self.list_library_projects(include_archived, query, false)
+    }
+
+    pub fn list_library_projects(
+        &self,
+        include_archived: bool,
+        query: Option<&str>,
+        removed: bool,
+    ) -> AppResult<Vec<Project>> {
         let conn = self.lock()?;
         let sql = "
             SELECT id, name, root_path, engine_id, agent_profile_id, model_id,
                    selected_skills_json, archived, template_id, created_at, updated_at, last_opened_at
             FROM projects
             WHERE (?1 = 1 OR archived = 0)
+              AND (?2 = EXISTS (
+                  SELECT 1 FROM removed_library_projects WHERE project_id = projects.id
+              ))
             ORDER BY last_opened_at DESC, updated_at DESC
         ";
         let mut stmt = conn.prepare(sql)?;
-        let rows = stmt.query_map(params![if include_archived { 1 } else { 0 }], |r| {
+        let rows = stmt.query_map(params![include_archived, removed], |r| {
             let skills_raw: String = r.get(6)?;
             let selected_skills: Vec<String> =
                 serde_json::from_str(&skills_raw).unwrap_or_default();
@@ -132,6 +175,120 @@ impl Database {
             list.push(p);
         }
         Ok(list)
+    }
+
+    pub fn set_project_library_removed(&self, project_id: &str, removed: bool) -> AppResult<()> {
+        let conn = self.lock()?;
+        if removed {
+            let active: bool = conn.query_row(
+                "SELECT EXISTS(SELECT 1 FROM render_jobs WHERE project_id = ?1 AND status IN ('running','queued'))",
+                [project_id],
+                |row| row.get(0),
+            )?;
+            if active {
+                return Err(AppError::Conflict("Stop the active render before removing this project".into()));
+            }
+            conn.execute(
+                "INSERT OR IGNORE INTO removed_library_projects (project_id, removed_at) VALUES (?1, ?2)",
+                params![project_id, Utc::now().to_rfc3339()],
+            )?;
+        } else {
+            conn.execute("DELETE FROM removed_library_projects WHERE project_id = ?1", [project_id])?;
+        }
+        Ok(())
+    }
+
+    pub fn has_active_render_job(&self, project_id: &str) -> AppResult<bool> {
+        let conn = self.lock()?;
+        let active: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM render_jobs WHERE project_id = ?1 AND status IN ('running','queued'))",
+            [project_id],
+            |row| row.get(0),
+        )?;
+        Ok(active)
+    }
+
+    pub fn delete_project_record(&self, project_id: &str) -> AppResult<bool> {
+        let conn = self.lock()?;
+        let rows = conn.execute("DELETE FROM projects WHERE id = ?1", [project_id])?;
+        Ok(rows > 0)
+    }
+
+    pub fn list_all_projects_including_removed(&self) -> AppResult<Vec<Project>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, name, root_path, engine_id, agent_profile_id, model_id,
+                    selected_skills_json, archived, template_id, created_at, updated_at, last_opened_at
+             FROM projects
+             ORDER BY last_opened_at DESC, updated_at DESC",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            let skills_raw: String = r.get(6)?;
+            let selected_skills: Vec<String> =
+                serde_json::from_str(&skills_raw).unwrap_or_default();
+            Ok(Project {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                root_path: r.get(2)?,
+                engine_id: r.get(3)?,
+                agent_profile_id: r.get(4)?,
+                model_id: r.get(5)?,
+                selected_skills,
+                archived: r.get::<_, i64>(7)? != 0,
+                template_id: r.get(8)?,
+                created_at: r.get(9)?,
+                updated_at: r.get(10)?,
+                last_opened_at: r.get(11)?,
+            })
+        })?;
+        let mut list = Vec::new();
+        for item in rows {
+            list.push(item?);
+        }
+        Ok(list)
+    }
+
+    pub fn list_project_message_attachments(&self, project_id: &str) -> AppResult<Vec<String>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT m.attachments_json
+             FROM messages m
+             INNER JOIN sessions s ON s.id = m.session_id
+             WHERE s.project_id = ?1 AND m.attachments_json != '[]'",
+        )?;
+        let rows = stmt.query_map([project_id], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let raw = row?;
+            if let Ok(items) = serde_json::from_str::<Vec<String>>(&raw) {
+                out.extend(items);
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn list_project_render_outputs(&self, project_id: &str) -> AppResult<Vec<(String, Option<String>)>> {
+        let conn = self.lock()?;
+        let mut out = Vec::new();
+        let mut stmt = conn.prepare(
+            "SELECT status, output_path FROM render_jobs WHERE project_id = ?1",
+        )?;
+        let rows = stmt.query_map([project_id], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
+        })?;
+        for row in rows {
+            out.push(row?);
+        }
+        let mut s_stmt = conn.prepare(
+            "SELECT status, output_path FROM studio_render_artifacts WHERE project_id = ?1",
+        )?;
+        let s_rows = s_stmt.query_map([project_id], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
+        })?;
+        for row in s_rows {
+            out.push(row?);
+        }
+        Ok(out)
     }
 
     pub fn get_project(&self, id: &str) -> AppResult<Option<Project>> {
@@ -228,7 +385,7 @@ impl Database {
             "UPDATE projects
              SET name = ?2, root_path = ?3, engine_id = ?4, agent_profile_id = ?5,
                  model_id = ?6, selected_skills_json = ?7, archived = ?8,
-                 updated_at = ?9, last_opened_at = ?10
+                 updated_at = ?9, last_opened_at = MAX(last_opened_at, ?10)
              WHERE id = ?1",
             params![
                 p.id,
@@ -247,7 +404,8 @@ impl Database {
     }
 
     pub fn is_registered_project_path(&self, candidate: &Path) -> AppResult<bool> {
-        let projects = self.list_projects(true, None)?;
+        let mut projects = self.list_projects(true, None)?;
+        projects.extend(self.list_library_projects(true, None, true)?);
         let Ok(canon_cand) = fs::canonicalize(candidate) else {
             return Ok(false);
         };
@@ -269,7 +427,7 @@ impl Database {
             "SELECT id, name, adapter_kind, executable_path, args_json, input_mode,
                     model_arg_flag, env_json, working_dir_override, timeout_secs,
                     endpoint_url, secret_ref, default_model, last_used_model,
-                    manual_models_json, is_default, created_at, updated_at, adapter_options_json
+                    manual_models_json, is_default, created_at, updated_at, adapter_options_json, deadline_policy_json
              FROM agent_profiles
              ORDER BY is_default DESC, name ASC",
         )?;
@@ -299,6 +457,8 @@ impl Database {
                 env,
                 working_dir_override: r.get(8)?,
                 timeout_secs: r.get::<_, i64>(9)?.max(10) as u64,
+                deadline_policy: r.get::<_, Option<String>>(19)?
+                    .and_then(|value| serde_json::from_str(&value).ok()),
                 endpoint_url: r.get(10)?,
                 secret_ref,
                 has_secret,
@@ -339,8 +499,8 @@ impl Database {
                 id, name, adapter_kind, executable_path, args_json, input_mode,
                 model_arg_flag, env_json, working_dir_override, timeout_secs,
                 endpoint_url, secret_ref, default_model, last_used_model,
-                manual_models_json, is_default, created_at, updated_at, adapter_options_json
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)
+                manual_models_json, is_default, created_at, updated_at, adapter_options_json, deadline_policy_json
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
                 adapter_kind = excluded.adapter_kind,
@@ -358,7 +518,8 @@ impl Database {
                 manual_models_json = excluded.manual_models_json,
                 is_default = excluded.is_default,
                 updated_at = excluded.updated_at,
-                adapter_options_json = excluded.adapter_options_json",
+                adapter_options_json = excluded.adapter_options_json,
+                deadline_policy_json = excluded.deadline_policy_json",
             params![
                 profile.id,
                 profile.name,
@@ -379,6 +540,7 @@ impl Database {
                 profile.created_at,
                 profile.updated_at,
                 profile.adapter_options.as_ref().map(serde_json::to_string).transpose()?,
+                profile.deadline_policy.as_ref().map(serde_json::to_string).transpose()?,
             ],
         )?;
         Ok(())
@@ -475,12 +637,29 @@ impl Database {
     }
 
     pub fn list_messages(&self, session_id: &str) -> AppResult<Vec<ChatMessage>> {
+        self.message_page(session_id, None, -1)
+    }
+
+    pub fn has_production_history(&self, session_id: &str) -> AppResult<bool> {
+        Ok(self.lock()?.query_row(
+            "SELECT EXISTS(SELECT 1 FROM messages WHERE session_id=?1 AND
+             (json_array_length(CASE WHEN json_valid(changed_files_json) THEN changed_files_json ELSE '[]' END)>0
+              OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(logs_json) THEN logs_json ELSE '[]' END)
+                        WHERE substr(value,1,7)='[skill]' OR substr(value,1,6)='[tool]')))",
+            [session_id], |row| row.get(0),
+        )?)
+    }
+
+    pub fn message_page(&self, session_id: &str, before: Option<&str>, limit: i64) -> AppResult<Vec<ChatMessage>> {
         let conn = self.lock()?;
+        // rowid breaks timestamp ties without ordering randomly generated IDs.
         let mut stmt = conn.prepare(
             "SELECT id, session_id, role, content, attachments_json, status, logs_json, changed_files_json, output_path, created_at
-             FROM messages WHERE session_id = ?1 ORDER BY created_at ASC",
+             FROM messages WHERE session_id = ?1 AND (?2 IS NULL OR (created_at,rowid) <
+                (SELECT created_at,rowid FROM messages WHERE session_id=?1 AND id=?2))
+             ORDER BY created_at DESC, rowid DESC LIMIT ?3",
         )?;
-        let rows = stmt.query_map(params![session_id], |r| {
+        let rows = stmt.query_map(params![session_id,before,limit], |r| {
             Ok(ChatMessage {
                 id: r.get(0)?,
                 session_id: r.get(1)?,
@@ -498,10 +677,28 @@ impl Database {
         for item in rows {
             out.push(item?);
         }
+        out.reverse();
         Ok(out)
     }
 
+    pub fn checkpoint_agent_message(
+        &self, id: &str, session: &str, content: &str, logs: &std::collections::VecDeque<String>,
+    ) -> AppResult<()> {
+        let capped = cap_message_logs(logs.iter().map(String::as_str));
+        let encoded = serde_json::to_string(&capped)?;
+        let changed = self.lock()?.execute(
+            "UPDATE messages SET content=?1, logs_json=?2 WHERE id=?3 AND session_id=?4
+             AND role='assistant' AND status='running'",
+            params![content, encoded, id, session],
+        )?;
+        if changed == 0 {
+            return Err(AppError::Conflict("Agent message is no longer active".into()));
+        }
+        Ok(())
+    }
+
     pub fn upsert_message(&self, m: &ChatMessage) -> AppResult<()> {
+        let capped_logs = cap_message_logs(m.logs.iter().map(String::as_str));
         let conn = self.lock()?;
         conn.execute(
             "INSERT INTO messages (id, session_id, role, content, attachments_json, status, logs_json, changed_files_json, output_path, created_at)
@@ -519,7 +716,7 @@ impl Database {
                 m.content,
                 serde_json::to_string(&m.attachments)?,
                 m.status,
-                serde_json::to_string(&m.logs)?,
+                serde_json::to_string(&capped_logs)?,
                 serde_json::to_string(&m.changed_files)?,
                 m.output_path,
                 m.created_at,
@@ -803,6 +1000,31 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].selected_skills, vec!["mech-pixel".to_string()]);
 
+        db.upsert_session(&ChatSession {
+            id: "conversation".into(),
+            project_id: p.id.clone(),
+            agent_profile_id: None,
+            external_session_id: Some("native-session".into()),
+            title: "Interrupted turn".into(),
+            created_at: now.clone(),
+            updated_at: now.clone(),
+        }).unwrap();
+        db.upsert_message(&ChatMessage {
+            id: "turn".into(),
+            session_id: "conversation".into(),
+            role: "assistant".into(),
+            content: String::new(),
+            status: "running".into(),
+            attachments: vec![],
+            logs: vec![],
+            changed_files: vec![],
+            output_path: None,
+            created_at: now.clone(),
+        }).unwrap();
+        let logs = std::collections::VecDeque::from(["[tool result] imported".to_owned()]);
+        assert!(db.checkpoint_agent_message("turn", "other", "wrong", &logs).is_err());
+        db.checkpoint_agent_message("turn", "conversation", "Đã nhập", &logs).unwrap();
+
         // Simulate running render job before crash
         let job = RenderJobRecord {
             id: "r1".into(),
@@ -823,6 +1045,29 @@ mod tests {
         let db2 = Database::open(&paths).unwrap();
         let jobs = db2.list_render_jobs("p1").unwrap();
         assert_eq!(jobs[0].status, "interrupted");
+
+        let restored = db2.list_messages("conversation").unwrap();
+        assert_eq!(restored[0].status, "interrupted");
+        assert_eq!(restored[0].content, "Đã nhập");
+        assert_eq!(restored[0].logs, ["[tool result] imported"]);
+        assert_eq!(db2.list_sessions("p1").unwrap()[0].external_session_id.as_deref(), Some("native-session"));
+        assert!(db2.checkpoint_agent_message("turn", "conversation", "late", &logs).is_err());
+
+        assert!(!db2.has_production_history("conversation").unwrap());
+        let mut next = restored[0].clone();
+        for i in 0..165 {
+            next.id = format!("t{i}");
+            next.logs = if i == 0 { vec!["[tool] imported".into()] } else { vec![] };
+            db2.upsert_message(&next).unwrap();
+        }
+        let page = db2.message_page("conversation", None, 81).unwrap();
+        assert_eq!(page.len(), 81);
+        assert_eq!(page[0].id, "t84");
+        let older = db2.message_page("conversation", Some(&page[1].id), 81).unwrap();
+        assert_eq!(older.last().unwrap().id, "t84");
+        assert!(db2.message_page("conversation", Some("unknown"), 81).unwrap().is_empty());
+        assert!(db2.has_production_history("conversation").unwrap());
+        assert!(!db2.has_production_history("another").unwrap());
 
         let backup_path = db2.create_backup("unit").unwrap();
         assert!(Path::new(&backup_path).exists());
@@ -1516,6 +1761,59 @@ impl Database {
         Ok(out)
     }
 
+    pub fn list_other_projects_media_assets(
+        &self,
+        exclude_project_id: &str,
+    ) -> AppResult<Vec<ProjectMediaAssetRecord>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, source_url, provider_id, original_filename, local_path,
+                    relative_path, mime_type, file_size, width, height, duration_secs,
+                    content_hash, author, license, license_url, attribution, license_verified,
+                    commercial_use, downloaded_at
+             FROM project_media_assets
+             WHERE project_id != ?1",
+        )?;
+        let rows = stmt.query_map(params![exclude_project_id], Self::map_project_media_row)?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
+    }
+
+    pub fn delete_project_media_asset_by_rel(
+        &self,
+        project_id: &str,
+        relative_path: &str,
+    ) -> AppResult<Option<ProjectMediaAssetRecord>> {
+        let existing = self.get_project_media_asset_by_rel(project_id, relative_path)?;
+        if existing.is_some() {
+            let conn = self.lock()?;
+            conn.execute(
+                "DELETE FROM project_media_assets WHERE project_id = ?1 AND relative_path = ?2",
+                params![project_id, relative_path],
+            )?;
+        }
+        Ok(existing)
+    }
+
+    pub fn delete_project_media_asset_by_id(
+        &self,
+        project_id: &str,
+        asset_id: &str,
+    ) -> AppResult<Option<ProjectMediaAssetRecord>> {
+        let existing = self.get_project_media_asset_by_id(project_id, asset_id)?;
+        if existing.is_some() {
+            let conn = self.lock()?;
+            conn.execute(
+                "DELETE FROM project_media_assets WHERE project_id = ?1 AND id = ?2",
+                params![project_id, asset_id],
+            )?;
+        }
+        Ok(existing)
+    }
+
     pub fn get_media_search_settings(
         &self,
         secrets: &SecretStore,
@@ -1566,13 +1864,13 @@ mod media_v6_tests {
         let paths = AppPaths::from_roots(base.join("data"), base.join("config")).unwrap();
         let secrets = SecretStore::new(paths.secrets_path.clone());
         let db = Database::open(&paths).unwrap();
-        // Verify schema version is 6 and project_media_assets works.
+        // Verify the latest schema and project_media_assets.
         let version: i64 = db
             .lock()
             .unwrap()
             .query_row("SELECT MAX(version) FROM schema_migrations", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(version, 6);
+        assert_eq!(version, migrations::CURRENT_SCHEMA_VERSION);
 
         let proj_root = base.join("proj");
         fs::create_dir_all(&proj_root).unwrap();
@@ -1615,6 +1913,14 @@ mod media_v6_tests {
         };
         db.upsert_project_media_asset(&asset).unwrap();
         assert_eq!(db.list_project_media_assets("p1").unwrap().len(), 1);
+        db.set_project_library_removed("p1", true).unwrap();
+        assert!(db.list_projects(true, None).unwrap().is_empty());
+        assert_eq!(db.list_library_projects(true, None, true).unwrap()[0].id, "p1");
+        assert_eq!(db.list_project_media_assets("p1").unwrap().len(), 1);
+        assert!(db.is_registered_project_path(&proj_root).unwrap());
+        db.set_project_library_removed("p1", false).unwrap();
+        assert_eq!(db.list_projects(true, None).unwrap()[0].id, "p1");
+
         assert_eq!(
             db.get_project_media_asset_by_hash("p1", "deadbeef").unwrap().unwrap().id,
             "a1"
@@ -1653,7 +1959,7 @@ mod media_v6_tests {
         {
             let v5_db = Database::open(&v5_paths).unwrap();
             let conn = v5_db.lock().unwrap();
-            conn.execute_batch("DROP TABLE project_media_assets; DELETE FROM schema_migrations WHERE version >= 6;").unwrap();
+            conn.execute_batch("DROP TABLE project_media_assets; DROP TABLE removed_library_projects; ALTER TABLE agent_profiles DROP COLUMN deadline_policy_json; DELETE FROM schema_migrations WHERE version >= 6;").unwrap();
             conn.execute(
                 "INSERT INTO app_preferences(key, value_json, updated_at) VALUES ('sentinel', '\"ok\"', ?1)",
                 params![Utc::now().to_rfc3339()],
@@ -1664,8 +1970,8 @@ mod media_v6_tests {
         let has_backup = fs::read_dir(&v5_paths.backups_dir)
             .unwrap()
             .filter_map(Result::ok)
-            .any(|e| e.file_name().to_string_lossy().starts_with("pre_v6_"));
-        assert!(has_backup, "expected pre_v6 backup file");
+            .any(|e| e.file_name().to_string_lossy().starts_with("pre_v7_"));
+        assert!(has_backup, "expected pre_v7 backup file");
         let _ = fs::remove_dir_all(&base);
     }
 }

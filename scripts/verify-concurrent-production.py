@@ -1,0 +1,334 @@
+"""Native desktop stress test with two isolated CLI fixtures and real HyperFrames exports.
+Run from the repository root. Never uses the user's database or provider credentials.
+"""
+
+import argparse
+import json
+import runpy
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.path.insert(0, "test-artifacts/v1.1.0/scripts")
+from e2e_common import seed_fixture_project, seed_profile
+from fb_native import App, Display, xdg_env
+
+Sampler = runpy.run_path("scripts/soak-soft-neo.py")["Sampler"]
+insert_profile = runpy.run_path("scripts/verify-soft-neo-agents.py")["insert_profile"]
+cli = """import time,sys,os
+print(os.getcwd(),flush=True)
+for step in range(16):
+    time.sleep(1)
+    print('step',step,flush=True)
+print('Done',sys.argv[1][-45:])
+"""
+parser = argparse.ArgumentParser()
+parser.add_argument("out", type=Path)
+parser.add_argument("--seconds", type=int, default=1800)
+parser.add_argument("--idle-secs", type=int, default=5)
+parser.add_argument("--three-agents", action="store_true")
+parser.add_argument("--mixed-engines", action="store_true")
+parser.add_argument("--long-export", action="store_true")
+parser.add_argument("--display", type=int, default=271)
+parser.add_argument(
+    "--binary", default="src-tauri/target/release/framebridge-rust-studio"
+)
+args = parser.parse_args()
+out = args.out.resolve()
+out.mkdir(exist_ok=True, parents=True)
+work = Path(tempfile.mkdtemp(prefix="fb-pair-"))
+print(work, flush=True)
+
+
+def seed(env):
+    db = seed_profile(
+        env, opencode=True, layout={"themeMode": "dark", "language": "en"}
+    )
+    root = Path(seed_fixture_project(env, "E2E-Aeri")["root"])
+    other = root.parent / "capcraft"
+    shutil.copytree(root, other)
+    for folder, label in [(root, "Aeri"), (other, "CapCraft")]:
+        html = folder / "index.html"
+        source = html.read_text().replace("Package Fixture", label)
+        if args.long_export and folder == root:
+            source = source.replace('data-duration="4"', 'data-duration="32"')
+        elif args.mixed_engines and folder == root:
+            source = source.replace('data-duration="4"', 'data-duration="60"')
+        html.write_text(source)
+    if args.three_agents:
+        third = root.parent / "lotus"
+        shutil.copytree(root, third)
+    insert_profile(
+        db,
+        "qa-cli",
+        "QA local",
+        "custom_cli",
+        "/usr/bin/python3",
+        [
+            "-c",
+            cli.replace("range(16)", "range(26)") if args.three_agents else cli,
+            "{prompt}",
+        ],
+        options={
+            "timeoutSeconds": 45,
+            "modifiesFiles": False,
+            "inputMode": "arg",
+            "versionArgs": ["--version"],
+        },
+    )
+    with sqlite3.connect(db) as c:
+        c.execute(
+            """insert into projects (id,name,root_path,engine_id,agent_profile_id,model_id,
+          selected_skills_json,archived,template_id,created_at,updated_at,last_opened_at)
+          select 'cap','E2E-CapCraft',?,engine_id,agent_profile_id,model_id,'[]',0,
+          template_id,created_at,updated_at,'2026-01-01' from projects""",
+            (str(other),),
+        )
+        if args.three_agents:
+            c.execute(
+                """insert into projects (id,name,root_path,engine_id,agent_profile_id,model_id,
+              selected_skills_json,archived,template_id,created_at,updated_at,last_opened_at)
+              select 'lotus','E2E-Lotus',?,engine_id,agent_profile_id,model_id,'[]',0,
+              template_id,created_at,updated_at,'2025-01-01' from projects where id='cap'""",
+                (str(third),),
+            )
+        if args.mixed_engines:
+            (other / "index.html").unlink()
+            (other / "compositions").mkdir()
+            (
+                other / "compositions/main.tsx"
+            ).write_text("""import {AbsoluteFill,Composition,registerRoot,useCurrentFrame} from "raea";
+function Scene(){
+  const f = useCurrentFrame();
+  return <AbsoluteFill style={{background:"#19191f",color:"#f4f3ee",alignItems:"center",justifyContent:"center",fontSize:46}}>
+    <div style={{position:"absolute",left:0,top:0,height:360,width:640*(f+1)/180,background:"#454052"}}/><span style={{position:"relative"}}>CapCraft</span>
+  </AbsoluteFill>;
+}
+registerRoot(() => <Composition id="main" width={640} height={360} fps={30} durationInFrames={180} component={Scene}/>);
+""")
+            c.execute(
+                "update projects set engine_id='raea',template_id='blank-raea' where id='cap'"
+            )
+        c.execute("update projects set agent_profile_id='qa-cli',model_id=null")
+        c.execute(
+            "insert or replace into app_preferences values ('productionConcurrency',?,datetime('now'))",
+            (
+                json.dumps(
+                    {"projects": 3, "agents": 3}
+                    if args.three_agents
+                    else {"renders": 2 if args.mixed_engines else 1}
+                ),
+            ),
+        )
+    return db, {"pkg-fixture": root, "cap": other}
+
+
+def exercise(app, db, roots):
+    sampler = Sampler(app)
+    start = time.monotonic()
+
+    def sample(label):
+        row = sampler.snapshot(label)
+        row["elapsed"] = round(time.monotonic() - start, 2)
+        row["queued"] = app.db_query(
+            "select count(*) from render_jobs where status='queued'"
+        )[0][0]
+        with (out / "samples.jsonl").open("a") as f:
+            print(json.dumps(row), file=f)
+
+    def ask(name):
+        app.click(400, 710)
+        app.key("a", "Control_L")
+        app.paste("Reply with only the project name " + name)
+        time.sleep(0.6)
+        app.key("Return", "Control_L")
+        time.sleep(1.4)
+
+    def latest():
+        return app.db_query("""select s.project_id,m.status,m.content from messages m
+          join sessions s on s.id=m.session_id where m.role='assistant' order by m.rowid desc limit 2""")
+
+    def select(name):
+        for _ in range(3):
+            words = app.ocr(psm=11)
+            found = [
+                w
+                for w in words
+                if w.left < 120
+                and 255 < w.top < (510 if args.three_agents else 415)
+                and name in w.text.lower()
+                and "project" not in w.text.lower()
+            ]
+            if found:
+                app.click(85, found[0].cy, pause=1.2)
+                return
+        raise RuntimeError("Cannot locate project " + name)
+
+    def launch():
+        app.click(771, 126, pause=0.3)
+        app.key("End")
+        app.key("Return")
+        time.sleep(0.3)
+        app.click(874, 126, pause=0.8)
+
+    def click_stop():
+        words = app.ocr(psm=11)
+        found = [
+            w
+            for w in words
+            if w.left > 460 and w.top > 790 and "stop" in w.text.lower()
+        ]
+        if found:
+            app.click(found[0].cx, found[0].cy, pause=0.7)
+        else:
+            app.click(565, 843, pause=0.7)
+
+    def exports():
+        return app.db_query("""select project_id,status,output_path from render_jobs
+              where quality='final' order by rowid desc limit 2""")
+
+    sample("baseline")
+    with sqlite3.connect(db) as lock:
+        lock.execute("BEGIN IMMEDIATE")
+        app.click(85, 349, pause=6)
+        app.screenshot(out / "locked.png")
+    app.wait_db(
+        "select last_opened_at from projects where id='cap'",
+        lambda r: r[0][0] != "2026-01-01",
+        timeout=5,
+    )
+    select("aeri")
+    cycle = 0
+    while time.monotonic() - start < args.seconds or cycle == 0:
+        ask("Aeri")
+        sample("single")
+        select("capcraft")
+        ask("CapCraft")
+        sample("pair")
+        rows = latest()
+        assert {(p, s) for p, s, _ in rows} == {
+            ("cap", "running"),
+            ("pkg-fixture", "running"),
+        }, rows
+        if not cycle:
+            app.screenshot(out / "both.png")
+        if args.three_agents:
+            select("lotus")
+            ask("Lotus")
+            sample("triple")
+            sql = """select s.project_id,m.status,m.content from messages m
+              join sessions s on s.id=m.session_id where m.role='assistant'"""
+            assert {p for p, status, _ in app.db_query(sql) if status == "running"} == {
+                "cap",
+                "pkg-fixture",
+                "lotus",
+            }
+            app.screenshot(out / "three.png")
+            app.wait_db(
+                sql,
+                lambda rows: all(status == "completed" for _, status, _ in rows),
+                timeout=42,
+            )
+            for project, _, content in app.db_query(sql):
+                assert str(roots.get(project, roots["cap"].parent / "lotus")) in content
+            assert app.db_query("pragma integrity_check") == [("ok",)]
+            sample("recovery")
+            return
+        select("aeri")
+        if cycle % 3 == 0:
+            click_stop()
+        for _ in range(25):
+            rows = latest()
+            if all(s != "running" for _, s, _ in rows):
+                break
+            time.sleep(1)
+        for p, s, text in rows:
+            expected = (
+                "cancelled" if p == "pkg-fixture" and cycle % 3 == 0 else "completed"
+            )
+            assert s == expected and (s == "cancelled" or str(roots[p]) in text), rows
+        sample("agents-ended")
+        if not cycle:
+            app.screenshot(out / "cancel.png")
+        if cycle % 3 == 0:
+            launch()
+            select("capcraft")
+            launch()
+            sample("exports")
+            if not cycle:
+                if args.mixed_engines:
+                    assert {(p, s) for p, s, _ in exports()} == {
+                        ("pkg-fixture", "running"),
+                        ("cap", "running"),
+                    }, exports()
+                elif args.long_export:
+                    assert {(p, s) for p, s, _ in exports()} == {
+                        ("pkg-fixture", "running"),
+                        ("cap", "queued"),
+                    }, exports()
+                app.screenshot(out / "queued.png")
+            for tick in range(90):
+                jobs = exports()
+                if len(jobs) == 2 and all(
+                    s not in ("running", "queued") for _, s, _ in jobs
+                ):
+                    break
+                if not cycle and tick in (1, 3, 6):
+                    app.screenshot(out / f"progress-{tick}.png")
+                time.sleep(1)
+            assert {p for p, _, _ in jobs} == set(roots), jobs
+            for p, s, path in jobs:
+                assert s == "completed" and Path(path).is_relative_to(roots[p]), jobs
+                subprocess.run(
+                    ["ffmpeg", "-v", "error", "-xerror", "-i", path, "-f", "null", "-"],
+                    check=True,
+                )
+            if not cycle:
+                app.screenshot(out / "exported.png")
+                for p, _, path in jobs:
+                    shutil.copyfile(path, out / (p + ".mp4"))
+            select("aeri")
+        assert app.db_query("pragma integrity_check") == [("ok",)]
+        sample("recovery")
+        cycle += 1
+        print(cycle, round(time.monotonic() - start), flush=True)
+    idle_end = time.monotonic() + max(0, args.idle_secs)
+    idle_step = 0
+    while time.monotonic() < idle_end:
+        time.sleep(min(15, max(1, idle_end - time.monotonic())))
+        idle_step += 1
+        sample(f"idle-{idle_step}")
+    sample("idle")
+    print(
+        "cycles",
+        cycle,
+        "exports",
+        app.db_query("select count(*) from render_jobs where quality='final'"),
+    )
+
+
+with Display(args.display, "1700x1100x24"):
+    env = xdg_env(work / "profile")
+    env["FRAMEBRIDGE_HYPERFRAMES_CLI"] = str(
+        Path.home() / ".config/HyperFrames/agent-cli/bin/hyperframes"
+    )
+    boot = App([args.binary], env, work / "boot.log")
+    boot.start()
+    time.sleep(2)
+    boot.close_gracefully()
+    db, roots = seed(env)
+    app = App([args.binary], env, work / "app.log")
+    app.start()
+    try:
+        app.resize(1440, 900)
+        time.sleep(5)
+        exercise(app, db, roots)
+    except Exception:
+        app.screenshot(out / "failure.png")
+        raise
+    finally:
+        app.close_gracefully()

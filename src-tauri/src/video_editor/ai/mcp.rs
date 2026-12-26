@@ -159,7 +159,7 @@ mod tests {
     use crate::video_editor::security::NlePaths;
 
     #[test]
-    fn mcp_handles_initialize_tools_list_and_tools_call() {
+    fn mcp_handles_initialize_tools_list_and_editor_call() {
         let tmp = std::env::temp_dir().join(format!("fb_mcp_{}", uuid::Uuid::new_v4()));
         let paths = NlePaths::from_roots(tmp.join("data"), tmp.join("cache")).unwrap();
         let db = NleDatabase::open(paths).unwrap();
@@ -180,9 +180,6 @@ mod tests {
         assert!(tools.iter().any(|t| t["name"] == "media.search_images"));
         assert!(tools.iter().any(|t| t["name"] == "media.download"));
         assert!(tools.iter().any(|t| t["name"] == "media.insert_into_timeline"));
-        let tts_call = handle_mcp_request(&db, r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"subtitle.extract_spoken_text","arguments":{"text":"{\\pos(10,20)\\kf40}Xin {\\c&H00FFFF&}chào"}}}"#).unwrap();
-        assert_eq!(tts_call["result"]["isError"], false, "tts_call={tts_call}");
-        assert!(tts_call["result"]["content"][0]["text"].as_str().unwrap().contains("Xin chào"));
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

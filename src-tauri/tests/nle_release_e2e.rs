@@ -503,6 +503,7 @@ async fn e2e_custom_agent_protocols_and_skill_routing() {
 
     let now = chrono::Utc::now().to_rfc3339();
     let http_prof = AgentProfile {
+        deadline_policy: None,
         adapter_options: None,
         id: format!("http-custom-{}", uuid::Uuid::new_v4()),
         name: "Controlled Loopback HTTP Agent".into(),
@@ -689,6 +690,7 @@ async fn live_external_ai_agents_full_e2e() {
         }
         let now = chrono::Utc::now().to_rfc3339();
         let profile = AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: format!("live-{}", d.adapter_kind),
             name: d.display_name.clone(),

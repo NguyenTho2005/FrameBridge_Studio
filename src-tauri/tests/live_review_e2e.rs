@@ -35,6 +35,7 @@ fn codex_profile(id: &str) -> AgentProfile {
     let exe = resolve_executable("codex").expect("codex CLI must be installed for live verification");
     let now = chrono::Utc::now().to_rfc3339();
     AgentProfile {
+        deadline_policy: None,
         adapter_options: None,
         id: id.into(),
         name: "Codex Live Verification".into(),
@@ -616,6 +617,7 @@ Technical requirements: keep the pinned local scripts/GSAP tag from index.html e
                 reasoning_effort: None,
                 attachments: vec![],
                 mode: TaskMode::Generate,
+                initial_logs: vec![],
             },
             Arc::clone(&db),
             Arc::clone(&paths),

@@ -449,12 +449,13 @@ def seed_fixture_project(env: dict, name: str = "Package Fixture"):
     if not mp4.exists():
         subprocess.run(
             [
-                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
                 "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=4",
                 "-f", "lavfi", "-i", "sine=f=523:d=4",
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
                 "-ac", "2", "-ar", "48000", "-movflags", "+faststart", str(mp4),
             ],
+            stdin=subprocess.DEVNULL,
             check=True,
         )
     now = "2026-12-20T00:00:00Z"

@@ -1175,6 +1175,7 @@ mod tests {
             std::fs::set_permissions(&script_path, perms).unwrap();
         }
         let profile = crate::db::models::AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "p-review".into(),
             name: "Fixture Reviewer".into(),

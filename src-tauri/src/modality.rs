@@ -296,6 +296,7 @@ mod tests {
 
     fn profile(kind: &str) -> AgentProfile {
         AgentProfile {
+            deadline_policy: None,
             adapter_options: None,
             id: "p1".into(),
             name: "Test".into(),

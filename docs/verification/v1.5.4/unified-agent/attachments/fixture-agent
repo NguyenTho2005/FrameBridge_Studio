@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+import json, pathlib, re, sys
+prompt = sys.argv[-1]
+manifest = json.JSONDecoder().raw_decode(prompt.split('Selected attachments (JSON): ', 1)[1])[0]
+assert all(pathlib.Path(a['reference']).is_file() for a in manifest)
+assert any(pathlib.Path(a['reference']).read_bytes().startswith(b'\x89PNG') for a in manifest)
+print('Attachment transport fixture verified ' + str(len(manifest)) + ' readable files')

@@ -1,0 +1,15 @@
+   Compiling framebridge-rust-studio v1.5.4 (/home/tho/VIDEO-EDITOR/FrameBridge_studio/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.74s
+     Running unittests src/lib.rs (target/debug/build/framebridge-rust-studio/8fada1e782f2598b/out/framebridge_rust_studio_lib-8fada1e782f2598b)
+
+running 7 tests
+test agents::adapters::agy::tests::reads_plain_json_result_and_session ... ok
+test agents::adapters::agy::tests::reads_assistant_delta_from_antigravity_step ... ok
+test agents::adapters::opencode::tests::surfaces_provider_error_without_exposing_structured_event_ids ... ok
+test agents::adapters::custom_http::tests::truncated_sse_keeps_partial_output_and_reports_failure ... ok
+test agents::adapters::custom_http::tests::response_timeout_after_delivery_never_retries_the_post ... ok
+test agents::adapters::custom_http::tests::refused_connection_is_bounded_and_lost_response_is_not_replayed ... ok
+test agents::adapters::acp::tests::acp_roundtrip_initializes_selects_model_streams_and_handles_permission ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.87s
+

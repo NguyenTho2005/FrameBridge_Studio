@@ -108,6 +108,40 @@ pub(crate) async fn run(
     cancel: &mut watch::Receiver<bool>,
     mut emit: impl FnMut(ParsedAgentLine),
 ) -> AppResult<()> {
+    let limit = request.profile.adapter_options.as_ref()
+        .and_then(|o| o.connect_retries).unwrap_or(2).min(3);
+    let mut attempts = 0;
+    loop {
+        let mut retry_init = false;
+        let result = run_once(request, mcp_server, &mut broker_events_rx, manager, run_id,
+            session_id_scope, cancel, &mut emit, &mut retry_init).await;
+        if !retry_init || attempts >= limit || *cancel.borrow() {
+            return result;
+        }
+        let wait = super::reconnect_delay(attempts);
+        attempts += 1;
+        emit(ParsedAgentLine::Reconnecting(attempts));
+        tokio::select! {
+            _ = tokio::time::sleep(wait) => {}
+            _ = cancel.wait_for(|v| *v) => return Ok(()),
+        }
+    }
+}
+
+// Only a lost initialization handshake can be restarted automatically.
+// After session creation or prompt delivery the remote outcome may be unknown.
+#[allow(clippy::too_many_arguments)]
+async fn run_once(
+    request: &AgentInvocationRequest,
+    mcp_server: Option<&BrokerMcpHttpServer>,
+    broker_events_rx: &mut Option<mpsc::UnboundedReceiver<ParsedAgentLine>>,
+    manager: &AgentRunManager,
+    run_id: &str,
+    session_id_scope: &str,
+    cancel: &mut watch::Receiver<bool>,
+    emit: &mut impl FnMut(ParsedAgentLine),
+    retry_init: &mut bool,
+) -> AppResult<()> {
     let cmd = build_acp_command(request)?;
     emit(ParsedAgentLine::Log(format!(
         "Starting ACP transport: {} {}",
@@ -181,6 +215,8 @@ pub(crate) async fn run(
     };
 
     let init_id = alloc_id();
+    let connection_timeout = tokio::time::sleep(std::time::Duration::from_secs(30));
+    tokio::pin!(connection_timeout);
     send_json(
         &mut stdin,
         &json!({
@@ -200,6 +236,7 @@ pub(crate) async fn run(
     .await?;
 
     let mut active_session: Option<String> = None;
+    let mut prompt = std::borrow::Cow::Borrowed(request.prompt.as_str());
     let mut pending_method: Option<(u64, &'static str)> = Some((init_id, "initialize"));
     let mut session_info = Value::Null;
     let mut mcp_servers = Vec::new();
@@ -211,6 +248,10 @@ pub(crate) async fn run(
 
     let result: AppResult<()> = loop {
         tokio::select! {
+            _ = &mut connection_timeout, if pending_method == Some((init_id, "initialize")) => {
+                *retry_init = first_stderr.is_none();
+                break Err(AppError::Process("ACP connection timed out during initialize (30 seconds)".into()));
+            }
             _ = async { let _ = cancel.wait_for(|c| *c).await; } => {
                 if let Some(ref sid) = active_session {
                     let _ = send_json(&mut stdin, &json!({
@@ -221,7 +262,7 @@ pub(crate) async fn run(
                 }
                 break Ok(());
             }
-            Some(ev) = recv_broker_event(&mut broker_events_rx) => {
+            Some(ev) = recv_broker_event(broker_events_rx) => {
                 emit(ev);
             }
             Some((rpc_id, option_id)) = perm_rx.recv() => {
@@ -234,6 +275,7 @@ pub(crate) async fn run(
             packet = line_rx.recv() => {
                 let Some(packet) = packet else {
                     if let Some((_, stage)) = pending_method {
+                        *retry_init = stage == "initialize" && first_stderr.is_none();
                         let detail = first_stderr.as_deref().unwrap_or("ACP process closed stdout");
                         break Err(AppError::Process(format!("ACP ended during {stage}: {detail}")));
                     }
@@ -313,6 +355,12 @@ pub(crate) async fn run(
 
                     // 2. Notification: session/update
                     if method == "session/update" {
+                        // Loading a session replays earlier messages and tool results.
+                        if !matches!(pending_method, Some((_, "session/prompt")))
+                            || msg.pointer("/params/sessionId").and_then(Value::as_str)
+                                .is_some_and(|id| Some(id) != active_session.as_deref()) {
+                            continue;
+                        }
                         let u = msg.pointer("/params/update").unwrap_or(&Value::Null);
                         match u.get("sessionUpdate").and_then(Value::as_str).unwrap_or("") {
                             "agent_message_chunk" => {
@@ -360,16 +408,9 @@ pub(crate) async fn run(
                             .unwrap_or("ACP request failed")
                             .to_owned();
                         if stage == "session/load" {
-                            // Resume fallback: create a fresh session transparently.
-                            let sid_req = alloc_id();
-                            send_json(&mut stdin, &json!({
-                                "jsonrpc": "2.0",
-                                "id": sid_req,
-                                "method": "session/new",
-                                "params": { "cwd": cwd_str, "mcpServers": mcp_servers }
-                            })).await?;
-                            pending_method = Some((sid_req, "session/new"));
-                            continue;
+                            break Err(AppError::Process(format!(
+                                "ACP could not restore the existing session: {err_msg}. Retry or explicitly start a new session."
+                            )));
                         }
                         if matches!(stage, "session/set_mode" | "session/set_model" | "session/set_config_option") {
                             emit(ParsedAgentLine::Log(format!("[acp] {stage} warning: {err_msg}")));
@@ -386,6 +427,7 @@ pub(crate) async fn run(
                                     .and_then(Value::as_bool)
                                     .unwrap_or(false);
                                 if let Some(ext_sid) = request.external_session_id.as_deref().filter(|s| !s.trim().is_empty() && can_load_session) {
+                                    emit(ParsedAgentLine::Recovering);
                                     let id = alloc_id();
                                     send_json(&mut stdin, &json!({
                                         "jsonrpc": "2.0",
@@ -396,6 +438,13 @@ pub(crate) async fn run(
                                     pending_method = Some((id, "session/load"));
                                     active_session = Some(ext_sid.to_owned());
                                     continue;
+                                }
+                                if !request.history.is_empty() {
+                                    emit(ParsedAgentLine::Progress("Native resume unavailable. Starting a new provider session with recent context.".into()));
+                                    prompt = std::borrow::Cow::Owned(format!(
+                                        "Prior conversation for reference only. Do not re-execute earlier requests: {}\nCurrent request:\n{}",
+                                        serde_json::to_string(&request.history)?, request.prompt
+                                    ));
                                 }
                                 let id = alloc_id();
                                 send_json(&mut stdin, &json!({
@@ -412,6 +461,7 @@ pub(crate) async fn run(
                                     .get("sessionId")
                                     .and_then(Value::as_str)
                                     .map(str::to_owned)
+                                    .filter(|id| !id.trim().is_empty())
                                     .or_else(|| active_session.clone())
                                     .ok_or_else(|| AppError::Process("ACP session/new returned no sessionId".into()))?;
                                 active_session = Some(sid.clone());
@@ -485,7 +535,7 @@ pub(crate) async fn run(
                         "method": "session/prompt",
                         "params": {
                             "sessionId": sid,
-                            "prompt": [{ "type": "text", "text": request.prompt }]
+                            "prompt": [{ "type": "text", "text": prompt }]
                         }
                     })).await?;
                     pending_method = Some((id, "session/prompt"));
@@ -495,7 +545,7 @@ pub(crate) async fn run(
     };
 
     // Drain any trailing broker events.
-    if let Some(ref mut rx) = broker_events_rx {
+    if let Some(rx) = broker_events_rx.as_mut() {
         while let Ok(ev) = rx.try_recv() {
             emit(ev);
         }
@@ -530,10 +580,23 @@ def send(obj):
 
 init = json.loads(sys.stdin.readline())
 assert init["method"] == "initialize"
-send({"jsonrpc":"2.0","id":init["id"],"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":False,"mcpCapabilities":{"http":True}}}})
+from pathlib import Path
+marker = Path("initial_disconnect")
+if not marker.exists():
+    marker.touch()
+    sys.exit(1)
+send({"jsonrpc":"2.0","id":init["id"],"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":True,"mcpCapabilities":{"http":True}}}})
 
 sn = json.loads(sys.stdin.readline())
-assert sn["method"] == "session/new"
+assert sn["method"] in ("session/new", "session/load")
+if Path("fail_load").exists():
+    with open("load_attempts", "a") as attempts:
+        attempts.write(sn["method"] + "\n")
+    send({"jsonrpc":"2.0","id":sn["id"],"error":{"code":-32000,"message":"Authentication required"}})
+    sys.exit(1)
+if sn["method"] == "session/load":
+    assert sn["params"]["sessionId"] == "s-1"
+    send({"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s-1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"old answer"}}}})
 send({"jsonrpc":"2.0","id":sn["id"],"result":{"sessionId":"s-1","models":{"availableModels":[{"modelId":"m-1"}]},"modes":{"availableModes":[{"id":"plan"}]}}})
 
 sm = json.loads(sys.stdin.readline())
@@ -543,6 +606,10 @@ send({"jsonrpc":"2.0","id":sm["id"],"result":{}})
 
 pr = json.loads(sys.stdin.readline())
 assert pr["method"] == "session/prompt"
+if Path("drop_prompt").exists():
+    with open("prompt_attempts", "a") as attempts:
+        attempts.write(pr["method"] + "\n")
+    sys.exit(1)
 send({"jsonrpc":"2.0","id":99,"method":"session/request_permission","params":{"sessionId":"s-1","toolCall":{"name":"call_mcp_tool","args":{"ServerName":"framebridge","ToolName":"framebridge_audio_models"}},"options":[{"optionId":"allow_once","kind":"allow_once"},{"optionId":"reject_once","kind":"reject_once"}]}})
 perm = json.loads(sys.stdin.readline())
 assert perm["id"] == 99 and perm["result"]["outcome"]["optionId"] == "allow_once"
@@ -560,6 +627,7 @@ send({"jsonrpc":"2.0","id":pr["id"],"result":{"stopReason":"end_turn"}})
             id: "acp-1".into(),
             name: "Mock ACP".into(),
             adapter_kind: "custom_acp".into(),
+            deadline_policy: None,
             adapter_options: None,
             executable_path: Some(script.to_string_lossy().into_owned()),
             args: vec![],
@@ -594,15 +662,39 @@ send({"jsonrpc":"2.0","id":pr["id"],"result":{"stopReason":"end_turn"}})
         let mgr = AgentRunManager::default();
         let mut got_text = String::new();
         let mut got_sid = None;
+        let mut retries = vec![];
         run(&req, None, None, &mgr, "run-1", "sess-1", &mut cancel_rx, |ev| match ev {
             ParsedAgentLine::TextDelta(t) => got_text.push_str(&t),
             ParsedAgentLine::SessionId(s) => got_sid = Some(s),
+            ParsedAgentLine::Reconnecting(attempt) => retries.push(attempt),
             _ => {}
         })
         .await
         .unwrap();
+        assert_eq!(retries, [1]);
         assert_eq!(got_sid.as_deref(), Some("s-1"));
         assert_eq!(got_text, "ACP OK");
+        let mut resumed = req;
+        resumed.external_session_id = got_sid;
+        got_text.clear();
+        run(&resumed, None, None, &mgr, "run-2", "sess-1", &mut cancel_rx, |ev| {
+            if let ParsedAgentLine::TextDelta(t) = ev { got_text.push_str(&t); }
+        }).await.unwrap();
+        assert_eq!(got_text, "ACP OK");
+        // A dropped response after delivery has an unknown commit state.
+        // Neither this nor a rejected session load may create a replacement turn.
+        for (marker, counter, expected) in [
+            ("drop_prompt", "prompt_attempts", "session/prompt\n"),
+            ("fail_load", "load_attempts", "session/load\n"),
+        ] {
+            std::fs::write(base.join(marker), "").unwrap();
+            let result = run(&resumed, None, None, &mgr, "run-3", "sess-1", &mut cancel_rx, |ev| {
+                assert!(!matches!(ev, ParsedAgentLine::Reconnecting(_)));
+            }).await;
+            assert!(result.is_err());
+            assert_eq!(std::fs::read_to_string(base.join(counter)).unwrap(), expected);
+            std::fs::remove_file(base.join(marker)).unwrap();
+        }
         let _ = std::fs::remove_dir_all(base);
     }
 }

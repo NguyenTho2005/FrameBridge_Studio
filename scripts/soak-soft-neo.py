@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Active stress + soak test for FrameBridge Studio v1.5.3 Soft Neo-Brutalism redesign.
+"""Active stress + soak test for FrameBridge Studio v1.5.4 Soft Neo-Brutalism refinement.
 
 Runs 100 workspace switches, 100 Audio Studio open/close cycles, 100 dropdown cycles,
 50 theme switches, 50 project switches, repeated TTS, agent cancellation, preview
@@ -122,6 +122,24 @@ def process_tree(root_pid: int):
     return tree
 
 
+def process_identity(pid: int):
+    try:
+        fields = pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()
+        return fields[19] if fields[0] != "Z" else None
+    except (OSError, IndexError):
+        return None
+
+
+def surviving_workers(workers, grace=3):
+    deadline = time.monotonic() + grace
+    while True:
+        live = [{"pid": pid, "name": name} for pid, name, started in workers
+                if started is not None and process_identity(pid) == started]
+        if not live or time.monotonic() >= deadline:
+            return live
+        time.sleep(0.1)
+
+
 def proc_details(pid: int):
     try:
         smaps = pathlib.Path(f"/proc/{pid}/smaps_rollup").read_text()
@@ -134,6 +152,19 @@ def proc_details(pid: int):
     except OSError:
         fds = 0
     return pss, rss, fds
+
+
+def socket_count(pid: int):
+    try:
+        sockets = 0
+        for fd in pathlib.Path(f"/proc/{pid}/fd").iterdir():
+            try:
+                sockets += os.readlink(fd).startswith("socket:[")
+            except FileNotFoundError:
+                continue
+        return sockets
+    except OSError:
+        return None
 
 
 class Sampler:
@@ -153,10 +184,20 @@ class Sampler:
                 if dt > 0:
                     cpu = round(100.0 * dticks / clk / dt, 2)
             self.prev[pid] = (time.monotonic(), ticks)
-            rows.append({"pid": pid, "name": name, "pss_kib": pss, "rss_kib": rss, "fds": fds, "cpu_percent": cpu})
+            try:
+                state = pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()[0]
+            except (OSError, IndexError):
+                state = None
+            rows.append({"pid": pid, "name": name, "state": state, "pss_kib": pss,
+                         "rss_kib": rss, "fds": fds, "sockets": socket_count(pid), "cpu_percent": cpu})
         out = {
             "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "label": label,
+            "runningRenders": self.app.db_query("SELECT count(*) FROM render_jobs WHERE status='running'")[0][0],
+            "messages": self.app.db_query(
+                "SELECT count(*), sum(length(content)), sum(length(logs_json)), "
+                "sum(status IN ('running','awaiting_permission')) FROM messages"
+            )[0],
             "total_pss_kib": sum(r["pss_kib"] for r in rows),
             "total_rss_kib": sum(r["rss_kib"] for r in rows),
             "total_fds": sum(r["fds"] for r in rows),
@@ -174,7 +215,7 @@ def seed_model_zerotts(profile: pathlib.Path):
     user_audio = pathlib.Path.home() / ".local/share/framebridge-rust-studio/audio"
     if not user_db.is_file():
         return False
-    with sqlite3.connect(str(user_db)) as src:
+    with sqlite3.connect(user_db.as_uri() + "?mode=ro", uri=True) as src:
         cols = [r[1] for r in src.execute("PRAGMA table_info(audio_models)")]
         row = src.execute("SELECT * FROM audio_models WHERE id='zerotts-vi-onnx'").fetchone()
     if not row:
@@ -239,8 +280,8 @@ class UI:
         self.current = name
 
     def right(self, name: str, pause=0.14):
-        with_bot = {"theme": 1087, "lang": 1156, "terminal": 1239, "about": 1310, "settings": 1352, "bot": 1394}
-        no_bot = {"theme": 1125, "lang": 1196, "terminal": 1281, "about": 1350, "settings": 1392}
+        with_bot = {"theme": 1169, "lang": 1220, "terminal": 1239, "about": 1310, "settings": 1352, "bot": 1394}
+        no_bot = {"theme": 1210, "lang": 1260, "terminal": 1281, "about": 1350, "settings": 1392}
         self.app.click((with_bot if self.current == "studio" else no_bot)[name], 35, pause=pause)
 
     def theme_mode(self):
@@ -367,7 +408,7 @@ def main() -> int:
             # ---------- 50 project switches ----------
             t0 = time.monotonic()
             img = ui.shot_rgb("project-probe.png")
-            boxes = color_boxes(img, MEDIA, tol=12, region=(15, 120, 245, 850), min_area=1500) or color_boxes(img, VIDEO, tol=12, region=(15, 120, 245, 850), min_area=1500)
+            boxes = color_boxes(img, (69, 64, 82), tol=5, region=(15, 247, 245, 850), min_area=1500)
             if not boxes:
                 raise RuntimeError("Sidebar selected project card not found")
             active_center = boxes[0]
@@ -448,6 +489,7 @@ def main() -> int:
                         "SELECT COUNT(*) FROM messages m JOIN sessions s ON s.id=m.session_id WHERE s.project_id='pkg-fixture' AND m.role='assistant'"
                     )[0][0]
                     app.click(450, 700, pause=0.2)
+                    app.key("a", "Control_L")
                     app.paste("hold-open")
                     app.key("Return", "Control_L")
                     app.wait_db(
@@ -561,11 +603,11 @@ def main() -> int:
             report["samples"].append({**sampler.snapshot("soak-final"), "elapsed_s": round(time.monotonic() - soak_started, 1)})
             report["soakDurationSeconds"] = round(time.monotonic() - soak_started, 1)
             report["actions"] = actions
+            # Snapshot identities before shutdown. After exit, children may be reparented.
+            workers = [(pid, name, process_identity(pid))
+                       for pid, name, _ in process_tree(app.proc.pid) if pid != app.proc.pid]
             report["exitStatus"] = app.close_gracefully()
-            report["orphanProcesses"] = [
-                {"pid": pid, "name": name}
-                for pid, name, _ in process_tree(app.proc.pid)
-            ] if app.proc.poll() is None else []
+            report["orphanProcesses"] = surviving_workers(workers)
         except Exception as exc:
             report["errors"].append({"stage": "fatal", "error": f"{type(exc).__name__}: {exc}"})
             try:
@@ -579,7 +621,7 @@ def main() -> int:
     if samples:
         first, last = samples[0], samples[-1]
         def core(s):
-            rows = [p for p in s["processes"] if p["name"].startswith("framebridge") or p["name"].startswith("WebKit")]
+            rows = [p for p in s["processes"] if p["pid"] == app.proc.pid or p["name"].startswith("WebKit")]
             return sum(p["pss_kib"] for p in rows), sum(p["fds"] for p in rows), len(rows)
         c0, c1 = core(first), core(last)
         report["memory"] = {
@@ -611,6 +653,11 @@ def main() -> int:
         "exitZero": report.get("exitStatus") == 0,
         "noErrors": errors_ok,
         "noOrphans": not report.get("orphanProcesses"),
+        "noPersistentZombies": not any(
+            {p["pid"] for p in a["processes"] if p["state"] == "Z"} &
+            {p["pid"] for p in b["processes"] if p["state"] == "Z"}
+            for a, b in zip(samples, samples[1:])
+        ),
         "memoryStable": bool(samples) and (
             report["memory"]["coreDeltaPssMiB"] if args.gentle else report["memory"]["deltaPssMiB"]) < 100,
         "fdsStable": bool(samples) and abs(

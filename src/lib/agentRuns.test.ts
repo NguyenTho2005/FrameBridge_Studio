@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearAgentApproval, updateAgentRuns } from "./agentRuns";
+import { clearAgentApproval, updateAgentRuns, agentDisplayStatus, deriveAgentActivityKey, extractUsedSkills } from "./agentRuns";
 
 describe("agent runs shown per project", () => {
   it("retains an offscreen run and isolates its approval from the selected project", () => {
@@ -8,7 +8,7 @@ describe("agent runs shown per project", () => {
       projectId: "a", runId: "one", status: "awaiting_permission", approvalId: "permit", error: "Write file",
     });
     expect(waiting.get("b")).toBeUndefined();
-    expect(waiting.get("a")).toEqual({ runId: "one", approval: { id: "permit", detail: "Write file" } });
+    expect(waiting.get("a")).toMatchObject({ runId: "one", approval: { id: "permit", detail: "Write file" } });
     const both = updateAgentRuns(waiting, { projectId: "b", runId: "two", status: "running" });
     const cancelled = updateAgentRuns(both, { projectId: "a", runId: "one", status: "cancelled" });
     expect(cancelled.has("a")).toBe(false);
@@ -20,7 +20,7 @@ describe("agent runs shown per project", () => {
       projectId: "a", runId: "one", status: "awaiting_permission", approvalId: "new",
     });
     expect(clearAgentApproval(pending, "a", "old")).toBe(pending);
-    expect(clearAgentApproval(pending, "a", "new").get("a")).toEqual({ runId: "one" });
+    expect(clearAgentApproval(pending, "a", "new").get("a")).toMatchObject({ runId: "one" });
   });
 
   it("queues parallel approvals in strict FIFO order without overwriting pending requests", () => {
@@ -42,6 +42,53 @@ describe("agent runs shown per project", () => {
     expect(runs.get("p")?.queuedApprovals).toBeUndefined();
 
     runs = clearAgentApproval(runs, "p", "a3");
-    expect(runs.get("p")).toEqual({ runId: "r1" });
+    expect(runs.get("p")).toMatchObject({ runId: "r1" });
   });
+});
+
+it("preserves offscreen progress and elapsed time without updates per token", () => {
+  const projectId = "project";
+  const runId = "task";
+  const initial = updateAgentRuns(new Map(), { projectId, runId, status: "connecting" }, 500);
+  const busy = updateAgentRuns(initial, { projectId, runId, status: "running" }, 800);
+  expect(updateAgentRuns(busy, { projectId, runId, status: "running" })).toBe(busy);
+  const waiting = updateAgentRuns(busy, { projectId, runId, status: "waiting_tool" });
+  expect(waiting.get(projectId)).toEqual({ runId, startedAt: 500, status: "waiting_tool" });
+  expect(updateAgentRuns(waiting, { projectId, runId: "old", status: "running" })).toBe(waiting);
+});
+
+it.each([
+  ["failed", "Not logged in · Please run /login", "login_required"],
+  ["permission_denied", "HTTP 401 Unauthorized", "login_required"],
+  ["permission_denied", "HTTP 403 Forbidden", "permission_denied"],
+  ["failed", "HTTP 429 rate or quota limit. Retry-After: 60", "rate_limited"],
+  ["failed", "insufficient_quota", "quota_exhausted"],
+  ["failed", "This premium model requires an active paid plan", "plan_required"],
+  ["failed", "connection reset by peer", "disconnected"],
+  ["failed", "Invalid request", "failed"],
+  ["running", "HTTP 401 Unauthorized", "running"],
+  ["completed", "HTTP 429", "completed"],
+])("displays %s with %s as %s", (status, detail, expected) => {
+  expect(agentDisplayStatus(status, detail)).toBe(expected);
+});
+
+it("derives truthful dynamic status and loaded skills from live log lines", () => {
+  expect(deriveAgentActivityKey("running", ["[skill] engine=hyperframes loaded=hyperframes,mech-pixel est_tokens=400 ms=2"]))
+    .toBe("statusDiscoveringSkills");
+  expect(deriveAgentActivityKey("waiting_tool", ["[tool] framebridge:framebridge_media_search"]))
+    .toBe("statusSearchingMedia");
+  expect(deriveAgentActivityKey("waiting_tool", ["[tool] framebridge:framebridge_media_download"]))
+    .toBe("statusDownloadingAssets");
+  expect(deriveAgentActivityKey("waiting_tool", ["[tool] framebridge:framebridge_generate_speech"]))
+    .toBe("statusGeneratingSpeech");
+  expect(deriveAgentActivityKey("waiting_tool", ["[tool] framebridge:framebridge_render_video"]))
+    .toBe("statusRenderingDraft");
+  expect(deriveAgentActivityKey("waiting_tool", ["[tool] framebridge:framebridge_inspect_preview"]))
+    .toBe("statusReviewingPreview");
+  expect(deriveAgentActivityKey("completed", ["[tool] framebridge:framebridge_render_video"]))
+    .toBeNull();
+  expect(extractUsedSkills([
+    "[skill] engine=hyperframes loaded=hyperframes,mech-pixel est_tokens=500 ms=3",
+    '[tool] framebridge:framebridge_load_skill {"skill":"media-use"}',
+  ])).toEqual(["hyperframes", "mech-pixel", "media-use"]);
 });

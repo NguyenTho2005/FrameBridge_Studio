@@ -1,0 +1,6 @@
+{
+  "sandbox": {
+    "status": "FAIL",
+    "error": "The native agent turn timed out"
+  }
+}

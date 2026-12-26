@@ -1,0 +1,88 @@
+{
+  "archived": false,
+  "createdAt": "2026-12-25T06:29:22.572648182+00:00",
+  "durationUs": 0,
+  "fps": {
+    "den": 1,
+    "num": 30
+  },
+  "hasRecovery": false,
+  "height": 1080,
+  "id": "4000550e-c989-46cf-8aee-16926bcc3142",
+  "lastOpenedAt": "2026-12-25T06:29:22.572648182+00:00",
+  "name": "Unified NLE Check",
+  "revision": 1,
+  "timeline": {
+    "aspectPreset": "16:9",
+    "backgroundColor": "#111111",
+    "compoundSequences": [],
+    "durationUs": 0,
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "groups": [],
+    "height": 1080,
+    "inPointUs": null,
+    "markers": [],
+    "outPointUs": null,
+    "schemaVersion": 1,
+    "tracks": [
+      {
+        "clips": [],
+        "id": "9f8e775b-5b8c-4191-9c0a-d9b78529552e",
+        "kind": "text",
+        "locked": false,
+        "muted": false,
+        "name": "Text",
+        "order": 0,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "2e1ca291-bc07-45f8-b9a4-84eddb7a8e23",
+        "kind": "overlay",
+        "locked": false,
+        "muted": false,
+        "name": "Video 2",
+        "order": 1,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "e6c4bb50-0d4d-4417-8ea4-85a3bc46bce1",
+        "kind": "video",
+        "locked": false,
+        "muted": false,
+        "name": "Video 1",
+        "order": 2,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      },
+      {
+        "clips": [],
+        "id": "71a99a76-2580-4fc8-8751-20cac140ce94",
+        "kind": "audio",
+        "locked": false,
+        "muted": false,
+        "name": "Audio",
+        "order": 3,
+        "pan": 0.0,
+        "solo": false,
+        "visible": true,
+        "volume": 1.0
+      }
+    ],
+    "width": 1920
+  },
+  "updatedAt": "2026-12-25T06:29:22.572648182+00:00",
+  "width": 1920
+}

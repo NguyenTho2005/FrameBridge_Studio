@@ -1,0 +1,669 @@
+{
+  "binary": "/tmp/framebridge-154-final/framebridge-rust-studio",
+  "checks": {
+    "nle_live_export_mp4_with_real_audio": {
+      "status": "PASS",
+      "detail": {
+        "bytes": 397026,
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "4.000000"
+          }
+        },
+        "meanVolumeDb": -20.1,
+        "duration": 4.0
+      }
+    }
+  },
+  "inputs": {
+    "imageSource": "https://cdn.stocksnap.io/img-thumbs/960w/1STVFMTBJY.jpg",
+    "providerLicense": "cc0-1.0",
+    "voiceModel": "zerotts-vi-onnx",
+    "voiceDurationMs": 6240
+  },
+  "subtitle": {
+    "appliedCount": 1,
+    "checkpoint": {
+      "createdAt": "2026-12-25T01:28:44.967526280+00:00",
+      "id": "00641754-40f5-4f2c-9772-d9babb22dfd6",
+      "label": "Before AI: Tool call editor.add_subtitle",
+      "projectId": "802cdb53-7051-4761-95a3-004b140c2377",
+      "revision": 3,
+      "source": "ai_pre_edit"
+    },
+    "project": {
+      "archived": false,
+      "createdAt": "2026-12-25T01:28:44.705517032+00:00",
+      "durationUs": 4000000,
+      "fps": {
+        "den": 1,
+        "num": 30
+      },
+      "hasRecovery": false,
+      "height": 1080,
+      "id": "802cdb53-7051-4761-95a3-004b140c2377",
+      "lastOpenedAt": "2026-12-25T01:28:44.969510870+00:00",
+      "name": "Soft Neo NLE Live",
+      "revision": 4,
+      "timeline": {
+        "aspectPreset": "16:9",
+        "backgroundColor": "#111111",
+        "compoundSequences": [],
+        "durationUs": 4000000,
+        "fps": {
+          "den": 1,
+          "num": 30
+        },
+        "groups": [],
+        "height": 1080,
+        "inPointUs": null,
+        "markers": [],
+        "outPointUs": null,
+        "schemaVersion": 1,
+        "tracks": [
+          {
+            "clips": [
+              {
+                "assMeta": null,
+                "assetId": null,
+                "audio": {
+                  "compressorEnabled": false,
+                  "duckingAmountDb": -10.0,
+                  "duckingEnabled": false,
+                  "eqHighDb": 0.0,
+                  "eqLowDb": 0.0,
+                  "eqMidDb": 0.0,
+                  "fadeInUs": 0,
+                  "fadeOutUs": 0,
+                  "muted": false,
+                  "noiseReduction": 0.0,
+                  "normalizeLufs": null,
+                  "pan": 0.0,
+                  "pitchSemitones": 0.0,
+                  "preservePitch": true,
+                  "voiceEnhance": false,
+                  "volume": 1.0
+                },
+                "blendMode": "normal",
+                "chromaKey": {
+                  "colorHex": "#00FF00",
+                  "enabled": false,
+                  "softness": 0.08,
+                  "spillSuppression": 0.3,
+                  "tolerance": 0.18
+                },
+                "color": {
+                  "blacks": 0.0,
+                  "brightness": 0.0,
+                  "contrast": 0.0,
+                  "curves": {
+                    "b": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "g": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "master": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "r": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ]
+                  },
+                  "enabled": true,
+                  "exposure": 0.0,
+                  "gain": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "gamma": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "highlights": 0.0,
+                  "hueShiftDeg": 0.0,
+                  "lift": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "lutIntensity": 1.0,
+                  "lutPath": null,
+                  "saturation": 1.0,
+                  "shadows": 0.0,
+                  "sharpen": 0.0,
+                  "temperature": 0.0,
+                  "tint": 0.0,
+                  "vignette": 0.0,
+                  "whites": 0.0
+                },
+                "colorTag": null,
+                "compoundId": null,
+                "crop": {
+                  "bottom": 0.0,
+                  "left": 0.0,
+                  "right": 0.0,
+                  "top": 0.0
+                },
+                "durationUs": 3500000,
+                "effects": [],
+                "enabled": true,
+                "flipH": false,
+                "flipV": false,
+                "freezeFrameUs": null,
+                "graphic": null,
+                "groupId": null,
+                "id": "aa89880b-02aa-46d5-b7a0-04b12374e769",
+                "keyframes": [],
+                "kind": "subtitle",
+                "linkedClipId": null,
+                "lumaKey": {
+                  "enabled": false,
+                  "invert": false,
+                  "softness": 0.05,
+                  "threshold": 0.08,
+                  "tolerance": 0.12
+                },
+                "masks": [],
+                "name": "Subtitles",
+                "opacity": 1.0,
+                "reverse": false,
+                "sourceInUs": 0,
+                "sourceOutUs": 3500000,
+                "speed": 1.0,
+                "speedRamp": [],
+                "startUs": 250000,
+                "subtitles": [
+                  {
+                    "assOverridePrefix": null,
+                    "effect": null,
+                    "endUs": 3500000,
+                    "hasKaraokeTags": false,
+                    "id": "adbd8a9b-ba9b-4d5f-beb1-7b543f8b69c4",
+                    "isDrawing": false,
+                    "isDuplicateLayer": false,
+                    "layer": 0,
+                    "marginL": 0,
+                    "marginR": 0,
+                    "marginV": 0,
+                    "rawAssText": null,
+                    "speaker": null,
+                    "spokenText": null,
+                    "startUs": 0,
+                    "styleName": null,
+                    "text": "Kiểm thử chèn ảnh và thuyết minh tiếng Việt",
+                    "timingSource": null,
+                    "words": []
+                  }
+                ],
+                "text": null,
+                "trackMatteClipId": null,
+                "transform": {
+                  "anchorX": 0.5,
+                  "anchorY": 0.5,
+                  "rotationDeg": 0.0,
+                  "scaleX": 1.0,
+                  "scaleY": 1.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "transitionIn": null,
+                "transitionOut": null
+              }
+            ],
+            "id": "47221d47-5b07-4e72-b68c-d5379685e2f6",
+            "kind": "text",
+            "locked": false,
+            "muted": false,
+            "name": "Text",
+            "order": 0,
+            "pan": 0.0,
+            "solo": false,
+            "visible": true,
+            "volume": 1.0
+          },
+          {
+            "clips": [
+              {
+                "assMeta": null,
+                "assetId": "b45e3411-81bd-4de6-abb0-ac2e049970e1",
+                "audio": {
+                  "compressorEnabled": false,
+                  "duckingAmountDb": -10.0,
+                  "duckingEnabled": false,
+                  "eqHighDb": 0.0,
+                  "eqLowDb": 0.0,
+                  "eqMidDb": 0.0,
+                  "fadeInUs": 0,
+                  "fadeOutUs": 0,
+                  "muted": false,
+                  "noiseReduction": 0.0,
+                  "normalizeLufs": null,
+                  "pan": 0.0,
+                  "pitchSemitones": 0.0,
+                  "preservePitch": true,
+                  "voiceEnhance": false,
+                  "volume": 1.0
+                },
+                "blendMode": "normal",
+                "chromaKey": {
+                  "colorHex": "#00FF00",
+                  "enabled": false,
+                  "softness": 0.08,
+                  "spillSuppression": 0.3,
+                  "tolerance": 0.18
+                },
+                "color": {
+                  "blacks": 0.0,
+                  "brightness": 0.0,
+                  "contrast": 0.0,
+                  "curves": {
+                    "b": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "g": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "master": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "r": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ]
+                  },
+                  "enabled": true,
+                  "exposure": 0.0,
+                  "gain": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "gamma": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "highlights": 0.0,
+                  "hueShiftDeg": 0.0,
+                  "lift": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "lutIntensity": 1.0,
+                  "lutPath": null,
+                  "saturation": 1.0,
+                  "shadows": 0.0,
+                  "sharpen": 0.0,
+                  "temperature": 0.0,
+                  "tint": 0.0,
+                  "vignette": 0.0,
+                  "whites": 0.0
+                },
+                "colorTag": null,
+                "compoundId": null,
+                "crop": {
+                  "bottom": 0.0,
+                  "left": 0.0,
+                  "right": 0.0,
+                  "top": 0.0
+                },
+                "durationUs": 4000000,
+                "effects": [],
+                "enabled": true,
+                "flipH": false,
+                "flipV": false,
+                "freezeFrameUs": null,
+                "graphic": null,
+                "groupId": null,
+                "id": "77f8abed-92ed-454e-abe2-5e42a62200eb",
+                "keyframes": [],
+                "kind": "image",
+                "linkedClipId": null,
+                "lumaKey": {
+                  "enabled": false,
+                  "invert": false,
+                  "softness": 0.05,
+                  "threshold": 0.08,
+                  "tolerance": 0.12
+                },
+                "masks": [],
+                "name": "Downloaded CC0 Image",
+                "opacity": 1.0,
+                "reverse": false,
+                "sourceInUs": 0,
+                "sourceOutUs": 4000000,
+                "speed": 1.0,
+                "speedRamp": [],
+                "startUs": 0,
+                "subtitles": [],
+                "text": null,
+                "trackMatteClipId": null,
+                "transform": {
+                  "anchorX": 0.5,
+                  "anchorY": 0.5,
+                  "rotationDeg": 0.0,
+                  "scaleX": 1.0,
+                  "scaleY": 1.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "transitionIn": null,
+                "transitionOut": null
+              }
+            ],
+            "id": "ff809a06-4e5b-408d-896b-9b883212ee19",
+            "kind": "overlay",
+            "locked": false,
+            "muted": false,
+            "name": "Video 2",
+            "order": 1,
+            "pan": 0.0,
+            "solo": false,
+            "visible": true,
+            "volume": 1.0
+          },
+          {
+            "clips": [],
+            "id": "158d5d4e-3aa9-49c4-b96c-0e200cbe4b55",
+            "kind": "video",
+            "locked": false,
+            "muted": false,
+            "name": "Video 1",
+            "order": 2,
+            "pan": 0.0,
+            "solo": false,
+            "visible": true,
+            "volume": 1.0
+          },
+          {
+            "clips": [
+              {
+                "assMeta": null,
+                "assetId": "9ac6165b-1093-4688-8e7f-50fc730ec11f",
+                "audio": {
+                  "compressorEnabled": false,
+                  "duckingAmountDb": -10.0,
+                  "duckingEnabled": false,
+                  "eqHighDb": 0.0,
+                  "eqLowDb": 0.0,
+                  "eqMidDb": 0.0,
+                  "fadeInUs": 0,
+                  "fadeOutUs": 0,
+                  "muted": false,
+                  "noiseReduction": 0.0,
+                  "normalizeLufs": null,
+                  "pan": 0.0,
+                  "pitchSemitones": 0.0,
+                  "preservePitch": true,
+                  "voiceEnhance": false,
+                  "volume": 1.0
+                },
+                "blendMode": "normal",
+                "chromaKey": {
+                  "colorHex": "#00FF00",
+                  "enabled": false,
+                  "softness": 0.08,
+                  "spillSuppression": 0.3,
+                  "tolerance": 0.18
+                },
+                "color": {
+                  "blacks": 0.0,
+                  "brightness": 0.0,
+                  "contrast": 0.0,
+                  "curves": {
+                    "b": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "g": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "master": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ],
+                    "r": [
+                      [
+                        0.0,
+                        0.0
+                      ],
+                      [
+                        1.0,
+                        1.0
+                      ]
+                    ]
+                  },
+                  "enabled": true,
+                  "exposure": 0.0,
+                  "gain": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "gamma": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "highlights": 0.0,
+                  "hueShiftDeg": 0.0,
+                  "lift": {
+                    "b": 0.0,
+                    "g": 0.0,
+                    "luma": 0.0,
+                    "r": 0.0
+                  },
+                  "lutIntensity": 1.0,
+                  "lutPath": null,
+                  "saturation": 1.0,
+                  "shadows": 0.0,
+                  "sharpen": 0.0,
+                  "temperature": 0.0,
+                  "tint": 0.0,
+                  "vignette": 0.0,
+                  "whites": 0.0
+                },
+                "colorTag": null,
+                "compoundId": null,
+                "crop": {
+                  "bottom": 0.0,
+                  "left": 0.0,
+                  "right": 0.0,
+                  "top": 0.0
+                },
+                "durationUs": 4000000,
+                "effects": [],
+                "enabled": true,
+                "flipH": false,
+                "flipV": false,
+                "freezeFrameUs": null,
+                "graphic": null,
+                "groupId": null,
+                "id": "85af760d-32b8-4088-bcd7-049370dcdd45",
+                "keyframes": [],
+                "kind": "audio",
+                "linkedClipId": null,
+                "lumaKey": {
+                  "enabled": false,
+                  "invert": false,
+                  "softness": 0.05,
+                  "threshold": 0.08,
+                  "tolerance": 0.12
+                },
+                "masks": [],
+                "name": "Vietnamese Voiceover",
+                "opacity": 1.0,
+                "reverse": false,
+                "sourceInUs": 0,
+                "sourceOutUs": 4000000,
+                "speed": 1.0,
+                "speedRamp": [],
+                "startUs": 0,
+                "subtitles": [],
+                "text": null,
+                "trackMatteClipId": null,
+                "transform": {
+                  "anchorX": 0.5,
+                  "anchorY": 0.5,
+                  "rotationDeg": 0.0,
+                  "scaleX": 1.0,
+                  "scaleY": 1.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "transitionIn": null,
+                "transitionOut": null
+              }
+            ],
+            "id": "90483e57-1940-4d66-b1be-e65049dad350",
+            "kind": "audio",
+            "locked": false,
+            "muted": false,
+            "name": "Audio",
+            "order": 3,
+            "pan": 0.0,
+            "solo": false,
+            "visible": true,
+            "volume": 1.0
+          }
+        ],
+        "width": 1920
+      },
+      "updatedAt": "2026-12-25T01:28:44.969510870+00:00",
+      "width": 1920
+    },
+    "resolvedRefs": {
+      "last_clip": "aa89880b-02aa-46d5-b7a0-04b12374e769"
+    }
+  },
+  "nleProjectId": "802cdb53-7051-4761-95a3-004b140c2377",
+  "inserted": [
+    1,
+    1
+  ],
+  "job": [
+    "completed",
+    "/tmp/soft-neo-nle-live.mp4",
+    null
+  ],
+  "export": {
+    "bytes": 397026,
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "format": {
+        "duration": "4.000000"
+      }
+    },
+    "meanVolumeDb": -20.1,
+    "duration": 4.0
+  },
+  "exitStatus": 0,
+  "pass": true
+}

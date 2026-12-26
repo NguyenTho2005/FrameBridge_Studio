@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import type {
   AgentProfile,
   CompositionInfo,
@@ -8,6 +8,7 @@ import type {
   TimelineData,
 } from "../../types";
 import { ResizeHandle } from "../layout/ResizeHandle";
+import { seekPreview } from "../../lib/previewSource";
 import { VideoPreview } from "../preview/VideoPreview";
 import { TimelinePanel } from "../timeline/TimelinePanel";
 import { CompactVoiceBar } from "../tts/CompactVoiceBar";
@@ -82,6 +83,12 @@ export const StudioStage: React.FC<StudioStageProps> = React.memo(({
   const [showReview, setShowReview] = useState(false);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
 
+  useEffect(() => {
+    setCurrentTime(0);
+    setIsPlaying(false);
+    setShowReview(false);
+  }, [projectId]);
+
   const handleVideoRef = useCallback((el: HTMLVideoElement | null) => {
     videoElRef.current = el;
   }, []);
@@ -89,7 +96,7 @@ export const StudioStage: React.FC<StudioStageProps> = React.memo(({
   const handleSeek = useCallback((t: number) => {
     const video = videoElRef.current;
     const target = video && Number.isFinite(video.duration) ? Math.min(t, video.duration) : t;
-    if (video) video.currentTime = target;
+    if (video) seekPreview(video, target);
     setCurrentTime(target);
   }, []);
 

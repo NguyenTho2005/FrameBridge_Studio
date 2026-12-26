@@ -1,0 +1,3578 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "durationTargetSeconds": 1800,
+  "countsTarget": {
+    "workspace": 100,
+    "audio_toggle": 100,
+    "dropdown": 100,
+    "theme": 50,
+    "project": 50
+  },
+  "actions": {
+    "workspace_switch": 100,
+    "audio_open_close": 100,
+    "dropdown_open_close": 100,
+    "theme_switch": 50,
+    "project_switch": 50,
+    "tts_generations": 3,
+    "agent_cancellations": 2,
+    "preview_play_pauses": 6,
+    "renders": 0,
+    "soak_actions": 774
+  },
+  "samples": [
+    {
+      "time": "2026-12-25T02:32:06Z",
+      "label": "soak",
+      "total_pss_kib": 1979199,
+      "total_rss_kib": 2216956,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126782,
+          "rss_kib": 224912,
+          "fds": 64,
+          "cpu_percent": 2.46
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 462803,
+          "rss_kib": 561204,
+          "fds": 52,
+          "cpu_percent": 8.62
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 0.2
+    },
+    {
+      "time": "2026-12-25T02:32:36Z",
+      "label": "soak",
+      "total_pss_kib": 1980560,
+      "total_rss_kib": 2218316,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126770,
+          "rss_kib": 224900,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 464176,
+          "rss_kib": 562576,
+          "fds": 52,
+          "cpu_percent": 4.25
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 30.3
+    },
+    {
+      "time": "2026-12-25T02:33:06Z",
+      "label": "soak",
+      "total_pss_kib": 1979559,
+      "total_rss_kib": 2217380,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126762,
+          "rss_kib": 224904,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28476,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 463216,
+          "rss_kib": 561636,
+          "fds": 52,
+          "cpu_percent": 4.17
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359585,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 60.5
+    },
+    {
+      "time": "2026-12-25T02:33:37Z",
+      "label": "soak",
+      "total_pss_kib": 1980372,
+      "total_rss_kib": 2218128,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126786,
+          "rss_kib": 224916,
+          "fds": 64,
+          "cpu_percent": 1.25
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 463972,
+          "rss_kib": 562372,
+          "fds": 52,
+          "cpu_percent": 4.77
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 90.9
+    },
+    {
+      "time": "2026-12-25T02:34:07Z",
+      "label": "soak",
+      "total_pss_kib": 1980592,
+      "total_rss_kib": 2218348,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126762,
+          "rss_kib": 224892,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 464216,
+          "rss_kib": 562616,
+          "fds": 52,
+          "cpu_percent": 4.04
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 121.1
+    },
+    {
+      "time": "2026-12-25T02:34:38Z",
+      "label": "soak",
+      "total_pss_kib": 1981536,
+      "total_rss_kib": 2219292,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126782,
+          "rss_kib": 224912,
+          "fds": 64,
+          "cpu_percent": 1.21
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 465140,
+          "rss_kib": 563540,
+          "fds": 52,
+          "cpu_percent": 4.54
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 151.7
+    },
+    {
+      "time": "2026-12-25T02:35:08Z",
+      "label": "soak",
+      "total_pss_kib": 1988132,
+      "total_rss_kib": 2225888,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126778,
+          "rss_kib": 224908,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 471740,
+          "rss_kib": 570140,
+          "fds": 52,
+          "cpu_percent": 4.24
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 181.8
+    },
+    {
+      "time": "2026-12-25T02:35:38Z",
+      "label": "soak",
+      "total_pss_kib": 1982958,
+      "total_rss_kib": 2220788,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126771,
+          "rss_kib": 224908,
+          "fds": 64,
+          "cpu_percent": 1.22
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28465,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 466601,
+          "rss_kib": 565040,
+          "fds": 52,
+          "cpu_percent": 4.52
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359601,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 212.1
+    },
+    {
+      "time": "2026-12-25T02:36:09Z",
+      "label": "soak",
+      "total_pss_kib": 1984088,
+      "total_rss_kib": 2221844,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126786,
+          "rss_kib": 224916,
+          "fds": 64,
+          "cpu_percent": 1.18
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 467688,
+          "rss_kib": 566088,
+          "fds": 52,
+          "cpu_percent": 4.61
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 243.6
+    },
+    {
+      "time": "2026-12-25T02:36:41Z",
+      "label": "soak",
+      "total_pss_kib": 1985452,
+      "total_rss_kib": 2223208,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126762,
+          "rss_kib": 224892,
+          "fds": 64,
+          "cpu_percent": 1.12
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 469076,
+          "rss_kib": 567476,
+          "fds": 52,
+          "cpu_percent": 3.95
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 274.7
+    },
+    {
+      "time": "2026-12-25T02:37:11Z",
+      "label": "soak",
+      "total_pss_kib": 1979709,
+      "total_rss_kib": 2224196,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123809,
+          "rss_kib": 224912,
+          "fds": 64,
+          "cpu_percent": 1.27
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28393,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 466466,
+          "rss_kib": 568508,
+          "fds": 52,
+          "cpu_percent": 5.42
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359521,
+          "rss_kib": 1368704,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 305.5
+    },
+    {
+      "time": "2026-12-25T02:37:43Z",
+      "label": "soak",
+      "total_pss_kib": 1981228,
+      "total_rss_kib": 2225768,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123790,
+          "rss_kib": 224912,
+          "fds": 64,
+          "cpu_percent": 1.18
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28389,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 468017,
+          "rss_kib": 570080,
+          "fds": 52,
+          "cpu_percent": 4.41
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359512,
+          "rss_kib": 1368704,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 336.9
+    },
+    {
+      "time": "2026-12-25T02:38:13Z",
+      "label": "soak",
+      "total_pss_kib": 1981347,
+      "total_rss_kib": 2226332,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123586,
+          "rss_kib": 224884,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28380,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 468346,
+          "rss_kib": 570672,
+          "fds": 52,
+          "cpu_percent": 4.56
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359515,
+          "rss_kib": 1368704,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 366.9
+    },
+    {
+      "time": "2026-12-25T02:38:43Z",
+      "label": "soak",
+      "total_pss_kib": 1982573,
+      "total_rss_kib": 2227560,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123607,
+          "rss_kib": 224908,
+          "fds": 64,
+          "cpu_percent": 1.27
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28381,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 469549,
+          "rss_kib": 571876,
+          "fds": 52,
+          "cpu_percent": 5.0
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359516,
+          "rss_kib": 1368704,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 397.5
+    },
+    {
+      "time": "2026-12-25T02:39:14Z",
+      "label": "soak",
+      "total_pss_kib": 1983878,
+      "total_rss_kib": 2228448,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123759,
+          "rss_kib": 224888,
+          "fds": 64,
+          "cpu_percent": 1.03
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28389,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 470917,
+          "rss_kib": 573012,
+          "fds": 52,
+          "cpu_percent": 4.39
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359293,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 428.5
+    },
+    {
+      "time": "2026-12-25T02:39:45Z",
+      "label": "soak",
+      "total_pss_kib": 1984624,
+      "total_rss_kib": 2229192,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123775,
+          "rss_kib": 224904,
+          "fds": 64,
+          "cpu_percent": 1.27
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28390,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 471646,
+          "rss_kib": 573740,
+          "fds": 52,
+          "cpu_percent": 4.54
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359293,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 459.3
+    },
+    {
+      "time": "2026-12-25T02:40:15Z",
+      "label": "soak",
+      "total_pss_kib": 1985255,
+      "total_rss_kib": 2230124,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123776,
+          "rss_kib": 224912,
+          "fds": 64,
+          "cpu_percent": 1.09
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 472560,
+          "rss_kib": 574664,
+          "fds": 52,
+          "cpu_percent": 4.31
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 489.5
+    },
+    {
+      "time": "2026-12-25T02:40:45Z",
+      "label": "soak",
+      "total_pss_kib": 1985861,
+      "total_rss_kib": 2230728,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123757,
+          "rss_kib": 224892,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 473185,
+          "rss_kib": 575288,
+          "fds": 52,
+          "cpu_percent": 4.11
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 519.6
+    },
+    {
+      "time": "2026-12-25T02:41:16Z",
+      "label": "soak",
+      "total_pss_kib": 1986663,
+      "total_rss_kib": 2231532,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123772,
+          "rss_kib": 224908,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 473972,
+          "rss_kib": 576076,
+          "fds": 52,
+          "cpu_percent": 4.04
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 549.8
+    },
+    {
+      "time": "2026-12-25T02:41:46Z",
+      "label": "soak",
+      "total_pss_kib": 1987343,
+      "total_rss_kib": 2232212,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123788,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.22
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 474636,
+          "rss_kib": 576740,
+          "fds": 52,
+          "cpu_percent": 4.74
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 580.2
+    },
+    {
+      "time": "2026-12-25T02:42:16Z",
+      "label": "soak",
+      "total_pss_kib": 1988055,
+      "total_rss_kib": 2232924,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123760,
+          "rss_kib": 224896,
+          "fds": 64,
+          "cpu_percent": 1.09
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 475376,
+          "rss_kib": 577480,
+          "fds": 52,
+          "cpu_percent": 4.04
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 610.4
+    },
+    {
+      "time": "2026-12-25T02:42:47Z",
+      "label": "soak",
+      "total_pss_kib": 1989727,
+      "total_rss_kib": 2234596,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123788,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.57
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 477020,
+          "rss_kib": 579124,
+          "fds": 52,
+          "cpu_percent": 5.88
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 641.0
+    },
+    {
+      "time": "2026-12-25T02:43:17Z",
+      "label": "soak",
+      "total_pss_kib": 1990610,
+      "total_rss_kib": 2235504,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123780,
+          "rss_kib": 224920,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28378,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 477924,
+          "rss_kib": 580036,
+          "fds": 52,
+          "cpu_percent": 4.64
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359008,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 671.1
+    },
+    {
+      "time": "2026-12-25T02:43:47Z",
+      "label": "soak",
+      "total_pss_kib": 1991308,
+      "total_rss_kib": 2236176,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123760,
+          "rss_kib": 224896,
+          "fds": 64,
+          "cpu_percent": 1.22
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 478629,
+          "rss_kib": 580732,
+          "fds": 52,
+          "cpu_percent": 4.42
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 701.5
+    },
+    {
+      "time": "2026-12-25T02:44:19Z",
+      "label": "soak",
+      "total_pss_kib": 1992387,
+      "total_rss_kib": 2237252,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123789,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.15
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28383,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 479678,
+          "rss_kib": 581780,
+          "fds": 52,
+          "cpu_percent": 4.52
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 732.9
+    },
+    {
+      "time": "2026-12-25T02:44:49Z",
+      "label": "soak",
+      "total_pss_kib": 1992921,
+      "total_rss_kib": 2237788,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123789,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.17
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 480213,
+          "rss_kib": 582316,
+          "fds": 52,
+          "cpu_percent": 4.17
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 762.9
+    },
+    {
+      "time": "2026-12-25T02:45:20Z",
+      "label": "soak",
+      "total_pss_kib": 1993752,
+      "total_rss_kib": 2238620,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123789,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.26
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 481044,
+          "rss_kib": 583148,
+          "fds": 52,
+          "cpu_percent": 4.81
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359017,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 793.9
+    },
+    {
+      "time": "2026-12-25T02:45:51Z",
+      "label": "soak",
+      "total_pss_kib": 1994858,
+      "total_rss_kib": 2239728,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123784,
+          "rss_kib": 224920,
+          "fds": 64,
+          "cpu_percent": 1.1
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28382,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 482156,
+          "rss_kib": 584260,
+          "fds": 52,
+          "cpu_percent": 3.9
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359016,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 824.8
+    },
+    {
+      "time": "2026-12-25T02:46:21Z",
+      "label": "soak",
+      "total_pss_kib": 1995348,
+      "total_rss_kib": 2240192,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123770,
+          "rss_kib": 224900,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28387,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 482649,
+          "rss_kib": 584744,
+          "fds": 52,
+          "cpu_percent": 4.32
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 855.2
+    },
+    {
+      "time": "2026-12-25T02:46:51Z",
+      "label": "soak",
+      "total_pss_kib": 1996450,
+      "total_rss_kib": 2241292,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123791,
+          "rss_kib": 224920,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28387,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 483730,
+          "rss_kib": 585824,
+          "fds": 52,
+          "cpu_percent": 4.18
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 885.3
+    },
+    {
+      "time": "2026-12-25T02:47:21Z",
+      "label": "soak",
+      "total_pss_kib": 1997176,
+      "total_rss_kib": 2242020,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.22
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28387,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 484449,
+          "rss_kib": 586544,
+          "fds": 52,
+          "cpu_percent": 4.7
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 915.6
+    },
+    {
+      "time": "2026-12-25T02:47:52Z",
+      "label": "soak",
+      "total_pss_kib": 1998056,
+      "total_rss_kib": 2242900,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123774,
+          "rss_kib": 224904,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28387,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 485353,
+          "rss_kib": 587448,
+          "fds": 52,
+          "cpu_percent": 4.11
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 945.7
+    },
+    {
+      "time": "2026-12-25T02:48:22Z",
+      "label": "soak",
+      "total_pss_kib": 1999024,
+      "total_rss_kib": 2243868,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123790,
+          "rss_kib": 224920,
+          "fds": 64,
+          "cpu_percent": 1.23
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28387,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 486305,
+          "rss_kib": 588400,
+          "fds": 52,
+          "cpu_percent": 4.78
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 976.5
+    },
+    {
+      "time": "2026-12-25T02:48:53Z",
+      "label": "soak",
+      "total_pss_kib": 1999939,
+      "total_rss_kib": 2244784,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 487213,
+          "rss_kib": 589308,
+          "fds": 52,
+          "cpu_percent": 4.24
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1006.7
+    },
+    {
+      "time": "2026-12-25T02:49:23Z",
+      "label": "soak",
+      "total_pss_kib": 2000407,
+      "total_rss_kib": 2245252,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123770,
+          "rss_kib": 224900,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 487709,
+          "rss_kib": 589804,
+          "fds": 52,
+          "cpu_percent": 4.18
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1036.8
+    },
+    {
+      "time": "2026-12-25T02:49:53Z",
+      "label": "soak",
+      "total_pss_kib": 2001383,
+      "total_rss_kib": 2246228,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123790,
+          "rss_kib": 224920,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 488665,
+          "rss_kib": 590760,
+          "fds": 52,
+          "cpu_percent": 4.14
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1067.0
+    },
+    {
+      "time": "2026-12-25T02:50:23Z",
+      "label": "soak",
+      "total_pss_kib": 2002123,
+      "total_rss_kib": 2246968,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123802,
+          "rss_kib": 224932,
+          "fds": 64,
+          "cpu_percent": 1.22
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 489393,
+          "rss_kib": 591488,
+          "fds": 52,
+          "cpu_percent": 4.77
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1097.4
+    },
+    {
+      "time": "2026-12-25T02:50:53Z",
+      "label": "soak",
+      "total_pss_kib": 2002839,
+      "total_rss_kib": 2247684,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 490113,
+          "rss_kib": 592208,
+          "fds": 52,
+          "cpu_percent": 3.83
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1127.4
+    },
+    {
+      "time": "2026-12-25T02:51:24Z",
+      "label": "soak",
+      "total_pss_kib": 2003639,
+      "total_rss_kib": 2248484,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123794,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.23
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 490917,
+          "rss_kib": 593012,
+          "fds": 52,
+          "cpu_percent": 4.68
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1158.2
+    },
+    {
+      "time": "2026-12-25T02:51:54Z",
+      "label": "soak",
+      "total_pss_kib": 2004651,
+      "total_rss_kib": 2249496,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 491925,
+          "rss_kib": 594020,
+          "fds": 52,
+          "cpu_percent": 4.38
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1188.4
+    },
+    {
+      "time": "2026-12-25T02:52:24Z",
+      "label": "soak",
+      "total_pss_kib": 2005287,
+      "total_rss_kib": 2250132,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123774,
+          "rss_kib": 224904,
+          "fds": 64,
+          "cpu_percent": 1.16
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 492585,
+          "rss_kib": 594680,
+          "fds": 52,
+          "cpu_percent": 4.15
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1218.5
+    },
+    {
+      "time": "2026-12-25T02:52:55Z",
+      "label": "soak",
+      "total_pss_kib": 2006155,
+      "total_rss_kib": 2251000,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123794,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 493433,
+          "rss_kib": 595528,
+          "fds": 52,
+          "cpu_percent": 4.21
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359022,
+          "rss_kib": 1368476,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1248.7
+    },
+    {
+      "time": "2026-12-25T02:53:25Z",
+      "label": "soak",
+      "total_pss_kib": 2007034,
+      "total_rss_kib": 2251880,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123814,
+          "rss_kib": 224944,
+          "fds": 64,
+          "cpu_percent": 1.22
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 494316,
+          "rss_kib": 596412,
+          "fds": 52,
+          "cpu_percent": 4.77
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1279.1
+    },
+    {
+      "time": "2026-12-25T02:53:55Z",
+      "label": "soak",
+      "total_pss_kib": 2007526,
+      "total_rss_kib": 2252372,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123778,
+          "rss_kib": 224908,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 494844,
+          "rss_kib": 596940,
+          "fds": 52,
+          "cpu_percent": 4.14
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1309.3
+    },
+    {
+      "time": "2026-12-25T02:54:26Z",
+      "label": "soak",
+      "total_pss_kib": 2008331,
+      "total_rss_kib": 2253176,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123794,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.18
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 495633,
+          "rss_kib": 597728,
+          "fds": 52,
+          "cpu_percent": 4.54
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1339.9
+    },
+    {
+      "time": "2026-12-25T02:54:56Z",
+      "label": "soak",
+      "total_pss_kib": 2009327,
+      "total_rss_kib": 2254172,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 496625,
+          "rss_kib": 598720,
+          "fds": 52,
+          "cpu_percent": 4.48
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1370.0
+    },
+    {
+      "time": "2026-12-25T02:55:26Z",
+      "label": "soak",
+      "total_pss_kib": 2009975,
+      "total_rss_kib": 2254820,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123774,
+          "rss_kib": 224904,
+          "fds": 64,
+          "cpu_percent": 1.29
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 497297,
+          "rss_kib": 599392,
+          "fds": 52,
+          "cpu_percent": 4.52
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1400.4
+    },
+    {
+      "time": "2026-12-25T02:55:58Z",
+      "label": "soak",
+      "total_pss_kib": 2011042,
+      "total_rss_kib": 2255888,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123806,
+          "rss_kib": 224936,
+          "fds": 64,
+          "cpu_percent": 1.21
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 498332,
+          "rss_kib": 600428,
+          "fds": 52,
+          "cpu_percent": 4.46
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1431.8
+    },
+    {
+      "time": "2026-12-25T02:56:29Z",
+      "label": "soak",
+      "total_pss_kib": 2011626,
+      "total_rss_kib": 2256472,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123778,
+          "rss_kib": 224908,
+          "fds": 64,
+          "cpu_percent": 1.12
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 498944,
+          "rss_kib": 601040,
+          "fds": 52,
+          "cpu_percent": 3.91
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1462.9
+    },
+    {
+      "time": "2026-12-25T02:57:00Z",
+      "label": "soak",
+      "total_pss_kib": 2012490,
+      "total_rss_kib": 2257336,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123802,
+          "rss_kib": 224932,
+          "fds": 64,
+          "cpu_percent": 1.27
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 499784,
+          "rss_kib": 601880,
+          "fds": 52,
+          "cpu_percent": 4.58
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1493.7
+    },
+    {
+      "time": "2026-12-25T02:57:31Z",
+      "label": "soak",
+      "total_pss_kib": 2013462,
+      "total_rss_kib": 2258308,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.18
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 500760,
+          "rss_kib": 602856,
+          "fds": 52,
+          "cpu_percent": 4.25
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1525.0
+    },
+    {
+      "time": "2026-12-25T02:58:02Z",
+      "label": "soak",
+      "total_pss_kib": 2014172,
+      "total_rss_kib": 2259020,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123793,
+          "rss_kib": 224924,
+          "fds": 64,
+          "cpu_percent": 1.19
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 501476,
+          "rss_kib": 603572,
+          "fds": 52,
+          "cpu_percent": 4.2
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358997,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1556.2
+    },
+    {
+      "time": "2026-12-25T02:58:32Z",
+      "label": "soak",
+      "total_pss_kib": 2015122,
+      "total_rss_kib": 2259968,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123810,
+          "rss_kib": 224940,
+          "fds": 64,
+          "cpu_percent": 1.25
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 502408,
+          "rss_kib": 604504,
+          "fds": 52,
+          "cpu_percent": 4.57
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1586.6
+    },
+    {
+      "time": "2026-12-25T02:59:04Z",
+      "label": "soak",
+      "total_pss_kib": 2015763,
+      "total_rss_kib": 2260608,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123782,
+          "rss_kib": 224912,
+          "fds": 64,
+          "cpu_percent": 1.2
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 503077,
+          "rss_kib": 605172,
+          "fds": 52,
+          "cpu_percent": 4.22
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1618.4
+    },
+    {
+      "time": "2026-12-25T02:59:34Z",
+      "label": "soak",
+      "total_pss_kib": 2016491,
+      "total_rss_kib": 2261336,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123814,
+          "rss_kib": 224944,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 503773,
+          "rss_kib": 605868,
+          "fds": 52,
+          "cpu_percent": 3.96
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1648.4
+    },
+    {
+      "time": "2026-12-25T03:00:05Z",
+      "label": "soak",
+      "total_pss_kib": 2017615,
+      "total_rss_kib": 2262460,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123806,
+          "rss_kib": 224936,
+          "fds": 64,
+          "cpu_percent": 1.31
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 504905,
+          "rss_kib": 607000,
+          "fds": 52,
+          "cpu_percent": 4.4
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1678.9
+    },
+    {
+      "time": "2026-12-25T03:00:36Z",
+      "label": "soak",
+      "total_pss_kib": 2018303,
+      "total_rss_kib": 2263148,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 505601,
+          "rss_kib": 607696,
+          "fds": 52,
+          "cpu_percent": 3.77
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1709.9
+    },
+    {
+      "time": "2026-12-25T03:01:06Z",
+      "label": "soak",
+      "total_pss_kib": 1996059,
+      "total_rss_kib": 2240904,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123806,
+          "rss_kib": 224936,
+          "fds": 64,
+          "cpu_percent": 1.25
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 483349,
+          "rss_kib": 585444,
+          "fds": 52,
+          "cpu_percent": 4.87
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1740.3
+    },
+    {
+      "time": "2026-12-25T03:01:36Z",
+      "label": "soak",
+      "total_pss_kib": 1995783,
+      "total_rss_kib": 2240628,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123806,
+          "rss_kib": 224936,
+          "fds": 64,
+          "cpu_percent": 1.13
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 483073,
+          "rss_kib": 585168,
+          "fds": 52,
+          "cpu_percent": 4.38
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1770.5
+    },
+    {
+      "time": "2026-12-25T03:02:06Z",
+      "label": "soak-final",
+      "total_pss_kib": 1995783,
+      "total_rss_kib": 2240628,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 123798,
+          "rss_kib": 224928,
+          "fds": 64,
+          "cpu_percent": 1.21
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28386,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 483081,
+          "rss_kib": 585176,
+          "fds": 52,
+          "cpu_percent": 4.99
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1358998,
+          "rss_kib": 1368452,
+          "fds": 19,
+          "cpu_percent": 0.0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 1800.2
+    }
+  ],
+  "stress": {
+    "workspaceSwitch": {
+      "count": 100,
+      "seconds": 21.88,
+      "snapshot": {
+        "time": "2026-12-25T02:27:32Z",
+        "label": "after-workspace",
+        "total_pss_kib": 477070,
+        "total_rss_kib": 703288,
+        "total_fds": 137,
+        "process_count": 5,
+        "processes": [
+          {
+            "pid": 466427,
+            "name": "framebridge-rus",
+            "pss_kib": 1520,
+            "rss_kib": 1524,
+            "fds": 4,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 466436,
+            "name": "framebridge-rus",
+            "pss_kib": 124514,
+            "rss_kib": 221380,
+            "fds": 67,
+            "cpu_percent": 3.74
+          },
+          {
+            "pid": 466456,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 28436,
+            "rss_kib": 60104,
+            "fds": 25,
+            "cpu_percent": 0.36
+          },
+          {
+            "pid": 466504,
+            "name": "WebKitWebProces",
+            "pss_kib": 322600,
+            "rss_kib": 420280,
+            "fds": 41,
+            "cpu_percent": 18.07
+          },
+          {
+            "pid": 469427,
+            "name": "ffmpeg",
+            "pss_kib": 0,
+            "rss_kib": 0,
+            "fds": 0,
+            "cpu_percent": null
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "audioStudioToggle": {
+      "count": 100,
+      "seconds": 40.61,
+      "snapshot": {
+        "time": "2026-12-25T02:28:14Z",
+        "label": "after-audio-toggle",
+        "total_pss_kib": 592904,
+        "total_rss_kib": 819036,
+        "total_fds": 143,
+        "process_count": 4,
+        "processes": [
+          {
+            "pid": 466427,
+            "name": "framebridge-rus",
+            "pss_kib": 1520,
+            "rss_kib": 1524,
+            "fds": 4,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 466436,
+            "name": "framebridge-rus",
+            "pss_kib": 125470,
+            "rss_kib": 222400,
+            "fds": 61,
+            "cpu_percent": 12.74
+          },
+          {
+            "pid": 466456,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 29600,
+            "rss_kib": 61300,
+            "fds": 25,
+            "cpu_percent": 1.23
+          },
+          {
+            "pid": 466504,
+            "name": "WebKitWebProces",
+            "pss_kib": 436314,
+            "rss_kib": 533812,
+            "fds": 53,
+            "cpu_percent": 60.28
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "dropdown": {
+      "count": 100,
+      "seconds": 22.49,
+      "snapshot": {
+        "time": "2026-12-25T02:28:37Z",
+        "label": "after-dropdown",
+        "total_pss_kib": 590237,
+        "total_rss_kib": 816564,
+        "total_fds": 141,
+        "process_count": 4,
+        "processes": [
+          {
+            "pid": 466427,
+            "name": "framebridge-rus",
+            "pss_kib": 1520,
+            "rss_kib": 1524,
+            "fds": 4,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 466436,
+            "name": "framebridge-rus",
+            "pss_kib": 123868,
+            "rss_kib": 220868,
+            "fds": 60,
+            "cpu_percent": 9.38
+          },
+          {
+            "pid": 466456,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 28511,
+            "rss_kib": 60272,
+            "fds": 25,
+            "cpu_percent": 0.17
+          },
+          {
+            "pid": 466504,
+            "name": "WebKitWebProces",
+            "pss_kib": 436338,
+            "rss_kib": 533900,
+            "fds": 52,
+            "cpu_percent": 46.79
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "theme": {
+      "count": 50,
+      "seconds": 10.34,
+      "snapshot": {
+        "time": "2026-12-25T02:28:47Z",
+        "label": "after-theme",
+        "total_pss_kib": 591317,
+        "total_rss_kib": 817900,
+        "total_fds": 141,
+        "process_count": 4,
+        "processes": [
+          {
+            "pid": 466427,
+            "name": "framebridge-rus",
+            "pss_kib": 1520,
+            "rss_kib": 1524,
+            "fds": 4,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 466436,
+            "name": "framebridge-rus",
+            "pss_kib": 123938,
+            "rss_kib": 221088,
+            "fds": 60,
+            "cpu_percent": 1.73
+          },
+          {
+            "pid": 466456,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 28490,
+            "rss_kib": 60272,
+            "fds": 25,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 466504,
+            "name": "WebKitWebProces",
+            "pss_kib": 437369,
+            "rss_kib": 535016,
+            "fds": 52,
+            "cpu_percent": 2.99
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "projectSwitch": {
+      "count": 50,
+      "seconds": 12.65,
+      "firstCard": {
+        "left": 24,
+        "top": 260,
+        "right": 244,
+        "bottom": 322,
+        "area": 13923,
+        "cx": 134,
+        "cy": 291
+      },
+      "snapshot": {
+        "time": "2026-12-25T02:29:00Z",
+        "label": "after-project-switch",
+        "total_pss_kib": 630250,
+        "total_rss_kib": 856844,
+        "total_fds": 142,
+        "process_count": 4,
+        "processes": [
+          {
+            "pid": 466427,
+            "name": "framebridge-rus",
+            "pss_kib": 1520,
+            "rss_kib": 1524,
+            "fds": 4,
+            "cpu_percent": 0.0
+          },
+          {
+            "pid": 466436,
+            "name": "framebridge-rus",
+            "pss_kib": 127052,
+            "rss_kib": 224212,
+            "fds": 61,
+            "cpu_percent": 17.19
+          },
+          {
+            "pid": 466456,
+            "name": "WebKitNetworkPr",
+            "pss_kib": 29226,
+            "rss_kib": 61008,
+            "fds": 25,
+            "cpu_percent": 1.97
+          },
+          {
+            "pid": 466504,
+            "name": "WebKitWebProces",
+            "pss_kib": 472452,
+            "rss_kib": 570100,
+            "fds": 52,
+            "cpu_percent": 130.39
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "previewPlayback": {
+      "count": 6,
+      "seconds": 4.24
+    },
+    "tts": {
+      "count": 3,
+      "assets": [
+        {
+          "path": "/tmp/fb-softneo-soak-466076/profile/data/framebridge-rust-studio/audio/generated/zerotts_313c7cf2-c80b-4dd2-ad4b-1528624a849b.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 2960
+        },
+        {
+          "path": "/tmp/fb-softneo-soak-466076/profile/data/framebridge-rust-studio/audio/generated/zerotts_7b9ab5e1-38d8-4424-9bb9-61968ac41d26.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3120
+        },
+        {
+          "path": "/tmp/fb-softneo-soak-466076/profile/data/framebridge-rust-studio/audio/generated/zerotts_0456516c-c74b-48a0-b9a4-9fba750e7113.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3280
+        }
+      ]
+    },
+    "postStressSnapshot": {
+      "time": "2026-12-25T02:32:04Z",
+      "label": "post-stress",
+      "total_pss_kib": 1979052,
+      "total_rss_kib": 2216808,
+      "total_fds": 167,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 466427,
+          "name": "framebridge-rus",
+          "pss_kib": 1520,
+          "rss_kib": 1524,
+          "fds": 4,
+          "cpu_percent": 0.0
+        },
+        {
+          "pid": 466436,
+          "name": "framebridge-rus",
+          "pss_kib": 126770,
+          "rss_kib": 224900,
+          "fds": 64,
+          "cpu_percent": 0.84
+        },
+        {
+          "pid": 466456,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28487,
+          "rss_kib": 60548,
+          "fds": 28,
+          "cpu_percent": 0.02
+        },
+        {
+          "pid": 466504,
+          "name": "WebKitWebProces",
+          "pss_kib": 462668,
+          "rss_kib": 561068,
+          "fds": 52,
+          "cpu_percent": 4.1
+        },
+        {
+          "pid": 473705,
+          "name": "python",
+          "pss_kib": 1359607,
+          "rss_kib": 1368768,
+          "fds": 19,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null
+    }
+  },
+  "errors": [
+    {
+      "stage": "agent_cancel",
+      "error": "TimeoutError: DB condition timed out after 12s; last=[(2,)]; error=None",
+      "results": [
+        {
+          "status": "cancelled",
+          "orphans": []
+        },
+        {
+          "status": "completed",
+          "orphans": []
+        }
+      ]
+    },
+    {
+      "stage": "render",
+      "error": "TimeoutError: DB condition timed out after 120s; last=[('pkg-render', 'completed', '/tmp/fb-softneo-soak-466076/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_fixture.mp4', None)]; error=None",
+      "jobs": []
+    }
+  ],
+  "startedAt": "2026-12-25T02:27:03Z",
+  "zeroTtsSeeded": true,
+  "initial": {
+    "time": "2026-12-25T02:27:10Z",
+    "label": "initial",
+    "total_pss_kib": 420631,
+    "total_rss_kib": 646260,
+    "total_fds": 137,
+    "process_count": 4,
+    "processes": [
+      {
+        "pid": 466427,
+        "name": "framebridge-rus",
+        "pss_kib": 1520,
+        "rss_kib": 1524,
+        "fds": 4,
+        "cpu_percent": null
+      },
+      {
+        "pid": 466436,
+        "name": "framebridge-rus",
+        "pss_kib": 122623,
+        "rss_kib": 219436,
+        "fds": 56,
+        "cpu_percent": null
+      },
+      {
+        "pid": 466456,
+        "name": "WebKitNetworkPr",
+        "pss_kib": 28369,
+        "rss_kib": 59952,
+        "fds": 25,
+        "cpu_percent": null
+      },
+      {
+        "pid": 466504,
+        "name": "WebKitWebProces",
+        "pss_kib": 268119,
+        "rss_kib": 365348,
+        "fds": 52,
+        "cpu_percent": null
+      }
+    ],
+    "gpu_vram_mb": null
+  },
+  "activeProjectAfterSwitch": [
+    [
+      "pkg-fixture"
+    ]
+  ],
+  "soakDurationSeconds": 1800.2,
+  "exitStatus": 0,
+  "orphanProcesses": [],
+  "appLogTail": ": pad `0x5ef797c24040' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:52.118: ../gst/gstpad.c:1586: pad `0x5ef797d8fa30' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:54.236: ../gst/gstpad.c:1586: pad `0x5ef798391330' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:54.648: ../gst/gstpad.c:1586: pad `0x5ef7982dd610' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:55.165: ../gst/gstpad.c:1586: pad `0x5ef79835e3e0' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:55.420: ../gst/gstpad.c:1586: pad `0x5ef7983a5200' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:55.902: ../gst/gstpad.c:1586: pad `0x5ef79789b410' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:56.884: ../gst/gstpad.c:1586: pad `0x5ef7981ecae0' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:57.053: ../gst/gstpad.c:1586: pad `0x5ef798402100' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:57.332: ../gst/gstpad.c:1586: pad `0x5ef79838c490' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:57.673: ../gst/gstpad.c:1586: pad `0x5ef798268000' has no probe with id `1'\n\n(WebKitWebProcess:466504): GStreamer-WARNING **: 09:27:58.812: ../gst/gstpad.c:1586: pad `0x5ef798353220' has no probe with id `1'\n",
+  "memory": {
+    "firstPssMiB": 1932.81,
+    "lastPssMiB": 1949.01,
+    "deltaPssMiB": 16.2,
+    "maxPssMiB": 1971.0,
+    "coreFirstPssMiB": 605.07,
+    "coreLastPssMiB": 621.86,
+    "coreDeltaPssMiB": 16.79,
+    "coreFirstFds": 148,
+    "coreLastFds": 148,
+    "coreProcs": 4,
+    "firstFds": 167,
+    "lastFds": 167,
+    "firstProcs": 5,
+    "lastProcs": 5,
+    "maxProcs": 5,
+    "gpuVramMb": null
+  },
+  "verdict": {
+    "counts": false,
+    "soakDuration": true,
+    "exitZero": true,
+    "noErrors": false,
+    "noOrphans": true,
+    "memoryStable": true,
+    "fdsStable": true
+  },
+  "pass": false,
+  "finishedAt": "2026-12-25T03:02:06Z"
+}

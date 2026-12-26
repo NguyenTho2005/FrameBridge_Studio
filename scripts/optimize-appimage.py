@@ -370,6 +370,9 @@ def main():
         appdir = work / "squashfs-root"
         if not appdir.is_dir():
             raise RuntimeError("AppImage extraction did not produce squashfs-root")
+        # Extract-and-run creates the staging root with private permissions.
+        for directory, _, _ in os.walk(appdir):
+            Path(directory).chmod(0o755)
         stats = prune_appdir(appdir)
         stats.update(canonicalize_desktop_entry(appdir))
         stats.update(fix_gstreamer_hook(appdir))

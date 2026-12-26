@@ -1,0 +1,164 @@
+{
+  "before": {
+    "binary": "/home/tho/VIDEO-EDITOR/framebridge-rust-studio_1.5.3_amd64.AppImage",
+    "bootExit": 0,
+    "mapped_ms": 374,
+    "startup_5s": {
+      "total_pss_kib": 411943,
+      "total_rss_kib": 636164,
+      "total_fds": 137,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 433157,
+          "name": "framebridge-rus",
+          "pss_kib": 1640,
+          "rss_kib": 1644,
+          "fds": 4
+        },
+        {
+          "pid": 433170,
+          "name": "framebridge-rus",
+          "pss_kib": 120166,
+          "rss_kib": 216464,
+          "fds": 56
+        },
+        {
+          "pid": 433190,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 27941,
+          "rss_kib": 59116,
+          "fds": 25
+        },
+        {
+          "pid": 433240,
+          "name": "WebKitWebProces",
+          "pss_kib": 262196,
+          "rss_kib": 358940,
+          "fds": 52
+        }
+      ]
+    },
+    "screenshot": "before-idle.png",
+    "idle_30s": {
+      "total_pss_kib": 410322,
+      "total_rss_kib": 634732,
+      "total_fds": 136,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 433157,
+          "name": "framebridge-rus",
+          "pss_kib": 1640,
+          "rss_kib": 1644,
+          "fds": 4
+        },
+        {
+          "pid": 433170,
+          "name": "framebridge-rus",
+          "pss_kib": 119761,
+          "rss_kib": 216124,
+          "fds": 55
+        },
+        {
+          "pid": 433190,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 27944,
+          "rss_kib": 59180,
+          "fds": 25
+        },
+        {
+          "pid": 433240,
+          "name": "WebKitWebProces",
+          "pss_kib": 260977,
+          "rss_kib": 357784,
+          "fds": 52
+        }
+      ]
+    },
+    "backend_setup_ms": 112,
+    "raf_metrics": "phase=startup avg_ms=16.19 p95_ms=17.00 max_ms=17.00 fps=61.8 dropped=0 samples=90",
+    "exitStatus": 0
+  },
+  "after": {
+    "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+    "bootExit": 0,
+    "mapped_ms": 326,
+    "startup_5s": {
+      "total_pss_kib": 418436,
+      "total_rss_kib": 644120,
+      "total_fds": 137,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 434353,
+          "name": "framebridge-rus",
+          "pss_kib": 1528,
+          "rss_kib": 1532,
+          "fds": 4
+        },
+        {
+          "pid": 434363,
+          "name": "framebridge-rus",
+          "pss_kib": 122287,
+          "rss_kib": 219172,
+          "fds": 56
+        },
+        {
+          "pid": 434384,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28397,
+          "rss_kib": 59984,
+          "fds": 25
+        },
+        {
+          "pid": 434433,
+          "name": "WebKitWebProces",
+          "pss_kib": 266224,
+          "rss_kib": 363432,
+          "fds": 52
+        }
+      ]
+    },
+    "screenshot": "after-idle.png",
+    "idle_30s": {
+      "total_pss_kib": 416674,
+      "total_rss_kib": 642548,
+      "total_fds": 136,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 434353,
+          "name": "framebridge-rus",
+          "pss_kib": 1528,
+          "rss_kib": 1532,
+          "fds": 4
+        },
+        {
+          "pid": 434363,
+          "name": "framebridge-rus",
+          "pss_kib": 121718,
+          "rss_kib": 218668,
+          "fds": 55
+        },
+        {
+          "pid": 434384,
+          "name": "WebKitNetworkPr",
+          "pss_kib": 28400,
+          "rss_kib": 60048,
+          "fds": 25
+        },
+        {
+          "pid": 434433,
+          "name": "WebKitWebProces",
+          "pss_kib": 265028,
+          "rss_kib": 362300,
+          "fds": 52
+        }
+      ]
+    },
+    "backend_setup_ms": 100,
+    "raf_metrics": "phase=startup avg_ms=16.22 p95_ms=17.00 max_ms=17.00 fps=61.6 dropped=0 samples=90",
+    "exitStatus": 0
+  }
+}

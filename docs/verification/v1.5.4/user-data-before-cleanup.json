@@ -1,0 +1,8 @@
+{
+  "dbIntegrity": "ok",
+  "schemaVersion": 7,
+  "projects": 5,
+  "agentProfiles": 5,
+  "ttsModelPresent": true,
+  "skillSources": 0
+}

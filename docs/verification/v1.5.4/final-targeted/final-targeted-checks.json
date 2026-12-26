@@ -1,0 +1,49 @@
+{
+  "binary": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/dist-packages/framebridge-rust-studio_1.5.4_amd64.AppImage",
+  "checks": {
+    "native_render_draft": {
+      "status": "PASS",
+      "jobId": "42fffa7b-5025-4537-a983-f83ae2191532",
+      "outputBytes": 5197,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        }
+      ],
+      "duration": "4.000000"
+    },
+    "agent_cancel_3x": {
+      "status": "PASS",
+      "runs": [
+        {
+          "index": 0,
+          "status": "cancelled",
+          "orphans": 0
+        },
+        {
+          "index": 1,
+          "status": "cancelled",
+          "orphans": 0
+        },
+        {
+          "index": 2,
+          "status": "cancelled",
+          "orphans": 0
+        }
+      ]
+    },
+    "external_remove_restore": {
+      "status": "PASS",
+      "fileIntact": true
+    },
+    "managed_move_to_trash": {
+      "status": "PASS",
+      "movedToIsolatedTrash": true
+    },
+    "sqlite_integrity": "ok"
+  },
+  "bootExit": 0,
+  "appExit": 0,
+  "pass": true
+}

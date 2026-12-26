@@ -1,0 +1,58 @@
+{
+  "custom_cli": {
+    "label": "QA Custom CLI",
+    "profileSelected": "qa-custom-cli",
+    "elapsedSeconds": 0.0,
+    "status": "completed",
+    "result": "PASS"
+  },
+  "custom_rpc": {
+    "label": "QA Custom RPC",
+    "profileSelected": "qa-custom-rpc",
+    "elapsedSeconds": 0.0,
+    "status": "completed",
+    "result": "PASS"
+  },
+  "custom_http": {
+    "label": "QA Custom HTTP",
+    "profileSelected": "qa-custom-http",
+    "elapsedSeconds": 0.0,
+    "status": "completed",
+    "result": "PASS"
+  },
+  "codex": {
+    "label": "QA Codex",
+    "profileSelected": "qa-codex",
+    "elapsedSeconds": 4.51,
+    "status": "completed",
+    "result": "PASS"
+  },
+  "agy": {
+    "label": "QA Antigravity",
+    "profileSelected": "qa-agy",
+    "elapsedSeconds": 7.52,
+    "status": "completed",
+    "result": "PASS"
+  },
+  "xkiro": {
+    "label": "QA xKiro",
+    "profileSelected": "qa-xkiro",
+    "elapsedSeconds": 5.56,
+    "status": "failed",
+    "result": "BLOCKED"
+  },
+  "claude": {
+    "label": "QA Claude",
+    "profileSelected": "qa-claude",
+    "elapsedSeconds": 1.0,
+    "status": "failed",
+    "result": "BLOCKED"
+  },
+  "gemini": {
+    "label": "QA Gemini",
+    "profileSelected": "qa-gemini",
+    "elapsedSeconds": 4.01,
+    "status": "completed",
+    "result": "PASS"
+  }
+}

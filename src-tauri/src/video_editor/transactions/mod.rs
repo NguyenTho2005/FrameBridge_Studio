@@ -1082,7 +1082,7 @@ pub fn commit_transaction(
     // Automatic pre-edit checkpoint so any AI edit can be rolled back cleanly
     let cp_label = format!("Before AI: {}", preview.summary.chars().take(48).collect::<String>());
     let checkpoint = db.create_checkpoint(&project.id, &cp_label, "ai_pre_edit").ok();
-    let saved = db.save_project_timeline(&project.id, None, next_tl, false)?;
+    let saved = db.save_at_revision(&project.id, None, next_tl, false, Some(tx.base_revision))?;
 
     Ok(TransactionCommitResult {
         project: saved,
