@@ -38,8 +38,14 @@ fn managed(dir: &Path) -> bool {
 #[tauri::command]
 pub fn remotion_plan(state: State<'_, AppState>) -> serde_json::Value {
     let dir = state.paths.custom_engines_dir.join("remotion/current");
+    let size_bytes = if managed(&dir) {
+        Some(crate::audio_studio::storage::dir_size_bytes(&dir))
+    } else {
+        None
+    };
     serde_json::json!({"version":VERSION,"available":available_disk_bytes(&dir),
         "managed":managed(&dir),"installing":INSTALL.lock().unwrap().is_some(),
+        "sizeBytes":size_bytes,
         "node":resolve_executable("node"),"npm":resolve_executable("npm"),"browser":browser()})
 }
 
@@ -60,12 +66,13 @@ async fn run(
     cmd.current_dir(stage)
         .args(args)
         .env("PATH", build_enriched_path())
-        .env("NPM_CONFIG_USERCONFIG", "/dev/null")
+        .env("NPM_CONFIG_USERCONFIG", crate::platform::npm_null_config())
         .env("NPM_CONFIG_GLOBALCONFIG", stage.join("empty.npmrc"))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .kill_on_drop(true);
+    crate::platform::configure_bg_tokio_command(&mut cmd);
     tokio::select! {
         _=cancel.wait_for(|v|*v)=>Err(AppError::Process("Installation cancelled".into())),
         status=tokio::time::timeout(Duration::from_secs(600),cmd.status())=>{
@@ -117,9 +124,14 @@ pub async fn manage_remotion(state: State<'_, AppState>, action: String) -> AppR
         fs::rename(&active, &staging)?;
         return Ok(());
     }
-    if !matches!(action.as_str(), "install" | "repair") || (action == "install" && active.exists())
+    if !matches!(action.as_str(), "install" | "repair" | "update")
+        || (action == "install" && active.exists())
+        || (action == "update" && !managed(&active))
     {
         return Err(AppError::Validation("Invalid engine action".into()));
+    }
+    if action == "update" && in_use()? {
+        return Err(AppError::Conflict("Remotion is currently rendering; update blocked".into()));
     }
     let npm = resolve_executable("npm").ok_or_else(|| AppError::Unavailable("npm".into()))?;
     if resolve_executable("node").is_none() || browser().is_none() {
@@ -149,7 +161,12 @@ pub async fn manage_remotion(state: State<'_, AppState>, action: String) -> AppR
         &mut cancel,
     )
     .await?;
-    let cli = staging.join("node_modules/.bin/remotion");
+    let cli_name = if cfg!(windows) {
+        "remotion.cmd"
+    } else {
+        "remotion"
+    };
+    let cli = staging.join("node_modules/.bin").join(cli_name);
     run(&cli, &["versions"], &staging, &mut cancel).await?;
     fs::write(staging.join(".framebridge-remotion"), VERSION)?;
     if *cancel.borrow() || in_use()? {

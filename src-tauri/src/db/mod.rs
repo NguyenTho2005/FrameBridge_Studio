@@ -58,6 +58,7 @@ impl Database {
     /// A tool process can connect while the desktop is running and must not run startup recovery.
     pub fn open_for_tools(paths: &AppPaths) -> AppResult<Self> {
         let conn = Connection::open(&paths.db_path)?;
+        let _ = conn.execute_batch("PRAGMA cache_size = -8000; PRAGMA temp_store = MEMORY;");
         migrations::run_migrations(&conn, &paths.db_path, &paths.backups_dir)?;
 
         Ok(Self {
@@ -66,6 +67,13 @@ impl Database {
             db_path: paths.db_path.clone(),
             backups_dir: paths.backups_dir.clone(),
         })
+    }
+
+    /// Gently checkpoint WAL and shrink SQLite page cache when idle.
+    pub fn maintenance_reclaim(&self) {
+        if let Ok(conn) = self.conn.lock() {
+            let _ = conn.execute_batch("PRAGMA wal_checkpoint(PASSIVE); PRAGMA shrink_memory;");
+        }
     }
 
     fn lock(&self) -> AppResult<std::sync::MutexGuard<'_, Connection>> {

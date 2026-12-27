@@ -430,14 +430,7 @@ pub async fn invoke_agent_once(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-
-    #[cfg(unix)]
-    unsafe {
-        cmd.pre_exec(|| {
-            libc::setpgid(0, 0);
-            Ok(())
-        });
-    }
+    crate::platform::configure_process_group_tokio(&mut cmd);
 
     let mut child = cmd
         .spawn()

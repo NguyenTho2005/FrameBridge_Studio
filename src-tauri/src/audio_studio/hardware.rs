@@ -58,6 +58,11 @@ pub fn probe_static_accelerators(storage_root: &Path) -> StaticAcceleratorProbe 
     if rocm_detected {
         available_accelerators.push("rocm".to_string());
     }
+    for extra in crate::platform::probe_extra_accelerators(storage_root) {
+        if !available_accelerators.contains(&extra) {
+            available_accelerators.push(extra);
+        }
+    }
 
     StaticAcceleratorProbe {
         cpu_model,
@@ -163,19 +168,20 @@ fn probe_cuda_runtime_ready(storage_root: &Path) -> bool {
         return false;
     };
     for entry in entries.flatten() {
-        let py = entry.path().join("bin/python");
+        let py = crate::platform::venv_python_path(&entry.path());
         if !py.is_file() {
             continue;
         }
-        let check = Command::new(&py)
-            .args([
-                "-c",
-                "import sys\ntry:\n import onnxruntime as o\n sys.exit(0 if 'CUDAExecutionProvider' in o.get_available_providers() else 1)\nexcept Exception:\n sys.exit(1)",
-            ])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+        let mut cmd = Command::new(&py);
+        cmd.args([
+            "-c",
+            "import sys\ntry:\n import onnxruntime as o\n sys.exit(0 if 'CUDAExecutionProvider' in o.get_available_providers() else 1)\nexcept Exception:\n sys.exit(1)",
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+        crate::platform::configure_bg_std_command(&mut cmd);
+        let check = cmd.status();
         if check.is_ok_and(|s| s.success()) {
             return true;
         }
@@ -184,48 +190,14 @@ fn probe_cuda_runtime_ready(storage_root: &Path) -> bool {
 }
 
 fn read_cpu_info() -> (String, usize) {
-    let cores = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(1);
-    let model = fs::read_to_string("/proc/cpuinfo")
-        .ok()
-        .and_then(|raw| {
-            raw.lines()
-                .find(|l| l.starts_with("model name"))
-                .and_then(|l| l.split_once(':'))
-                .map(|(_, v)| v.trim().to_string())
-        })
-        .unwrap_or_else(|| "Unknown CPU".into());
-    (model, cores)
+    crate::platform::read_cpu_info()
 }
 
 fn read_mem_info() -> (u64, u64) {
-    let Ok(raw) = fs::read_to_string("/proc/meminfo") else {
-        return (0, 0);
-    };
-    let mut total_kb = 0u64;
-    let mut avail_kb = 0u64;
-    for line in raw.lines() {
-        if let Some(rest) = line.strip_prefix("MemTotal:") {
-            total_kb = rest.split_whitespace().next().and_then(|s| s.parse().ok()).unwrap_or(0);
-        } else if let Some(rest) = line.strip_prefix("MemAvailable:") {
-            avail_kb = rest.split_whitespace().next().and_then(|s| s.parse().ok()).unwrap_or(0);
-        }
-    }
-    (total_kb * 1024, avail_kb * 1024)
+    crate::platform::read_mem_info()
 }
 
 pub fn read_proc_mem(pid: u32) -> (u64, u64) {
-    let mut pss_kb = 0u64;
-    let mut rss_kb = 0u64;
-    if let Ok(raw) = fs::read_to_string(format!("/proc/{pid}/smaps_rollup")) {
-        for line in raw.lines() {
-            if let Some(rest) = line.strip_prefix("Pss:") {
-                pss_kb = rest.split_whitespace().next().and_then(|s| s.parse().ok()).unwrap_or(0);
-            } else if let Some(rest) = line.strip_prefix("Rss:") {
-                rss_kb = rest.split_whitespace().next().and_then(|s| s.parse().ok()).unwrap_or(0);
-            }
-        }
-    }
-    (rss_kb * 1024, if pss_kb > 0 { pss_kb * 1024 } else { rss_kb * 1024 })
+    let (rss_kb, pss_kb, _) = crate::platform::read_proc_mem_kb(pid);
+    (rss_kb * 1024, pss_kb * 1024)
 }

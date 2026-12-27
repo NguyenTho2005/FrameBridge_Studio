@@ -53,16 +53,16 @@ impl RpcProcess {
         cwd: &Path,
         stderr: mpsc::Sender<String>,
     ) -> AppResult<Self> {
-        let mut child = Command::new(command.executable)
-            .args(command.args)
+        let mut cmd = Command::new(command.executable);
+        cmd.args(command.args)
             .current_dir(cwd)
             .envs(command.extra_env)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
-            .process_group(0)
-            .kill_on_drop(true)
-            .spawn()?;
+            .kill_on_drop(true);
+        crate::platform::configure_process_group_tokio(&mut cmd);
+        let mut child = cmd.spawn()?;
         let stdin = child.stdin.take().expect("piped stdin");
         let mut output = BufReader::new(child.stdout.take().expect("piped stdout"));
         let (stdout_tx, stdout) = mpsc::channel(32);
@@ -193,10 +193,8 @@ impl Drop for RpcProcess {
         self.stdout_task.abort();
         self.stderr_task.abort();
         if let Some(pid) = self.child.id() {
-            // The app-server owns a separate process group.
-            unsafe {
-                libc::killpg(pid as i32, libc::SIGKILL);
-            }
+            // The app-server owns a separate process group/tree.
+            crate::platform::kill_process_group_now(pid);
         }
     }
 }

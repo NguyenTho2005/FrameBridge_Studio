@@ -756,9 +756,8 @@ async fn synth_edge_tts(
 ) -> AppResult<RawSynthOutput> {
     let bin = resolve_bin(cfg, "edge-tts")
         .ok_or_else(|| AppError::Unavailable("edge-tts is not installed".into()))?;
-    use std::os::unix::fs::DirBuilderExt;
     let work_dir = out_path.with_file_name(format!(".edge-{}", uuid::Uuid::new_v4()));
-    fs::DirBuilder::new().mode(0o700).create(&work_dir)?;
+    crate::platform::create_dir_private(&work_dir)?;
     let work_dir = EdgeTemporaryDirectory(work_dir);
     let mp3_path = work_dir.0.join("speech.mp3");
     let vtt_path = work_dir.0.join("speech.vtt");

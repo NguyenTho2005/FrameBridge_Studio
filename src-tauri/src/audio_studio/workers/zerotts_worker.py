@@ -71,8 +71,33 @@ def handle_load(req):
                 "can_fallback_cpu": True,
             }
         _DEVICE = "cuda"
+    elif requested_device == "directml":
+        if "DmlExecutionProvider" not in avail:
+            return {
+                "ok": False,
+                "error": f"DmlExecutionProvider unavailable in onnxruntime (available: {avail})",
+                "can_fallback_cpu": True,
+            }
+        _DEVICE = "directml"
+    elif requested_device in ("coreml", "metal"):
+        if "CoreMLExecutionProvider" not in avail:
+            return {
+                "ok": False,
+                "error": f"CoreMLExecutionProvider unavailable in onnxruntime (available: {avail})",
+                "can_fallback_cpu": True,
+            }
+        _DEVICE = "coreml"
+    elif requested_device == "auto":
+        if "CUDAExecutionProvider" in avail:
+            _DEVICE = "cuda"
+        elif "DmlExecutionProvider" in avail:
+            _DEVICE = "directml"
+        elif "CoreMLExecutionProvider" in avail:
+            _DEVICE = "coreml"
+        else:
+            _DEVICE = "cpu"
     else:
-        _DEVICE = "cuda" if (requested_device == "auto" and "CUDAExecutionProvider" in avail) else "cpu"
+        _DEVICE = "cpu"
 
     from zerotts import ZeroTTS
     sig = inspect.signature(ZeroTTS.from_pretrained)

@@ -2,7 +2,6 @@ use crate::error::{AppError, AppResult};
 use crate::paths::{validate_existing_dir, APP_ID, APP_SLUG};
 use crate::state::AppState;
 use serde::Serialize;
-use std::fs;
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Emitter, State};
 
@@ -89,6 +88,37 @@ pub fn create_db_backup(state: State<'_, AppState>, label: Option<String>) -> Ap
     state.db.create_backup(label.as_deref().unwrap_or("manual"))
 }
 
+/// Gently reclaim idle memory across WebKitGTK resource caches, SQLite, and glibc.
+/// Rate-limited to at most once every 5 seconds so rapid navigation never stutters.
+#[tauri::command]
+pub fn reclaim_idle_memory(app: AppHandle, state: State<'_, AppState>) {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static LAST_RECLAIM: Mutex<Option<Instant>> = Mutex::new(None);
+    if let Ok(mut guard) = LAST_RECLAIM.lock() {
+        if guard.is_some_and(|t| t.elapsed() < Duration::from_secs(5)) {
+            return;
+        }
+        *guard = Some(Instant::now());
+    }
+    state.db.maintenance_reclaim();
+    #[cfg(target_os = "linux")]
+    {
+        use tauri::Manager;
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.with_webview(|wv| {
+                use webkit2gtk::{WebContextExt, WebViewExt};
+                if let Some(ctx) = wv.inner().context() {
+                    ctx.clear_cache();
+                }
+            });
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = app;
+    crate::platform::trim_allocator();
+}
+
 #[tauri::command]
 pub fn get_runtime_metrics(state: State<'_, AppState>) -> RuntimeMetricsPayload {
     let pid = std::process::id();
@@ -112,86 +142,12 @@ fn kb_to_mb(kb: u64) -> f64 {
     (kb as f64 / 1024.0 * 100.0).round() / 100.0
 }
 
-fn read_smaps_pss_rss(pid: u32) -> (u64, u64) {
-    let mut pss_kb = 0u64;
-    let mut rss_kb = 0u64;
-    if let Ok(raw) = fs::read_to_string(format!("/proc/{pid}/smaps_rollup")) {
-        for line in raw.lines() {
-            if let Some(rest) = line.strip_prefix("Pss:") {
-                pss_kb = rest
-                    .split_whitespace()
-                    .next()
-                    .and_then(|n| n.parse::<u64>().ok())
-                    .unwrap_or(0);
-            } else if let Some(rest) = line.strip_prefix("Rss:") {
-                rss_kb = rest
-                    .split_whitespace()
-                    .next()
-                    .and_then(|n| n.parse::<u64>().ok())
-                    .unwrap_or(0);
-            }
-        }
-    }
-    (pss_kb, rss_kb)
-}
-
 fn read_proc_memory_and_threads(pid: u32) -> (u64, u64, u64) {
-    let (pss_kb, mut rss_kb) = read_smaps_pss_rss(pid);
-    let mut threads = 0u64;
-    if let Ok(status) = fs::read_to_string(format!("/proc/{pid}/status")) {
-        for line in status.lines() {
-            if rss_kb == 0 {
-                if let Some(rest) = line.strip_prefix("VmRSS:") {
-                    rss_kb = rest
-                        .split_whitespace()
-                        .next()
-                        .and_then(|n| n.parse::<u64>().ok())
-                        .unwrap_or(0);
-                }
-            }
-            if let Some(rest) = line.strip_prefix("Threads:") {
-                threads = rest.trim().parse::<u64>().unwrap_or(0);
-            }
-        }
-    }
-    (rss_kb, if pss_kb > 0 { pss_kb } else { rss_kb }, threads)
+    crate::platform::read_proc_mem_kb(pid)
 }
 
 fn read_process_tree_memory(root_pid: u32, root_pss_kb: u64, root_rss_kb: u64) -> (u64, u64, u64) {
-    let mut total_pss = root_pss_kb;
-    let mut total_rss = root_rss_kb;
-    let mut webkit_pss = 0u64;
-
-    let Ok(entries) = fs::read_dir("/proc") else {
-        return (total_pss, total_rss, webkit_pss);
-    };
-    for entry in entries.flatten() {
-        let Ok(child_pid) = entry.file_name().to_string_lossy().parse::<u32>() else {
-            continue;
-        };
-        if child_pid == root_pid {
-            continue;
-        }
-        let Ok(stat) = fs::read_to_string(format!("/proc/{child_pid}/stat")) else {
-            continue;
-        };
-        // Format: pid (comm) state ppid ...
-        let Some(after_comm) = stat.rfind(')') else {
-            continue;
-        };
-        let fields: Vec<&str> = stat[after_comm + 1..].split_whitespace().collect();
-        let ppid = fields.get(1).and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
-        if ppid == root_pid {
-            let (c_pss, c_rss) = read_smaps_pss_rss(child_pid);
-            let comm = fs::read_to_string(format!("/proc/{child_pid}/comm")).unwrap_or_default();
-            if comm.contains("WebKit") {
-                webkit_pss += c_pss;
-            }
-            total_pss += c_pss;
-            total_rss += c_rss;
-        }
-    }
-    (total_pss, total_rss, webkit_pss)
+    crate::platform::read_process_tree_mem_kb(root_pid, root_pss_kb, root_rss_kb)
 }
 
 #[cfg(test)]

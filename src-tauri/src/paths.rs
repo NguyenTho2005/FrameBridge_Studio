@@ -2,11 +2,8 @@ use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant};
 
 pub const APP_SLUG: &str = "framebridge-rust-studio";
 pub const APP_ID: &str = "io.framebridge.ruststudio";
@@ -52,21 +49,7 @@ pub struct AppPaths {
 
 impl AppPaths {
     pub fn resolve() -> AppResult<Self> {
-        let data_base = dirs::data_local_dir().unwrap_or_else(|| {
-            dirs::home_dir()
-                .unwrap_or_else(|| PathBuf::from("/tmp"))
-                .join(".local/share")
-        });
-        let config_base = dirs::config_dir().unwrap_or_else(|| {
-            dirs::home_dir()
-                .unwrap_or_else(|| PathBuf::from("/tmp"))
-                .join(".config")
-        });
-        let cache_base = dirs::cache_dir().unwrap_or_else(|| {
-            dirs::home_dir()
-                .unwrap_or_else(|| PathBuf::from("/tmp"))
-                .join(".cache")
-        });
+        let (data_base, config_base, cache_base) = crate::platform::app_base_dirs();
         let data_dir = data_base.join(APP_SLUG);
         let config_dir = config_base.join(APP_SLUG);
         let cache_dir = cache_base.join(APP_SLUG);
@@ -202,9 +185,8 @@ pub fn slugify_name(name: &str) -> String {
     }
 }
 
-/// Builds a PATH string suitable for GUI-launched Linux desktop apps where
-/// `~/.local/bin`, `~/.cargo/bin`, `~/.nvm/versions/node/*/bin`, `~/.bun/bin`, etc.
-/// may not be present in systemd/desktop session `PATH`.
+/// Builds a PATH string suitable for GUI-launched desktop apps where
+/// user-installed tool directories may not be present in the session `PATH`.
 pub fn build_enriched_path() -> String {
     static CACHED_PATH: OnceLock<String> = OnceLock::new();
     CACHED_PATH
@@ -217,36 +199,8 @@ pub fn build_enriched_path() -> String {
                 }
             };
 
-            if let Some(home) = dirs::home_dir() {
-                for rel in [
-                    ".local/bin",
-                    ".config/HyperFrames/agent-cli/bin",
-                    ".cargo/bin",
-                    ".bun/bin",
-                    ".opencode/bin",
-                    ".xkcode/bin",
-                    ".volta/bin",
-                    ".raea/bin",
-                    ".gemini/antigravity-cli/bin",
-                    ".local/share/pnpm",
-                ] {
-                    push_dir(home.join(rel));
-                }
-
-                // Latest nvm node bin if installed
-                let nvm_dir = home.join(".nvm/versions/node");
-                if let Ok(entries) = fs::read_dir(&nvm_dir) {
-                    let mut versions: Vec<PathBuf> = entries
-                        .flatten()
-                        .map(|e| e.path().join("bin"))
-                        .filter(|p| p.is_dir())
-                        .collect();
-                    versions.sort();
-                    versions.reverse();
-                    for v in versions {
-                        push_dir(v);
-                    }
-                }
+            for p in crate::platform::enriched_path_candidates(dirs::home_dir().as_deref()) {
+                push_dir(p);
             }
 
             if let Ok(current) = std::env::var("PATH") {
@@ -255,15 +209,15 @@ pub fn build_enriched_path() -> String {
                 }
             }
 
-            // Probe login shell PATH with a strict short timeout so GUI launches inherit user rc paths
-            if let Some(shell_path) = probe_login_shell_path() {
+            // Probe login shell PATH on Unix with a strict short timeout so GUI launches inherit user rc paths
+            if let Some(shell_path) = crate::platform::probe_login_shell_path() {
                 for p in std::env::split_paths(&shell_path) {
                     push_dir(p);
                 }
             }
 
-            for sys in ["/usr/local/bin", "/usr/bin", "/bin"] {
-                push_dir(PathBuf::from(sys));
+            for sys in crate::platform::system_path_candidates() {
+                push_dir(sys);
             }
 
             std::env::join_paths(dirs_vec)
@@ -273,67 +227,14 @@ pub fn build_enriched_path() -> String {
         .clone()
 }
 
-fn probe_login_shell_path() -> Option<String> {
-    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into());
-    let mut child = Command::new(shell)
-        .args(["-lc", "printf '%s' \"$PATH\""])
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let deadline = Instant::now() + Duration::from_millis(1200);
-    loop {
-        match child.try_wait() {
-            Ok(Some(status)) => {
-                if status.success() {
-                    let out = child.wait_with_output().ok()?;
-                    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                    return if s.is_empty() { None } else { Some(s) };
-                }
-                return None;
-            }
-            Ok(None) => {
-                if Instant::now() >= deadline {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return None;
-                }
-                std::thread::sleep(Duration::from_millis(25));
-            }
-            Err(_) => return None,
-        }
-    }
-}
-
 /// Resolve an executable name or explicit path using the enriched PATH.
 pub fn resolve_executable(cmd_or_path: &str) -> Option<PathBuf> {
     let trimmed = cmd_or_path.trim();
     if trimmed.is_empty() {
         return None;
     }
-    let p = Path::new(trimmed);
-    if p.components().count() > 1 {
-        return is_executable_file(p).then(|| p.to_path_buf());
-    }
     let enriched = build_enriched_path();
-    for dir in std::env::split_paths(&enriched) {
-        let candidate = dir.join(trimmed);
-        if is_executable_file(&candidate) {
-            return Some(candidate);
-        }
-    }
-    None
-}
-
-fn is_executable_file(path: &Path) -> bool {
-    if let Ok(meta) = fs::metadata(path) {
-        if meta.is_file() {
-            let mode = meta.permissions().mode();
-            return mode & 0o111 != 0;
-        }
-    }
-    false
+    crate::platform::resolve_executable_in_path(trimmed, &enriched)
 }
 
 /// Local 0600 secret storage for user-configured custom HTTP API keys.
@@ -400,10 +301,20 @@ impl SecretStore {
             return Ok(SecretFile::default());
         }
         let raw = fs::read_to_string(&self.path)?;
-        if raw.trim().is_empty() {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
             return Ok(SecretFile::default());
         }
-        Ok(serde_json::from_str(&raw)?)
+        #[cfg(windows)]
+        if let Some(b64) = trimmed.strip_prefix("DPAPI:") {
+            use base64::Engine as _;
+            let cipher = base64::engine::general_purpose::STANDARD
+                .decode(b64)
+                .map_err(|e| AppError::Internal(format!("Invalid DPAPI secret envelope: {e}")))?;
+            let plain = crate::platform::dpapi_unprotect(&cipher)?;
+            return Ok(serde_json::from_slice(&plain)?);
+        }
+        Ok(serde_json::from_str(trimmed)?)
     }
 
     fn write_file_unlocked(&self, data: &SecretFile) -> AppResult<()> {
@@ -411,10 +322,23 @@ impl SecretStore {
             fs::create_dir_all(parent)?;
         }
         let json = serde_json::to_string_pretty(data)?;
-        fs::write(&self.path, json)?;
-        let perms = fs::Permissions::from_mode(0o600);
-        fs::set_permissions(&self.path, perms)?;
-        Ok(())
+        #[cfg(windows)]
+        {
+            use base64::Engine as _;
+            let cipher = crate::platform::dpapi_protect(json.as_bytes())?;
+            let encoded = format!(
+                "DPAPI:{}",
+                base64::engine::general_purpose::STANDARD.encode(cipher)
+            );
+            fs::write(&self.path, encoded)?;
+            return Ok(());
+        }
+        #[cfg(not(windows))]
+        {
+            fs::write(&self.path, json)?;
+            crate::platform::set_file_private(&self.path)?;
+            Ok(())
+        }
     }
 }
 
@@ -462,12 +386,16 @@ mod tests {
         fs::create_dir_all(&tmp).unwrap();
         let store = SecretStore::new(tmp.join("secrets.json"));
         store.set("profile-1", "sk-test-12345").unwrap();
-        let mode = fs::metadata(tmp.join("secrets.json"))
-            .unwrap()
-            .permissions()
-            .mode()
-            & 0o777;
-        assert_eq!(mode, 0o600);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(tmp.join("secrets.json"))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777;
+            assert_eq!(mode, 0o600);
+        }
         assert_eq!(
             store.get("profile-1").unwrap().as_deref(),
             Some("sk-test-12345")

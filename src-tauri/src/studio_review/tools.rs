@@ -210,22 +210,18 @@ pub fn render_project_blocking(
     let log_path = staging.join("render.log");
     let log_file = fs::File::create(&log_path)?;
     let log_err = log_file.try_clone()?;
-    let mut child = std::process::Command::new(&bin)
-        .args(&args)
+    let mut cmd = std::process::Command::new(&bin);
+    cmd.args(&args)
         .current_dir(&root)
         .env("PWD", &root)
         .env("PATH", crate::paths::build_enriched_path())
         .stdin(Stdio::null())
         .stdout(Stdio::from(log_file))
-        .stderr(Stdio::from(log_err))
-        .spawn();
+        .stderr(Stdio::from(log_err));
+    crate::platform::configure_process_group_std(&mut cmd);
+    let mut child = cmd.spawn();
     let result: AppResult<()> = (|| {
         let child = child.as_mut().map_err(|e| AppError::Process(format!("Failed to start renderer: {e}")))?;
-        #[cfg(unix)]
-        unsafe {
-            let pid = child.id();
-            let _ = libc::setpgid(pid as i32, pid as i32);
-        }
         let started = Instant::now();
         loop {
             match child.try_wait()? {

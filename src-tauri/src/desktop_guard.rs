@@ -55,19 +55,7 @@ pub fn acquire(db: &Path) -> AppResult<fs::File> {
 }
 
 pub fn warn(error: AppError) {
-    eprintln!("{error}");
-    #[cfg(target_os = "linux")]
-    if gtk::init().is_ok() {
-        use gtk::prelude::*;
-        let dialog = gtk::MessageDialog::new(
-            None::<&gtk::Window>,
-            gtk::DialogFlags::MODAL,
-            gtk::MessageType::Warning,
-            gtk::ButtonsType::Close,
-            &error.to_string(),
-        );
-        dialog.run();
-    }
+    crate::platform::show_warning_dialog(&error.to_string());
 }
 
 #[test]

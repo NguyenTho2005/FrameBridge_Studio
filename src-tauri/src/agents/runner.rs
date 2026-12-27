@@ -279,13 +279,7 @@ impl Drop for AgentProjectLease {
 }
 
 pub fn kill_process_group(pid: u32) {
-    #[cfg(unix)]
-    unsafe {
-        let pgid = pid as libc::pid_t;
-        libc::killpg(pgid, libc::SIGTERM);
-        std::thread::sleep(std::time::Duration::from_millis(120));
-        libc::killpg(pgid, libc::SIGKILL);
-    }
+    crate::platform::kill_process_tree(pid);
 }
 
 pub struct AgentExecutionParams {
@@ -778,8 +772,7 @@ where
         let _prompt_file = if params.profile.input_mode == "prompt_file" {
             let path = paths.previews_dir.join(format!("prompt_{}.txt", params.run_id));
             use std::io::Write;
-            use std::os::unix::fs::OpenOptionsExt;
-            let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path)?;
+            let mut file = crate::platform::open_private_new(&path)?;
             request.prompt_file_path = Some(path.clone());
             let cleanup = PromptFile(path);
             file.write_all(request.prompt.as_bytes())?;
@@ -819,8 +812,7 @@ where
             })?;
             let cfg_path = paths.previews_dir.join(format!("mcp_{}.json", params.run_id));
             use std::io::Write;
-            use std::os::unix::fs::OpenOptionsExt;
-            let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&cfg_path)?;
+            let mut file = crate::platform::open_private_new(&cfg_path)?;
             file.write_all(serde_json::to_vec(&srv.mcp_config_json())?.as_slice())?;
             extra_cli_args.push(flag);
             extra_cli_args.push(cfg_path.to_string_lossy().into_owned());
@@ -977,15 +969,7 @@ impl Drop for PromptFile {
     }
 }
 
-struct ProcessGroup(u32);
-
-impl Drop for ProcessGroup {
-    fn drop(&mut self) {
-        unsafe {
-            libc::killpg(self.0 as i32, libc::SIGKILL);
-        }
-    }
-}
+use crate::platform::ProcessGroupGuard as ProcessGroup;
 
 async fn run_cli(
     request: &AgentInvocationRequest,
@@ -1001,8 +985,8 @@ async fn run_cli(
         command.executable.display(),
         command.args.len()
     )));
-    let mut child = Command::new(command.executable)
-        .args(command.args)
+    let mut cmd = Command::new(command.executable);
+    cmd.args(command.args)
         .current_dir(&request.project_dir)
         .envs(command.extra_env)
         .stdin(if command.stdin_payload.is_some() {
@@ -1012,9 +996,9 @@ async fn run_cli(
         })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .process_group(0)
-        .kill_on_drop(true)
-        .spawn()?;
+        .kill_on_drop(true);
+    crate::platform::configure_process_group_tokio(&mut cmd);
+    let mut child = cmd.spawn()?;
     let _group = ProcessGroup(child.id().expect("child pid"));
     let stdin_task = child
         .stdin

@@ -9,7 +9,6 @@ use crate::paths::{build_enriched_path, resolve_executable};
 use regex::Regex;
 use std::fs;
 use std::io::{ErrorKind, Read, Write};
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -53,10 +52,7 @@ pub(crate) fn prepare_gsap(project_dir: &Path) -> AppResult<String> {
 }
 
 fn verify_gsap(path: &Path) -> AppResult<()> {
-    let file = fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(path)
+    let file = crate::platform::open_file_nofollow(path, true)
         .map_err(|error| {
             AppError::Validation(format!(
                 "Cannot read pinned GSAP {}: {error}",
@@ -177,10 +173,23 @@ impl HyperFramesAdapter {
     /// Well-known locations where the official HyperFrames desktop package installs
     /// its bundled headless CLI wrapper (outside the desktop GUI binary in /opt).
     fn known_cli_candidates_in_home(home: &Path) -> Vec<PathBuf> {
-        vec![
+        let mut cands = vec![
             home.join(".config/HyperFrames/agent-cli/bin/hyperframes"),
             home.join(".config/HyperFrames/agent-cli/bin/hyperframes-cli"),
-        ]
+        ];
+        #[cfg(target_os = "macos")]
+        {
+            cands.push(home.join("Library/Application Support/HyperFrames/agent-cli/bin/hyperframes"));
+            cands.push(home.join("Library/Application Support/HyperFrames/agent-cli/bin/hyperframes-cli"));
+        }
+        #[cfg(windows)]
+        {
+            if let Some(appdata) = std::env::var_os("APPDATA").map(PathBuf::from) {
+                cands.push(appdata.join(r"HyperFrames\agent-cli\bin\hyperframes.cmd"));
+                cands.push(appdata.join(r"HyperFrames\agent-cli\bin\hyperframes.exe"));
+            }
+        }
+        cands
     }
 
     fn detect_cli_in_home(home: Option<&Path>) -> Option<PathBuf> {
@@ -229,12 +238,33 @@ impl HyperFramesAdapter {
     }
 
     fn detect_studio_gui() -> Option<String> {
-        let p = Path::new("/usr/bin/hyperframes");
-        if p.exists() {
-            Some(p.to_string_lossy().into_owned())
-        } else {
-            None
-        }
+        #[cfg(target_os = "linux")]
+        let candidates: Vec<PathBuf> = vec![PathBuf::from("/usr/bin/hyperframes")];
+        #[cfg(target_os = "macos")]
+        let candidates: Vec<PathBuf> = vec![
+            PathBuf::from("/Applications/HyperFrames.app"),
+            dirs::home_dir()
+                .map(|h| h.join("Applications/HyperFrames.app"))
+                .unwrap_or_default(),
+        ];
+        #[cfg(windows)]
+        let candidates: Vec<PathBuf> = {
+            let mut v = Vec::new();
+            if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+                v.push(local.join(r"Programs\HyperFrames\HyperFrames.exe"));
+            }
+            if let Some(pf) = std::env::var_os("ProgramFiles").map(PathBuf::from) {
+                v.push(pf.join(r"HyperFrames\HyperFrames.exe"));
+            }
+            v
+        };
+        #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+        let candidates: Vec<PathBuf> = Vec::new();
+
+        candidates
+            .into_iter()
+            .find(|p| !p.as_os_str().is_empty() && p.exists())
+            .map(|p| p.to_string_lossy().into_owned())
     }
 }
 
@@ -253,20 +283,44 @@ impl VideoEngineAdapter for HyperFramesAdapter {
         let version = cli.as_deref().and_then(probe_version);
         let notes = if cli.is_some() {
             "HyperFrames CLI detected for headless composition rendering.".into()
-        } else if studio_gui.is_some() {
-            "HyperFrames Studio desktop entry found at /usr/bin/hyperframes (not launched automatically). Install `hyperframes` CLI or set FRAMEBRIDGE_HYPERFRAMES_CLI to the path of an installed headless CLI.".into()
+        } else if let Some(ref gui) = studio_gui {
+            format!("HyperFrames Studio desktop entry found at {gui} (not launched automatically). Install `hyperframes` CLI or set FRAMEBRIDGE_HYPERFRAMES_CLI to the path of an installed headless CLI.")
         } else {
             "HyperFrames CLI not found in PATH. Projects can still be authored by AI agents and rendered once `hyperframes` CLI is available.".into()
         };
 
+        let cli_installed = cli.is_some();
+        let node = resolve_executable("node");
+        let ffmpeg = resolve_executable("ffmpeg");
         EngineStatus {
             id: self.id().into(),
             display_name: self.display_name().into(),
-            installed: cli.is_some(),
+            installed: cli_installed,
             cli_path: cli.map(|p| p.to_string_lossy().into_owned()),
             version,
             studio_gui_path: studio_gui,
             notes,
+            platform_supported: true,
+            platform_status: if cli_installed {
+                "ready".into()
+            } else {
+                "missing_runtime".into()
+            },
+            supported_platforms: vec!["linux".into(), "windows".into(), "macos".into()],
+            managed_size_bytes: None,
+            license: Some("See HyperFrames distribution terms".into()),
+            dependencies: vec![
+                super::EngineDependency {
+                    name: "Node.js".into(),
+                    installed: node.is_some(),
+                    path: node.map(|p| p.to_string_lossy().into_owned()),
+                },
+                super::EngineDependency {
+                    name: "FFmpeg".into(),
+                    installed: ffmpeg.is_some(),
+                    path: ffmpeg.map(|p| p.to_string_lossy().into_owned()),
+                },
+            ],
         }
     }
 

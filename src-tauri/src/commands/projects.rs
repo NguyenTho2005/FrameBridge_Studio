@@ -720,7 +720,6 @@ pub(crate) fn classify_project_path(
 }
 
 fn compute_dir_stats(root: &std::path::Path, max_entries: usize) -> (usize, u64, u64, bool) {
-    use std::os::unix::fs::MetadataExt;
     let mut file_count = 0usize;
     let mut apparent_bytes = 0u64;
     let mut allocated_bytes = 0u64;
@@ -746,21 +745,13 @@ fn compute_dir_stats(root: &std::path::Path, max_entries: usize) -> (usize, u64,
                 file_count += 1;
                 if let Ok(meta) = entry.metadata() {
                     apparent_bytes = apparent_bytes.saturating_add(meta.len());
-                    allocated_bytes = allocated_bytes.saturating_add(meta.blocks().saturating_mul(512));
+                    allocated_bytes =
+                        allocated_bytes.saturating_add(crate::platform::allocated_file_bytes(&meta));
                 }
             }
         }
     }
     (file_count, apparent_bytes, allocated_bytes, truncated)
-}
-
-fn access_ok(path: &std::path::Path, mode: libc::c_int) -> bool {
-    use std::ffi::CString;
-    use std::os::unix::ffi::OsStrExt;
-    let Ok(cpath) = CString::new(path.as_os_str().as_bytes()) else {
-        return false;
-    };
-    unsafe { libc::access(cpath.as_ptr(), mode) == 0 }
 }
 
 pub(crate) fn is_protected_delete_path(paths: &crate::paths::AppPaths, canon_target: &std::path::Path) -> Option<String> {
@@ -786,42 +777,7 @@ pub(crate) fn is_protected_delete_path(paths: &crate::paths::AppPaths, canon_tar
 }
 
 pub(crate) fn is_protected_system_or_home_path(canon_target: &std::path::Path) -> Option<String> {
-    if canon_target == std::path::Path::new("/") {
-        return Some("Cannot delete the filesystem root directory.".into());
-    }
-    const SYSTEM_EXACT: &[&str] = &[
-        "/bin", "/boot", "/dev", "/etc", "/home", "/lib", "/lib32", "/lib64", "/media", "/mnt",
-        "/opt", "/proc", "/root", "/run", "/sbin", "/snap", "/srv", "/sys", "/tmp", "/usr", "/var",
-    ];
-    for sys in SYSTEM_EXACT {
-        if canon_target == std::path::Path::new(sys) {
-            return Some(format!("Protected system directory '{sys}' cannot be deleted."));
-        }
-    }
-    const SYSTEM_PREFIXES: &[&str] = &[
-        "/bin", "/boot", "/dev", "/etc", "/lib", "/lib32", "/lib64", "/proc", "/root", "/run",
-        "/sbin", "/sys", "/usr", "/var",
-    ];
-    for prefix in SYSTEM_PREFIXES {
-        if canon_target.starts_with(prefix) {
-            return Some(format!("Paths inside protected system directory '{prefix}' cannot be deleted."));
-        }
-    }
-    if let Some(home) = dirs::home_dir().and_then(|h| fs::canonicalize(h).ok()) {
-        if canon_target == home {
-            return Some("Home directory cannot be deleted.".into());
-        }
-        for sub in [
-            "Desktop", "Documents", "Downloads", "Music", "Pictures", "Videos", "Public",
-            "Templates", ".local", ".local/share", ".config", ".cache", ".ssh", ".gnupg", ".mozilla",
-        ] {
-            let p = home.join(sub);
-            if canon_target == p || (matches!(sub, ".ssh" | ".gnupg" | ".mozilla") && canon_target.starts_with(&p)) {
-                return Some(format!("Protected user directory '{}' cannot be deleted.", p.display()));
-            }
-        }
-    }
-    None
+    crate::platform::is_protected_os_path(canon_target)
 }
 
 pub(crate) fn validate_external_file_delete(
@@ -829,7 +785,6 @@ pub(crate) fn validate_external_file_delete(
     canon_file: &std::path::Path,
     mode: &str,
 ) -> AppResult<()> {
-    use std::os::unix::fs::MetadataExt;
     if let Some(msg) = is_protected_system_or_home_path(canon_file) {
         return Err(AppError::PermissionDenied(msg));
     }
@@ -841,12 +796,13 @@ pub(crate) fn validate_external_file_delete(
     let parent = canon_file
         .parent()
         .ok_or_else(|| AppError::PermissionDenied("Target has no writable parent directory.".into()))?;
-    if !access_ok(parent, libc::W_OK | libc::X_OK) {
+    if !crate::platform::can_write_dir(parent) {
         return Err(AppError::PermissionDenied(format!(
             "No write permission on parent directory '{}'.",
             parent.display()
         )));
     }
+    #[cfg(target_os = "linux")]
     if mode == "move_to_trash" {
         let trash_root = crate::trash_util::resolve_trash_root(data_dir);
         let anchor = [trash_root.as_path(), data_dir]
@@ -854,21 +810,23 @@ pub(crate) fn validate_external_file_delete(
             .find(|p| p.exists())
             .or_else(|| trash_root.parent());
         if let Some(anchor) = anchor {
-            if !access_ok(anchor, libc::W_OK | libc::X_OK) {
+            if !crate::platform::can_write_dir(anchor) {
                 return Err(AppError::PermissionDenied(format!(
                     "Trash directory '{}' is not writable.",
                     anchor.display()
                 )));
             }
-            if let (Ok(tm), Ok(am)) = (fs::metadata(canon_file), fs::metadata(anchor)) {
-                if tm.dev() != am.dev() && crate::paths::resolve_executable("gio").is_none() {
-                    return Err(AppError::Unavailable(
-                        "Cross-device Move to Trash requires 'gio', which is unavailable.".into(),
-                    ));
-                }
+            if !crate::platform::same_device(canon_file, anchor)
+                && crate::paths::resolve_executable("gio").is_none()
+            {
+                return Err(AppError::Unavailable(
+                    "Cross-device Move to Trash requires 'gio', which is unavailable.".into(),
+                ));
             }
         }
     }
+    #[cfg(not(target_os = "linux"))]
+    let _ = mode;
     Ok(())
 }
 
@@ -877,7 +835,6 @@ pub(crate) fn validate_physical_delete_safety(
     canon_target: &std::path::Path,
     is_dir: bool,
 ) -> (bool, bool, Option<String>, Option<String>) {
-    use std::os::unix::fs::MetadataExt;
     if let Some(reason) = is_protected_delete_path(paths, canon_target) {
         return (false, false, Some(reason.clone()), Some(reason));
     }
@@ -885,35 +842,40 @@ pub(crate) fn validate_physical_delete_safety(
         let msg = "Target has no writable parent directory.".to_string();
         return (false, false, Some(msg.clone()), Some(msg));
     };
-    if !access_ok(parent, libc::W_OK | libc::X_OK) {
+    if !crate::platform::can_write_dir(parent) {
         let msg = format!("No write permission on parent directory '{}'.", parent.display());
         return (false, false, Some(msg.clone()), Some(msg));
     }
-    if is_dir && !access_ok(canon_target, libc::R_OK | libc::X_OK) {
+    if is_dir && !crate::platform::can_read_traverse_dir(canon_target) {
         let msg = "No read/traverse permission on project directory.".to_string();
         return (false, false, Some(msg.clone()), Some(msg));
     }
-    let can_perm = !is_dir || access_ok(canon_target, libc::W_OK);
+    let can_perm = !is_dir || crate::platform::can_write_target(canon_target);
     let perm_reason = (!can_perm).then(|| "No write permission inside project directory for permanent deletion.".to_string());
 
-    let trash_root = crate::trash_util::resolve_trash_root(&paths.data_dir);
-    let trash_anchor = [trash_root.as_path(), paths.data_dir.as_path()]
-        .into_iter()
-        .find(|p| p.exists())
-        .or_else(|| trash_root.parent());
     let mut can_trash = true;
     let mut trash_reason = None;
-    if let Some(anchor) = trash_anchor {
-        if !access_ok(anchor, libc::W_OK | libc::X_OK) {
-            can_trash = false;
-            trash_reason = Some(format!("Trash directory '{}' is not writable.", anchor.display()));
-        } else if let (Ok(tm), Ok(am)) = (fs::metadata(canon_target), fs::metadata(anchor)) {
-            if tm.dev() != am.dev() && crate::paths::resolve_executable("gio").is_none() {
+    #[cfg(target_os = "linux")]
+    {
+        let trash_root = crate::trash_util::resolve_trash_root(&paths.data_dir);
+        let trash_anchor = [trash_root.as_path(), paths.data_dir.as_path()]
+            .into_iter()
+            .find(|p| p.exists())
+            .or_else(|| trash_root.parent());
+        if let Some(anchor) = trash_anchor {
+            if !crate::platform::can_write_dir(anchor) {
+                can_trash = false;
+                trash_reason = Some(format!("Trash directory '{}' is not writable.", anchor.display()));
+            } else if !crate::platform::same_device(canon_target, anchor)
+                && crate::paths::resolve_executable("gio").is_none()
+            {
                 can_trash = false;
                 trash_reason = Some("Cross-device Move to Trash requires 'gio', which is unavailable.".into());
             }
         }
     }
+    #[cfg(not(target_os = "linux"))]
+    let _ = (&mut can_trash, &mut trash_reason);
     (can_trash, can_perm, trash_reason, perm_reason)
 }
 
@@ -1439,6 +1401,29 @@ pub async fn batch_delete_projects(
         )?);
     }
     Ok(results)
+}
+
+#[tauri::command]
+pub fn export_portable_project(
+    state: State<'_, AppState>,
+    project_id: String,
+    dest_dir: String,
+) -> AppResult<crate::portable::PortableExportResult> {
+    crate::portable::export_portable_project(&state.db, &project_id, std::path::Path::new(&dest_dir))
+}
+
+#[tauri::command]
+pub fn import_portable_project(
+    state: State<'_, AppState>,
+    bundle_dir: String,
+    target_parent_dir: Option<String>,
+) -> AppResult<Project> {
+    crate::portable::import_portable_project(
+        &state.db,
+        &state.paths.projects_dir,
+        std::path::Path::new(&bundle_dir),
+        target_parent_dir.as_deref().map(std::path::Path::new),
+    )
 }
 
 #[cfg(test)]

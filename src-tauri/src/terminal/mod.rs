@@ -120,12 +120,7 @@ impl TerminalManager {
         let shell = executable
             .as_ref()
             .map(|cmd| cmd.executable.to_string_lossy().into_owned())
-            .unwrap_or_else(|| {
-                std::env::var("SHELL")
-                    .ok()
-                    .filter(|s| !s.trim().is_empty() && Path::new(s).exists())
-                    .unwrap_or_else(|| "/bin/bash".to_string())
-            });
+            .unwrap_or_else(crate::platform::default_shell);
 
         let pty_system = native_pty_system();
         let pair = pty_system

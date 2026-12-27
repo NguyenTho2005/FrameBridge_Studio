@@ -170,7 +170,7 @@ impl WorkerPool {
                 )));
             }
         };
-        let python = storage_root.join("runtimes").join(rt_name).join("bin/python");
+        let python = crate::platform::venv_python_path(&storage_root.join("runtimes").join(rt_name));
         if !python.is_file() {
             return Err(AppError::Unavailable(format!(
                 "Isolated runtime '{rt_name}' is not installed at {}. Download/install it via Model Manager.",
@@ -183,15 +183,17 @@ impl WorkerPool {
         let eid = engine_id.to_string();
 
         let (mut worker, resp) = async {
-            let mut child = Command::new(&python)
-                .args(["-u", "-c", script])
+            let mut cmd = Command::new(&python);
+            cmd.args(["-u", "-c", script])
                 .env("PYTHONDONTWRITEBYTECODE", "1")
                 .env("HF_HUB_OFFLINE", "1")
                 .env("TRANSFORMERS_OFFLINE", "1")
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
-                .kill_on_drop(true)
+                .kill_on_drop(true);
+            crate::platform::configure_bg_tokio_command(&mut cmd);
+            let mut child = cmd
                 .spawn()
                 .map_err(|e| AppError::Process(format!("Failed to spawn {eid} worker: {e}")))?;
             let stdin = child.stdin.take().ok_or_else(|| AppError::Process("Missing worker stdin".into()))?;
@@ -383,7 +385,7 @@ mod tests {
         assert!(pool.is_loaded("fixture").await);
         drop(busy);
         tokio::time::timeout(Duration::from_secs(7), async {
-            while Path::new(&format!("/proc/{pid}")).exists() {
+            while crate::platform::process_exists(pid) {
                 tokio::time::sleep(Duration::from_millis(50)).await;
             }
         }).await.unwrap();
@@ -397,6 +399,6 @@ mod tests {
         let result = pool.call_model("fixture", json!({"cmd": "synthesize"})).await;
         assert!(result.is_err());
         assert!(!pool.is_loaded("fixture").await);
-        assert!(!Path::new(&format!("/proc/{pid}")).exists());
+        assert!(!crate::platform::process_exists(pid));
     }
 }

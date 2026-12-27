@@ -7,9 +7,8 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io::{Cursor, Read, Seek, SeekFrom, Write};
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{
@@ -245,10 +244,7 @@ fn supported_source(path: &Path) -> AppResult<(PathBuf, File, u64, &'static str)
             "Only regular files can be attached".into(),
         ));
     }
-    let file = OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(&path)?;
+    let file = crate::platform::open_file_nofollow(&path, true)?;
     let meta = file.metadata()?;
     if !meta.is_file() {
         return Err(AppError::Validation(
@@ -309,11 +305,7 @@ fn copy_and_register(
     let assets = mkdir_child(root, "assets")?;
     let directory = mkdir_child(&assets, "attachments")?;
     let temporary = TemporaryFile(directory.join(format!(".{}.part", uuid::Uuid::new_v4())));
-    let mut output = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&temporary.0)?;
+    let mut output = crate::platform::open_private_new(&temporary.0)?;
     let mut hash = Sha256::new();
     let mut buffer = vec![0; 256 * 1024];
     let mut copied = 0u64;
@@ -394,10 +386,7 @@ fn copy_and_register(
 
 fn files_match(a: &Path, b: &Path, cancelled: &AtomicBool) -> AppResult<bool> {
     let mut a = File::open(a)?;
-    let mut b = OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NOFOLLOW)
-        .open(b)?;
+    let mut b = crate::platform::open_file_nofollow(b, false)?;
     let mut left = vec![0; 256 * 1024];
     let mut right = vec![0; left.len()];
     loop {
@@ -581,12 +570,7 @@ fn media_preview(
                 .filter(|bytes| bytes.starts_with(b"\xff\xd8\xff"))
             {
                 let _ = fs::create_dir_all(thumbnail_cache);
-                if let Ok(mut file) = OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .mode(0o600)
-                    .open(&thumb)
-                {
+                if let Ok(mut file) = crate::platform::open_private_new(&thumb) {
                     if file.write_all(&bytes).is_err() {
                         let _ = fs::remove_file(&thumb);
                     }
@@ -947,9 +931,19 @@ enum ClipboardOffer {
     Text(String),
 }
 
-#[cfg(target_os = "linux")]
 pub(crate) async fn read_clipboard_for_subtitle(app: &AppHandle) -> AppResult<ClipboardAttachment> {
+    #[cfg(target_os = "linux")]
     let offer = read_clipboard_with_limit(app, true, 4 * 1024 * 1024).await?;
+    #[cfg(not(target_os = "linux"))]
+    let offer = {
+        let _ = app;
+        match crate::platform::read_clipboard_non_linux(true, 4 * 1024 * 1024)? {
+            crate::platform::PlatformClipboardData::Empty => ClipboardOffer::Empty,
+            crate::platform::PlatformClipboardData::Paths(p) => ClipboardOffer::Paths(p),
+            crate::platform::PlatformClipboardData::Image(e, b) => ClipboardOffer::Image(e, b),
+            crate::platform::PlatformClipboardData::Text(t) => ClipboardOffer::Text(t),
+        }
+    };
     Ok(match offer {
         ClipboardOffer::Empty => ClipboardAttachment::Empty,
         ClipboardOffer::Paths(paths) => ClipboardAttachment::Paths { paths },
@@ -1079,7 +1073,16 @@ pub async fn paste_chat_attachment(
     #[cfg(target_os = "linux")]
     let offer = read_clipboard(&app, include_text.unwrap_or(false)).await?;
     #[cfg(not(target_os = "linux"))]
-    let offer = ClipboardOffer::Empty;
+    let offer = {
+        let _ = app;
+        let inc = include_text.unwrap_or(false);
+        match crate::platform::read_clipboard_non_linux(inc, 1024 * 1024)? {
+            crate::platform::PlatformClipboardData::Empty => ClipboardOffer::Empty,
+            crate::platform::PlatformClipboardData::Paths(p) => ClipboardOffer::Paths(p),
+            crate::platform::PlatformClipboardData::Image(e, b) => ClipboardOffer::Image(e, b),
+            crate::platform::PlatformClipboardData::Text(t) => ClipboardOffer::Text(t),
+        }
+    };
     check_cancelled(&job.1)?;
     let source = match offer {
         ClipboardOffer::Empty => return Ok(ClipboardAttachment::Empty),
@@ -1362,6 +1365,7 @@ mod tests {
         assert!(parse_file_references(b"ordinary text\n/tmp/image.png").is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn rejects_unsupported_signatures_and_project_escape() {
         let a = Fixture::new();
@@ -1465,6 +1469,7 @@ mod tests {
         assert_eq!(fs::read_dir(project.assets()).unwrap().count(), 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn incomplete_import_is_removed_and_can_be_retried() {
         struct UnavailableDisk(bool);
@@ -1505,6 +1510,7 @@ mod tests {
         .is_ok());
     }
 
+    #[cfg(unix)]
     #[test]
     fn attachment_directory_cannot_be_redirected_through_symlink() {
         let project = Fixture::new();

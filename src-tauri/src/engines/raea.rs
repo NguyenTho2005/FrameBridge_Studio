@@ -20,7 +20,15 @@ impl RaeaAdapter {
             return Some(p);
         }
         if let Some(home) = dirs::home_dir() {
-            for rel in [".local/bin/raea", ".raea/bin/raea"] {
+            let mut rels = vec![".local/bin/raea", ".raea/bin/raea"];
+            if cfg!(windows) {
+                rels.extend([
+                    r".local\bin\raea.exe",
+                    r".raea\bin\raea.exe",
+                    r".local\bin\raea.cmd",
+                ]);
+            }
+            for rel in rels {
                 let cand = home.join(rel);
                 if cand.is_file() {
                     return Some(cand);
@@ -73,14 +81,30 @@ impl VideoEngineAdapter for RaeaAdapter {
             "RAEA CLI not detected in enriched PATH or ~/.local/bin/raea.".into()
         };
 
+        let cli_installed = cli.is_some();
+        let ffmpeg = resolve_executable("ffmpeg");
         EngineStatus {
             id: self.id().into(),
             display_name: self.display_name().into(),
-            installed: cli.is_some(),
+            installed: cli_installed,
             cli_path: cli.map(|p| p.to_string_lossy().into_owned()),
             version,
             studio_gui_path: None,
             notes,
+            platform_supported: true,
+            platform_status: if cli_installed {
+                "ready".into()
+            } else {
+                "missing_runtime".into()
+            },
+            supported_platforms: vec!["linux".into(), "windows".into(), "macos".into()],
+            managed_size_bytes: None,
+            license: Some("See RAEA distribution terms".into()),
+            dependencies: vec![super::EngineDependency {
+                name: "FFmpeg".into(),
+                installed: ffmpeg.is_some(),
+                path: ffmpeg.map(|p| p.to_string_lossy().into_owned()),
+            }],
         }
     }
 

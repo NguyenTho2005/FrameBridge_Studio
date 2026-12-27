@@ -5,7 +5,6 @@ use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
 use std::fs;
 use std::io::{self, BufReader, Read};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
@@ -146,10 +145,9 @@ const WAVEFORM_CACHE_ENTRIES: usize = 48;
 #[derive(PartialEq, Eq)]
 struct WaveformKey {
     path: PathBuf,
-    device: u64,
-    inode: u64,
+    identity: crate::platform::FileIdentity,
     size: u64,
-    modified: (i64, i64),
+    modified: Option<std::time::SystemTime>,
     buckets: usize,
 }
 
@@ -177,10 +175,9 @@ pub(crate) fn extract_waveform_for_media(
     let stat = fs::metadata(path)?;
     let key = WaveformKey {
         path: path.to_owned(),
-        device: stat.dev(),
-        inode: stat.ino(),
+        identity: crate::platform::file_identity_key(path, &stat),
         size: stat.len(),
-        modified: (stat.mtime(), stat.mtime_nsec()),
+        modified: stat.modified().ok(),
         buckets: bucket_count.clamp(32, 1600),
     };
     if let Ok(mut cache) = WAVEFORMS.lock() {

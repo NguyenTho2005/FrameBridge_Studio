@@ -52,7 +52,12 @@ export function RemotionRuntime({ installed, refresh }: {
   return <div className="runtime-actions">
     {plan && <>
       <div className="muted">Node.js {plan.node ? "✓" : "×"} · npm {plan.npm ? "✓" : "×"} · Chromium {plan.browser ? "✓" : "×"}</div>
-      <div className="muted">{(plan.available / 1024 ** 3).toFixed(1)} GiB {vi ? "trống" : "free"}</div>
+      <div className="muted">
+        {(plan.available / 1024 ** 3).toFixed(1)} GiB {vi ? "trống" : "free"}
+        {typeof plan.sizeBytes === "number"
+          ? ` · ${(plan.sizeBytes / (1024 * 1024)).toFixed(1)} MiB`
+          : ""}
+      </div>
       {busy || plan.installing ? <div className="row" role="status">
         <ProgressRing status="running" /> {vi ? "Đang xử lý" : "Working"}
         <button className="secondary" onClick={() => void ipc.cancelRemotionInstall().catch(report)}>{vi ? "Hủy" : "Cancel"}</button>

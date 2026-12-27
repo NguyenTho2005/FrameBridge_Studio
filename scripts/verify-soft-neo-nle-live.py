@@ -79,9 +79,9 @@ def main():
         app=App([binary],env2,work/"app.log")
         try:
             app.start(timeout=90); app.resize(1440,900); time.sleep(4.0)
-            app.click(767,35,pause=3.2)  # Video Editor tab (no active Framebridge project => compact left group)
+            app.click(767,35,pause=6.5)  # Video Editor tab (no active Framebridge project => compact left group)
             app.screenshot(out/"nle-timeline-live.png")
-            app.click(1368,103,pause=1.0)  # Export
+            app.click(1368,103,pause=1.5)  # Export
             modal=out/"nle-export-dialog.png"; app.screenshot(modal)
             img=np.array(Image.open(modal).convert("RGB")).astype(int)
             boxes=[b for b in color_boxes(img,LIME,tol=20,region=(380,190,1060,740),min_area=800) if (b["right"]-b["left"])>60 and (b["bottom"]-b["top"])>20]

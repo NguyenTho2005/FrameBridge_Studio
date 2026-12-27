@@ -1,0 +1,7 @@
+{
+  "deb_text_sha256": "783385452abb651f8a1b0a5c66c2becc4c629b122a7c7e57f680d0ef13711a0b",
+  "rpm_text_sha256": "783385452abb651f8a1b0a5c66c2becc4c629b122a7c7e57f680d0ef13711a0b",
+  "appimage_text_sha256": "783385452abb651f8a1b0a5c66c2becc4c629b122a7c7e57f680d0ef13711a0b",
+  "release_bin_text_sha256": "783385452abb651f8a1b0a5c66c2becc4c629b122a7c7e57f680d0ef13711a0b",
+  "all_equal": true
+}

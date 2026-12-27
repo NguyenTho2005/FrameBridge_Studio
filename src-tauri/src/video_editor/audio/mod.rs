@@ -227,29 +227,38 @@ pub fn detect_beats(path: &Path, sensitivity: f64) -> AppResult<Vec<TimeUs>> {
 }
 
 pub fn probe_capture_devices() -> (Vec<String>, Vec<String>, bool) {
-    let mut audio_inputs = Vec::new();
-    if let Some(pactl) = resolve_executable("pactl") {
-        if let Ok(out) = Command::new(pactl).args(["list", "short", "sources"]).output() {
-            if out.status.success() {
-                for line in String::from_utf8_lossy(&out.stdout).lines() {
-                    if let Some(name) = line.split('\t').nth(1) {
-                        audio_inputs.push(name.to_string());
+    #[cfg(target_os = "linux")]
+    {
+        let mut audio_inputs = Vec::new();
+        if let Some(pactl) = resolve_executable("pactl") {
+            if let Ok(out) = Command::new(pactl).args(["list", "short", "sources"]).output() {
+                if out.status.success() {
+                    for line in String::from_utf8_lossy(&out.stdout).lines() {
+                        if let Some(name) = line.split('\t').nth(1) {
+                            audio_inputs.push(name.to_string());
+                        }
                     }
                 }
             }
         }
-    }
-    let mut video_devs = Vec::new();
-    if let Ok(entries) = std::fs::read_dir("/dev") {
-        for e in entries.flatten() {
-            let name = e.file_name().to_string_lossy().into_owned();
-            if name.starts_with("video") {
-                video_devs.push(format!("/dev/{name}"));
+        let mut video_devs = Vec::new();
+        if let Ok(entries) = std::fs::read_dir("/dev") {
+            for e in entries.flatten() {
+                let name = e.file_name().to_string_lossy().into_owned();
+                if name.starts_with("video") {
+                    video_devs.push(format!("/dev/{name}"));
+                }
             }
         }
+        video_devs.sort();
+        let screen_ok = resolve_executable("ffmpeg").is_some()
+            && std::env::var("DISPLAY").map(|d| !d.is_empty()).unwrap_or(false);
+        return (audio_inputs, video_devs, screen_ok);
     }
-    video_devs.sort();
-    let screen_ok = resolve_executable("ffmpeg").is_some()
-        && std::env::var("DISPLAY").map(|d| !d.is_empty()).unwrap_or(false);
-    (audio_inputs, video_devs, screen_ok)
+    #[cfg(not(target_os = "linux"))]
+    {
+        let screen_ok = resolve_executable("ffmpeg").is_some()
+            && (cfg!(windows) || cfg!(target_os = "macos"));
+        (Vec::new(), Vec::new(), screen_ok)
+    }
 }

@@ -378,9 +378,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div key={eng.id} className="bento-card bento-col-6">
                   <div className="row" style={{ justifyContent: "space-between" }}>
                     <strong>{eng.displayName}</strong>
-                    <span className={`badge ${eng.installed ? "ok" : "warn"}`}>
+                    <span className={`badge ${eng.installed ? "ok" : eng.platformStatus === "installable" ? "info" : "warn"}`}>
                       {eng.installed
                         ? `${t("settingsCliReady")} (${eng.version ?? ""})`
+                        : eng.platformStatus === "installable"
+                        ? (layout.language === "vi" ? "Có thể cài" : "Installable")
+                        : eng.platformStatus === "unsupported"
+                        ? (layout.language === "vi" ? "Không hỗ trợ OS" : "Unsupported OS")
                         : t("settingsCliMissing")}
                     </span>
                   </div>
@@ -388,6 +392,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {eng.cliPath && (
                     <div className="muted mono ellipsis" style={{ fontSize: 11 }}>
                       CLI: {eng.cliPath}
+                    </div>
+                  )}
+                  {eng.supportedPlatforms && eng.supportedPlatforms.length > 0 && (
+                    <div className="muted" style={{ fontSize: 11 }}>
+                      OS: {eng.supportedPlatforms.join(", ")}
+                      {typeof eng.managedSizeBytes === "number"
+                        ? ` · ${(eng.managedSizeBytes / (1024 * 1024)).toFixed(1)} MiB`
+                        : ""}
+                    </div>
+                  )}
+                  {eng.dependencies && eng.dependencies.length > 0 && (
+                    <div className="row" style={{ gap: 4, flexWrap: "wrap" }}>
+                      {eng.dependencies.map((d) => (
+                        <span key={d.name} className={`badge ${d.installed ? "ok" : "warn"}`} style={{ fontSize: 10 }}>
+                          {d.name} {d.installed ? "✓" : "×"}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {eng.license && (
+                    <div className="muted" style={{ fontSize: 10.5 }}>
+                      {eng.license}
                     </div>
                   )}
                   {eng.id === "remotion" && <RemotionRuntime installed={eng.installed} refresh={onRefreshEngines} />}
@@ -434,7 +460,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               )}
 
-              <div className="row">
+              <div className="row" style={{ flexWrap: "wrap" }}>
                 <button
                   className="primary"
                   onClick={async () => {
@@ -462,6 +488,49 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <History size={13} /> {t("settingsSnapshotBtn")}
                   </button>
                 )}
+                {activeProject && (
+                  <button
+                    className="secondary"
+                    onClick={async () => {
+                      try {
+                        const dirs = await ipc.pickLocalPaths(true);
+                        if (!dirs[0]) return;
+                        const res = await ipc.exportPortableProject(activeProject.id, dirs[0]);
+                        setStatusMsg(
+                          layout.language === "vi"
+                            ? `Đã xuất gói di động: ${res.bundlePath} (${res.fileCount} tệp)`
+                            : `Portable bundle exported: ${res.bundlePath} (${res.fileCount} files)`
+                        );
+                      } catch (e) {
+                        setStatusMsg(String(e));
+                      }
+                    }}
+                  >
+                    <FolderPlus size={13} />{" "}
+                    {layout.language === "vi" ? "Xuất dự án di động" : "Export Portable Project"}
+                  </button>
+                )}
+                <button
+                  className="secondary"
+                  onClick={async () => {
+                    try {
+                      const dirs = await ipc.pickLocalPaths(true);
+                      if (!dirs[0]) return;
+                      const imp = await ipc.importPortableProject(dirs[0]);
+                      setStatusMsg(
+                        layout.language === "vi"
+                          ? `Đã nhập dự án: ${imp.name}`
+                          : `Imported portable project: ${imp.name}`
+                      );
+                      await onRestoredSnapshot();
+                    } catch (e) {
+                      setStatusMsg(String(e));
+                    }
+                  }}
+                >
+                  <FolderPlus size={13} />{" "}
+                  {layout.language === "vi" ? "Nhập dự án di động" : "Import Portable Project"}
+                </button>
               </div>
 
               {activeProject && (

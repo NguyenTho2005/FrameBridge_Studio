@@ -42,18 +42,36 @@ pub fn probe_capabilities() -> NleCapabilities {
     let rubberband_available = filters_out.contains(" rubberband ");
 
     let mut video_encoders = Vec::new();
-    let candidates: &[(&str, &str, bool, &str)] = &[
+    let mut candidates: Vec<(&str, &str, bool, &str)> = vec![
         ("h264", "libx264", false, "Software H.264 (universal compatibility)"),
-        ("h264", "h264_nvenc", true, "NVIDIA NVENC H.264 hardware encoder"),
-        ("h264", "h264_vaapi", true, "VAAPI H.264 hardware encoder"),
         ("h265", "libx265", false, "Software H.265 / HEVC"),
-        ("h265", "hevc_nvenc", true, "NVIDIA NVENC H.265 hardware encoder"),
         ("vp9", "libvpx-vp9", false, "Software VP9 (supports alpha transparency in WebM)"),
         ("av1", "libsvtav1", false, "Software SVT-AV1"),
-        ("av1", "av1_nvenc", true, "NVIDIA NVENC AV1 hardware encoder"),
         ("prores", "prores_ks", false, "Apple ProRes (supports 4444 alpha in MOV)"),
     ];
-    for &(codec, encoder, hardware, note) in candidates {
+    #[cfg(target_os = "linux")]
+    candidates.extend([
+        ("h264", "h264_nvenc", true, "NVIDIA NVENC H.264 hardware encoder"),
+        ("h264", "h264_vaapi", true, "VAAPI H.264 hardware encoder"),
+        ("h265", "hevc_nvenc", true, "NVIDIA NVENC H.265 hardware encoder"),
+        ("av1", "av1_nvenc", true, "NVIDIA NVENC AV1 hardware encoder"),
+    ]);
+    #[cfg(windows)]
+    candidates.extend([
+        ("h264", "h264_nvenc", true, "NVIDIA NVENC H.264 hardware encoder"),
+        ("h265", "hevc_nvenc", true, "NVIDIA NVENC H.265 hardware encoder"),
+        ("av1", "av1_nvenc", true, "NVIDIA NVENC AV1 hardware encoder"),
+        ("h264", "h264_amf", true, "AMD AMF H.264 hardware encoder"),
+        ("h265", "hevc_amf", true, "AMD AMF H.265 hardware encoder"),
+        ("h264", "h264_qsv", true, "Intel Quick Sync H.264 hardware encoder"),
+        ("h265", "hevc_qsv", true, "Intel Quick Sync H.265 hardware encoder"),
+    ]);
+    #[cfg(target_os = "macos")]
+    candidates.extend([
+        ("h264", "h264_videotoolbox", true, "Apple VideoToolbox H.264 hardware encoder"),
+        ("h265", "hevc_videotoolbox", true, "Apple VideoToolbox H.265 hardware encoder"),
+    ]);
+    for (codec, encoder, hardware, note) in candidates {
         if has_enc(encoder) {
             let verified = if hardware {
                 ffmpeg

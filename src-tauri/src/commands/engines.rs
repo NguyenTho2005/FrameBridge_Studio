@@ -1,5 +1,5 @@
 use crate::db::models::RenderJobRecord;
-use crate::engines::{CompositionInfo, EngineStatus, ValidationReport};
+use crate::engines::{CompositionInfo, EngineStatus, ValidationReport, VideoEngineAdapter};
 use crate::error::{AppError, AppResult};
 use crate::paths::{resolve_executable, validate_existing_dir};
 use crate::state::AppState;
@@ -104,31 +104,23 @@ pub fn open_rendered_file(state: State<'_, AppState>, file_path: String) -> AppR
             "File is outside registered projects".into(),
         ));
     }
-    let opener = resolve_executable("xdg-open")
-        .ok_or_else(|| AppError::Unavailable("xdg-open not available".into()))?;
-    std::process::Command::new(opener)
-        .arg(&p)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()?;
-    Ok(())
+    crate::platform::open_in_default_app(&p)
 }
 
 #[tauri::command]
 pub fn open_external_studio(engine_id: String, project_path: Option<String>) -> AppResult<()> {
     match engine_id.as_str() {
         "hyperframes" => {
-            let bin = Path::new("/usr/bin/hyperframes");
-            if !bin.exists() {
-                return Err(AppError::Unavailable(
-                    "HyperFrames Studio desktop binary not found at /usr/bin/hyperframes".into(),
-                ));
-            }
+            let status = crate::engines::hyperframes::HyperFramesAdapter.detect();
+            let gui = status.studio_gui_path.ok_or_else(|| {
+                AppError::Unavailable("HyperFrames Studio desktop binary not found on this OS".into())
+            })?;
+            let bin = Path::new(&gui);
             let mut cmd = std::process::Command::new(bin);
             if let Some(p) = project_path {
                 cmd.arg(p);
             }
+            crate::platform::configure_bg_std_command(&mut cmd);
             cmd.stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -143,6 +135,7 @@ pub fn open_external_studio(engine_id: String, project_path: Option<String>) -> 
             if let Some(p) = project_path {
                 cmd.current_dir(p);
             }
+            crate::platform::configure_bg_std_command(&mut cmd);
             cmd.stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())

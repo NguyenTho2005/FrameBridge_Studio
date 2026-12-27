@@ -22,6 +22,14 @@ use tokio::sync::{watch, Mutex};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct EngineDependency {
+    pub name: String,
+    pub installed: bool,
+    pub path: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EngineStatus {
     pub id: String,
     pub display_name: String,
@@ -30,6 +38,22 @@ pub struct EngineStatus {
     pub version: Option<String>,
     pub studio_gui_path: Option<String>,
     pub notes: String,
+    #[serde(default = "default_true")]
+    pub platform_supported: bool,
+    #[serde(default)]
+    pub platform_status: String, // "ready" | "installable" | "missing_runtime" | "unsupported"
+    #[serde(default)]
+    pub supported_platforms: Vec<String>,
+    #[serde(default)]
+    pub managed_size_bytes: Option<u64>,
+    #[serde(default)]
+    pub license: Option<String>,
+    #[serde(default)]
+    pub dependencies: Vec<EngineDependency>,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -376,14 +400,7 @@ impl RenderManager {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-
-        #[cfg(unix)]
-        unsafe {
-            cmd.pre_exec(|| {
-                libc::setpgid(0, 0);
-                Ok(())
-            });
-        }
+        crate::platform::configure_process_group_tokio(&mut cmd);
 
         let mut child = match cmd.spawn() {
             Ok(c) => c,

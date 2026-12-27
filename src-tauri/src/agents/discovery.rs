@@ -1,8 +1,6 @@
 use crate::paths::{build_enriched_path, resolve_executable};
 use serde::{Deserialize, Serialize};
 use std::io::{self, Read};
-use std::os::fd::AsRawFd;
-use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -438,76 +436,66 @@ pub fn run_quick_in(
         .env("PATH", build_enriched_path())
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0);
+        .stderr(Stdio::piped());
+    crate::platform::configure_process_group_std(&mut cmd);
     if let Some(directory) = directory {
         cmd.current_dir(directory).env("PWD", directory);
     }
 
     let mut child = cmd.spawn().ok()?;
-    let mut stdout = child.stdout.take()?;
-    let mut stderr = child.stderr.take()?;
-    let mut out = Vec::new();
-    let mut err = Vec::new();
+    let stdout = child.stdout.take()?;
+    let stderr = child.stderr.take()?;
+    let out_handle = std::thread::spawn(move || drain_bounded(stdout));
+    let err_handle = std::thread::spawn(move || drain_bounded(stderr));
     let deadline = Instant::now() + timeout;
-    let result = (|| {
-        set_nonblocking(&stdout)?;
-        set_nonblocking(&stderr)?;
-        loop {
-            drain_output(&mut stdout, &mut out)?;
-            drain_output(&mut stderr, &mut err)?;
-            if let Some(status) = child.try_wait().ok()? {
-                drain_output(&mut stdout, &mut out)?;
-                drain_output(&mut stderr, &mut err)?;
-                return Some(QuickOutput {
-                    success: status.success(),
-                    stdout: String::from_utf8_lossy(&out).into_owned(),
-                    stderr: String::from_utf8_lossy(&err).into_owned(),
-                });
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    break None;
+                }
+                std::thread::sleep(Duration::from_millis(10));
             }
-            if Instant::now() >= deadline {
-                return None;
-            }
-            std::thread::sleep(Duration::from_millis(10));
+            Err(_) => break None,
         }
-    })();
-    if result.is_none() {
-        crate::agents::runner::kill_process_group(child.id());
+    };
+    let Some(status) = status else {
+        crate::platform::kill_process_tree(child.id());
         let _ = child.kill();
         let _ = child.wait();
-    }
-    result
-}
-
-fn set_nonblocking(fd: &impl AsRawFd) -> Option<()> {
-    let fd = fd.as_raw_fd();
-    // This changes only the parent-side pipe descriptor.
-    let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
-    if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
+        let _ = out_handle.join();
+        let _ = err_handle.join();
         return None;
-    }
-    Some(())
+    };
+    let out = out_handle.join().ok()??;
+    let err = err_handle.join().ok()??;
+    Some(QuickOutput {
+        success: status.success(),
+        stdout: String::from_utf8_lossy(&out).into_owned(),
+        stderr: String::from_utf8_lossy(&err).into_owned(),
+    })
 }
 
-fn drain_output(pipe: &mut impl Read, output: &mut Vec<u8>) -> Option<()> {
+fn drain_bounded(mut pipe: impl Read) -> Option<Vec<u8>> {
     const LIMIT: usize = 8 * 1024 * 1024;
+    let mut output = Vec::new();
     let mut buffer = [0; 8192];
-    for _ in 0..32 {
+    loop {
         match pipe.read(&mut buffer) {
             Ok(0) => break,
             Ok(length) => {
                 let retain = length.min(LIMIT.saturating_sub(output.len()));
                 output.extend_from_slice(&buffer[..retain]);
             }
-            Err(err) if err.kind() == io::ErrorKind::WouldBlock => break,
             Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
             Err(_) => return None,
         }
     }
-    Some(())
+    Some(output)
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

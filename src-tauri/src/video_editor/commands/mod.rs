@@ -737,45 +737,37 @@ pub async fn nle_read_clipboard_subtitle(
     state: State<'_, AppState>,
 ) -> AppResult<serde_json::Value> {
     let _ = state.nle.get_or_init(&state.paths.data_dir)?;
-    #[cfg(target_os = "linux")]
-    {
-        let offer = crate::attachments::read_clipboard_for_subtitle(&app).await?;
-        match offer {
-            crate::attachments::ClipboardAttachment::Paths { paths } => {
-                let mut reports = Vec::new();
-                let mut errors = Vec::new();
-                for raw in paths {
-                    let p = Path::new(&raw);
-                    if !p.is_file() {
-                        continue;
-                    }
-                    match std::fs::read(p).map_err(AppError::from).and_then(|b| {
-                        parse_subtitle_content(&b, p.file_name().and_then(|n| n.to_str()))
-                    }) {
-                        Ok(rep) => reports.push(serde_json::json!({
-                            "sourcePath": raw,
-                            "filename": p.file_name().and_then(|n| n.to_str()).unwrap_or("subtitle"),
-                            "report": rep,
-                        })),
-                        Err(e) => errors.push(format!("{}: {e}", raw)),
-                    }
+    let offer = crate::attachments::read_clipboard_for_subtitle(&app).await?;
+    match offer {
+        crate::attachments::ClipboardAttachment::Paths { paths } => {
+            let mut reports = Vec::new();
+            let mut errors = Vec::new();
+            for raw in paths {
+                let p = Path::new(&raw);
+                if !p.is_file() {
+                    continue;
                 }
-                if reports.is_empty() && !errors.is_empty() {
-                    return Err(AppError::Validation(errors.join("; ")));
+                match std::fs::read(p).map_err(AppError::from).and_then(|b| {
+                    parse_subtitle_content(&b, p.file_name().and_then(|n| n.to_str()))
+                }) {
+                    Ok(rep) => reports.push(serde_json::json!({
+                        "sourcePath": raw,
+                        "filename": p.file_name().and_then(|n| n.to_str()).unwrap_or("subtitle"),
+                        "report": rep,
+                    })),
+                    Err(e) => errors.push(format!("{}: {e}", raw)),
                 }
-                return Ok(serde_json::json!({ "kind": "files", "items": reports, "errors": errors }));
             }
-            crate::attachments::ClipboardAttachment::Text { text } => {
-                let rep = parse_subtitle_text(&text, None)?;
-                return Ok(serde_json::json!({ "kind": "text", "report": rep }));
+            if reports.is_empty() && !errors.is_empty() {
+                return Err(AppError::Validation(errors.join("; ")));
             }
-            _ => return Ok(serde_json::json!({ "kind": "empty" })),
+            Ok(serde_json::json!({ "kind": "files", "items": reports, "errors": errors }))
         }
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        let _ = app;
-        Ok(serde_json::json!({ "kind": "empty" }))
+        crate::attachments::ClipboardAttachment::Text { text } => {
+            let rep = parse_subtitle_text(&text, None)?;
+            Ok(serde_json::json!({ "kind": "text", "report": rep }))
+        }
+        _ => Ok(serde_json::json!({ "kind": "empty" })),
     }
 }
 

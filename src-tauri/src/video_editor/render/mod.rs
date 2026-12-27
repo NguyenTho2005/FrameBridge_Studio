@@ -552,6 +552,15 @@ pub fn build_ffmpeg_command_args(
             "h264_nvenc" | "hevc_nvenc" | "av1_nvenc" => {
                 args.extend(["-preset".into(), "p4".into(), "-cq".into(), req.crf.unwrap_or(21).to_string()]);
             }
+            "h264_amf" | "hevc_amf" => {
+                args.extend(["-quality".into(), "balanced".into(), "-rc".into(), "cqp".into(), "-qp_i".into(), req.crf.unwrap_or(21).to_string(), "-qp_p".into(), req.crf.unwrap_or(21).to_string()]);
+            }
+            "h264_qsv" | "hevc_qsv" => {
+                args.extend(["-preset".into(), "medium".into(), "-global_quality".into(), req.crf.unwrap_or(22).to_string()]);
+            }
+            "h264_videotoolbox" | "hevc_videotoolbox" => {
+                args.extend(["-q:v".into(), "65".into(), "-pix_fmt".into(), "yuv420p".into()]);
+            }
             "libvpx-vp9" => {
                 args.extend(["-crf".into(), req.crf.unwrap_or(28).to_string(), "-b:v".into(), "0".into()]);
                 if req.transparent_alpha {

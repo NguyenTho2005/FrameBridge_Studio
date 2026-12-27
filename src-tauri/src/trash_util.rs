@@ -1,15 +1,19 @@
 use crate::error::{AppError, AppResult};
+#[cfg(target_os = "linux")]
 use chrono::Local;
+#[cfg(target_os = "linux")]
 use percent_encoding::{utf8_percent_encode, AsciiSet, CONTROLS};
 use serde::{Deserialize, Serialize};
-use std::fs::{self, DirBuilder, OpenOptions};
+use std::fs;
+#[cfg(target_os = "linux")]
 use std::io::Write;
-use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
+#[cfg(target_os = "linux")]
 use std::process::Command;
 
 /// FreeDesktop Trash Spec v1.0 percent-encoding set: encode everything except
 /// unreserved URI characters and `/`.
+#[cfg(target_os = "linux")]
 const TRASH_PATH_ENCODE_SET: &AsciiSet = &CONTROLS
     .add(b' ')
     .add(b'"')
@@ -47,6 +51,7 @@ pub fn resolve_trash_root(data_dir: &Path) -> PathBuf {
     data_dir.parent().unwrap_or(data_dir).join("Trash")
 }
 
+#[cfg(target_os = "linux")]
 fn ensure_dir_private(dir: &Path) -> AppResult<()> {
     if dir.exists() {
         let meta = fs::symlink_metadata(dir)?;
@@ -61,9 +66,7 @@ fn ensure_dir_private(dir: &Path) -> AppResult<()> {
     if let Some(parent) = dir.parent() {
         fs::create_dir_all(parent)?;
     }
-    let mut builder = DirBuilder::new();
-    builder.recursive(false).mode(0o700);
-    builder.create(dir).or_else(|e| {
+    crate::platform::create_dir_private(dir).or_else(|e| {
         if e.kind() == std::io::ErrorKind::AlreadyExists {
             Ok(())
         } else {
@@ -73,19 +76,43 @@ fn ensure_dir_private(dir: &Path) -> AppResult<()> {
     Ok(())
 }
 
-/// Moves a file or directory to FreeDesktop XDG Trash without ever falling back
-/// to permanent deletion. Refuses symlinks on the target itself.
+/// Moves a file or directory to FreeDesktop XDG Trash on Linux, or OS Trash/Recycle Bin
+/// via the `trash` crate on Windows and macOS, without ever falling back to permanent deletion.
 pub fn move_to_xdg_trash(trash_root: &Path, target: &Path) -> AppResult<TrashUndoToken> {
     let meta = fs::symlink_metadata(target).map_err(|e| {
         AppError::NotFound(format!("Target '{}' unavailable: {e}", target.display()))
     })?;
-    if meta.file_type().is_symlink() {
+    if crate::platform::is_link_or_reparse(&meta) {
         return Err(AppError::PermissionDenied(format!(
             "Refusing to trash symlink directly: {}",
             target.display()
         )));
     }
-    let was_dir = meta.is_dir();
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = trash_root;
+        let was_dir = meta.is_dir();
+        let canon_target = fs::canonicalize(target)?;
+        trash::delete(&canon_target).map_err(|e| {
+            AppError::Unavailable(format!(
+                "Failed to move item to OS Trash/Recycle Bin: {e}. Permanent deletion was NOT performed."
+            ))
+        })?;
+        return Ok(TrashUndoToken {
+            trashed_path: String::new(),
+            trashinfo_path: String::new(),
+            original_path: canon_target.to_string_lossy().into_owned(),
+            was_dir,
+        });
+    }
+    #[cfg(target_os = "linux")]
+    {
+        move_to_linux_xdg_trash(trash_root, target, meta.is_dir())
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn move_to_linux_xdg_trash(trash_root: &Path, target: &Path, was_dir: bool) -> AppResult<TrashUndoToken> {
     let canon_target = fs::canonicalize(target)?;
     let files_dir = trash_root.join("files");
     let info_dir = trash_root.join("info");
@@ -116,7 +143,7 @@ pub fn move_to_xdg_trash(trash_root: &Path, target: &Path) -> AppResult<TrashUnd
         if tp.exists() || fs::symlink_metadata(&tp).is_ok() {
             continue;
         }
-        match OpenOptions::new().write(true).create_new(true).open(&ip) {
+        match fs::OpenOptions::new().write(true).create_new(true).open(&ip) {
             Ok(file) => {
                 chosen_name = candidate;
                 info_path = ip;
@@ -199,6 +226,42 @@ pub fn restore_from_xdg_trash(
     token: &TrashUndoToken,
     allowed_parent_root: &Path,
 ) -> AppResult<()> {
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = trash_root;
+        let orig = Path::new(&token.original_path);
+        let parent = orig
+            .parent()
+            .ok_or_else(|| AppError::InvalidPath("Invalid restore destination".into()))?;
+        let canon_allowed = fs::canonicalize(allowed_parent_root)?;
+        let canon_parent = fs::canonicalize(parent)?;
+        if canon_parent != canon_allowed && !canon_parent.starts_with(&canon_allowed) {
+            return Err(AppError::PermissionDenied(
+                "Restore destination escapes allowed project root".into(),
+            ));
+        }
+        let items = trash::os_limited::list().map_err(|e| {
+            AppError::Unavailable(format!("Unable to enumerate OS Trash/Recycle Bin: {e}"))
+        })?;
+        let matched = items
+            .into_iter()
+            .find(|it| it.original_path() == orig)
+            .ok_or_else(|| AppError::NotFound("Trashed item no longer exists".into()))?;
+        trash::os_limited::restore_all([matched]).map_err(|e| {
+            AppError::Internal(format!("Failed to restore item from OS Trash/Recycle Bin: {e}"))
+        })?;
+        return Ok(());
+    }
+    #[cfg(target_os = "linux")]
+    restore_from_linux_xdg_trash(trash_root, token, allowed_parent_root)
+}
+
+#[cfg(target_os = "linux")]
+fn restore_from_linux_xdg_trash(
+    trash_root: &Path,
+    token: &TrashUndoToken,
+    allowed_parent_root: &Path,
+) -> AppResult<()> {
     let files_dir = fs::canonicalize(trash_root.join("files"))
         .map_err(|e| AppError::NotFound(format!("Trash files directory unavailable: {e}")))?;
     let info_dir = fs::canonicalize(trash_root.join("info")).ok();
@@ -263,7 +326,7 @@ pub fn restore_from_xdg_trash(
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
 

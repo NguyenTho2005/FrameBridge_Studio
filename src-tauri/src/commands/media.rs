@@ -2,12 +2,11 @@ use crate::engines::media_probe::{
     ensure_video_thumbnail, extract_waveform_peaks, probe_media, MediaMetadata, WaveformData,
 };
 use crate::error::{AppError, AppResult};
-use crate::paths::{ensure_within_root, resolve_executable, validate_existing_dir};
+use crate::paths::{ensure_within_root, validate_existing_dir};
 use crate::state::AppState;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use tauri::State;
 
 #[derive(Debug, Clone, Serialize)]
@@ -1180,66 +1179,18 @@ pub fn reveal_in_file_manager(
         root.join(&rel_or_abs_path)
     };
     let canon = ensure_within_root(&root, &candidate)?;
-    let target_dir = if canon.is_dir() {
+    #[cfg(target_os = "linux")]
+    let target = if canon.is_dir() {
         canon
     } else {
         canon.parent().unwrap_or(&root).to_path_buf()
     };
-
-    let opener = resolve_executable("xdg-open")
-        .ok_or_else(|| AppError::Unavailable("xdg-open not available".into()))?;
-    std::process::Command::new(opener)
-        .arg(target_dir)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()?;
-    Ok(())
+    #[cfg(not(target_os = "linux"))]
+    let target = canon;
+    crate::platform::reveal_in_file_manager(&target)
 }
 
 #[tauri::command]
 pub fn pick_local_paths(directory_only: bool) -> AppResult<Vec<String>> {
-    if let Some(zenity) = resolve_executable("zenity") {
-        let mut cmd = std::process::Command::new(zenity);
-        cmd.arg("--file-selection");
-        if directory_only {
-            cmd.arg("--directory");
-        } else {
-            cmd.arg("--multiple").arg("--separator=\n");
-        }
-        let out = cmd.output()?;
-        if out.status.success() {
-            let text = String::from_utf8_lossy(&out.stdout);
-            return Ok(text
-                .lines()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(|s| s.to_string())
-                .collect());
-        }
-        return Ok(vec![]);
-    }
-
-    if let Some(kdialog) = resolve_executable("kdialog") {
-        let flag = if directory_only {
-            "--getexistingdirectory"
-        } else {
-            "--getopenfilename"
-        };
-        let out = std::process::Command::new(kdialog).arg(flag).output()?;
-        if out.status.success() {
-            let text = String::from_utf8_lossy(&out.stdout);
-            return Ok(text
-                .lines()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(|s| s.to_string())
-                .collect());
-        }
-        return Ok(vec![]);
-    }
-
-    Err(AppError::Unavailable(
-        "No system file dialog (zenity/kdialog) installed; enter path directly.".into(),
-    ))
+    crate::platform::pick_local_paths(directory_only)
 }

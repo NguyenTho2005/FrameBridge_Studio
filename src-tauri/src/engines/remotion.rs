@@ -53,19 +53,52 @@ pub fn browser() -> Option<PathBuf> {
         .filter(|s| Path::new(s).is_absolute())
         .and_then(|s| resolve_executable(&s))
         .or_else(|| {
-            ["chromium", "google-chrome", "chrome-headless-shell"]
+            ["chromium", "google-chrome", "chrome", "msedge", "chrome-headless-shell"]
                 .into_iter()
                 .find_map(resolve_executable)
         })
         .or_else(|| {
+            #[cfg(target_os = "macos")]
+            {
+                for p in [
+                    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+                ] {
+                    let cand = PathBuf::from(p);
+                    if cand.is_file() {
+                        return Some(cand);
+                    }
+                }
+            }
+            #[cfg(windows)]
+            {
+                for env in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
+                    if let Some(root) = std::env::var_os(env).map(PathBuf::from) {
+                        for rel in [
+                            r"Google\Chrome\Application\chrome.exe",
+                            r"Microsoft\Edge\Application\msedge.exe",
+                            r"Chromium\Application\chrome.exe",
+                        ] {
+                            let cand = root.join(rel);
+                            if cand.is_file() {
+                                return Some(cand);
+                            }
+                        }
+                    }
+                }
+            }
             let dir = dirs::config_dir()?.join("HyperFrames/cli-browser");
             let mut paths = fs::read_dir(dir)
                 .ok()?
                 .flatten()
-                .map(|entry| {
-                    entry
-                        .path()
-                        .join("chrome-headless-shell-linux64/chrome-headless-shell")
+                .flat_map(|entry| {
+                    let base = entry.path();
+                    vec![
+                        base.join("chrome-headless-shell-linux64/chrome-headless-shell"),
+                        base.join("chrome-headless-shell-win64/chrome-headless-shell.exe"),
+                        base.join("chrome-headless-shell-mac-arm64/chrome-headless-shell"),
+                        base.join("chrome-headless-shell-mac-x64/chrome-headless-shell"),
+                    ]
                 })
                 .collect::<Vec<_>>();
             paths.sort();
@@ -145,7 +178,12 @@ fn stage_source(
 
 impl RemotionAdapter {
     pub fn cli(&self) -> Option<PathBuf> {
-        let cli = self.runtime.join("node_modules/.bin/remotion");
+        let bin_name = if cfg!(windows) {
+            "remotion.cmd"
+        } else {
+            "remotion"
+        };
+        let cli = self.runtime.join("node_modules/.bin").join(bin_name);
         resolve_executable(cli.to_str()?).or_else(|| resolve_executable("remotion"))
     }
     fn ready(&self) -> AppResult<(PathBuf, PathBuf)> {
@@ -174,16 +212,54 @@ impl VideoEngineAdapter for RemotionAdapter {
             v["version"].as_str().map(String::from)
         });
         let ready = self.ready();
+        let installed = ready.is_ok() && version.is_some();
+        let node = resolve_executable("node");
+        let npm = resolve_executable("npm");
+        let chrome = browser();
+        let managed_size_bytes = if self.runtime.is_dir() && !self.runtime.is_symlink() {
+            Some(crate::audio_studio::storage::dir_size_bytes(&self.runtime))
+        } else {
+            None
+        };
+        let platform_status = if installed {
+            "ready"
+        } else if node.is_some() && npm.is_some() && chrome.is_some() {
+            "installable"
+        } else {
+            "missing_runtime"
+        };
         EngineStatus {
             id: self.id().into(),
             display_name: self.display_name().into(),
-            installed: ready.is_ok() && version.is_some(),
+            installed,
             cli_path: cli.map(|p| p.display().to_string()),
             version,
             studio_gui_path: None,
             notes: ready.err().map(|e| e.to_string()).unwrap_or_else(|| {
                 "React / TSX · Node.js + Chromium · src/composition.json".into()
             }),
+            platform_supported: true,
+            platform_status: platform_status.into(),
+            supported_platforms: vec!["linux".into(), "windows".into(), "macos".into()],
+            managed_size_bytes,
+            license: Some("Remotion License (commercial terms apply: remotion.dev/docs/license)".into()),
+            dependencies: vec![
+                super::EngineDependency {
+                    name: "Node.js".into(),
+                    installed: node.is_some(),
+                    path: node.map(|p| p.to_string_lossy().into_owned()),
+                },
+                super::EngineDependency {
+                    name: "npm".into(),
+                    installed: npm.is_some(),
+                    path: npm.map(|p| p.to_string_lossy().into_owned()),
+                },
+                super::EngineDependency {
+                    name: "Chromium".into(),
+                    installed: chrome.is_some(),
+                    path: chrome.map(|p| p.to_string_lossy().into_owned()),
+                },
+            ],
         }
     }
     fn init_project(&self, root: &Path, template: &str) -> AppResult<()> {
@@ -258,7 +334,7 @@ impl VideoEngineAdapter for RemotionAdapter {
             .find(|p| p.file_name().is_some_and(|n| n == "node_modules"))
             .map(Path::to_path_buf)
             .ok_or_else(|| AppError::Unavailable("Cannot locate Remotion modules".into()))?;
-        std::os::unix::fs::symlink(modules, stage.join("node_modules"))?;
+        crate::platform::link_or_copy_dir(&modules, &stage.join("node_modules"))?;
         let src = root.join("src");
         let target = stage.join("src");
         stage_source(&src, &target, 0, &mut 0, &mut 0)?;

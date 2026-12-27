@@ -227,6 +227,39 @@ def prune_appdir(root: Path) -> dict:
         shutil.rmtree(gir)
         removed_gir = True
 
+    # Prune non-runtime docs, headers, static libs, and unused locales (keep en* & vi*).
+    removed_doc_bytes = 0
+    for rel in [
+        "usr/share/doc",
+        "usr/share/man",
+        "usr/share/info",
+        "usr/share/gtk-doc",
+        "usr/include",
+    ]:
+        target = root / rel
+        if target.is_dir():
+            removed_doc_bytes += directory_bytes(target)
+            shutil.rmtree(target)
+    locale_dir = root / "usr/share/locale"
+    removed_locales = 0
+    if locale_dir.is_dir():
+        for entry in list(locale_dir.iterdir()):
+            if not entry.is_dir():
+                continue
+            name = entry.name.lower()
+            if name.startswith("en") or name.startswith("vi"):
+                continue
+            removed_doc_bytes += directory_bytes(entry)
+            shutil.rmtree(entry)
+            removed_locales += 1
+    for p in list(root.rglob("*")):
+        if p.is_file() and not p.is_symlink() and p.suffix in {".a", ".la"}:
+            try:
+                removed_doc_bytes += p.stat().st_size
+                p.unlink()
+            except OSError:
+                pass
+
     # Deduplicate identical shared libraries that linuxdeploy copied as independent files.
     duplicates_replaced = 0
     groups = {}
@@ -330,6 +363,8 @@ def prune_appdir(root: Path) -> dict:
         "pluginsKept": len(kept_plugins),
         "pluginsRemoved": len(removed_plugins),
         "girepositoryRemoved": removed_gir,
+        "nonRuntimeDocsBytesRemoved": removed_doc_bytes,
+        "unusedLocalesRemoved": removed_locales,
         "duplicateLibraryFilesReplacedWithSymlinks": duplicates_replaced,
         "unneededLibrariesRemoved": len(removed_libs),
         "unneededLibraryBytesRemoved": removed_lib_bytes,

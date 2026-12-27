@@ -13,6 +13,8 @@ pub mod media_protocol;
 pub mod modality;
 pub mod media_transport;
 pub mod paths;
+pub mod platform;
+pub mod portable;
 pub mod skills;
 pub mod snapshots;
 pub mod state;
@@ -141,7 +143,17 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.with_webview(|wv| {
-                    use webkit2gtk::{CacheModel, WebContextExt, WebViewExt};
+                    use webkit2gtk::{
+                        CacheModel, MemoryPressureSettings, WebContextExt, WebViewExt,
+                        WebsiteDataManager,
+                    };
+                    let mut mp = MemoryPressureSettings::new();
+                    mp.set_memory_limit(320);
+                    mp.set_conservative_threshold(0.55);
+                    mp.set_strict_threshold(0.75);
+                    mp.set_poll_interval(10.0);
+                    mp.set_kill_threshold(0.0);
+                    WebsiteDataManager::set_memory_pressure_settings(&mut mp);
                     if let Some(ctx) = wv.inner().context() {
                         ctx.set_cache_model(CacheModel::DocumentViewer);
                     }
@@ -168,6 +180,7 @@ pub fn run() {
             commands::system::get_preference,
             commands::system::set_preference,
             commands::system::create_db_backup,
+            commands::system::reclaim_idle_memory,
             commands::system::get_runtime_metrics,
             commands::system::report_frame_metrics,
             commands::system::watch_active_project,
@@ -189,6 +202,8 @@ pub fn run() {
             commands::projects::create_snapshot,
             commands::projects::list_snapshots,
             commands::projects::restore_snapshot,
+            commands::projects::export_portable_project,
+            commands::projects::import_portable_project,
             // Agents & Dynamic Models
             commands::agents::discover_agents,
             commands::agents::inspect_agent_executable,

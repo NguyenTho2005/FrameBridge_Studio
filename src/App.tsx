@@ -657,6 +657,7 @@ const StudioWorkspace: React.FC<{
         }
         refreshAssets(event.projectId);
         refreshTimeline(event.projectId);
+        void ipc.reclaimIdleMemory().catch(() => {});
       }
     }).then(keep).catch(() => {});
 
@@ -690,6 +691,7 @@ const StudioWorkspace: React.FC<{
         void selectPreview(event.outputPath, true);
         refreshAssets(event.projectId);
         refreshTimeline(event.projectId);
+        void ipc.reclaimIdleMemory().catch(() => {});
       }
     }).then(keep).catch(() => {});
 
@@ -770,7 +772,10 @@ const StudioWorkspace: React.FC<{
         }
         setActiveProject(opened);
         await loadProjectData(opened);
-        if (current()) setProjects(list => [opened, ...list.filter(item => item.id !== opened.id)]);
+        if (current()) {
+          setProjects(list => [opened, ...list.filter(item => item.id !== opened.id)]);
+          void ipc.reclaimIdleMemory().catch(() => {});
+        }
       } catch (error) {
         console.error("Project load failed", proj.id, error);
         if (current()) setProjectLoadError(true);

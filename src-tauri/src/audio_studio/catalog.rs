@@ -395,7 +395,7 @@ pub fn runtime_is_installed(storage_root: &Path, runtime_name: &str) -> bool {
                 || resolve_executable("main").is_some()
         }
         other => {
-            let py = storage_root.join("runtimes").join(other).join("bin/python");
+            let py = crate::platform::venv_python_path(&storage_root.join("runtimes").join(other));
             py.is_file()
         }
     }

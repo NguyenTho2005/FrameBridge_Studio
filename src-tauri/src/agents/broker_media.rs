@@ -20,12 +20,8 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::HashSet,
-    fs::{self, DirBuilder, File, OpenOptions},
+    fs::{self, File},
     io::Write,
-    os::{
-        fd::AsRawFd,
-        unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},
-    },
     path::{Path, PathBuf},
     process::Stdio,
     sync::{Arc, OnceLock},
@@ -956,52 +952,34 @@ impl Drop for MediaStage {
     }
 }
 
-fn open_dir_nofollow(path: &Path) -> AppResult<File> {
-    Ok(OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
-        .open(path)?)
-}
-
-fn verify_same_dir(dir: &File, path: &Path) -> AppResult<()> {
-    let a = dir.metadata()?;
-    let b = fs::symlink_metadata(path)?;
-    if (a.dev(), a.ino()) != (b.dev(), b.ino()) {
-        return Err(AppError::Conflict(
-            "Target project media directory changed during operation".into(),
-        ));
-    }
-    Ok(())
-}
-
 fn publish_into_project_media(
     project_root: &Path,
     staged_file: &Path,
     file_name: &str,
 ) -> AppResult<(PathBuf, String)> {
-    let root_fd = open_dir_nofollow(project_root)?;
-    let assets_dir = project_root.join("assets");
-    let media_dir = assets_dir.join("media");
-    fs::create_dir_all(&media_dir)?;
-    verify_same_dir(&root_fd, project_root)?;
-    let media_fd = open_dir_nofollow(&media_dir)?;
+    let root_dir = crate::platform::ConfinedDir::open(project_root)?;
+    let assets_dir = root_dir.ensure_child_dir("assets")?;
+    let media_dir_handle = assets_dir.ensure_child_dir("media")?;
+    let media_dir = project_root.join("assets").join("media");
+    root_dir.verify_unchanged(
+        project_root,
+        "Target project media directory changed during operation",
+    )?;
     let rel = format!("assets/media/{file_name}");
     let visible = media_dir.join(file_name);
-    let anchored = PathBuf::from(format!("/proc/self/fd/{}", media_fd.as_raw_fd())).join(file_name);
     if visible.exists() {
         return Ok((visible, rel));
     }
     let mut src = File::open(staged_file)?;
-    let mut dst = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&anchored)?;
+    let mut dst = media_dir_handle.create_private_file(file_name)?;
     if let Err(err) = std::io::copy(&mut src, &mut dst) {
-        let _ = fs::remove_file(&anchored);
+        let _ = media_dir_handle.remove_file(file_name);
         return Err(err.into());
     }
-    verify_same_dir(&media_fd, &media_dir)?;
+    media_dir_handle.verify_unchanged(
+        &media_dir,
+        "Target project media directory changed during operation",
+    )?;
     Ok((visible, rel))
 }
 
@@ -1011,11 +989,7 @@ async fn stream_response_to_file(
     max_bytes: u64,
     cancel_rx: &watch::Receiver<bool>,
 ) -> AppResult<(u64, String, Vec<u8>)> {
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(target)?;
+    let mut file = crate::platform::open_private_new(target)?;
     let mut hasher = Sha256::new();
     let mut total: u64 = 0;
     let mut prefix = Vec::with_capacity(4096);
@@ -1160,7 +1134,7 @@ pub async fn download_and_register_media(
     let id = Uuid::new_v4().to_string();
     fs::create_dir_all(&paths.previews_dir)?;
     let stage_dir = paths.previews_dir.join(format!("media-{id}"));
-    DirBuilder::new().mode(0o700).create(&stage_dir)?;
+    crate::platform::create_dir_private(&stage_dir)?;
     let stage = MediaStage(stage_dir);
     let staged_file = stage.0.join(format!("download.{ext}"));
 
@@ -1304,7 +1278,7 @@ pub fn transform_project_image(
     let id = Uuid::new_v4().to_string();
     fs::create_dir_all(&paths.previews_dir)?;
     let stage_dir = paths.previews_dir.join(format!("media-xform-{id}"));
-    DirBuilder::new().mode(0o700).create(&stage_dir)?;
+    crate::platform::create_dir_private(&stage_dir)?;
     let stage = MediaStage(stage_dir);
     let staged_out = stage.0.join(format!("out.{out_ext}"));
     run_ffmpeg_image_op(

@@ -15,11 +15,11 @@ use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper::{Method, Request, Response, StatusCode};
 use hyper_util::rt::{TokioIo, TokioTimer};
-use percent_encoding::{percent_decode_str, utf8_percent_encode, AsciiSet, CONTROLS};
+use percent_encoding::{utf8_percent_encode, AsciiSet, CONTROLS};
 use std::convert::Infallible;
 use std::io;
 use std::net::{Ipv4Addr, TcpListener};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
@@ -129,12 +129,7 @@ impl NleMediaTransport {
         let Some(rel) = request.uri().path().strip_prefix(&self.prefix) else {
             return no_body(StatusCode::NOT_FOUND);
         };
-        let decoded = percent_decode_str(rel).decode_utf8_lossy().into_owned();
-        let candidate = if decoded.starts_with('/') {
-            PathBuf::from(&decoded)
-        } else {
-            PathBuf::from(format!("/{decoded}"))
-        };
+        let candidate = crate::platform::decode_media_uri_path(rel);
         let canon = match self.allowlist.is_authorized(&candidate, &self.paths) {
             Ok(p) => p,
             Err((403, _)) => return no_body(StatusCode::FORBIDDEN),

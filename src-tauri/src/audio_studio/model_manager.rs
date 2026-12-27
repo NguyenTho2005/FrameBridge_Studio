@@ -274,7 +274,7 @@ pub async fn install_isolated_runtime(
     runtime_name: &str,
 ) -> AppResult<PathBuf> {
     let rt_dir = storage_root.join("runtimes").join(runtime_name);
-    let py = rt_dir.join("bin/python");
+    let py = crate::platform::venv_python_path(&rt_dir);
     let packages: Vec<&str> = match runtime_name {
         "zerotts" => vec!["zerotts", "tokenizers<1.0"],
         "faster_whisper" => vec!["faster-whisper", "av<19"],
@@ -290,10 +290,12 @@ pub async fn install_isolated_runtime(
         fs::create_dir_all(rt_dir.parent().unwrap_or(storage_root))?;
         let uv = resolve_executable("uv");
         if let Some(uv_bin) = uv {
-            let status = tokio::process::Command::new(uv_bin)
-                .args(["venv", "--python", "3.12"])
+            let mut cmd = tokio::process::Command::new(uv_bin);
+            cmd.args(["venv", "--python", "3.12"])
                 .arg(&rt_dir)
-                .stdin(Stdio::null())
+                .stdin(Stdio::null());
+            crate::platform::configure_bg_tokio_command(&mut cmd);
+            let status = cmd
                 .status()
                 .await
                 .map_err(|e| AppError::Process(format!("Failed to create uv venv: {e}")))?;
@@ -303,16 +305,21 @@ pub async fn install_isolated_runtime(
                 )));
             }
         } else {
-            let status = tokio::process::Command::new("python3")
-                .args(["-m", "venv"])
+            let py_host = crate::platform::resolve_python().ok_or_else(|| {
+                AppError::Unavailable("Python 3 is required to create an isolated audio runtime".into())
+            })?;
+            let mut cmd = tokio::process::Command::new(py_host);
+            cmd.args(["-m", "venv"])
                 .arg(&rt_dir)
-                .stdin(Stdio::null())
+                .stdin(Stdio::null());
+            crate::platform::configure_bg_tokio_command(&mut cmd);
+            let status = cmd
                 .status()
                 .await
-                .map_err(|e| AppError::Process(format!("Failed to create python3 venv: {e}")))?;
+                .map_err(|e| AppError::Process(format!("Failed to create python venv: {e}")))?;
             if !status.success() {
                 return Err(AppError::Process(format!(
-                    "python3 -m venv failed for runtime '{runtime_name}'"
+                    "python -m venv failed for runtime '{runtime_name}'"
                 )));
             }
         }
@@ -320,20 +327,20 @@ pub async fn install_isolated_runtime(
 
     let uv = resolve_executable("uv");
     let status = if let Some(uv_bin) = uv {
-        tokio::process::Command::new(uv_bin)
-            .args(["pip", "install", "--python"])
+        let mut cmd = tokio::process::Command::new(uv_bin);
+        cmd.args(["pip", "install", "--python"])
             .arg(&py)
             .args(&packages)
-            .stdin(Stdio::null())
-            .status()
-            .await
+            .stdin(Stdio::null());
+        crate::platform::configure_bg_tokio_command(&mut cmd);
+        cmd.status().await
     } else {
-        tokio::process::Command::new(&py)
-            .args(["-m", "pip", "install", "--no-input"])
+        let mut cmd = tokio::process::Command::new(&py);
+        cmd.args(["-m", "pip", "install", "--no-input"])
             .args(&packages)
-            .stdin(Stdio::null())
-            .status()
-            .await
+            .stdin(Stdio::null());
+        crate::platform::configure_bg_tokio_command(&mut cmd);
+        cmd.status().await
     }
     .map_err(|e| AppError::Process(format!("Runtime package install failed: {e}")))?;
 

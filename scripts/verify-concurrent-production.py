@@ -21,7 +21,7 @@ Sampler = runpy.run_path("scripts/soak-soft-neo.py")["Sampler"]
 insert_profile = runpy.run_path("scripts/verify-soft-neo-agents.py")["insert_profile"]
 cli = """import time,sys,os
 print(os.getcwd(),flush=True)
-for step in range(16):
+for step in range(28):
     time.sleep(1)
     print('step',step,flush=True)
 print('Done',sys.argv[1][-45:])
@@ -70,11 +70,11 @@ def seed(env):
         "/usr/bin/python3",
         [
             "-c",
-            cli.replace("range(16)", "range(26)") if args.three_agents else cli,
+            cli.replace("range(28)", "range(34)") if args.three_agents else cli,
             "{prompt}",
         ],
         options={
-            "timeoutSeconds": 45,
+            "timeoutSeconds": 60,
             "modifiesFiles": False,
             "inputMode": "arg",
             "versionArgs": ["--version"],
@@ -167,19 +167,106 @@ def exercise(app, db, roots):
                 and "project" not in w.text.lower()
             ]
             if found:
+                print(f"select({name}) clicking (85, {found[0].cy}) word={found[0].text!r}", flush=True)
                 app.click(85, found[0].cy, pause=1.2)
                 if name in app.db_query(opened)[0][0]:
                     return
         raise RuntimeError("Cannot locate project " + name)
 
     def launch():
-        app.click(771, 126, pause=0.3)
-        app.key("End")
-        app.key("Return")
-        time.sleep(0.3)
-        app.click(874, 126, pause=0.8)
+        import numpy as np
+        from PIL import Image, ImageOps
+
+        probe = out / "_launch_probe.png"
+        crop_path = out / "_launch_crop.png"
+        try:
+            def find_render_btn():
+                app.screenshot(probe)
+                with Image.open(probe) as im:
+                    px = np.asarray(im.convert("RGB"), dtype=np.int16)[72:160, 620:1150]
+                yy, xx = np.where(np.max(np.abs(px - [213, 246, 138]), axis=2) < 40)
+                if len(xx) > 100:
+                    return (
+                        620 + int(xx.min()),
+                        620 + int(xx.max()),
+                        72 + int(yy.min()),
+                        72 + int(yy.max()),
+                    )
+                return None
+
+            btn = find_render_btn()
+            if btn is None:
+                print("WARN: dismissing modal before launch", flush=True)
+                app.key("Escape", pause=0.45)
+                btn = find_render_btn()
+            if btn is None:
+                rx0, rx1, ry0, ry1 = 826, 934, 114, 139
+            else:
+                rx0, rx1, ry0, ry1 = btn
+            cy = (ry0 + ry1) // 2
+            print(f"launch() render btn=({rx0},{ry0})..({rx1},{ry1}) quality_click=({rx0 - 55},{cy})", flush=True)
+            app.click(rx0 - 55, cy, pause=0.45)
+
+            clicked_final = False
+            dx0, dy0, dx1, dy1 = max(0, rx0 - 150), ry1, rx0 + 25, ry1 + 120
+            app.screenshot(probe)
+            with Image.open(probe) as im:
+                crop = im.crop((dx0, dy0, dx1, dy1)).convert("L")
+                inv = ImageOps.invert(crop)
+                big = inv.resize(
+                    (inv.width * 2, inv.height * 2),
+                    Image.Resampling.BICUBIC,
+                )
+                big.save(crop_path)
+            tsv = subprocess.check_output(
+                ["tesseract", str(crop_path), "stdout", "--psm", "11", "tsv"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            )
+            for line in tsv.splitlines()[1:]:
+                cols = line.split("\t")
+                if len(cols) < 12 or "final" not in cols[11].lower():
+                    continue
+                try:
+                    conf = float(cols[10])
+                except ValueError:
+                    continue
+                if conf >= 25:
+                    fx = dx0 + (int(cols[6]) + int(cols[8]) // 2) // 2
+                    fy = dy0 + (int(cols[7]) + int(cols[9]) // 2) // 2
+                    print(f"launch() clicking Final OCR={cols[11]!r} at ({fx},{fy})", flush=True)
+                    app.click(fx, fy, pause=0.35)
+                    clicked_final = True
+                    break
+            if not clicked_final:
+                print("launch() Final OCR miss; falling back to End+Return", flush=True)
+                app.key("End")
+                app.key("Return")
+                time.sleep(0.35)
+            lx = (rx0 + rx1) // 2
+            print(f"launch() clicking Export Final at ({lx},{cy})", flush=True)
+            app.click(lx, cy, pause=0.8)
+        finally:
+            probe.unlink(missing_ok=True)
+            crop_path.unlink(missing_ok=True)
 
     def click_stop():
+        import numpy as np
+        from PIL import Image
+
+        probe = out / "_stop_probe.png"
+        app.screenshot(probe)
+        try:
+            with Image.open(probe) as im:
+                px = np.asarray(im.convert("RGB"), dtype=np.int16)[810:875, 480:625]
+            yy, xx = np.where(np.max(np.abs(px - [247, 175, 211]), axis=2) < 28)
+            if len(xx) > 100:
+                sx, sy = 480 + int(np.median(xx)), 810 + int(np.median(yy))
+                print(f"click_stop() color click ({sx},{sy})", flush=True)
+                app.click(sx, sy, pause=0.7)
+                return
+        finally:
+            probe.unlink(missing_ok=True)
         words = app.ocr(psm=11)
         found = [
             w
@@ -187,9 +274,11 @@ def exercise(app, db, roots):
             if w.left > 460 and w.top > 790 and "stop" in w.text.lower()
         ]
         if found:
+            print(f"click_stop() ocr click ({found[0].cx},{found[0].cy})", flush=True)
             app.click(found[0].cx, found[0].cy, pause=0.7)
         else:
-            app.click(565, 843, pause=0.7)
+            print("click_stop() fallback click (565,844)", flush=True)
+            app.click(565, 844, pause=0.7)
 
     def exports():
         return app.db_query("""select project_id,status,output_path from render_jobs
@@ -245,7 +334,7 @@ def exercise(app, db, roots):
         select("aeri")
         if cycle % 3 == 0:
             click_stop()
-        for _ in range(25):
+        for _ in range(45):
             rows = latest()
             if all(s != "running" for _, s, _ in rows):
                 break

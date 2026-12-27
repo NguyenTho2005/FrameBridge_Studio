@@ -5,9 +5,7 @@ use crate::db::Database;
 use crate::error::{AppError, AppResult};
 use crate::paths::AppPaths;
 use std::collections::HashSet;
-use std::ffi::CString;
 use std::fs;
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 pub fn resolve_audio_storage_root(paths: &AppPaths, db: &Database) -> PathBuf {
@@ -25,21 +23,7 @@ pub fn available_disk_bytes(path: &Path) -> u64 {
             return bytes;
         }
     }
-    let mut probe = path;
-    while !probe.exists() {
-        let Some(parent) = probe.parent() else { break };
-        probe = parent;
-    }
-    let Ok(c_path) = CString::new(probe.to_string_lossy().as_bytes()) else {
-        return 0;
-    };
-    unsafe {
-        let mut st: libc::statvfs = std::mem::zeroed();
-        if libc::statvfs(c_path.as_ptr(), &mut st) == 0 {
-            return (st.f_bavail as u64).saturating_mul(st.f_frsize as u64);
-        }
-    }
-    0
+    crate::platform::available_disk_bytes(path)
 }
 
 pub fn dir_size_bytes(path: &Path) -> u64 {
@@ -47,18 +31,18 @@ pub fn dir_size_bytes(path: &Path) -> u64 {
     dir_size_inner(path, &mut seen)
 }
 
-fn dir_size_inner(path: &Path, seen: &mut HashSet<(u64, u64)>) -> u64 {
+fn dir_size_inner(path: &Path, seen: &mut HashSet<crate::platform::FileIdentity>) -> u64 {
     if !path.exists() {
         return 0;
     }
     let Ok(meta) = fs::symlink_metadata(path) else {
         return 0;
     };
-    if meta.file_type().is_symlink() {
+    if crate::platform::is_link_or_reparse(&meta) {
         return 0;
     }
     if meta.is_file() {
-        if seen.insert((meta.dev(), meta.ino())) {
+        if seen.insert(crate::platform::file_identity_key(path, &meta)) {
             return meta.len();
         }
         return 0;

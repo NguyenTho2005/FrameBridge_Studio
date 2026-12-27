@@ -10,11 +10,10 @@ use reqwest::{header, redirect::Policy, Url};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
-    fs::{self, DirBuilder, OpenOptions},
+    fs::{self},
     future::Future,
     io::Write,
     net::IpAddr,
-    os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::{Path, PathBuf},
     process::Stdio,
     sync::OnceLock,
@@ -561,14 +560,10 @@ async fn extract_pdf_response(source: &str, mut response: reqwest::Response) -> 
         }
     }
     let stage_dir = std::env::temp_dir().join(format!("fb-pdf-{}", Uuid::new_v4()));
-    DirBuilder::new().mode(0o700).create(&stage_dir)?;
+    crate::platform::create_dir_private(&stage_dir)?;
     let stage = PdfStage(stage_dir);
     let pdf_path = stage.0.join("doc.pdf");
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&pdf_path)?;
+    let mut file = crate::platform::open_private_new(&pdf_path)?;
     let mut total: u64 = 0;
     let mut checked_sig = false;
     while let Some(chunk) = response.chunk().await.map_err(request_error)? {

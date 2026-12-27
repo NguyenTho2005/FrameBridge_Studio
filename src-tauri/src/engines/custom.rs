@@ -54,14 +54,25 @@ impl VideoEngineAdapter for CustomEngineAdapter {
     fn detect(&self) -> EngineStatus {
         let cli = resolve_executable(&self.cfg.executable);
         let version = cli.as_deref().and_then(probe_version);
+        let installed = cli.is_some();
         EngineStatus {
             id: self.cfg.id.clone(),
             display_name: self.cfg.display_name.clone(),
-            installed: cli.is_some(),
+            installed,
             cli_path: cli.map(|p| p.to_string_lossy().into_owned()),
             version,
             studio_gui_path: None,
             notes: format!("Custom engine adapter configured via {}.json", self.cfg.id),
+            platform_supported: true,
+            platform_status: if installed {
+                "ready".into()
+            } else {
+                "missing_runtime".into()
+            },
+            supported_platforms: vec!["linux".into(), "windows".into(), "macos".into()],
+            managed_size_bytes: None,
+            license: None,
+            dependencies: Vec::new(),
         }
     }
 

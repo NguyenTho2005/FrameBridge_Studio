@@ -97,12 +97,7 @@ pub(crate) fn authorized_media_path(
     db: &Database,
     paths: &AppPaths,
 ) -> Result<PathBuf, (u16, &'static str)> {
-    let decoded = percent_decode(uri_path);
-    let candidate = if decoded.starts_with('/') {
-        PathBuf::from(&decoded)
-    } else {
-        PathBuf::from(format!("/{decoded}"))
-    };
+    let candidate = crate::platform::decode_media_uri_path(uri_path);
 
     let Ok(canon) = std::fs::canonicalize(&candidate) else {
         return Err((404, "Media file not found"));
@@ -185,26 +180,6 @@ pub fn parse_byte_range(header: &str, total_len: u64) -> Option<(u64, u64)> {
         return None;
     }
     Some((start, end))
-}
-
-fn percent_decode(input: &str) -> String {
-    let bytes = input.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let Ok(hex_str) = std::str::from_utf8(&bytes[i + 1..i + 3]) {
-                if let Ok(val) = u8::from_str_radix(hex_str, 16) {
-                    out.push(val);
-                    i += 3;
-                    continue;
-                }
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 pub(crate) fn guess_mime(path: &Path) -> &'static str {

@@ -295,6 +295,12 @@ export interface SkillSource {
   createdAt: string;
 }
 
+export interface EngineDependency {
+  name: string;
+  installed: boolean;
+  path: string | null;
+}
+
 export interface EngineStatus {
   id: string;
   displayName: string;
@@ -303,6 +309,12 @@ export interface EngineStatus {
   version: string | null;
   studioGuiPath: string | null;
   notes: string;
+  platformSupported?: boolean;
+  platformStatus?: "ready" | "installable" | "missing_runtime" | "unsupported" | string;
+  supportedPlatforms?: string[];
+  managedSizeBytes?: number | null;
+  license?: string | null;
+  dependencies?: EngineDependency[];
 }
 
 export interface CompositionInfo {

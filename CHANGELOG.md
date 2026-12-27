@@ -6,6 +6,15 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.6.0 — 2026-12-27 (Release Candidate — Linux x86_64; Experimental — Windows/macOS)
+
+- Add cross-platform **Platform Abstraction Layer** (`src-tauri/src/platform/mod.rs`) covering OS-native paths (XDG / LocalAppData / Application Support), `cap-std` confined file writes replacing `/proc/self/fd`, `PATHEXT` agent discovery, cross-platform shells & process-tree cancellation, `trash` crate fallback on Windows/macOS (XDG Trash preserved on Linux), `http://fbmedia.localhost` media URL support on Windows WebView2, DirectML/CoreML/Metal audio accelerator probing, and NVENC/AMF/QSV/VideoToolbox HW encoder discovery.
+- Add platform manifests (`platform_supported`, `platform_status`, `supported_platforms`, `managed_size_bytes`, `license`, `dependencies`) to Engine Manager and an active-render-guarded `update` action for managed engines.
+- Add portable cross-platform project export/import (`src-tauri/src/portable.rs`, `.fbportable` bundles with POSIX relative paths, SHA-256 verification, and secret/executable/runtime/symlink exclusion).
+- Reduce memory growth and package sizes: WebKitGTK `MemoryPressureSettings` + `CacheModel::DocumentViewer`, SQLite `cache_size = -8000` + `maintenance_reclaim()`, rate-limited `reclaim_idle_memory`, bounded render/agent UI caches, `optimize-appimage.py` doc/locale pruning (keeping all 64 GStreamer plugins), and `-Zxz` DEB compression (`DEB 6.22 → 4.77 MiB`, `AppImage 144.9 → 144.4 MiB`).
+- Add `.github/workflows/release-cross-platform.yml` build matrix for Linux x86_64, Windows x64 (`NSIS EXE`/`WiX MSI`), macOS arm64 (`DMG`), and macOS x64 (`DMG`) with pinned lockfiles and honest unsigned/unnotarized status reports.
+- Verified: `183` Rust tests (`0` failed, `7` ignored), `66/66` Vitest tests, `x86_64-pc-windows-gnu --release --locked` cross-build (`EXIT 0`), `7/7` `v1.5.5 → v1.6.0` upgrades, `3/3` WAL v6→v7 migrations, `14/14` GUI, `17/17` safe deletion, `13/13` video + `5/5` audio + seek, NLE live export, Remotion lifecycle, `4/4` concurrency suites, UI stress soak **PASS**, 15-min production soak (`idle_delta +55.16 MiB` vs `+200.56 MiB` in `v1.5.5`, `slope 2.93` vs `5.65 MiB/min`, Rust PSS `+0.83 MiB`), `9.50 GiB` total reclaimed (`1.04 GiB` repo post-cleanup incl. `.git` and `v1.5.5` rollback), and post-cleanup package launch + read-only DB parity. See [v1.6.0 verification report](docs/verification/v1.6.0/README.md).
+
 ## 1.5.5 — 2026-12-26 (Release Candidate)
 
 - Guard desktop crash recovery against a second instance using the same profile, including Linux upgrades from a running 1.5.4 desktop. Broker tools can still connect.

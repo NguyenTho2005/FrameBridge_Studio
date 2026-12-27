@@ -464,13 +464,7 @@ pub async fn run_agent_edit_job(
                             .stdout(Stdio::piped())
                             .stderr(Stdio::piped())
                             .kill_on_drop(true);
-                        #[cfg(unix)]
-                        unsafe {
-                            cmd.pre_exec(|| {
-                                libc::setpgid(0, 0);
-                                Ok(())
-                            });
-                        }
+                        crate::platform::configure_process_group_tokio(&mut cmd);
                         match cmd.spawn() {
                             Ok(mut child) => {
                                 let child_pid = child.id();

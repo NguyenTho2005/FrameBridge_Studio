@@ -1,0 +1,10 @@
+{
+  "db_path": "/home/tho/.local/share/framebridge-rust-studio/framebridge.db",
+  "schema_version": 7,
+  "integrity_check": "ok",
+  "foreign_key_errors": 0,
+  "projects": 5,
+  "sessions": 5,
+  "agent_profiles": 5,
+  "audio_models": 1
+}

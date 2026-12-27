@@ -98,13 +98,15 @@ def packages(folder, work, version):
 
 
 def main():
-    out = ROOT / "docs/verification/v1.5.5/upgrade"
+    old_ver = sys.argv[1] if len(sys.argv) > 1 else "1.5.5"
+    new_ver = sys.argv[2] if len(sys.argv) > 2 else json.loads((ROOT / "package.json").read_text())["version"]
+    out = ROOT / f"docs/verification/v{new_ver}/upgrade"
     out.mkdir(parents=True, exist_ok=True)
     folder = ROOT / "dist-packages"
     with tempfile.TemporaryDirectory(prefix="fb-upgrade-") as tmp, Display(280, "1700x1100x24"):
         work = Path(tmp)
-        old = packages(folder / "v1.5.4", work / "old", "1.5.4")
-        new = packages(folder, work / "new", "1.5.5")
+        old = packages(folder / f"v{old_ver}", work / "old", old_ver)
+        new = packages(folder, work / "new", new_ver)
         for src, before in old.items():
             for dst, after in new.items():
                 if src != dst and "AppImage" not in (src, dst):

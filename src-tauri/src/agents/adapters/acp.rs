@@ -43,14 +43,7 @@ fn build_acp_command(request: &AgentInvocationRequest) -> AppResult<BuiltCliComm
     })
 }
 
-struct AcpProcessGroup(u32);
-impl Drop for AcpProcessGroup {
-    fn drop(&mut self) {
-        unsafe {
-            libc::killpg(self.0 as i32, libc::SIGKILL);
-        }
-    }
-}
+use crate::platform::ProcessGroupGuard as AcpProcessGroup;
 
 fn select_permission_option(params: &Value, allow: bool) -> String {
     let opts = params
@@ -148,16 +141,17 @@ async fn run_once(
         cmd.executable.display(),
         cmd.args.join(" ")
     )));
-    let mut child = Command::new(cmd.executable)
+    let mut cmd_proc = Command::new(cmd.executable);
+    cmd_proc
         .args(cmd.args)
         .current_dir(&request.project_dir)
         .envs(cmd.extra_env)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .process_group(0)
-        .kill_on_drop(true)
-        .spawn()?;
+        .kill_on_drop(true);
+    crate::platform::configure_process_group_tokio(&mut cmd_proc);
+    let mut child = cmd_proc.spawn()?;
     let _group = AcpProcessGroup(child.id().expect("acp child pid"));
     let mut stdin = child.stdin.take().expect("piped stdin");
     let mut stdout_reader = BufReader::new(child.stdout.take().expect("piped stdout"));

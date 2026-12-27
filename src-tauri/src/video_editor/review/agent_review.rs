@@ -331,13 +331,7 @@ async fn run_cli_review(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    #[cfg(unix)]
-    unsafe {
-        cmd.pre_exec(|| {
-            libc::setpgid(0, 0);
-            Ok(())
-        });
-    }
+    crate::platform::configure_process_group_tokio(&mut cmd);
     let mut child = cmd.spawn().map_err(|e| AppError::Process(format!("Failed to launch reviewer agent: {e}")))?;
     let child_pid = child.id();
     if let Some(payload) = built.stdin_payload {

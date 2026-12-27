@@ -35,15 +35,8 @@ impl Drop for Permit {
     }
 }
 fn available() -> Option<u64> {
-    std::fs::read_to_string("/proc/meminfo")
-        .ok()?
-        .lines()
-        .find(|l| l.starts_with("MemAvailable:"))?
-        .split_whitespace()
-        .nth(1)?
-        .parse::<u64>()
-        .ok()
-        .map(|v| v / 1024)
+    let (_, avail_bytes) = crate::platform::read_mem_info();
+    (avail_bytes > 0).then_some(avail_bytes / (1024 * 1024))
 }
 impl Production {
     pub fn has_active(&self, project: &str, kind: Kind) -> bool {

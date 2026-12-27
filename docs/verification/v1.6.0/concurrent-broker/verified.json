@@ -1,0 +1,12 @@
+{
+  "cap": {
+    ".png": "86c6850ef74f8b279a33b9ee87a265b9e73035d65a9c20a2ba5a1210523dfe71",
+    ".wav": "9ff181844838f9a6ac7ccfcf648b19c936a254d0b88ac6a8efb923336a378b1e",
+    ".mp4": "54e616cdfb45dec38806d2d7e6c979e0b26e29edf5b20d939407ad75afd3e754"
+  },
+  "pkg-fixture": {
+    ".png": "a4d8b439357e38510505048dfc85c54c9cbb08c04ef4d9d4bacd03572a17c9a5",
+    ".wav": "0ac90e24beb9e53518498874aef5aa2d7fbdfc2b3cbd5bca0d3f303609ca8ea0",
+    ".mp4": "27852681234898cd22fc525ef440bd732b181d7bf16e109ba9599c66684a99bf"
+  }
+}

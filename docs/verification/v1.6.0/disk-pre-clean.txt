@@ -1,0 +1,16 @@
+=== PRE-CLEANUP ===
+8684450490	.
+8,2G	.
+=== TMP PRE-CLEANUP ===
+2578633560	/tmp/fb160
+14831648	/tmp/fb160-pkg-deb
+7578172	/tmp/fb-pair-_3nkm54m
+7383675	/tmp/fb-pair-4lembo6p
+6001801	/tmp/fb-pair-v0cnha1w
+9943921	/tmp/fb-softneo-soak-15755
+2,5G	/tmp/fb160
+15M	/tmp/fb160-pkg-deb
+8,4M	/tmp/fb-pair-_3nkm54m
+8,8M	/tmp/fb-pair-4lembo6p
+6,8M	/tmp/fb-pair-v0cnha1w
+11M	/tmp/fb-softneo-soak-15755

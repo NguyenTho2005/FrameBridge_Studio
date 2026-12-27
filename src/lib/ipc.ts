@@ -67,13 +67,29 @@ import type {
   SttTranscriptionResult,
 } from "../types";
 
-export function fbmediaUrl(absPath: string, cacheBust?: string | number): string {
-  const encoded = absPath
+export function isWindowsRuntime(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /win/i.test(navigator.userAgent) && !/darwin/i.test(navigator.userAgent);
+}
+
+export function formatFbmediaUrl(
+  absPath: string,
+  cacheBust?: string | number,
+  windows = isWindowsRuntime()
+): string {
+  const normalized = absPath.replace(/\\/g, "/");
+  const encoded = normalized
     .split("/")
-    .map((seg) => encodeURIComponent(seg))
+    .map((seg, idx) => (idx === 0 && /^[A-Za-z]:$/.test(seg) ? seg : encodeURIComponent(seg)))
     .join("/");
-  const base = `fbmedia://localhost${encoded.startsWith("/") ? encoded : "/" + encoded}`;
+  const pathPart = encoded.startsWith("/") ? encoded : `/${encoded}`;
+  const origin = windows ? "http://fbmedia.localhost" : "fbmedia://localhost";
+  const base = `${origin}${pathPart}`;
   return cacheBust !== undefined ? `${base}?v=${cacheBust}` : base;
+}
+
+export function fbmediaUrl(absPath: string, cacheBust?: string | number): string {
+  return formatFbmediaUrl(absPath, cacheBust);
 }
 
 export const ipc = {
@@ -86,6 +102,17 @@ export const ipc = {
     invoke<void>("set_preference", { key, value }),
   createDbBackup: (label?: string) =>
     invoke<string>("create_db_backup", { label: label ?? null }),
+  reclaimIdleMemory: () => invoke<void>("reclaim_idle_memory"),
+  exportPortableProject: (projectId: string, destDir: string) =>
+    invoke<{ bundlePath: string; fileCount: number; totalBytes: number; excludedCount: number }>(
+      "export_portable_project",
+      { projectId, destDir }
+    ),
+  importPortableProject: (bundleDir: string, targetParentDir?: string | null) =>
+    invoke<Project>("import_portable_project", {
+      bundleDir,
+      targetParentDir: targetParentDir ?? null,
+    }),
   getRuntimeMetrics: () => invoke<RuntimeMetricsPayload>("get_runtime_metrics"),
   reportFrameMetrics: (metrics: {
     phase?: string;
@@ -302,6 +329,7 @@ export const ipc = {
   // Engines & Rendering
   remotionPlan: () => invoke<{
     managed: boolean; installing: boolean; available: number; version: string;
+    sizeBytes?: number | null;
     browser: string | null; node: string | null; npm: string | null;
   }>("remotion_plan"),
   manageRemotion: (action: "install" | "repair" | "remove") =>

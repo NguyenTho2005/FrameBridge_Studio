@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,11 +28,14 @@ parser.add_argument(
     help="Allow npm download in the temporary test profile",
 )
 parser.add_argument("--display", type=int, default=287)
+parser.add_argument(
+    "--binary", default="src-tauri/target/release/framebridge-rust-studio"
+)
 args = parser.parse_args()
 assert os.access(args.browser, os.X_OK) and args.browser.is_file()
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=False)
-binary = "src-tauri/target/release/framebridge-rust-studio"
+binary = args.binary
 
 with (
     tempfile.TemporaryDirectory(prefix="fb-remotion-check-") as temp,
@@ -66,12 +69,92 @@ with (
         def shot(name):
             app.screenshot(out / (name + ".png"))
 
-        click(1352, 35)
-        click(547, 372)
-        click(390, 671)
+        def click_ocr(needle, region=(280, 120, 1180, 860)):
+            x0, y0, x1, y1 = region
+            ocr_path = out / "_ocr.png"
+            crop_path = out / "_ocr_crop.png"
+            last_words = []
+            for attempt in range(3):
+                shot("_ocr")
+                try:
+                    with Image.open(ocr_path) as image:
+                        crop = image.crop((x0, y0, x1, y1)).convert("L")
+                        inv = ImageOps.invert(crop)
+                        big = inv.resize(
+                            (inv.width * 2, inv.height * 2),
+                            Image.Resampling.BICUBIC,
+                        )
+                        big.save(crop_path)
+                    tsv = subprocess.check_output(
+                        ["tesseract", str(crop_path), "stdout", "--psm", "11", "tsv"],
+                        stderr=subprocess.DEVNULL,
+                        text=True,
+                    )
+                    last_words = []
+                    for line in tsv.splitlines()[1:]:
+                        cols = line.split("\t")
+                        if len(cols) < 12 or not cols[11].strip():
+                            continue
+                        try:
+                            conf = float(cols[10])
+                        except ValueError:
+                            continue
+                        if conf < 25:
+                            continue
+                        text = cols[11].strip()
+                        last_words.append(text)
+                        if needle.lower() in text.lower():
+                            left, top = int(cols[6]), int(cols[7])
+                            width, height = int(cols[8]), int(cols[9])
+                            click(
+                                x0 + (left + width // 2) // 2,
+                                y0 + (top + height // 2) // 2,
+                            )
+                            return
+                finally:
+                    ocr_path.unlink(missing_ok=True)
+                    crop_path.unlink(missing_ok=True)
+                words = app.ocr()
+                for w in words:
+                    if (
+                        x0 <= w.cx <= x1
+                        and y0 <= w.cy <= y1
+                        and needle.lower() in w.text.lower()
+                    ):
+                        click(w.cx, w.cy)
+                        return
+                last_words.extend(w.text for w in words)
+                if attempt < 2:
+                    time.sleep(0.6)
+            raise AssertionError(f"OCR button not found: {needle} in {last_words}")
+
+        def click_color(rgb, region=(280, 600, 700, 880)):
+            x0, y0, x1, y1 = region
+            path = out / "_btn.png"
+            shot("_btn")
+            with Image.open(path) as image:
+                px = np.asarray(image.convert("RGB"), dtype=np.int16)[y0:y1, x0:x1]
+            yy, xx = np.where(np.max(np.abs(px - rgb), axis=2) < 22)
+            assert len(xx) > 100, f"Color button {rgb} not found in {region}"
+            click(x0 + int(np.median(xx)), y0 + int(np.median(yy)))
+
+        def open_settings():
+            for sx, sy in [(135, 860), (1352, 35), (135, 860)]:
+                click(sx, sy)
+                time.sleep(0.9)
+                try:
+                    click_ocr("Engines", region=(280, 110, 1140, 500))
+                    return
+                except AssertionError:
+                    pass
+            raise AssertionError("Failed to open Settings modal and click Engines tab")
+
+        open_settings()
+        time.sleep(1.0)
+        click_ocr("Install", region=(280, 580, 620, 880))
         shot("confirm")
         assert any("registry" in w.text.lower() for w in app.ocr())
-        click(423, 716)
+        click_color([213, 246, 138], region=(280, 680, 680, 880))
         runtime = (
             Path(env["XDG_CONFIG_HOME"])
             / "framebridge-rust-studio/engines/remotion/current"
@@ -95,8 +178,10 @@ with (
                 )["version"]
                 == version
             )
-        click(1101, 200)
-        click(68, 146)
+        click_ocr("Close", region=(980, 90, 1220, 200))
+        time.sleep(0.6)
+        click_color([213, 246, 138], region=(20, 120, 160, 200))
+        time.sleep(0.6)
         click(510, 302)
         app.paste("E2E React")
         click(552, 366)
@@ -145,12 +230,12 @@ with (
         shot("done")
         original = Path(path).read_bytes()
 
-        click(1352, 35)
-        click(547, 372)
+        open_settings()
+        time.sleep(1.0)
         before = runtime.stat().st_ino
-        click(370, 683)
+        click_ocr("Repair", region=(280, 580, 620, 880))
         shot("repair")
-        click(423, 729)
+        click_color([213, 246, 138], region=(280, 680, 680, 880))
         for _ in range(30):
             if runtime.exists() and runtime.stat().st_ino != before:
                 break
@@ -158,14 +243,14 @@ with (
         assert runtime.stat().st_ino != before
         time.sleep(2)
         shot("repaired")
-        click(530, 683)
+        click_ocr("Remove", region=(360, 580, 720, 880))
         shot("remove")
         # Locate the pink confirmation button within the disposable runtime card.
         with Image.open(out / "remove.png") as image:
-            pixels = np.asarray(image.convert("RGB"), dtype=np.int16)[620:800, 380:480]
+            pixels = np.asarray(image.convert("RGB"), dtype=np.int16)[620:880, 320:600]
         yy, xx = np.where(np.max(np.abs(pixels - [247, 175, 211]), axis=2) < 15)
         assert len(xx) > 100
-        click(380 + int(np.median(xx)), 620 + int(np.median(yy)))
+        click(320 + int(np.median(xx)), 620 + int(np.median(yy)))
         time.sleep(2)
         shot("removed")
         assert not runtime.exists()

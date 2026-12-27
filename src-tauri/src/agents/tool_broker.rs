@@ -18,11 +18,7 @@ use crate::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{
-    fs::{self, DirBuilder, File, OpenOptions},
-    os::{
-        fd::AsRawFd,
-        unix::fs::{DirBuilderExt, OpenOptionsExt},
-    },
+    fs::{self, File},
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -1048,16 +1044,13 @@ impl ToolBroker<'_> {
         }
     }
 
-    fn open_project(&self) -> AppResult<File> {
-        Ok(OpenOptions::new()
-            .read(true)
-            .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
-            .open(self.project_root)?)
+    fn open_project(&self) -> AppResult<crate::platform::ConfinedDir> {
+        crate::platform::ConfinedDir::open(self.project_root)
     }
 
     async fn synthesize(
         &self,
-        root: File,
+        root: crate::platform::ConfinedDir,
         model: &str,
         online: bool,
         voice: Option<String>,
@@ -1068,7 +1061,7 @@ impl ToolBroker<'_> {
             .map_err(|_| AppError::Conflict("Speech synthesis is busy".into()))?;
         let id = Uuid::new_v4().to_string();
         let stage = self.audio.paths.previews_dir.join(format!("speech-{id}"));
-        DirBuilder::new().mode(0o700).create(&stage)?;
+        crate::platform::create_dir_private(&stage)?;
         let stage = Staging(stage);
         let staged_wav = stage.0.join("narration.wav");
         let (engine, voice, words) = if online {
@@ -1128,17 +1121,18 @@ impl ToolBroker<'_> {
                 "Generated speech failed audio validation".into(),
             ));
         }
-        // Linux's proc fd path keeps publication anchored to the opened project directory.
-        // Never consume a model-provided path and never overwrite an existing file.
+        // ConfinedDir keeps publication anchored to the opened project directory
+        // across Linux, Windows, and macOS without relying on /proc/self/fd.
         let file_name = format!("framebridge-narration-{id}.wav");
-        let anchored =
-            PathBuf::from(format!("/proc/self/fd/{}", root.as_raw_fd())).join(&file_name);
         let visible = self.project_root.join(&file_name);
-        verify_project(&root, self.project_root)?;
+        root.verify_unchanged(
+            self.project_root,
+            "Project directory changed during speech synthesis",
+        )?;
         let asset = AudioAssetRecord {
             id: id.clone(),
             project_id: Some(self.project_id.to_owned()),
-            name: file_name,
+            name: file_name.clone(),
             kind: "generated".into(),
             file_path: visible.to_string_lossy().into_owned(),
             engine_id: Some(engine.into()),
@@ -1151,18 +1145,17 @@ impl ToolBroker<'_> {
             created_at: chrono::Utc::now().to_rfc3339(),
         };
         let mut source = File::open(staged_wav)?;
-        let mut output = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&anchored)?;
+        let mut output = root.create_private_file(&file_name)?;
         let result = (|| -> AppResult<()> {
             std::io::copy(&mut source, &mut output)?;
-            verify_project(&root, self.project_root)?;
+            root.verify_unchanged(
+                self.project_root,
+                "Project directory changed during speech synthesis",
+            )?;
             self.audio.db.upsert_audio_asset(&asset)
         })();
         if result.is_err() {
-            let _ = fs::remove_file(anchored);
+            let _ = root.remove_file(&file_name);
         }
         result?;
         Ok(
@@ -1187,18 +1180,6 @@ fn resolve_online_tts_provider(
 fn model_present(model: &crate::db::models::AudioModelRecord) -> bool {
     Path::new(&model.install_path).is_dir()
         && !matches!(model.status.as_str(), "corrupted" | "missing_files")
-}
-
-fn verify_project(root: &File, path: &Path) -> AppResult<()> {
-    use std::os::unix::fs::MetadataExt;
-    let expected = root.metadata()?;
-    let current = fs::symlink_metadata(path)?;
-    if (expected.dev(), expected.ino()) != (current.dev(), current.ino()) {
-        return Err(AppError::Conflict(
-            "Project directory changed during speech synthesis".into(),
-        ));
-    }
-    Ok(())
 }
 
 struct Staging(PathBuf);

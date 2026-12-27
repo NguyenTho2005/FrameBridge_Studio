@@ -1,0 +1,89 @@
+{
+  "baseline": {
+    "samples": 1,
+    "first_MiB": 283.23,
+    "median_MiB": 283.23,
+    "peak_MiB": 283.23,
+    "last_MiB": 283.23,
+    "max_RSS_MiB": 559.13,
+    "last_fds": 116,
+    "max_processes": 3,
+    "last_elapsed": 0.04
+  },
+  "single": {
+    "samples": 22,
+    "first_MiB": 289.67,
+    "median_MiB": 327.98,
+    "peak_MiB": 364.27,
+    "last_MiB": 345.55,
+    "max_RSS_MiB": 650.12,
+    "last_fds": 142,
+    "max_processes": 4,
+    "last_elapsed": 895.3
+  },
+  "pair": {
+    "samples": 22,
+    "first_MiB": 300.47,
+    "median_MiB": 330.1,
+    "peak_MiB": 361.15,
+    "last_MiB": 361.15,
+    "max_RSS_MiB": 653.02,
+    "last_fds": 160,
+    "max_processes": 5,
+    "last_elapsed": 902.01
+  },
+  "agents-ended": {
+    "samples": 22,
+    "first_MiB": 293.06,
+    "median_MiB": 323.0,
+    "peak_MiB": 350.67,
+    "last_MiB": 341.92,
+    "max_RSS_MiB": 630.52,
+    "last_fds": 124,
+    "max_processes": 3,
+    "last_elapsed": 928.57
+  },
+  "exports": {
+    "samples": 8,
+    "first_MiB": 431.29,
+    "median_MiB": 458.38,
+    "peak_MiB": 489.08,
+    "last_MiB": 484.88,
+    "max_RSS_MiB": 819.53,
+    "last_fds": 192,
+    "max_processes": 6,
+    "last_elapsed": 935.37
+  },
+  "recovery": {
+    "samples": 22,
+    "first_MiB": 304.09,
+    "median_MiB": 323.98,
+    "peak_MiB": 359.34,
+    "last_MiB": 349.04,
+    "max_RSS_MiB": 639.19,
+    "last_fds": 124,
+    "max_processes": 3,
+    "last_elapsed": 941.1,
+    "first_five": 306.75,
+    "last_five": 343.56,
+    "slope_MiB_min": 2.93
+  },
+  "idle": {
+    "samples": 1,
+    "first_MiB": 338.39,
+    "median_MiB": 338.39,
+    "peak_MiB": 338.39,
+    "last_MiB": 338.39,
+    "max_RSS_MiB": 618.37,
+    "last_fds": 123,
+    "max_processes": 3,
+    "last_elapsed": 1031.16
+  },
+  "rust_pss_first_MiB": 87.8,
+  "rust_pss_idle_MiB": 88.63,
+  "webkit_web_pss_first_MiB": 180.2,
+  "webkit_web_pss_idle_MiB": 233.78,
+  "webkit_net_pss_first_MiB": 15.23,
+  "webkit_net_pss_idle_MiB": 15.97,
+  "idle_delta_MiB": 55.16
+}

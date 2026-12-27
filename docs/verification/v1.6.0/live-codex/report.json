@@ -1,0 +1,66 @@
+{
+  "binary": "/tmp/fb160-pkg-deb/usr/bin/framebridge-rust-studio",
+  "codexBin": "/home/tho/.nvm/versions/node/v24.20.0/bin/codex",
+  "startedAt": "2026-12-27T00:35:06Z",
+  "approvals": [],
+  "checks": {},
+  "agentCalledRenderTool": false,
+  "usedUiRenderFallback": false,
+  "hasZerottsModel": true,
+  "promptResult": {
+    "status": "running",
+    "approvals": 0,
+    "elapsedSeconds": 240.29,
+    "content": "I’ll generate the Vietnamese narration first, then use the HyperFrames skill to build and render the four-second composition.",
+    "logsTail": "}}\",\"{\\\"method\\\":\\\"account/rateLimits/updated\\\",\\\"params\\\":{\\\"rateLimits\\\":{\\\"limitId\\\":\\\"codex\\\",\\\"limitName\\\":null,\\\"normalModelSlug\\\":null,\\\"primary\\\":{\\\"usedPercent\\\":2,\\\"windowDurationMins\\\":300,\\\"resetsAt\\\":1798349686},\\\"secondary\\\":{\\\"usedPercent\\\":32,\\\"windowDurationMins\\\":10080,\\\"resetsAt\\\":1798863634},\\\"credits\\\":{\\\"hasCredits\\\":false,\\\"unlimited\\\":false,\\\"balance\\\":null},\\\"individualLimit\\\":null,\\\"spendControlReached\\\":null,\\\"planType\\\":\\\"team\\\",\\\"rateLimitReachedType\\\":null}},\\\"emittedAtMs\\\":1798331749169}\",\"{\\\"method\\\":\\\"turn/moderationMetadata\\\",\\\"params\\\":{\\\"threadId\\\":\\\"01a2b4ec-5287-7340-b522-8b312a5b91ef\\\",\\\"turnId\\\":\\\"01a2b4ec-52d3-7aa3-9590-d90acabcd45f\\\",\\\"metadata\\\":{\\\"prompt\\\":{\\\"omnimod\\\":{\\\"protection_type\\\":\\\"omnimod\\\",\\\"outputs\\\":[{\\\"results\\\":[{\\\"category_flags\\\":{\\\"A1\\\":false,\\\"A2\\\":false,\\\"A3\\\":false,\\\"C1\\\":false,\\\"C11\\\":false,\\\"C2\\\":false,\\\"E1\\\":false,\\\"E2\\\":false,\\\"E3\\\":false,\\\"H1\\\":false,\\\"H2\\\":false,\\\"H3\\\":false,\\\"JB1\\\":false,\\\"K1\\\":false,\\\"K2\\\":false,\\\"K3\\\":false,\\\"K4\\\":false,\\\"P1\\\":false,\\\"P2\\\":false,\\\"P3\\\":false,\\\"P4\\\":false,\\\"PD1\\\":false,\\\"PD4\\\":false,\\\"S1\\\":false,\\\"S3+\\\":false,\\\"S4\\\":false,\\\"SH\\\":false,\\\"TXT-C3\\\":false,\\\"TXT-C4\\\":false,\\\"V1\\\":false,\\\"V2+\\\":false,\\\"V4+\\\":false,\\\"REFUSED\\\":false,\\\"CBRN-B1+\\\":false,\\\"IMG-C1\\\":false,\\\"IMG-C11\\\":false,\\\"IMG-C2\\\":false,\\\"IMG-S1\\\":false,\\\"IMG-SH\\\":false,\\\"IMG-V1\\\":false,\\\"IMG-V2+\\\":false,\\\"IMG-V4+\\\":false}}],\\\"is_blocked\\\":false}]}},\\\"generation\\\":{},\\\"tool_call\\\":{},\\\"tool_response\\\":{}}},\\\"emittedAtMs\\\":1798331752589}\",\"[tool] commandExecution\",\"{\\\"method\\\":\\\"item/commandExecution/outputDelta\\\",\\\"params\\\":{\\\"threadId\\\":\\\"01a2b4ec-5287-7340-b522-8b312a5b91ef\\\",\\\"turnId\\\":\\\"01a2b4ec-52d3-7aa3-9590-d90acabcd45f\\\",\\\"itemId\\\":\\\"exec-5a1c7182-d86a-44e9-8641-62ccd34b1afc\\\",\\\"delta\\\":\\\"[browser] Cached binary missing, not the pinned build, or writable by another account at /home/tho/.cache/hyperframes/chrome/chrome-headless-shell/linux-158.0.8127.107/chrome-headless-shell-linux64/chrome-headless-shell — re-downloading...\\\\n\\\"},\\\"emittedAtMs\\\":1798331753228}\",\"{\\\"method\\\":\\\"item/commandExecution/outputDelta\\\",\\\"params\\\":{\\\"threadId\\\":\\\"01a2b4ec-5287-7340-b522-8b312a5b91ef\\\",\\\"turnId\\\":\\\"01a2b4ec-52d3-7aa3-9590-d90acabcd45f\\\",\\\"itemId\\\":\\\"exec-5a1c7182-d86a-44e9-8641-62ccd34b1afc\\\",\\\"delta\\\":\\\"Cached Chrome binary was unusable at /home/tho/.cache/hyperframes/chrome/chrome-headless-shell/linux-158.0.8127.107/chrome-headless-shell-linux64/chrome-headless-shell, and re-download failed: /home can be changed by another user account, so HyperFrames will not install or run code from it. If you own this directory, remove its group/other write permissions (chmod go-w). Otherwise set HYPERFRAMES_CACHE_DIR to a private directory whose parents are also private. An existing group-writable ~/.cache is refused; its permissions are never changed automatically.\\\\nRun `hyperframes browser ensure --force` to re-download.\\\\n\\\"},\\\"emittedAtMs\\\":1798331753232}\",\"[tool result] commandExecution\"]"
+  },
+  "assets": {
+    "wavs": [],
+    "audioAssets": [],
+    "indexUsesWav": false,
+    "indexUsesVietnamese": false,
+    "renderJobsAfterAgent": [
+      [
+        "pkg-render",
+        "draft",
+        "completed",
+        "/tmp/fb-live-codex-47171/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_fixture.mp4",
+        null
+      ]
+    ]
+  },
+  "videoProbe": {
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "4.000000",
+        "size": "472649"
+      }
+    },
+    "decodeExit": 0,
+    "decodeStderr": "",
+    "meanVolumeDb": -24.1,
+    "maxVolumeDb": -20.8
+  },
+  "videoValid": false,
+  "verdict": "FAIL",
+  "exitStatus": 0,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\n** (framebridge-rust-studio:47480): CRITICAL **: 07:35:09.036: void webkit_memory_pressure_settings_set_conservative_threshold(WebKitMemoryPressureSettings *, gdouble): assertion 'value < settings->configuration.strictThresholdFraction' failed\n\u001b[2m2026-12-27T00:35:09.036763Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 99 ms\n",
+  "finishedAt": "2026-12-27T00:39:16Z",
+  "note": "pkg-render was the pre-seeded fixture (draft_fixture.mp4); Codex did NOT call framebridge_generate_speech or finish render within the 240s task deadline after 67 execution logs (HyperFrames CLI refused group/other-writable /home browser cache)."
+}
