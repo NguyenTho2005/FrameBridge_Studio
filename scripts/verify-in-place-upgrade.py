@@ -89,9 +89,11 @@ def launch(binary, env, work, label, shot=None):
 
 
 def packages(folder, work, version):
-    binaries = {"deb": extract_deb(next(folder.glob("*.deb")), work / "deb"),
-                "rpm": extract_rpm(next(folder.glob("*.rpm")), work / "rpm"),
-                "AppImage": next(folder.glob("*.AppImage"))}
+    if not list(folder.glob(f"*{version}*.AppImage")) and (folder / "linux").is_dir():
+        folder = folder / "linux"
+    binaries = {"deb": extract_deb(next(folder.glob(f"*{version}*.deb")), work / "deb"),
+                "rpm": extract_rpm(next(folder.glob(f"*{version}*.rpm")), work / "rpm"),
+                "AppImage": next(folder.glob(f"*{version}*.AppImage"))}
     for binary in binaries.values():
         assert subprocess.check_output([binary, "--version"], text=True).strip() == "framebridge-rust-studio " + version
     return binaries

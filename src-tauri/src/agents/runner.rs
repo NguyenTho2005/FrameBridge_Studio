@@ -21,7 +21,6 @@ use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::Arc;
 use tokio::io::{AsyncWriteExt, BufReader};
-use tokio::process::Command;
 use tokio::sync::{watch, Mutex};
 use tokio::time::{sleep_until, timeout, Duration, Instant};
 
@@ -540,6 +539,15 @@ where
         .filter(|path| !path.trim().is_empty())
         .unwrap_or(&params.project.root_path);
     let project_dir = validate_existing_dir(std::path::Path::new(raw_dir))?;
+    #[cfg(target_os = "linux")]
+    if params.profile.adapter_kind == "custom_cli" {
+        let root = validate_existing_dir(std::path::Path::new(&params.project.root_path))?;
+        if !project_dir.starts_with(root) {
+            return Err(AppError::PermissionDenied(
+                "Custom CLI working directory must be inside the project.".into(),
+            ));
+        }
+    }
     let expects_changes = params.mode.expects_changes();
     let adapter = AdapterContract::for_profile(&params.profile);
     if matches!(adapter.transport, Transport::Pty) {
@@ -890,7 +898,10 @@ where
             mcp_guard = Some((srv, PromptFile(cfg_path)));
             cli_broker_rx = Some(ev_rx);
         }
-        let res = run_cli(&request, &extra_cli_args, cli_broker_rx, &mut cli_cancel, &mut capture).await;
+        let res = run_cli(
+            &request, &extra_cli_args, mcp_guard.as_ref().map(|(_, config)| config.0.as_path()),
+            cli_broker_rx, &mut cli_cancel, &mut capture,
+        ).await;
         drop(mcp_guard);
         res
     };
@@ -1053,6 +1064,7 @@ use crate::platform::ProcessGroupGuard as ProcessGroup;
 async fn run_cli(
     request: &AgentInvocationRequest,
     extra_args: &[String],
+    broker_config: Option<&std::path::Path>,
     mut broker_events_rx: Option<tokio::sync::mpsc::UnboundedReceiver<ParsedAgentLine>>,
     cancel: &mut watch::Receiver<bool>,
     emit: &mut impl FnMut(ParsedAgentLine),
@@ -1064,7 +1076,7 @@ async fn run_cli(
         command.executable.display(),
         command.args.len()
     )));
-    let mut cmd = Command::new(command.executable);
+    let mut cmd = super::adapters::cli_process(request, &command.executable, broker_config)?;
     cmd.args(command.args)
         .current_dir(&request.project_dir)
         .envs(command.extra_env)

@@ -268,7 +268,10 @@ pub fn discover_installed_agents() -> Vec<DiscoveredAgent> {
 pub fn inspect_single_executable(adapter_kind: &str, executable_path: &str) -> DiscoveredAgent {
     let resolved = resolve_executable(executable_path);
     let installed = resolved.is_some();
-    let version = resolved.as_deref().and_then(probe_version);
+    let version = resolved.as_deref().and_then(|bin| {
+        run_profile_probe(adapter_kind, None, bin, &["--version"], None, Duration::from_secs(4))
+            .and_then(version_from_output)
+    });
     let (auth_status, auth_detail) = match resolved.as_deref() {
         Some(bin) => probe_auth_status(adapter_kind, bin),
         None => (
@@ -316,7 +319,10 @@ pub fn inspect_single_executable(adapter_kind: &str, executable_path: &str) -> D
 }
 
 pub fn probe_version(bin: &Path) -> Option<String> {
-    let output = run_quick(bin, &["--version"], Duration::from_secs(4))?;
+    run_quick(bin, &["--version"], Duration::from_secs(4)).and_then(version_from_output)
+}
+
+fn version_from_output(output: QuickOutput) -> Option<String> {
     if !output.success {
         return None;
     }
@@ -441,10 +447,37 @@ pub fn run_quick_in_env(
     extra_env: &[(String, String)],
     timeout: Duration,
 ) -> Option<QuickOutput> {
-    let mut cmd = Command::new(bin);
+    run_quick_command(Command::new(bin), args, directory, extra_env.iter().cloned(), timeout)
+}
+
+pub(crate) fn run_profile_probe(
+    kind: &str,
+    profile: Option<&crate::db::models::AgentProfile>,
+    bin: &Path,
+    args: &[&str],
+    directory: Option<&Path>,
+    timeout: Duration,
+) -> Option<QuickOutput> {
+    let env = if kind == "custom_cli" {
+        profile.map(|p| super::adapters::sanitize_env_overrides(
+            p, directory.unwrap_or_else(|| Path::new(".")),
+        )).unwrap_or_default()
+    } else {
+        Default::default()
+    };
+    run_quick_command(super::adapters::cli_probe_process(kind, bin).ok()?, args, directory, env, timeout)
+}
+
+fn run_quick_command(
+    mut cmd: Command,
+    args: &[&str],
+    directory: Option<&Path>,
+    extra_env: impl IntoIterator<Item = (String, String)>,
+    timeout: Duration,
+) -> Option<QuickOutput> {
     cmd.args(args)
         .env("PATH", build_enriched_path())
-        .envs(extra_env.iter().map(|(k, v)| (k.as_str(), v.as_str())))
+        .envs(extra_env)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

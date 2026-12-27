@@ -30,6 +30,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("out", type=Path)
 parser.add_argument("--seconds", type=int, default=1800)
 parser.add_argument("--idle-secs", type=int, default=5)
+parser.add_argument("--agents-only", action="store_true", help="Run the same agent and project-switch workload without exports")
 parser.add_argument("--three-agents", action="store_true")
 parser.add_argument("--mixed-engines", action="store_true")
 parser.add_argument("--long-export", action="store_true")
@@ -38,6 +39,8 @@ parser.add_argument(
     "--binary", default="src-tauri/target/release/framebridge-rust-studio"
 )
 args = parser.parse_args()
+if args.agents_only and (args.mixed_engines or args.long_export):
+    parser.error("--agents-only cannot be combined with render scenarios")
 out = args.out.resolve()
 out.mkdir(exist_ok=True, parents=True)
 work = Path(tempfile.mkdtemp(prefix="fb-pair-"))
@@ -132,6 +135,8 @@ def exercise(app, db, roots):
     start = time.monotonic()
 
     def sample(label):
+        if app.proc.poll() is not None:
+            raise RuntimeError(f"Desktop exited before {label}, exit={app.proc.returncode}")
         row = sampler.snapshot(label)
         row["elapsed"] = round(time.monotonic() - start, 2)
         row["queued"] = app.db_query(
@@ -155,7 +160,8 @@ def exercise(app, db, roots):
     def select(name):
         # Recents can reorder while the first project streams. Confirm that
         # the requested project actually opened before typing into its chat.
-        opened = "select lower(name) from projects order by last_opened_at desc limit 1"
+        opened = "select name, last_opened_at from projects order by last_opened_at desc limit 1"
+        previous = app.db_query(opened)[0]
         for _ in range(4):
             words = app.ocr(psm=11)
             found = [
@@ -167,11 +173,19 @@ def exercise(app, db, roots):
                 and "project" not in w.text.lower()
             ]
             if found:
-                print(f"select({name}) clicking (85, {found[0].cy}) word={found[0].text!r}", flush=True)
-                app.click(85, found[0].cy, pause=1.2)
-                if name in app.db_query(opened)[0][0]:
-                    return
-        raise RuntimeError("Cannot locate project " + name)
+                word = found[0]
+                print(f"select({name}) clicking ({word.cx}, {word.cy}) word={word.text!r}", flush=True)
+                app.click(word.cx, word.cy, pause=0.6)
+                try:
+                    app.wait_db(
+                        opened,
+                        lambda rows: rows[0] != previous and name in rows[0][0].lower(),
+                        timeout=8,
+                    )
+                except TimeoutError:
+                    continue
+                return
+        raise RuntimeError(f"Project switch to {name} was not confirmed, latest project: {app.db_query(opened)}")
 
     def launch():
         import numpy as np
@@ -280,9 +294,26 @@ def exercise(app, db, roots):
             print("click_stop() fallback click (565,844)", flush=True)
             app.click(565, 844, pause=0.7)
 
-    def exports():
+    def exports(after):
         return app.db_query("""select project_id,status,output_path from render_jobs
-              where quality='final' order by rowid desc limit 2""")
+              where rowid > ? and quality='final' order by rowid""", (after,))
+
+    def launch_for(project_id):
+        after = app.db_query("select coalesce(max(rowid),0) from render_jobs")[0][0]
+        sql = "select project_id,quality,status from render_jobs where rowid > ? order by rowid"
+        for _ in range(2):
+            launch()
+            # A miss must not masquerade as a previous cycle's successful export.
+            try:
+                rows = app.wait_db(sql, lambda rows: rows, params=(after,), timeout=6)
+            except TimeoutError:
+                rows = app.db_query(sql, (after,))
+                if not rows:
+                    app.key("Escape", pause=0.4)
+                    continue
+            assert len(rows) == 1 and rows[0][:2] == (project_id, "final"), rows
+            return
+        raise RuntimeError("No new render job for " + project_id)
 
     sample("baseline")
     with sqlite3.connect(db) as lock:
@@ -347,25 +378,26 @@ def exercise(app, db, roots):
         sample("agents-ended")
         if not cycle:
             app.screenshot(out / "cancel.png")
-        if cycle % 3 == 0:
-            launch()
+        if cycle % 3 == 0 and not args.agents_only:
+            after = app.db_query("select coalesce(max(rowid),0) from render_jobs")[0][0]
+            launch_for("pkg-fixture")
             select("capcraft")
-            launch()
+            launch_for("cap")
             sample("exports")
             if not cycle:
                 if args.mixed_engines:
-                    assert {(p, s) for p, s, _ in exports()} == {
+                    assert {(p, s) for p, s, _ in exports(after)} == {
                         ("pkg-fixture", "running"),
                         ("cap", "running"),
-                    }, exports()
+                    }, exports(after)
                 elif args.long_export:
-                    assert {(p, s) for p, s, _ in exports()} == {
+                    assert {(p, s) for p, s, _ in exports(after)} == {
                         ("pkg-fixture", "running"),
                         ("cap", "queued"),
-                    }, exports()
+                    }, exports(after)
                 app.screenshot(out / "queued.png")
             for tick in range(90):
-                jobs = exports()
+                jobs = exports(after)
                 if len(jobs) == 2 and all(
                     s not in ("running", "queued") for _, s, _ in jobs
                 ):
@@ -424,4 +456,6 @@ with Display(args.display, "1700x1100x24"):
         app.screenshot(out / "failure.png")
         raise
     finally:
-        app.close_gracefully()
+        exit_status = app.close_gracefully()
+    if exit_status:
+        raise RuntimeError(f"Desktop exit {exit_status}")

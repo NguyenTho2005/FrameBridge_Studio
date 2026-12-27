@@ -143,15 +143,17 @@ def surviving_workers(workers, grace=3):
 def proc_details(pid: int):
     try:
         smaps = pathlib.Path(f"/proc/{pid}/smaps_rollup").read_text()
-        vals = dict(re.findall(r"^(Pss|Rss):\s+(\d+)", smaps, re.M))
+        vals = dict(re.findall(r"^(Pss|Rss|Pss_Anon|Pss_File|Pss_Shmem):\s+(\d+)", smaps, re.M))
         pss, rss = int(vals.get("Pss", 0)), int(vals.get("Rss", 0))
-    except (OSError, KeyError):
+    except OSError:
+        vals = {}
         pss = rss = 0
     try:
         fds = len(list(pathlib.Path(f"/proc/{pid}/fd").iterdir()))
     except OSError:
         fds = 0
-    return pss, rss, fds
+    return pss, rss, fds, {field.lower() + "_kib": int(vals[field])
+                           for field in ("Pss_Anon", "Pss_File", "Pss_Shmem") if field in vals}
 
 
 def socket_count(pid: int):
@@ -175,21 +177,23 @@ class Sampler:
     def snapshot(self, label="", extra=None):
         tree = process_tree(self.app.proc.pid)
         rows = []
+        current = {}
         clk = os.sysconf("SC_CLK_TCK")
         for pid, name, ticks in tree:
-            pss, rss, fds = proc_details(pid)
+            pss, rss, fds, breakdown = proc_details(pid)
             cpu = None
             if pid in self.prev:
                 dt, dticks = time.monotonic() - self.prev[pid][0], ticks - self.prev[pid][1]
                 if dt > 0:
                     cpu = round(100.0 * dticks / clk / dt, 2)
-            self.prev[pid] = (time.monotonic(), ticks)
+            current[pid] = (time.monotonic(), ticks)
             try:
                 state = pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()[0]
             except (OSError, IndexError):
                 state = None
             rows.append({"pid": pid, "name": name, "state": state, "pss_kib": pss,
-                         "rss_kib": rss, "fds": fds, "sockets": socket_count(pid), "cpu_percent": cpu})
+                         "rss_kib": rss, "fds": fds, "sockets": socket_count(pid), "cpu_percent": cpu, **breakdown})
+        self.prev = current
         out = {
             "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "label": label,
@@ -318,6 +322,7 @@ def main() -> int:
     ap.add_argument("--duration", type=int, default=1800)
     ap.add_argument("--display", type=int, default=190)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--project-switches", type=int, default=50)
     ap.add_argument("--gentle", action="store_true", help="realistic-cadence active soak")
     args = ap.parse_args()
     binary = args.binary.resolve(strict=True)
@@ -330,7 +335,7 @@ def main() -> int:
         counts = {"workspace": 6, "audio_toggle": 4, "dropdown": 4, "theme": 4, "project": 4}
         duration = min(args.duration, 20)
     else:
-        counts = {"workspace": 500, "audio_toggle": 100, "dropdown": 100, "theme": 50, "project": 50}
+        counts = {"workspace": 500, "audio_toggle": 100, "dropdown": 100, "theme": 50, "project": args.project_switches}
         duration = args.duration
     report = {
         "binary": str(binary), "durationTargetSeconds": duration, "countsTarget": counts,

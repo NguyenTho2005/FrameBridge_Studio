@@ -22,4 +22,17 @@ for path in ["/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/ssl/c
     args.extend(["--ro-bind", str(Path(path).resolve()), path])
 if "OPENCODE_CONFIG_CONTENT" in os.environ:
     args.extend(["--setenv", "OPENCODE_CONFIG_CONTENT", os.environ["OPENCODE_CONFIG_CONTENT"]])
+if sys.argv[1:] == ["--verify-isolation"]:
+    # This local check uses synthetic data rather than any real credential.
+    canary = project.parents[4] / "host-canary"
+    visible = project / "project-canary"
+    if not canary.is_file() or not visible.is_file() or "FRAMEBRIDGE_SANDBOX_CANARY" not in os.environ:
+        sys.exit("The isolation check requires both canary files and the environment canary")
+    check = (
+        'test "$HOME" = /home/test && '
+        'test -z "${FRAMEBRIDGE_SANDBOX_CANARY+x}" && '
+        'test ! -e "$1" && '
+        'test -r "$2"'
+    )
+    os.execv(args[0], [*args, "/bin/sh", "-ec", check, "isolation-check", str(canary), str(visible)])
 os.execv(args[0], [*args, "/agent", *sys.argv[1:]])

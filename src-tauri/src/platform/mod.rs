@@ -9,6 +9,25 @@ use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+
+#[cfg(target_os = "linux")]
+pub(crate) fn x11_display_lacks_dri3(display: gtk::gdk::Display) -> bool {
+    use gtk::glib::object::Cast;
+    let Ok(display) = display.downcast::<gdkx11::X11Display>() else {
+        return false;
+    };
+    let (mut opcode, mut event, mut error) = (0, 0, 0);
+    // The GTK setup thread owns this display and keeps it alive during Xlib's query.
+    unsafe {
+        x11::xlib::XQueryExtension(
+            display.xdisplay(),
+            c"DRI3".as_ptr(),
+            &mut opcode,
+            &mut event,
+            &mut error,
+        ) == 0
+    }
+}
 #[cfg(unix)]
 use std::time::{Duration, Instant};
 

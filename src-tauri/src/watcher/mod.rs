@@ -2,9 +2,10 @@ use crate::error::{AppError, AppResult};
 use crate::paths::validate_existing_dir;
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher};
 use serde::Serialize;
-use std::path::{Path, PathBuf};
+use std::collections::BTreeSet;
+use std::path::Path;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,6 +25,22 @@ struct ActiveWatch {
     _project_id: String,
 }
 
+#[derive(Default)]
+struct PendingChanges {
+    paths: BTreeSet<String>,
+    has_media_change: bool,
+}
+
+impl PendingChanges {
+    fn push(&mut self, path: String) {
+        self.has_media_change |= is_media_rel_path(&path);
+        // Consumers refresh the project snapshot. Paths are a bounded diagnostic sample.
+        if self.paths.len() < 256 {
+            self.paths.insert(path);
+        }
+    }
+}
+
 impl Default for ProjectWatcher {
     fn default() -> Self {
         Self {
@@ -33,12 +50,7 @@ impl Default for ProjectWatcher {
 }
 
 impl ProjectWatcher {
-    pub fn watch_project<F>(
-        &self,
-        project_id: String,
-        root_path: &Path,
-        emit: F,
-    ) -> AppResult<()>
+    pub fn watch_project<F>(&self, project_id: String, root_path: &Path, emit: F) -> AppResult<()>
     where
         F: Fn(ProjectFilesChangedEvent) + Send + Sync + 'static,
     {
@@ -51,19 +63,26 @@ impl ProjectWatcher {
         // Stop any previous watcher
         *guard = None;
 
-        let (ev_tx, ev_rx) = std::sync::mpsc::channel::<Vec<PathBuf>>();
+        let (ev_tx, ev_rx) = std::sync::mpsc::sync_channel::<()>(1);
         let (stop_tx, stop_rx) = std::sync::mpsc::channel::<()>();
+        let pending = Arc::new(Mutex::new(PendingChanges::default()));
 
         let root_for_filter = canon_root.clone();
+        let incoming = Arc::clone(&pending);
         let mut watcher = notify::recommended_watcher(move |res: notify::Result<Event>| {
-            if let Ok(event) = res {
-                let filtered: Vec<PathBuf> = event
-                    .paths
-                    .into_iter()
-                    .filter(|p| !should_ignore_path(&root_for_filter, p))
-                    .collect();
-                if !filtered.is_empty() {
-                    let _ = ev_tx.send(filtered);
+            if let (Ok(event), Ok(mut changes)) = (res, incoming.lock()) {
+                for path in event.paths {
+                    if should_ignore_path(&root_for_filter, &path) {
+                        continue;
+                    }
+                    if let Ok(rel) = path.strip_prefix(&root_for_filter) {
+                        if !rel.as_os_str().is_empty() {
+                            changes.push(rel.to_string_lossy().into_owned());
+                        }
+                    }
+                }
+                if !changes.paths.is_empty() {
+                    let _ = ev_tx.try_send(());
                 }
             }
         })
@@ -74,53 +93,29 @@ impl ProjectWatcher {
             .map_err(|e| AppError::Internal(format!("Failed to watch directory: {e}")))?;
 
         let pid_clone = project_id.clone();
-        let root_for_emit = canon_root.clone();
-        let emit_arc = Arc::new(emit);
 
         std::thread::Builder::new()
             .name(format!("fb-watch-{pid_clone}"))
             .spawn(move || {
-                let mut pending: Vec<PathBuf> = Vec::new();
-                let mut last_ev: Option<Instant> = None;
-
-                loop {
-                    if stop_rx.try_recv().is_ok() {
+                while ev_rx.recv().is_ok() {
+                    // A continuous stream of modifications must still flush.
+                    if !matches!(
+                        stop_rx.recv_timeout(Duration::from_millis(240)),
+                        Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+                    ) {
                         break;
                     }
-                    match ev_rx.recv_timeout(Duration::from_millis(80)) {
-                        Ok(paths) => {
-                            pending.extend(paths);
-                            last_ev = Some(Instant::now());
-                        }
-                        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
-                            if let Some(t) = last_ev {
-                                if t.elapsed() >= Duration::from_millis(240) && !pending.is_empty()
-                                {
-                                    let mut unique_rel: Vec<String> = pending
-                                        .drain(..)
-                                        .filter_map(|p| {
-                                            p.strip_prefix(&root_for_emit)
-                                                .ok()
-                                                .map(|r| r.to_string_lossy().into_owned())
-                                        })
-                                        .filter(|s| !s.is_empty())
-                                        .collect();
-                                    unique_rel.sort();
-                                    unique_rel.dedup();
-                                    let has_media_change =
-                                        unique_rel.iter().any(|r| is_media_rel_path(r));
-                                    if !unique_rel.is_empty() {
-                                        emit_arc(ProjectFilesChangedEvent {
-                                            project_id: pid_clone.clone(),
-                                            paths: unique_rel,
-                                            has_media_change,
-                                        });
-                                    }
-                                    last_ev = None;
-                                }
-                            }
-                        }
-                        Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+                    let Ok(mut changes) = pending.lock() else {
+                        break;
+                    };
+                    let batch = std::mem::take(&mut *changes);
+                    drop(changes);
+                    if !batch.paths.is_empty() {
+                        emit(ProjectFilesChangedEvent {
+                            project_id: pid_clone.clone(),
+                            paths: batch.paths.into_iter().collect(),
+                            has_media_change: batch.has_media_change,
+                        });
                     }
                 }
             })
@@ -154,10 +149,12 @@ fn should_ignore_path(root: &Path, path: &Path) -> bool {
     let rel = path.strip_prefix(root).unwrap_or(path);
     for comp in rel.components() {
         let s = comp.as_os_str().to_string_lossy();
-        if s.starts_with(".render-") || matches!(
-            s.as_ref(),
-            ".git" | "node_modules" | "target" | ".cache" | ".next" | ".framebridge-backups"
-        ) {
+        if s.starts_with(".render-")
+            || matches!(
+                s.as_ref(),
+                ".git" | "node_modules" | "target" | ".cache" | ".next" | ".framebridge-backups"
+            )
+        {
             return true;
         }
     }
@@ -183,6 +180,17 @@ mod tests {
     use super::*;
     use std::fs;
     use std::sync::mpsc;
+
+    #[test]
+    fn bounds_pending_paths_without_losing_media_invalidation() {
+        let mut batch = PendingChanges::default();
+        for i in 0..1000 {
+            batch.push(format!("source-{i}.html"));
+        }
+        batch.push("last.mp4".into());
+        assert_eq!(batch.paths.len(), 256);
+        assert!(batch.has_media_change);
+    }
 
     #[test]
     fn watcher_detects_new_media_file_with_debounce() {

@@ -981,7 +981,7 @@ dependencies = [
 
 [[package]]
 name = "framebridge-rust-studio"
-version = "1.6.1"
+version = "1.6.2"
 dependencies = [
  "base64 0.22.1",
  "cap-std",
@@ -989,6 +989,7 @@ dependencies = [
  "dirs",
  "fs2",
  "futures-util",
+ "gdkx11",
  "gtk",
  "hex",
  "http-body-util",
@@ -1016,6 +1017,7 @@ dependencies = [
  "uuid",
  "webkit2gtk",
  "windows-sys 0.61.2",
+ "x11",
 ]
 
 [[package]]

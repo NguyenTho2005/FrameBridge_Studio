@@ -1,0 +1,52 @@
+{
+  "app": "/tmp/fb162-webkit/framebridge-rust-studio",
+  "display": 319,
+  "results": {
+    "videos": {
+      "hyperframes_preview.mp4": {
+        "fixture": "hyperframes_preview.mp4",
+        "sampleRegion": [
+          650,
+          157,
+          1121,
+          455
+        ],
+        "videoFramesDecoded": false,
+        "audioStreamStarted": false,
+        "pulseBeforeClick": "",
+        "pulseDuringPlayback": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "videoRegionMeanDiffs": [
+          36.586,
+          36.586,
+          36.586,
+          36.586
+        ],
+        "playPairDiffs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "playFrameMeans": [
+          106.85,
+          106.85,
+          106.85,
+          106.85
+        ],
+        "playFrameStds": [
+          115.82,
+          115.82,
+          115.82,
+          115.82
+        ],
+        "codecErrorInUi": false,
+        "gstreamerWarnings": [],
+        "exitCode": 0
+      }
+    }
+  }
+}

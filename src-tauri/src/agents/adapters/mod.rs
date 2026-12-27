@@ -5,6 +5,8 @@ pub mod codex;
 pub mod codex_rpc;
 pub mod contract;
 pub mod custom_cli;
+#[cfg(target_os = "linux")]
+mod custom_cli_sandbox;
 pub mod custom_http;
 pub mod declarative;
 pub mod gemini;
@@ -266,6 +268,51 @@ pub fn resolve_profile_bin(profile: &AgentProfile, fallback: &str) -> AppResult<
     })
 }
 
+/// Build the child process before applying the profile's explicit environment.
+pub fn cli_process(
+    request: &AgentInvocationRequest,
+    executable: &Path,
+    broker_config: Option<&Path>,
+) -> AppResult<tokio::process::Command> {
+    #[cfg(target_os = "linux")]
+    if request.profile.adapter_kind == "custom_cli" {
+        let runtime_files: Vec<_> = request.prompt_file_path.as_deref()
+            .into_iter().chain(broker_config).collect();
+        return Ok(custom_cli_sandbox::command(
+            executable, Some(&request.project_dir), request.mode.expects_changes(),
+            &runtime_files,
+        )?.into());
+    }
+    let _ = broker_config;
+    Ok(cli_std_process(&request.profile.adapter_kind, executable).into())
+}
+
+pub(crate) fn cli_probe_process(kind: &str, executable: &Path) -> AppResult<std::process::Command> {
+    #[cfg(target_os = "linux")]
+    if kind == "custom_cli" {
+        return custom_cli_sandbox::command(executable, None, false, &[]);
+    }
+    Ok(cli_std_process(kind, executable))
+}
+
+pub(crate) fn cli_std_process(kind: &str, executable: &Path) -> std::process::Command {
+    let mut command = std::process::Command::new(executable);
+    if kind == "custom_cli" {
+        command.env_clear();
+        // Keep shell/runtime essentials. Profile mappings can opt in to credentials.
+        for key in [
+            "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT",
+            "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
+            "XDG_CACHE_HOME", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE",
+        ] {
+            if let Some(value) = std::env::var_os(key) {
+                command.env(key, value);
+            }
+        }
+    }
+    command
+}
+
 pub fn sanitize_env_overrides(
     profile: &AgentProfile,
     project_dir: &Path,
@@ -283,6 +330,16 @@ pub fn sanitize_env_overrides(
         project_dir.to_string_lossy().into_owned(),
     );
     env.insert("PATH".to_string(), crate::paths::build_enriched_path());
+    #[cfg(target_os = "linux")]
+    if profile.adapter_kind == "custom_cli" {
+        // Bubblewrap starts before isolation. Do not pass loader overrides to it.
+        env.retain(|key, _| {
+            !key.starts_with("LD_") && !matches!(
+                key.as_str(),
+                "GCONV_PATH" | "GLIBC_TUNABLES" | "LOCPATH" | "MALLOC_TRACE"
+            )
+        });
+    }
     if !env.contains_key("HYPERFRAMES_CACHE_DIR") {
         if let Some((k, v)) = crate::engines::hyperframes::HyperFramesAdapter::resolved_cache_dir_env() {
             env.insert(k, v);

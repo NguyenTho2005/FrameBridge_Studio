@@ -6,6 +6,16 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.6.2 — 2026-12-27
+
+- Linux Custom CLI runs and metadata probes use Bubblewrap. Read-only modes can read the project, and edit modes can write to it. Each run uses a private home and temporary directory.
+- Custom CLI processes start with a minimal environment for execution and metadata probes. Profiles can still explicitly map credentials required by their tools.
+
+- Custom HTTP filters the configured credential from provider output, including across SSE text deltas, and from prior text sent back to that provider.
+- Preview routes serve recognized media and WebVTT. Content sniffing and script execution from media responses are disabled.
+- Project watchers coalesce changes with bounded path retention while preserving media invalidation.
+- Linux profiling distinguishes anonymous, file-backed and shared PSS where available. Release evidence is in `docs/verification/v1.6.2/`.
+
 ## 1.6.1 — 2026-12-27 (Release Candidate — Linux x86_64; Experimental — Windows/macOS)
 
 - **P0-1 Adaptive Agent Deadlines & Resilience**: Resolved `deadline_policy=None` to `Adaptive` (`>= 7200s` production / `>= 1800s` non-production), added RAII `BrokerToolWait` to pause idle timeouts during bounded broker calls (`STT`, `AUDIO`, `MEDIA_DOWNLOAD`, `VALIDATE_COMP`, `INSPECT_PREVIEW`), added per-profile circuit breaker (3 failures/60s → 30s cooldown), bumped Codex handshake `8s → 15s` with jittered pre-turn retries, and emitted streaming `Progress` deltas.

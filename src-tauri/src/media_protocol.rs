@@ -139,9 +139,15 @@ pub(crate) fn authorized_media_path(
         && !in_custom_audio
         && !in_registered
     {
-        return Err((403, "Access denied outside registered FrameBridge directories"));
+        return Err((
+            403,
+            "Access denied outside registered FrameBridge directories",
+        ));
     }
 
+    if guess_mime(&canon) == "application/octet-stream" {
+        return Err((403, "File type is not available through the media protocol"));
+    }
     Ok(canon)
 }
 
@@ -198,7 +204,16 @@ pub(crate) fn guess_mime(path: &Path) -> &'static str {
         "flac" => "audio/flac",
         "wav" => "audio/wav",
         "mp3" => "audio/mpeg",
-        "ogg" => "audio/ogg",
+        "ogg" | "oga" | "opus" => "audio/ogg",
+        "ogv" => "video/ogg",
+        "aiff" | "aif" => "audio/aiff",
+        "avi" => "video/x-msvideo",
+        "mpeg" | "mpg" => "video/mpeg",
+        "mxf" => "application/mxf",
+        "vtt" => "text/vtt",
+        "bmp" => "image/bmp",
+        "avif" => "image/avif",
+        "tif" | "tiff" => "image/tiff",
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
         "webp" => "image/webp",
@@ -222,12 +237,7 @@ mod tests {
         let sample = paths.previews_dir.join("test.mp4");
         fs::write(&sample, b"0123456789ABCDEF").unwrap();
 
-        let resp = serve_media_request(
-            &sample.to_string_lossy(),
-            Some("bytes=4-9"),
-            &db,
-            &paths,
-        );
+        let resp = serve_media_request(&sample.to_string_lossy(), Some("bytes=4-9"), &db, &paths);
         assert_eq!(resp.status, 206);
         assert_eq!(resp.content_range.as_deref(), Some("bytes 4-9/16"));
         assert_eq!(&resp.body, b"456789");
@@ -235,6 +245,13 @@ mod tests {
         // Outside registered project/previews must return 403
         let denied = serve_media_request("/etc/passwd", None, &db, &paths);
         assert_eq!(denied.status, 403);
+
+        let credential = paths.previews_dir.join(".env");
+        fs::write(&credential, b"API_KEY=synthetic-canary").unwrap();
+        assert_eq!(
+            serve_media_request(&credential.to_string_lossy(), None, &db, &paths).status,
+            403
+        );
 
         // Managed audio studio output is authorized
         let audio_dir = paths.audio_data_dir.join("generated");

@@ -28,7 +28,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::Command;
 use tokio::sync::watch;
 
 fn capability_label(cap: &crate::modality::ModelModalityCapability) -> String {
@@ -323,7 +322,7 @@ async fn run_cli_review(
     cancel: Arc<AtomicBool>,
 ) -> AppResult<String> {
     let built = build_cli_command(&req)?;
-    let mut cmd = Command::new(&built.executable);
+    let mut cmd = crate::agents::adapters::cli_process(&req, &built.executable, None)?;
     cmd.args(&built.args)
         .envs(&built.extra_env)
         .current_dir(&req.project_dir)

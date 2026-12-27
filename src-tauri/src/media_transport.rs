@@ -142,7 +142,9 @@ impl MediaTransport {
         };
         let total = metadata.len();
         let mut response = Response::builder()
-            .header(CONTENT_TYPE, guess_mime(&path))
+            .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "sandbox; default-src 'none'")
+                .header(CONTENT_TYPE, guess_mime(&path))
             .header(CACHE_CONTROL, "no-store")
             .header(ACCEPT_RANGES, "bytes")
             .header(ACCESS_CONTROL_ALLOW_ORIGIN, "*")

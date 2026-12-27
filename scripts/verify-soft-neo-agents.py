@@ -82,7 +82,24 @@ def main() -> int:
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("--display", type=int, default=202)
     ap.add_argument("--only", default="")
+    ap.add_argument("--check-custom-cli-environment", action="store_true")
+    ap.add_argument("--check-custom-cli-filesystem", action="store_true")
     args = ap.parse_args()
+    if args.check_custom_cli_filesystem:
+        args.check_custom_cli_environment = True
+    if args.check_custom_cli_environment:
+        args.only = "custom_cli"
+    cli_environment = {}
+    cli_script = "import sys; print('Custom CLI heard: '+sys.argv[1], flush=True)"
+    cli_expected = "Custom CLI heard: hello custom cli"
+    if args.check_custom_cli_environment:
+        cli_script = (
+            "import os; print('ambient credential ' + "
+            "('inherited' if 'FRAMEBRIDGE_CREDENTIAL_CANARY' in os.environ else 'isolated'), flush=True)"
+        )
+        cli_script += "; print('explicit mapping ' + ('available' if os.environ.get('FRAMEBRIDGE_EXPLICIT_DEST') == 'test-mapped' else 'missing'), flush=True)"
+        cli_expected = "ambient credential isolated\nexplicit mapping available"
+        cli_environment = {"FRAMEBRIDGE_EXPLICIT_DEST": "FRAMEBRIDGE_EXPLICIT_SOURCE"}
     binary = args.binary.resolve(strict=True); out = args.out.resolve(); out.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(f"/tmp/fb-softneo-agents-{os.getpid()}")
     shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
@@ -100,6 +117,9 @@ def main() -> int:
     try:
         with Display(args.display, "1700x1100x24"):
             env = xdg_env(profile, {**os.environ})
+            if args.check_custom_cli_environment:
+                env["FRAMEBRIDGE_CREDENTIAL_CANARY"] = "synthetic-only"
+                env["FRAMEBRIDGE_EXPLICIT_SOURCE"] = "test-mapped"
             if binary.suffix == ".AppImage":
                 env.setdefault("APPIMAGE_EXTRACT_AND_RUN", "1")
             boot = App([binary], env, work / "bootstrap.log")
@@ -108,7 +128,29 @@ def main() -> int:
                 c.execute("DELETE FROM agent_profiles")
                 c.commit()
             db = profile / "data/framebridge-rust-studio/framebridge.db"
-            seed_fixture_project(env, "Agent Matrix Fixture")
+            fixture = seed_fixture_project(env, "Agent Matrix Fixture")
+            if args.check_custom_cli_filesystem:
+                outside = work / "host-canary.txt"
+                outside.write_text("synthetic-only")
+                root = pathlib.Path(fixture["root"])
+                (root / "host-link.txt").symlink_to(outside)
+                cli_script += "\n" + f"""from pathlib import Path
+outside = Path({str(outside)!r})
+cwd = Path.cwd()
+assert (cwd / "index.html").is_file()
+assert not outside.exists()
+assert not (cwd / "host-link.txt").exists()
+assert os.environ["HOME"] == "/run/framebridge-home"
+assert not Path("/run/user/{os.getuid()}").exists()
+try:
+    (cwd / "unexpected-write.txt").write_text("must be read-only")
+except OSError:
+    pass
+else:
+    raise RuntimeError("Chat workspace was writable")
+Path("/tmp/framebridge-sandbox-check").touch()
+print("filesystem isolated", flush=True)"""
+                cli_expected += "\nfilesystem isolated"
             with sqlite3.connect(str(db)) as c:
                 c.execute("DELETE FROM agent_profiles")
                 c.commit()
@@ -118,10 +160,10 @@ def main() -> int:
             insert_profile(db, "qa-claude", "QA Claude", "claude", "/home/tho/.local/bin/claude", [], model_flag="--model")
             insert_profile(db, "qa-xkiro", "QA xKiro", "xkiro", "/home/tho/.xkcode/bin/xkcode", [], model_flag=None)
             insert_profile(db, "qa-custom-cli", "QA Custom CLI", "custom_cli", "/usr/bin/python3",
-                           ["-c", "import sys; print('Custom CLI heard: '+sys.argv[1], flush=True)", "{prompt}"],
+                           ["-c", cli_script, "{prompt}"],
                            options={"versionArgs": ["--version"], "authArgs": [], "modelsArgs": [], "modelsPath": None, "completionPath": None,
                                     "sessionArg": None, "modelArg": None, "workingDirectory": None, "inputMode": "arg", "output": None, "timeoutSeconds": 45,
-                                    "environment": {}, "compatibleSkills": [], "terminalArgs": [], "modifiesFiles": False, "response": None, "rpc": None}, timeout=45)
+                                    "environment": cli_environment, "compatibleSkills": [], "terminalArgs": [], "modifiesFiles": False, "response": None, "rpc": None}, timeout=45)
             insert_profile(db, "qa-custom-rpc", "QA Custom RPC", "custom_rpc", "/usr/bin/python3", [str(rpc_script)],
                            options={"timeoutSeconds": 45, "modifiesFiles": False, "rpc": {"method": "reply", "params": {"prompt": "{prompt}"}, "eventMethod": "update", "modelsMethod": "models"}, "response": {"delta": "/delta", "completion": "/done"}}, timeout=45)
             insert_profile(db, "qa-custom-http", "QA Custom HTTP", "custom_http", None, [], input_mode="sse", default_model="qa-local-http-model",
@@ -140,7 +182,7 @@ def main() -> int:
                     pix.savev(str(path), "png", [], [])
                 app.screenshot = fast_shot
                 cases = [
-                    ("custom_cli", "QA Custom CLI", "hello custom cli", "Custom CLI heard: hello custom cli", 40),
+                    ("custom_cli", "QA Custom CLI", "hello custom cli", cli_expected, 40),
                     ("custom_rpc", "QA Custom RPC", "hello rpc", "RPC streamed reply", 40),
                     ("custom_http", "QA Custom HTTP", "hello http", "HTTP adapter streamed", 40),
                     ("codex", "QA Codex", "Reply with the single word FrameBridge and nothing else.", "FrameBridge", 120),
@@ -209,6 +251,8 @@ def main() -> int:
     report["finishedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     (out / "agents.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps({k: v.get("result") for k, v in report["profiles"].items()}, indent=2))
+    if args.check_custom_cli_environment:
+        return 0 if report["profiles"].get("custom_cli", {}).get("result") == "PASS" else 1
     return 0
 
 

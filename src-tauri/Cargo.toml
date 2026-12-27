@@ -1,6 +1,6 @@
 [package]
 name = "framebridge-rust-studio"
-version = "1.6.1"
+version = "1.6.2"
 description = "FrameBridge Studio Rust Edition — Native AI code-to-video desktop workspace"
 authors = ["FrameBridge Studio Contributors"]
 edition = "2021"
@@ -68,8 +68,10 @@ windows-sys = { version = "0.61", features = [
 tokio = { version = "1", features = ["test-util"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+gdkx11 = "0.19"
 gtk = "0.19"
 webkit2gtk = { version = "3", features = ["v2_34"] }
+x11 = { version = "2", features = ["xlib"] }
 
 [profile.dev]
 debug = "line-tables-only"

@@ -135,6 +135,8 @@ pub fn run() {
 
             let mut builder = tauri::http::Response::builder()
                 .status(media_resp.status)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "sandbox; default-src 'none'")
                 .header("Content-Type", media_resp.content_type)
                 .header("Accept-Ranges", "bytes")
                 .header("Content-Length", media_resp.content_length.to_string())
@@ -156,9 +158,22 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.with_webview(|wv| {
-                    use webkit2gtk::{CacheModel, WebContextExt, WebViewExt};
-                    if let Some(ctx) = wv.inner().context() {
+                    use gtk::prelude::WidgetExt;
+                    use webkit2gtk::{
+                        CacheModel, HardwareAccelerationPolicy, SettingsExt, WebContextExt,
+                        WebViewExt,
+                    };
+                    let view = wv.inner();
+                    if let Some(ctx) = view.context() {
                         ctx.set_cache_model(CacheModel::DocumentViewer);
+                    }
+                    if platform::x11_display_lacks_dri3(view.display()) {
+                        if let Some(settings) = WebViewExt::settings(&view) {
+                            settings.set_hardware_acceleration_policy(
+                                HardwareAccelerationPolicy::Never,
+                            );
+                            tracing::info!("Using software WebKit compositing on X11 without DRI3");
+                        }
                     }
                 });
             }

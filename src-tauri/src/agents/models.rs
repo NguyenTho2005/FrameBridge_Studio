@@ -118,9 +118,11 @@ async fn discover_custom_models(profile: &AgentProfile, rpc: bool) -> ModelDisco
     } else {
         let executable = crate::agents::adapters::resolve_profile_bin(profile, "");
         let options = profile.adapter_options.clone().unwrap_or_default();
+        let profile = profile.clone();
         tokio::task::spawn_blocking(move || {
             let args: Vec<_> = options.models_args.iter().map(String::as_str).collect();
-            let output = crate::agents::discovery::run_quick_in(
+            let output = crate::agents::discovery::run_profile_probe(
+                &profile.adapter_kind, Some(&profile),
                 &executable.map_err(|error| error.to_string())?,
                 &args,
                 options.working_directory.as_deref().map(Path::new),

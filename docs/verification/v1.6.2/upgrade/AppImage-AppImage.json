@@ -1,0 +1,45 @@
+{
+  "before": {
+    "schema_migrations": "0e2f064f6469aa09c54f8dcfc354b0278ec9468e31c6f9f57acfbbe91a4d2f90",
+    "projects": "8323277d454f34a961a5f3110d85aa1b861d101d9d39f9d91521eec772a09b98",
+    "agent_profiles": "8886d343c1c292b795dd682495406c791207b9c4ba7e6e7047ade275bcf39667",
+    "sessions": "3518cb9a76ce04839ed6076a7d16edc589ea2b59c5d4c439ed04ee2f14e1a6f5",
+    "messages": "b3d2347ebb33fb15e97657c0196c52d58aa36c2f68bda38fe4f343857f411ee1",
+    "skill_sources": "c2a49b172d2a0543dee4461e622298bfd31ca1e0df0a3208e44d7c6d82296bd7",
+    "audio_models": "b288f8b2a8a9f53ec253262b51b565f8aca3ccfe456077989d02591aa602b2a6",
+    "audio_settings": "9237c084d1571b26ddda4db67685248db4f041088307e1ad42d3b9b30504aea9",
+    "audio_voices": "727b65cf68d53ebaf1c0d5573fc3726c781638549097d690a29c773cfbc40bcc",
+    "project_media_assets": "da30c3cb816557c463e50ce0530cc0f29ded23ff9223b5112cf56c875455dadb",
+    "render_jobs": "806a25ec5c738ec41d7d0c70879be952d39e1869f047cd77ec2f944702df0e82",
+    "app_preferences": "c925b78a1ead4972838193643b591aeec3cce8c8f20ea4804d7f4b7c3341f6eb",
+    "files": [
+      "eb341e243f6e512576e25e03807b99776a141f0401e0e9475a52524756dbde27",
+      "f189f7f185ccaef05323cd56ca1a1cc31d7261632b1f0cd745c19f8e7f6fc212",
+      "f52124d29e2deb13c53987e5fa34ff44978f1843cb47df893a4bd512686f95dd"
+    ],
+    "timeline": "6a323b6354da3de1b4be04d485faee86f3fc30b0414148bf1a2c23dbb04a919c",
+    "backups": []
+  },
+  "after": {
+    "schema_migrations": "0e2f064f6469aa09c54f8dcfc354b0278ec9468e31c6f9f57acfbbe91a4d2f90",
+    "projects": "8323277d454f34a961a5f3110d85aa1b861d101d9d39f9d91521eec772a09b98",
+    "agent_profiles": "8886d343c1c292b795dd682495406c791207b9c4ba7e6e7047ade275bcf39667",
+    "sessions": "3518cb9a76ce04839ed6076a7d16edc589ea2b59c5d4c439ed04ee2f14e1a6f5",
+    "messages": "b3d2347ebb33fb15e97657c0196c52d58aa36c2f68bda38fe4f343857f411ee1",
+    "skill_sources": "c2a49b172d2a0543dee4461e622298bfd31ca1e0df0a3208e44d7c6d82296bd7",
+    "audio_models": "b288f8b2a8a9f53ec253262b51b565f8aca3ccfe456077989d02591aa602b2a6",
+    "audio_settings": "9237c084d1571b26ddda4db67685248db4f041088307e1ad42d3b9b30504aea9",
+    "audio_voices": "727b65cf68d53ebaf1c0d5573fc3726c781638549097d690a29c773cfbc40bcc",
+    "project_media_assets": "da30c3cb816557c463e50ce0530cc0f29ded23ff9223b5112cf56c875455dadb",
+    "render_jobs": "806a25ec5c738ec41d7d0c70879be952d39e1869f047cd77ec2f944702df0e82",
+    "app_preferences": "c925b78a1ead4972838193643b591aeec3cce8c8f20ea4804d7f4b7c3341f6eb",
+    "files": [
+      "eb341e243f6e512576e25e03807b99776a141f0401e0e9475a52524756dbde27",
+      "f189f7f185ccaef05323cd56ca1a1cc31d7261632b1f0cd745c19f8e7f6fc212",
+      "f52124d29e2deb13c53987e5fa34ff44978f1843cb47df893a4bd512686f95dd"
+    ],
+    "timeline": "6a323b6354da3de1b4be04d485faee86f3fc30b0414148bf1a2c23dbb04a919c",
+    "backups": []
+  },
+  "differences": []
+}

@@ -1,0 +1,962 @@
+{
+  "binary": "/tmp/fb162/final/usr/bin/framebridge-rust-studio",
+  "durationTargetSeconds": 120,
+  "countsTarget": {
+    "workspace": 500,
+    "audio_toggle": 100,
+    "dropdown": 100,
+    "theme": 50,
+    "project": 200
+  },
+  "actions": {
+    "workspace_switch": 500,
+    "audio_open_close": 100,
+    "dropdown_open_close": 100,
+    "theme_switch": 50,
+    "project_switch": 200,
+    "tts_generations": 3,
+    "agent_cancellations": 3,
+    "preview_play_pauses": 6,
+    "renders": 2,
+    "soak_actions": 49
+  },
+  "samples": [
+    {
+      "time": "2026-12-27T05:58:42Z",
+      "label": "soak",
+      "runningRenders": 0,
+      "messages": [
+        6,
+        114,
+        837,
+        0
+      ],
+      "total_pss_kib": 1907441,
+      "total_rss_kib": 2321492,
+      "total_fds": 528,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 878205,
+          "name": "framebridge-rus",
+          "state": "S",
+          "pss_kib": 79449,
+          "rss_kib": 253156,
+          "fds": 68,
+          "sockets": 14,
+          "cpu_percent": 19.47,
+          "pss_anon_kib": 40344,
+          "pss_file_kib": 13781,
+          "pss_shmem_kib": 25324
+        },
+        {
+          "pid": 878217,
+          "name": "WebKitNetworkPr",
+          "state": "S",
+          "pss_kib": 12903,
+          "rss_kib": 57688,
+          "fds": 32,
+          "sockets": 5,
+          "cpu_percent": 0.0,
+          "pss_anon_kib": 9380,
+          "pss_file_kib": 3523,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 878266,
+          "name": "WebKitWebProces",
+          "state": "S",
+          "pss_kib": 425122,
+          "rss_kib": 609080,
+          "fds": 410,
+          "sockets": 4,
+          "cpu_percent": 95.7,
+          "pss_anon_kib": 366728,
+          "pss_file_kib": 52378,
+          "pss_shmem_kib": 6016
+        },
+        {
+          "pid": 944930,
+          "name": "python",
+          "state": "S",
+          "pss_kib": 1389967,
+          "rss_kib": 1401568,
+          "fds": 18,
+          "sockets": 0,
+          "cpu_percent": 0.0,
+          "pss_anon_kib": 1352736,
+          "pss_file_kib": 37231,
+          "pss_shmem_kib": 0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 0.2
+    },
+    {
+      "time": "2026-12-27T05:59:12Z",
+      "label": "soak",
+      "runningRenders": 0,
+      "messages": [
+        6,
+        114,
+        837,
+        0
+      ],
+      "total_pss_kib": 1875164,
+      "total_rss_kib": 2297980,
+      "total_fds": 528,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 878205,
+          "name": "framebridge-rus",
+          "state": "S",
+          "pss_kib": 78330,
+          "rss_kib": 253280,
+          "fds": 68,
+          "sockets": 14,
+          "cpu_percent": 4.76,
+          "pss_anon_kib": 40548,
+          "pss_file_kib": 12458,
+          "pss_shmem_kib": 25324
+        },
+        {
+          "pid": 878217,
+          "name": "WebKitNetworkPr",
+          "state": "S",
+          "pss_kib": 12733,
+          "rss_kib": 57552,
+          "fds": 32,
+          "sockets": 5,
+          "cpu_percent": 0.1,
+          "pss_anon_kib": 9376,
+          "pss_file_kib": 3357,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 878266,
+          "name": "WebKitWebProces",
+          "state": "S",
+          "pss_kib": 417791,
+          "rss_kib": 609352,
+          "fds": 410,
+          "sockets": 4,
+          "cpu_percent": 19.77,
+          "pss_anon_kib": 367176,
+          "pss_file_kib": 44599,
+          "pss_shmem_kib": 6016
+        },
+        {
+          "pid": 944930,
+          "name": "python",
+          "state": "S",
+          "pss_kib": 1366310,
+          "rss_kib": 1377796,
+          "fds": 18,
+          "sockets": 0,
+          "cpu_percent": 0.0,
+          "pss_anon_kib": 1352736,
+          "pss_file_kib": 13574,
+          "pss_shmem_kib": 0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 30.5
+    },
+    {
+      "time": "2026-12-27T05:59:43Z",
+      "label": "soak",
+      "runningRenders": 0,
+      "messages": [
+        6,
+        114,
+        837,
+        0
+      ],
+      "total_pss_kib": 1908714,
+      "total_rss_kib": 2317672,
+      "total_fds": 533,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 878205,
+          "name": "framebridge-rus",
+          "state": "S",
+          "pss_kib": 82784,
+          "rss_kib": 253448,
+          "fds": 70,
+          "sockets": 14,
+          "cpu_percent": 4.61,
+          "pss_anon_kib": 40716,
+          "pss_file_kib": 16744,
+          "pss_shmem_kib": 25324
+        },
+        {
+          "pid": 878217,
+          "name": "WebKitNetworkPr",
+          "state": "S",
+          "pss_kib": 13616,
+          "rss_kib": 57640,
+          "fds": 32,
+          "sockets": 5,
+          "cpu_percent": 0.1,
+          "pss_anon_kib": 9464,
+          "pss_file_kib": 4152,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 878266,
+          "name": "WebKitWebProces",
+          "state": "S",
+          "pss_kib": 446058,
+          "rss_kib": 628788,
+          "fds": 413,
+          "sockets": 5,
+          "cpu_percent": 23.4,
+          "pss_anon_kib": 386652,
+          "pss_file_kib": 53322,
+          "pss_shmem_kib": 6084
+        },
+        {
+          "pid": 944930,
+          "name": "python",
+          "state": "S",
+          "pss_kib": 1366256,
+          "rss_kib": 1377796,
+          "fds": 18,
+          "sockets": 0,
+          "cpu_percent": 0.0,
+          "pss_anon_kib": 1352736,
+          "pss_file_kib": 13520,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 954821,
+          "name": "ffmpeg",
+          "state": null,
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "sockets": null,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 61.6
+    },
+    {
+      "time": "2026-12-27T06:00:14Z",
+      "label": "soak",
+      "runningRenders": 0,
+      "messages": [
+        6,
+        114,
+        837,
+        0
+      ],
+      "total_pss_kib": 1923667,
+      "total_rss_kib": 2308396,
+      "total_fds": 530,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 878205,
+          "name": "framebridge-rus",
+          "state": "S",
+          "pss_kib": 88904,
+          "rss_kib": 253464,
+          "fds": 68,
+          "sockets": 14,
+          "cpu_percent": 3.07,
+          "pss_anon_kib": 40732,
+          "pss_file_kib": 22848,
+          "pss_shmem_kib": 25324
+        },
+        {
+          "pid": 878217,
+          "name": "WebKitNetworkPr",
+          "state": "S",
+          "pss_kib": 14999,
+          "rss_kib": 57556,
+          "fds": 32,
+          "sockets": 5,
+          "cpu_percent": 0.1,
+          "pss_anon_kib": 9380,
+          "pss_file_kib": 5618,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 878266,
+          "name": "WebKitWebProces",
+          "state": "S",
+          "pss_kib": 453235,
+          "rss_kib": 619580,
+          "fds": 412,
+          "sockets": 4,
+          "cpu_percent": 15.76,
+          "pss_anon_kib": 377416,
+          "pss_file_kib": 69707,
+          "pss_shmem_kib": 6112
+        },
+        {
+          "pid": 944930,
+          "name": "python",
+          "state": "S",
+          "pss_kib": 1366529,
+          "rss_kib": 1377796,
+          "fds": 18,
+          "sockets": 0,
+          "cpu_percent": 0.0,
+          "pss_anon_kib": 1352736,
+          "pss_file_kib": 13793,
+          "pss_shmem_kib": 0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 92.6
+    },
+    {
+      "time": "2026-12-27T06:00:42Z",
+      "label": "soak-final",
+      "runningRenders": 0,
+      "messages": [
+        6,
+        114,
+        837,
+        0
+      ],
+      "total_pss_kib": 1927375,
+      "total_rss_kib": 2312008,
+      "total_fds": 531,
+      "process_count": 4,
+      "processes": [
+        {
+          "pid": 878205,
+          "name": "framebridge-rus",
+          "state": "S",
+          "pss_kib": 89349,
+          "rss_kib": 253764,
+          "fds": 68,
+          "sockets": 14,
+          "cpu_percent": 2.44,
+          "pss_anon_kib": 41032,
+          "pss_file_kib": 22993,
+          "pss_shmem_kib": 25324
+        },
+        {
+          "pid": 878217,
+          "name": "WebKitNetworkPr",
+          "state": "S",
+          "pss_kib": 15010,
+          "rss_kib": 57564,
+          "fds": 32,
+          "sockets": 5,
+          "cpu_percent": 0.04,
+          "pss_anon_kib": 9388,
+          "pss_file_kib": 5621,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 878266,
+          "name": "WebKitWebProces",
+          "state": "S",
+          "pss_kib": 456542,
+          "rss_kib": 622884,
+          "fds": 413,
+          "sockets": 4,
+          "cpu_percent": 14.28,
+          "pss_anon_kib": 380684,
+          "pss_file_kib": 69774,
+          "pss_shmem_kib": 6084
+        },
+        {
+          "pid": 944930,
+          "name": "python",
+          "state": "S",
+          "pss_kib": 1366474,
+          "rss_kib": 1377796,
+          "fds": 18,
+          "sockets": 0,
+          "cpu_percent": 0.0,
+          "pss_anon_kib": 1352736,
+          "pss_file_kib": 13738,
+          "pss_shmem_kib": 0
+        }
+      ],
+      "gpu_vram_mb": null,
+      "elapsed_s": 120.1
+    }
+  ],
+  "stress": {
+    "workspaceSwitch": {
+      "count": 500,
+      "seconds": 262.46,
+      "snapshot": {
+        "time": "2026-12-27T05:51:51Z",
+        "label": "after-workspace",
+        "runningRenders": 0,
+        "messages": [
+          0,
+          null,
+          null,
+          null
+        ],
+        "total_pss_kib": 403355,
+        "total_rss_kib": 799432,
+        "total_fds": 147,
+        "process_count": 4,
+        "processes": [
+          {
+            "pid": 878205,
+            "name": "framebridge-rus",
+            "state": "S",
+            "pss_kib": 88346,
+            "rss_kib": 256928,
+            "fds": 64,
+            "sockets": 14,
+            "cpu_percent": 6.26,
+            "pss_anon_kib": 46664,
+            "pss_file_kib": 16358,
+            "pss_shmem_kib": 25324
+          },
+          {
+            "pid": 878217,
+            "name": "WebKitNetworkPr",
+            "state": "S",
+            "pss_kib": 10806,
+            "rss_kib": 49692,
+            "fds": 23,
+            "sockets": 5,
+            "cpu_percent": 0.18,
+            "pss_anon_kib": 7628,
+            "pss_file_kib": 3178,
+            "pss_shmem_kib": 0
+          },
+          {
+            "pid": 878266,
+            "name": "WebKitWebProces",
+            "state": "R",
+            "pss_kib": 270304,
+            "rss_kib": 438404,
+            "fds": 38,
+            "sockets": 4,
+            "cpu_percent": 24.38,
+            "pss_anon_kib": 234972,
+            "pss_file_kib": 29116,
+            "pss_shmem_kib": 6216
+          },
+          {
+            "pid": 920558,
+            "name": "ffmpeg",
+            "state": "D",
+            "pss_kib": 33899,
+            "rss_kib": 54408,
+            "fds": 22,
+            "sockets": 0,
+            "cpu_percent": null,
+            "pss_anon_kib": 12424,
+            "pss_file_kib": 21475,
+            "pss_shmem_kib": 0
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "audioStudioToggle": {
+      "count": 100,
+      "seconds": 100.54,
+      "snapshot": {
+        "time": "2026-12-27T05:53:33Z",
+        "label": "after-audio-toggle",
+        "runningRenders": 0,
+        "messages": [
+          0,
+          null,
+          null,
+          null
+        ],
+        "total_pss_kib": 432353,
+        "total_rss_kib": 807900,
+        "total_fds": 125,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 878205,
+            "name": "framebridge-rus",
+            "state": "S",
+            "pss_kib": 88495,
+            "rss_kib": 257072,
+            "fds": 64,
+            "sockets": 14,
+            "cpu_percent": 10.5,
+            "pss_anon_kib": 46808,
+            "pss_file_kib": 16363,
+            "pss_shmem_kib": 25324
+          },
+          {
+            "pid": 878217,
+            "name": "WebKitNetworkPr",
+            "state": "S",
+            "pss_kib": 10813,
+            "rss_kib": 49692,
+            "fds": 23,
+            "sockets": 5,
+            "cpu_percent": 0.27,
+            "pss_anon_kib": 7628,
+            "pss_file_kib": 3185,
+            "pss_shmem_kib": 0
+          },
+          {
+            "pid": 878266,
+            "name": "WebKitWebProces",
+            "state": "S",
+            "pss_kib": 333045,
+            "rss_kib": 501136,
+            "fds": 38,
+            "sockets": 4,
+            "cpu_percent": 41.96,
+            "pss_anon_kib": 297824,
+            "pss_file_kib": 29125,
+            "pss_shmem_kib": 6096
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "dropdown": {
+      "count": 100,
+      "seconds": 55.27,
+      "snapshot": {
+        "time": "2026-12-27T05:54:29Z",
+        "label": "after-dropdown",
+        "runningRenders": 0,
+        "messages": [
+          0,
+          null,
+          null,
+          null
+        ],
+        "total_pss_kib": 474853,
+        "total_rss_kib": 851440,
+        "total_fds": 124,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 878205,
+            "name": "framebridge-rus",
+            "state": "S",
+            "pss_kib": 86736,
+            "rss_kib": 255740,
+            "fds": 63,
+            "sockets": 14,
+            "cpu_percent": 11.54,
+            "pss_anon_kib": 45352,
+            "pss_file_kib": 16060,
+            "pss_shmem_kib": 25324
+          },
+          {
+            "pid": 878217,
+            "name": "WebKitNetworkPr",
+            "state": "S",
+            "pss_kib": 10807,
+            "rss_kib": 49692,
+            "fds": 23,
+            "sockets": 5,
+            "cpu_percent": 0.16,
+            "pss_anon_kib": 7628,
+            "pss_file_kib": 3179,
+            "pss_shmem_kib": 0
+          },
+          {
+            "pid": 878266,
+            "name": "WebKitWebProces",
+            "state": "S",
+            "pss_kib": 377310,
+            "rss_kib": 546008,
+            "fds": 38,
+            "sockets": 4,
+            "cpu_percent": 44.72,
+            "pss_anon_kib": 342396,
+            "pss_file_kib": 28818,
+            "pss_shmem_kib": 6096
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "theme": {
+      "count": 50,
+      "seconds": 21.17,
+      "snapshot": {
+        "time": "2026-12-27T05:54:50Z",
+        "label": "after-theme",
+        "runningRenders": 0,
+        "messages": [
+          0,
+          null,
+          null,
+          null
+        ],
+        "total_pss_kib": 509545,
+        "total_rss_kib": 866208,
+        "total_fds": 125,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 878205,
+            "name": "framebridge-rus",
+            "state": "S",
+            "pss_kib": 93859,
+            "rss_kib": 256444,
+            "fds": 64,
+            "sockets": 14,
+            "cpu_percent": 4.01,
+            "pss_anon_kib": 46056,
+            "pss_file_kib": 22479,
+            "pss_shmem_kib": 25324
+          },
+          {
+            "pid": 878217,
+            "name": "WebKitNetworkPr",
+            "state": "S",
+            "pss_kib": 12112,
+            "rss_kib": 49692,
+            "fds": 23,
+            "sockets": 5,
+            "cpu_percent": 0.09,
+            "pss_anon_kib": 7628,
+            "pss_file_kib": 4484,
+            "pss_shmem_kib": 0
+          },
+          {
+            "pid": 878266,
+            "name": "WebKitWebProces",
+            "state": "S",
+            "pss_kib": 403574,
+            "rss_kib": 560072,
+            "fds": 38,
+            "sockets": 4,
+            "cpu_percent": 42.51,
+            "pss_anon_kib": 356516,
+            "pss_file_kib": 41018,
+            "pss_shmem_kib": 6040
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "projectSwitch": {
+      "count": 200,
+      "seconds": 159.63,
+      "firstCard": {
+        "left": 24,
+        "top": 260,
+        "right": 244,
+        "bottom": 322,
+        "area": 13923,
+        "cx": 134,
+        "cy": 291
+      },
+      "snapshot": {
+        "time": "2026-12-27T05:57:29Z",
+        "label": "after-project-switch",
+        "runningRenders": 0,
+        "messages": [
+          0,
+          null,
+          null,
+          null
+        ],
+        "total_pss_kib": 488291,
+        "total_rss_kib": 845768,
+        "total_fds": 130,
+        "process_count": 3,
+        "processes": [
+          {
+            "pid": 878205,
+            "name": "framebridge-rus",
+            "state": "S",
+            "pss_kib": 87088,
+            "rss_kib": 250176,
+            "fds": 65,
+            "sockets": 14,
+            "cpu_percent": 9.37,
+            "pss_anon_kib": 39252,
+            "pss_file_kib": 22512,
+            "pss_shmem_kib": 25324
+          },
+          {
+            "pid": 878217,
+            "name": "WebKitNetworkPr",
+            "state": "S",
+            "pss_kib": 12500,
+            "rss_kib": 50280,
+            "fds": 27,
+            "sockets": 5,
+            "cpu_percent": 0.29,
+            "pss_anon_kib": 7928,
+            "pss_file_kib": 4572,
+            "pss_shmem_kib": 0
+          },
+          {
+            "pid": 878266,
+            "name": "WebKitWebProces",
+            "state": "S",
+            "pss_kib": 388703,
+            "rss_kib": 545312,
+            "fds": 38,
+            "sockets": 4,
+            "cpu_percent": 48.27,
+            "pss_anon_kib": 341728,
+            "pss_file_kib": 40963,
+            "pss_shmem_kib": 6012
+          }
+        ],
+        "gpu_vram_mb": null
+      }
+    },
+    "previewPlayback": {
+      "count": 6,
+      "seconds": 4.27
+    },
+    "tts": {
+      "count": 3,
+      "assets": [
+        {
+          "path": "/tmp/fb-softneo-soak-877861/profile/data/framebridge-rust-studio/audio/generated/zerotts_6fefe7f0-a72a-409c-a710-a81cdffaefe3.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3040
+        },
+        {
+          "path": "/tmp/fb-softneo-soak-877861/profile/data/framebridge-rust-studio/audio/generated/zerotts_83055884-98e4-4dea-8d9c-db7f9f882143.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3200
+        },
+        {
+          "path": "/tmp/fb-softneo-soak-877861/profile/data/framebridge-rust-studio/audio/generated/zerotts_24d26028-e222-4627-bcd5-6d42973113de.wav",
+          "model": "zerotts-vi-onnx",
+          "durationMs": 3280
+        }
+      ]
+    },
+    "agentCancellation": {
+      "count": 3,
+      "results": [
+        {
+          "status": "cancelled",
+          "orphans": []
+        },
+        {
+          "status": "cancelled",
+          "orphans": []
+        },
+        {
+          "status": "cancelled",
+          "orphans": []
+        }
+      ]
+    },
+    "rendering": {
+      "count": 2,
+      "jobs": [
+        {
+          "status": "completed",
+          "output": "/tmp/fb-softneo-soak-877861/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261227_055828_34302203-fdce-4e67-8547-70deba41dea8.mp4",
+          "error": null,
+          "seconds": 7.49
+        },
+        {
+          "status": "completed",
+          "output": "/tmp/fb-softneo-soak-877861/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261227_055836_22167c05-484f-4dc5-9574-777c7b14ef96.mp4",
+          "error": null,
+          "seconds": 5.47
+        }
+      ]
+    },
+    "postStressSnapshot": {
+      "time": "2026-12-27T05:58:42Z",
+      "label": "post-stress",
+      "runningRenders": 0,
+      "messages": [
+        6,
+        114,
+        837,
+        0
+      ],
+      "total_pss_kib": 1899565,
+      "total_rss_kib": 2319920,
+      "total_fds": 530,
+      "process_count": 5,
+      "processes": [
+        {
+          "pid": 878205,
+          "name": "framebridge-rus",
+          "state": "S",
+          "pss_kib": 79181,
+          "rss_kib": 252892,
+          "fds": 70,
+          "sockets": 14,
+          "cpu_percent": 5.06,
+          "pss_anon_kib": 40080,
+          "pss_file_kib": 13777,
+          "pss_shmem_kib": 25324
+        },
+        {
+          "pid": 878217,
+          "name": "WebKitNetworkPr",
+          "state": "S",
+          "pss_kib": 12921,
+          "rss_kib": 57716,
+          "fds": 32,
+          "sockets": 5,
+          "cpu_percent": 0.14,
+          "pss_anon_kib": 9408,
+          "pss_file_kib": 3513,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 878266,
+          "name": "WebKitWebProces",
+          "state": "S",
+          "pss_kib": 417495,
+          "rss_kib": 607744,
+          "fds": 410,
+          "sockets": 4,
+          "cpu_percent": 21.26,
+          "pss_anon_kib": 365824,
+          "pss_file_kib": 45655,
+          "pss_shmem_kib": 6016
+        },
+        {
+          "pid": 944930,
+          "name": "python",
+          "state": "S",
+          "pss_kib": 1389968,
+          "rss_kib": 1401568,
+          "fds": 18,
+          "sockets": 0,
+          "cpu_percent": null,
+          "pss_anon_kib": 1352736,
+          "pss_file_kib": 37232,
+          "pss_shmem_kib": 0
+        },
+        {
+          "pid": 949751,
+          "name": "ffmpeg",
+          "state": "R",
+          "pss_kib": 0,
+          "rss_kib": 0,
+          "fds": 0,
+          "sockets": null,
+          "cpu_percent": null
+        }
+      ],
+      "gpu_vram_mb": null
+    }
+  },
+  "errors": [],
+  "startedAt": "2026-12-27T05:47:21Z",
+  "zeroTtsSeeded": true,
+  "initial": {
+    "time": "2026-12-27T05:47:29Z",
+    "label": "initial",
+    "runningRenders": 0,
+    "messages": [
+      0,
+      null,
+      null,
+      null
+    ],
+    "total_pss_kib": 203481,
+    "total_rss_kib": 570908,
+    "total_fds": 119,
+    "process_count": 3,
+    "processes": [
+      {
+        "pid": 878205,
+        "name": "framebridge-rus",
+        "state": "S",
+        "pss_kib": 63994,
+        "rss_kib": 218124,
+        "fds": 59,
+        "sockets": 14,
+        "cpu_percent": null,
+        "pss_anon_kib": 44104,
+        "pss_file_kib": 12290,
+        "pss_shmem_kib": 7600
+      },
+      {
+        "pid": 878217,
+        "name": "WebKitNetworkPr",
+        "state": "S",
+        "pss_kib": 10058,
+        "rss_kib": 49528,
+        "fds": 22,
+        "sockets": 5,
+        "cpu_percent": null,
+        "pss_anon_kib": 7588,
+        "pss_file_kib": 2470,
+        "pss_shmem_kib": 0
+      },
+      {
+        "pid": 878266,
+        "name": "WebKitWebProces",
+        "state": "S",
+        "pss_kib": 129429,
+        "rss_kib": 303256,
+        "fds": 38,
+        "sockets": 4,
+        "cpu_percent": null,
+        "pss_anon_kib": 102140,
+        "pss_file_kib": 21897,
+        "pss_shmem_kib": 5392
+      }
+    ],
+    "gpu_vram_mb": null
+  },
+  "missedClicks": [
+    {
+      "index": 181,
+      "attempt": 0
+    }
+  ],
+  "activeProjectAfterSwitch": [
+    [
+      "pkg-fixture"
+    ]
+  ],
+  "soakDurationSeconds": 120.1,
+  "exitStatus": 0,
+  "orphanProcesses": [],
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-27T05:47:23.988818Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 120 ms\n\u001b[2m2026-12-27T05:47:31.361886Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib::video_editor\u001b[0m\u001b[2m:\u001b[0m NLE Video Editor runtime lazily initialized\n",
+  "memory": {
+    "firstPssMiB": 1862.74,
+    "lastPssMiB": 1882.2,
+    "deltaPssMiB": 19.47,
+    "maxPssMiB": 1882.2,
+    "coreFirstPssMiB": 505.35,
+    "coreLastPssMiB": 547.75,
+    "coreDeltaPssMiB": 42.41,
+    "coreFirstFds": 510,
+    "coreLastFds": 513,
+    "coreProcs": 3,
+    "firstFds": 528,
+    "lastFds": 531,
+    "firstProcs": 4,
+    "lastProcs": 4,
+    "maxProcs": 5,
+    "gpuVramMb": null
+  },
+  "verdict": {
+    "counts": true,
+    "soakDuration": true,
+    "exitZero": true,
+    "noErrors": true,
+    "noOrphans": true,
+    "noPersistentZombies": true,
+    "memoryStable": true,
+    "fdsStable": true
+  },
+  "pass": true,
+  "finishedAt": "2026-12-27T06:00:42Z"
+}

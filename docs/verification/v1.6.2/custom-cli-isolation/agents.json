@@ -1,0 +1,16 @@
+{
+  "binary": "/tmp/fb162-resume/usr/bin/framebridge-rust-studio",
+  "profiles": {
+    "custom_cli": {
+      "label": "QA Custom CLI",
+      "profileSelected": "qa-custom-cli",
+      "elapsedSeconds": 0.0,
+      "status": "completed",
+      "content": "ambient credential inherited\n",
+      "result": "FAIL"
+    }
+  },
+  "startedAt": "2026-12-27T08:39:01Z",
+  "exitStatus": 0,
+  "finishedAt": "2026-12-27T08:39:13Z"
+}

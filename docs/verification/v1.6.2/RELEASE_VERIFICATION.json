@@ -1,0 +1,214 @@
+{
+  "version": "1.6.2",
+  "platforms": {
+    "linux-x86_64": "release-candidate",
+    "windows-x64": "blocked-native-runner",
+    "macos-arm64": "blocked-native-runner",
+    "macos-x64": "blocked-native-runner"
+  },
+  "artifacts": [
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.AppImage",
+      "sha256": "2b4759c3ed6614ee7d6ef5fe0c7cdffe97b433f1da732125f26073ffc4e5b465",
+      "bytes": 142379512,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.deb",
+      "sha256": "a888fa12ecfd61ee885096f185ab667baba8af989590f420bb243a1bb7879519",
+      "bytes": 5025444,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio-1.6.2-1.x86_64.rpm",
+      "sha256": "99d991970afb1a19868b5718b1ddc37de26f3844164ce115dc5cc12ff54c270d",
+      "bytes": 6629786,
+      "signature": "unsigned"
+    }
+  ],
+  "checks": {
+    "rust": {
+      "passed": 191,
+      "failed": 0,
+      "ignored": 7
+    },
+    "vitest": {
+      "passed": 67,
+      "failed": 0
+    },
+    "linuxSha256": "PASS",
+    "linuxGui": "PASS",
+    "linuxUpgradeFrom161": "PASS",
+    "multimedia": "PASS",
+    "mcpTokenFileRotation": "PASS",
+    "mcpLiveAuthentication": "PASS",
+    "windowsAndMacNative": "BLOCKED",
+    "production120min": "PASS workload and final exports on filesystem-sandbox DEB. Memory recovery has residual retention.",
+    "idle60min": "PASS on filesystem-sandbox DEB (idle-fs)",
+    "uiStress": "PASS",
+    "openCode": "PASS",
+    "linuxDebInstall": "PASS",
+    "linuxRpmInstall": "PASS",
+    "concurrentHyperFramesRaea": "PASS",
+    "remotionLifecycle": "PASS",
+    "linuxPostCleanupVerification": "PASS",
+    "mcpPreviousTokenReplay": "UNVERIFIED",
+    "sandboxCanariesOpenCode": "PASS",
+    "allAdapterSandboxIsolation": "UNVERIFIED (environment boundary is not an OS filesystem sandbox)",
+    "previousProductionAttempt": "FAIL (39 cycles; missing new Aeri export)",
+    "previousIdleAttempt": "FAIL (desktop process exited at 225 seconds)",
+    "nativeAgentSmoke": {
+      "codex": "PASS",
+      "antigravity": "PASS",
+      "gemini": "PASS",
+      "custom_cli": "PASS",
+      "custom_rpc": "PASS",
+      "custom_http": "PASS"
+    },
+    "fullLiveProviderMatrix": "UNVERIFIED (OpenCode video passed; remaining providers smoke-tested only)",
+    "customCliAmbientCredentialIsolation": "PASS (native canary on refreshed v1.6.2 DEB)",
+    "customCliExplicitCredentialMapping": "PASS",
+    "patchedLinuxGui": "PASS",
+    "patchedSameVersionDataRegression": "PASS",
+    "soakArtifact": "v1.6.2 Linux DEB with Custom CLI filesystem isolation",
+    "patchedProductionSmoke": "PASS (two real exports, isolated QA projects)",
+    "patchedPostCleanupHash": "PASS",
+    "linuxCustomCliFilesystem": "PASS (native DEB workspace, symlink and write canaries)",
+    "linuxCustomCliFilesystemGui": "PASS (AppImage, DEB and RPM native startup)",
+    "linuxCustomCliFilesystemElfParity": "PASS",
+    "linuxCustomCliFilesystemPackageDependency": "PASS (DEB and RPM declare bubblewrap)",
+    "previousGateEvidence": "Rust, Vitest, codec, upgrade, provider and soak gates refer to their prior binaries; see README.md.",
+    "linuxCustomCliFilesystemProductionSmoke": "PASS (two native exports, independent cancellation, FFmpeg decode and SQLite integrity)",
+    "linuxCustomCliFilesystemPostCleanup": "PASS (SHA-256, 1.6.2 executable and package metadata)",
+    "preFilesystemProductionRetry": "FAIL (107 completed cycles, project switch unconfirmed at about 73 minutes; no final idle recovery)",
+    "agentMarkdownMemo": "No measured reduction in retained WebKit anonymous PSS after 5 minutes idle",
+    "productionMemoryRecovery": "UNRESOLVED: 15-minute recovery leaves WebKit anonymous PSS elevated after a late workload plateau.",
+    "soakHarnessSmoke": "PASS",
+    "linuxMemoryDiagnostics": "Completed. Retention remained and experimental binaries were never packaged."
+  },
+  "preCustomCliArtifacts": [
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.AppImage",
+      "sha256": "3dc6abb7caa1ae82110fe5496a3019a47d90cfa0aed9e4cf2c03e12d6b78cff2",
+      "bytes": 142375416,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.deb",
+      "sha256": "787e8c8c79bbbf4b01768b5fa6d01c6441b6b19bc9591c5e3ef8d172d4ae946b",
+      "bytes": 5017520,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio-1.6.2-1.x86_64.rpm",
+      "sha256": "a15c2af650a018ca7db6602c30f94ae44f287c7ac454c228466826f3e2b537de",
+      "bytes": 6621491,
+      "signature": "unsigned"
+    }
+  ],
+  "preCustomCliFilesystemArtifacts": [
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.AppImage",
+      "sha256": "20d6c26bfaa067fb603e8d7591df4a4bdee0ef42de83ed9972a20600d44fb1c1",
+      "bytes": 142379512,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.deb",
+      "sha256": "0514abc233844a8562ce715a9a7d1d08542f6dcfa7db55aae67327f020633128",
+      "bytes": 5020324,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio-1.6.2-1.x86_64.rpm",
+      "sha256": "899e179e7a39c7c969f7ed57344b1ee01581a06a7fd103e3f769680ec61c002e",
+      "bytes": 6624574,
+      "signature": "unsigned"
+    }
+  ],
+  "productionCheckpoint": {
+    "sampleUtc": "2026-12-27T09:46:11Z",
+    "recoverySamples": 105,
+    "elapsedSeconds": 4290.72,
+    "firstEightRecoveryMedian": {
+      "pssMiB": 310.22,
+      "fds": 127.0,
+      "webkitPssMiB": 217.03,
+      "webkitAnonPssMiB": 167.09,
+      "webkitFilePssMiB": 44.99
+    },
+    "lastEightRecoveryMedian": {
+      "pssMiB": 447.05,
+      "fds": 127.0,
+      "webkitPssMiB": 323.79,
+      "webkitAnonPssMiB": 245.44,
+      "webkitFilePssMiB": 76.48
+    }
+  },
+  "productionSoak": {
+    "activeSeconds": 7221.38,
+    "recoverySeconds": 900.07,
+    "cycles": 179,
+    "finalExports": 120,
+    "firstTenMinutes": {
+      "totalPssMiB": 257.72,
+      "webkitAnonymousPssMiB": 138.06,
+      "fds": 127.0,
+      "processes": 3.0
+    },
+    "lastTenMinutes": {
+      "totalPssMiB": 329.11,
+      "webkitAnonymousPssMiB": 237.28,
+      "fds": 127,
+      "processes": 3
+    },
+    "lastEightIdleSamples": {
+      "totalPssMiB": 355.88,
+      "webkitAnonymousPssMiB": 233.68,
+      "fds": 126.0,
+      "processes": 3.0
+    },
+    "lastSample": {
+      "totalPssMiB": 355.88,
+      "webkitAnonymousPssMiB": 233.68,
+      "fds": 126,
+      "processes": 3
+    }
+  },
+  "memoryDiagnostics": {
+    "baselineAgentIdleWebKitAnonymousPssMiB": 160.07,
+    "markdownMemo": 162.72,
+    "nativeTyping": 164.23,
+    "withoutWebKitCacheClear": 161.07,
+    "reducedMotion": 189.42,
+    "webContextPressureMixedProduction": {
+      "cycles": 31,
+      "finalExports": 22,
+      "firstTenMinutesWebKitAnonymousPssMiB": 132.04,
+      "nextTenMinutesWebKitAnonymousPssMiB": 155.49,
+      "finalIdleWebKitAnonymousPssMiB": 165.2
+    }
+  },
+  "webkitFallbackCandidate": {
+    "version": "1.6.2",
+    "binarySha256": "3a45c0da63f05e4b0e06389409126b6f069d8b36fc8d49f68da37735e8890a98",
+    "scope": "Linux X11 without DRI3",
+    "packaged": false,
+    "cyclesEach": 14,
+    "finalExportsEach": 10,
+    "idleWebKitAnonymousPssMiB": {
+      "baseline": 139.68,
+      "candidate": 94.05
+    },
+    "idleProcessTreePssMiB": {
+      "baseline": 311.14,
+      "candidate": 231.02
+    },
+    "appDirNativePlayback": {
+      "video": 13,
+      "audio": 5,
+      "seek": "PASS"
+    },
+    "production120min": "UNVERIFIED on candidate"
+  }
+}

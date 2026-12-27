@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="fb-idle-") as tmp, helpers["Display"](a
                 elapsed = time.monotonic() - start
                 sample = helpers["tree_mem"](app.proc.pid)
                 if not sample or app.proc.poll() is not None:
-                    raise RuntimeError("Desktop process exited")
+                    raise RuntimeError(f"Desktop process unavailable at {elapsed:.1f}s, exit={app.proc.poll()}")
                 for proc in sample["processes"]:
                     try:
                         proc["threads"] = len(list(Path(f"/proc/{proc['pid']}/task").iterdir()))

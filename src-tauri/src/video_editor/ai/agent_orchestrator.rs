@@ -23,7 +23,6 @@ use std::process::Stdio;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::Command;
 use tokio::sync::{watch, Mutex};
 
 #[derive(Default)]
@@ -454,9 +453,11 @@ pub async fn run_agent_edit_job(
                     cancelled = *cancel_rx.borrow();
                     extracted_tx = extract_transaction_from_text(&text_out);
                 } else {
-                match build_cli_command(&req) {
-                    Ok(built) => {
-                        let mut cmd = Command::new(&built.executable);
+                match build_cli_command(&req).and_then(|built| {
+                    let cmd = crate::agents::adapters::cli_process(&req, &built.executable, None)?;
+                    Ok((built, cmd))
+                }) {
+                    Ok((built, mut cmd)) => {
                         cmd.args(&built.args)
                             .envs(&built.extra_env)
                             .current_dir(&req.project_dir)

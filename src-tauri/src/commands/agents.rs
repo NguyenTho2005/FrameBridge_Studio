@@ -312,7 +312,10 @@ pub async fn test_agent_connection(
         let info = inspect_single_executable(&adapter_kind, &resolved.to_string_lossy());
         let probe = |args: &[String]| {
             let args: Vec<_> = args.iter().map(String::as_str).collect();
-            crate::agents::discovery::run_quick(&resolved, &args, std::time::Duration::from_secs(8))
+            crate::agents::discovery::run_profile_probe(
+                &adapter_kind, profile.as_ref(), &resolved, &args, None,
+                std::time::Duration::from_secs(8),
+            )
         };
         let options = profile
             .as_ref()

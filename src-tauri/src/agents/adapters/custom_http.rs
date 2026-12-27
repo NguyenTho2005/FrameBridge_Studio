@@ -60,14 +60,23 @@ pub async fn run_http_completion(
         .map(|reference| secrets.get(reference))
         .transpose()?
         .flatten();
+    let mut filter = token
+        .as_deref()
+        .filter(|secret| !secret.is_empty())
+        .map(CredentialFilter::new);
+    let clean = |text: &str| match &filter {
+        Some(filter) => filter.redact(text),
+        None => text.to_owned(),
+    };
     let stream = profile.input_mode == "sse";
     let client = pooled_client()?;
     let mut messages: Vec<_> = request
         .history
         .iter()
-        .map(|(role, content)| json!({"role":role,"content":content}))
+        .map(|(role, content)| json!({"role":role,"content":clean(content)}))
         .collect();
-    let mut content = json!(request.prompt);
+    let prompt = clean(&request.prompt);
+    let mut content = json!(prompt);
     if profile
         .adapter_options
         .as_ref()
@@ -76,7 +85,7 @@ pub async fn run_http_completion(
     {
         const LIMIT: usize = 12 * 1024 * 1024;
         let mut remaining = LIMIT;
-        let mut parts = vec![json!({"type":"text","text":request.prompt})];
+        let mut parts = vec![json!({"type":"text","text":prompt})];
         for attachment in &request.attachments {
             let mime = match std::path::Path::new(attachment)
                 .extension()
@@ -135,15 +144,118 @@ pub async fn run_http_completion(
             .headers()
             .get(reqwest::header::RETRY_AFTER)
             .and_then(|v| v.to_str().ok())
-            .unwrap_or("unspecified");
+            .and_then(|value| value.parse::<u64>().ok());
         return Err(AppError::Unavailable(format!(
-            "HTTP 429 rate or quota limit. Retry-After: {delay}"
+            "HTTP 429 rate or quota limit. Retry-After seconds: {}",
+            delay.map_or_else(|| "unspecified".to_owned(), |seconds| seconds.to_string())
         )));
     }
     if !status.is_success() {
         return Err(AppError::Process(format!("HTTP agent returned {status}")));
     }
-    read_response(response, mapping, emit).await
+    let Some(filter) = filter.as_mut() else {
+        return read_response(response, mapping, emit).await;
+    };
+    let result = read_response(response, mapping, &mut |event| filter.emit(event, emit)).await;
+    filter.finish(emit);
+    result.map_err(|error| match error {
+        AppError::Process(message) => AppError::Process(filter.redact(&message)),
+        other => other,
+    })
+}
+
+// Redact the credential belonging to this request before publishing provider output.
+struct CredentialFilter {
+    forms: Vec<String>,
+    pending: String,
+}
+
+impl CredentialFilter {
+    fn new(token: &str) -> Self {
+        let encoded =
+            percent_encoding::utf8_percent_encode(token, percent_encoding::NON_ALPHANUMERIC)
+                .to_string();
+        let mut forms = vec![token.to_owned()];
+        if encoded != token {
+            forms.push(encoded);
+        }
+        Self {
+            forms,
+            pending: String::new(),
+        }
+    }
+
+    fn redact(&self, text: &str) -> String {
+        let mut text = text.to_owned();
+        for form in &self.forms {
+            text = text.replace(form, "[redacted]");
+        }
+        text
+    }
+
+    fn redact_json(&self, value: &mut Value) {
+        match value {
+            Value::String(text) => *text = self.redact(text),
+            Value::Array(items) => items.iter_mut().for_each(|item| self.redact_json(item)),
+            Value::Object(entries) => {
+                for (key, mut item) in std::mem::take(entries) {
+                    self.redact_json(&mut item);
+                    entries.insert(self.redact(&key), item);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn emit(&mut self, mut event: ParsedAgentLine, emit: &mut impl FnMut(ParsedAgentLine)) {
+        use ParsedAgentLine::*;
+        match &mut event {
+            TextDelta(text) => {
+                self.pending.push_str(text);
+                let clean = self.redact(&self.pending);
+                self.pending.clear();
+                // Hold only a trailing prefix that could become a complete credential.
+                let boundary = clean
+                    .char_indices()
+                    .find(|(at, _)| {
+                        self.forms
+                            .iter()
+                            .any(|form| form.starts_with(&clean[*at..]))
+                    })
+                    .map_or(clean.len(), |(at, _)| at);
+                self.pending.push_str(&clean[boundary..]);
+                text.clear();
+                text.push_str(&clean[..boundary]);
+                if text.is_empty() {
+                    return;
+                }
+            }
+            AssistantMessage(text)
+            | ToolCall(text)
+            | ToolResult(text)
+            | Progress(text)
+            | Log(text)
+            | SessionId(text)
+            | AwaitingPermission(text)
+            | PermissionDenied(text)
+            | Error(text) => *text = self.redact(text),
+            Approval { id, detail } => {
+                *id = self.redact(id);
+                *detail = self.redact(detail);
+            }
+            Usage(value) => self.redact_json(value),
+            Reconnecting(_) | Recovering => {}
+        }
+        emit(event);
+    }
+
+    fn finish(&mut self, emit: &mut impl FnMut(ParsedAgentLine)) {
+        if !self.pending.is_empty() {
+            emit(ParsedAgentLine::TextDelta(std::mem::take(
+                &mut self.pending,
+            )));
+        }
+    }
 }
 
 fn pooled_client() -> AppResult<&'static reqwest::Client> {
@@ -316,6 +428,29 @@ fn parse_payload(
 mod tests {
     use super::*;
 
+    #[test]
+    fn filters_credentials_split_across_provider_events() {
+        let mut filter = CredentialFilter::new("canary/token");
+        let mut output = String::new();
+        let mut emit = |event| {
+            if let ParsedAgentLine::TextDelta(text) | ParsedAgentLine::ToolResult(text) = event {
+                output.push_str(&text);
+            }
+        };
+        for chunk in ["Xin chào can", "ary/", "token, canary%2", "Ftoken."] {
+            filter.emit(ParsedAgentLine::TextDelta(chunk.into()), &mut emit);
+        }
+        filter.emit(
+            ParsedAgentLine::ToolResult(r#"{"key":"canary/token"}"#.into()),
+            &mut emit,
+        );
+        filter.finish(&mut emit);
+        assert_eq!(
+            output,
+            r#"Xin chào [redacted], [redacted].{"key":"[redacted]"}"#
+        );
+    }
+
     #[tokio::test]
     async fn refused_connection_is_bounded_and_lost_response_is_not_replayed() {
         let addr = std::net::TcpListener::bind("127.0.0.1:0")
@@ -364,7 +499,8 @@ mod tests {
             || client.post(&url).timeout(Duration::from_millis(200)),
             3,
             &mut |_| panic!("replayed POST after response timeout"),
-        ).await;
+        )
+        .await;
         assert!(result.is_err());
         server.await.unwrap();
     }

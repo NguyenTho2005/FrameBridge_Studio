@@ -1,0 +1,258 @@
+{
+  "binary": "/tmp/fb162/final/usr/bin/framebridge-rust-studio",
+  "checks": {
+    "opencode_live_turn_completed": {
+      "status": "PASS",
+      "detail": {
+        "status": "completed",
+        "approvals": 3,
+        "elapsed": 504.06
+      }
+    },
+    "live_media_downloaded": {
+      "status": "PASS",
+      "detail": [
+        "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/lroc_color_poles_1k-31bb931ea6e3.jpg"
+      ]
+    },
+    "live_tts_generated": {
+      "status": "PASS",
+      "detail": [
+        [
+          "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-b049dc02-c6a1-47a9-9419-b5a955d31056.wav",
+          "zerotts-vi-onnx",
+          3120
+        ]
+      ]
+    },
+    "opencode_edited_composition": {
+      "status": "PASS",
+      "detail": {
+        "usesWav": true,
+        "usesImage": true
+      }
+    },
+    "live_tts_audible": {
+      "status": "PASS",
+      "detail": {
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "3.120000"
+          }
+        },
+        "meanVolumeDb": -16.0
+      }
+    },
+    "hyperframes_mp4_with_real_audio": {
+      "status": "PASS",
+      "detail": [
+        {
+          "quality": "draft",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261227_055416_bb49d589-f5e8-4b77-8efe-75ce4abc045c.mp4",
+          "error": null,
+          "seconds": 7.58,
+          "bytes": 329631,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "4.000000"
+            }
+          },
+          "meanVolumeDb": -17.0,
+          "evidence": "opencode-hyperframes-draft.mp4",
+          "durationSeconds": 4.0
+        },
+        {
+          "quality": "final",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261227_055425_f71f535b-120f-4a58-a288-0530ae5d451f.mp4",
+          "error": null,
+          "seconds": 7.07,
+          "bytes": 774126,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "4.000000"
+            }
+          },
+          "meanVolumeDb": -17.0,
+          "evidence": "opencode-hyperframes-final.mp4",
+          "durationSeconds": 4.0
+        }
+      ]
+    }
+  },
+  "approvals": [
+    {
+      "index": 1,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        615
+      ],
+      "card": {
+        "left": 270,
+        "right": 625,
+        "top": 90,
+        "bottom": 690
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 2,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        614
+      ],
+      "card": {
+        "left": 270,
+        "right": 625,
+        "top": 90,
+        "bottom": 690
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 3,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        614
+      ],
+      "card": {
+        "left": 270,
+        "right": 625,
+        "top": 90,
+        "bottom": 690
+      },
+      "messageStatus": "running"
+    }
+  ],
+  "startedAt": "2026-12-27T05:45:42Z",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "promptResult": {
+    "status": "completed",
+    "content": "Composition source created and validated. Draft render: `out/draft_20261227_055356_ee68d0e5-5711-4958-baf3-bc8b1645daf5.mp4` (640×360, 30 fps, 4.00 s, audio present).\n\n- **Image:** `assets/media/lroc_color_poles_1k-31bb931ea6e3.jpg`\n- **WAV:** `framebridge-narration-b049dc02-c6a1-47a9-9419-b5a955d31056.wav`\n\nBoth are referenced with project-relative paths in `index.html`. The NASA SVS Moon image is marked **Public Domain (NASA)**; the broker recorded `licenseVerified: false` and `commercialUse: unknown`.",
+    "approvals": 3,
+    "elapsedSeconds": 504.06
+  },
+  "assets": {
+    "wavs": [
+      "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-b049dc02-c6a1-47a9-9419-b5a955d31056.wav"
+    ],
+    "images": [
+      "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/lroc_color_poles_1k-31bb931ea6e3.jpg"
+    ],
+    "audioAssets": [
+      [
+        "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-b049dc02-c6a1-47a9-9419-b5a955d31056.wav",
+        "zerotts-vi-onnx",
+        3120
+      ]
+    ]
+  },
+  "ttsProbe": {
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "pcm_s16le",
+          "sample_rate": "48000"
+        }
+      ],
+      "format": {
+        "duration": "3.120000"
+      }
+    },
+    "meanVolumeDb": -16.0
+  },
+  "renders": [
+    {
+      "quality": "draft",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261227_055416_bb49d589-f5e8-4b77-8efe-75ce4abc045c.mp4",
+      "error": null,
+      "seconds": 7.58,
+      "bytes": 329631,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      },
+      "meanVolumeDb": -17.0,
+      "evidence": "opencode-hyperframes-draft.mp4",
+      "durationSeconds": 4.0
+    },
+    {
+      "quality": "final",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-861237/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261227_055425_f71f535b-120f-4a58-a288-0530ae5d451f.mp4",
+      "error": null,
+      "seconds": 7.07,
+      "bytes": 774126,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      },
+      "meanVolumeDb": -17.0,
+      "evidence": "opencode-hyperframes-final.mp4",
+      "durationSeconds": 4.0
+    }
+  ],
+  "exitStatus": 0,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-27T05:45:45.050130Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 135 ms\n",
+  "pass": true,
+  "finishedAt": "2026-12-27T05:54:32Z"
+}

@@ -1,5 +1,8 @@
 # Release Verification (`v1.6.1` — Stabilization & Production Readiness)
 
+The current Linux candidate is v1.6.2. See the [v1.6.2 evidence](verification/v1.6.2/README.md) and [artifact manifest](verification/v1.6.2/RELEASE_VERIFICATION.json). The v1.6.1 record below covers the previous candidate.
+
+
 Full 20-section Vietnamese report: [`docs/verification/v1.6.1/README.md`](verification/v1.6.1/README.md) · Memory: [`docs/MEMORY_PROFILE.md`](MEMORY_PROFILE.md) · Cleanup: [`docs/DISK_CLEANUP_REPORT.md`](DISK_CLEANUP_REPORT.md).
 
 ## Release Classification (Per OS)

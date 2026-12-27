@@ -1,0 +1,16 @@
+{
+  "binary": "/tmp/fb162-cli/canary-build/usr/bin/framebridge-rust-studio",
+  "profiles": {
+    "custom_cli": {
+      "label": "QA Custom CLI",
+      "profileSelected": "qa-custom-cli",
+      "elapsedSeconds": 0.0,
+      "status": "completed",
+      "content": "ambient credential isolated\nexplicit mapping available\n",
+      "result": "PASS"
+    }
+  },
+  "startedAt": "2026-12-27T09:22:59Z",
+  "exitStatus": 0,
+  "finishedAt": "2026-12-27T09:23:12Z"
+}

@@ -24,7 +24,6 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::Command;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -418,7 +417,7 @@ pub async fn invoke_agent_once(
     }
 
     let built = build_cli_command(&req)?;
-    let mut cmd = Command::new(&built.executable);
+    let mut cmd = crate::agents::adapters::cli_process(&req, &built.executable, None)?;
     cmd.args(&built.args)
         .envs(&built.extra_env)
         .current_dir(&req.project_dir)

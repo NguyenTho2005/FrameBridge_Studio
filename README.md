@@ -2,6 +2,8 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
+**v1.6.2 is a Linux x86_64 release candidate.** This update hardens Custom HTTP credentials, restricts preview routes to supported media, and bounds project watcher memory. See the [release notes](docs/verification/v1.6.2/RELEASE_NOTES.md) and [verification results](docs/verification/v1.6.2/README.md). Native Windows and macOS packages are pending.
+
 **v1.6.0 Cross-Platform Edition** (**Release Candidate** on Linux x86_64; **Experimental** on Windows 10/11 x64, macOS arm64 & x64 pending native CI runners) preserves App ID `io.framebridge.ruststudio`, XDG data paths, and SQLite schema 7. It adds the cross-platform `platform/` abstraction layer, Engine Manager platform manifests, portable `.fbportable` project export/import, WebKitGTK/SQLite memory reclamation (`idle_delta +55.16 MiB` vs `+200.56 MiB` in `v1.5.5`), `-Zxz` DEB compression (`4.77 MiB`), and `.github/workflows/release-cross-platform.yml`. Rollback `v1.5.5` packages remain preserved in `dist-packages/v1.5.5/`. See [v1.6.0 final release report](docs/verification/v1.6.0/README.md), [memory profile](docs/MEMORY_PROFILE.md), [disk cleanup report](docs/DISK_CLEANUP_REPORT.md), and [release verification](docs/RELEASE_VERIFICATION.md).
 
 Historical releases: **v1.5.5 Release Candidate** ([verification](docs/verification/v1.5.5/README.md)) · **v1.5.4 Stable** ([release notes](docs/RELEASE_1.5.4.md)).
