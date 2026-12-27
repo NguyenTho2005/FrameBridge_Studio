@@ -53,7 +53,7 @@ export function studioIntent(
 
   if (
     instruction.includes("?") ||
-    /\b(do not|don't|without editing)\b|không (sửa|thay đổi|chỉnh)/u.test(
+    /\b(?:without editing|(?:do not|don't)\s+(?:edit|modify|change|write|touch|update|overwrite|delete|remove|render|export|make\s+(?:any\s+)?changes?|save|create\s+files?))\b|không (?:sửa|thay đổi|chỉnh)/u.test(
       instruction
     )
   ) {
@@ -107,7 +107,7 @@ export function studioIntent(
 
   // Generation / creation imperatives (including skill-directed creation).
   if (
-    /^(tạo|dựng|làm|create|make|build)\s+(a |an |một )?(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)\s+)?(?:(?:hyperframes|raea|remotion)\s+)?(video|clip|phim|hoạt hình)(\s|$)/u.test(
+    /^(tạo|dựng|làm|create|make|build)\s+(a |an |một )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|short|hyperframes|raea|remotion)\s+){0,6}(video|clip|phim|hoạt hình)(\s|$)/u.test(
       text
     ) ||
     /^(sử dụng|dùng|use)\s+.+\s+(để\s+(tạo|làm|dựng)|to\s+(make|create|build))\s+(a |an |một )?(video|clip|phim)/u.test(

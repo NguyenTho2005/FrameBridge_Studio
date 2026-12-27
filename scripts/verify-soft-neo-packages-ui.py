@@ -53,7 +53,8 @@ def main() -> int:
                 app = App([binary], env, work / f"{name}-app.log"); app.start(timeout=90); app.resize(1440, 900); time.sleep(4.5)
                 shot = out / f"{name}-studio.png"; app.screenshot(shot)
                 img = np.array(Image.open(shot).convert("RGB"))
-                entry.update({"window": list(app.origin()), "screenshot": shot.name, "bgPixel": [int(v) for v in img[5, 5]], "exitStatus": app.close_gracefully()})
+                unique_colors = int(len(np.unique(img.reshape(-1, 3), axis=0)))
+                entry.update({"window": list(app.origin()), "screenshot": shot.name, "bgPixel": [int(v) for v in img[5, 5]], "uniqueColors": unique_colors, "exitStatus": app.close_gracefully()})
                 backups = list(db.parent.rglob("pre_v7_*.db"))
                 if len(backups) != 1:
                     raise RuntimeError(f"Expected one v6 backup, got {len(backups)}")
@@ -70,7 +71,7 @@ def main() -> int:
                     entry[key] == dict(version=v, integrity="ok", walMarker=True, project=True, profile=True)
                     for key, v in [("backup", 6), ("current", 7)]
                 )
-                entry["status"] = "PASS" if entry["upgrade"] and ver == f"framebridge-rust-studio {version}" and list(entry["window"][2:]) == [1440, 900] and entry["exitStatus"] == 0 else "FAIL"
+                entry["status"] = "PASS" if entry["upgrade"] and ver == f"framebridge-rust-studio {version}" and list(entry["window"][2:]) == [1440, 900] and entry["exitStatus"] == 0 and unique_colors >= 1000 and entry["bgPixel"] != [255, 255, 255] else "FAIL"
             except Exception as exc:
                 entry["error"] = f"{type(exc).__name__}: {exc}"; entry["status"] = "FAIL"
             finally:

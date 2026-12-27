@@ -2,7 +2,7 @@ use super::{
     find_latest_rendered_video, validation_details, CompositionInfo, EngineStatus,
     ValidationReport, VideoEngineAdapter,
 };
-use crate::agents::discovery::{probe_version, run_quick_in};
+use crate::agents::discovery::{probe_version, run_quick_in_env};
 use crate::engines::media_probe::probe_media;
 use crate::error::{AppError, AppResult};
 use crate::paths::{build_enriched_path, resolve_executable};
@@ -19,6 +19,271 @@ const GSAP_INTEGRITY: &str =
 const GSAP: &[u8] = include_bytes!("../../vendor/gsap-3.14.2.min.js");
 
 pub struct HyperFramesAdapter;
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HyperFramesCacheReport {
+    pub cache_dir: String,
+    pub valid: bool,
+    pub repaired: bool,
+    pub fallback_used: bool,
+    pub browser_binary: Option<String>,
+    pub reason: Option<String>,
+}
+
+fn find_chrome_binary_in(dir: &Path, depth: usize) -> Option<PathBuf> {
+    if depth == 0 || !dir.is_dir() {
+        return None;
+    }
+    let entries = fs::read_dir(dir).ok()?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        if entry.file_type().is_ok_and(|ft| ft.is_file()) {
+            let is_match = if cfg!(windows) {
+                name_str.eq_ignore_ascii_case("chrome-headless-shell.exe")
+            } else {
+                name_str == "chrome-headless-shell"
+            };
+            if is_match && crate::paths::resolve_executable(&path.to_string_lossy()).is_some() {
+                return Some(path);
+            }
+        } else if entry.file_type().is_ok_and(|ft| ft.is_dir()) {
+            if let Some(found) = find_chrome_binary_in(&path, depth - 1) {
+                return Some(found);
+            }
+        }
+    }
+    None
+}
+
+fn find_existing_browser(cache_dir: &Path) -> Option<String> {
+    let mut roots = vec![cache_dir.join("chrome")];
+    if let Some(home) = dirs::home_dir() {
+        roots.push(home.join(".cache/hyperframes/chrome"));
+        roots.push(home.join(".config/HyperFrames/cli-browser"));
+        #[cfg(target_os = "macos")]
+        roots.push(home.join("Library/Application Support/HyperFrames/cli-browser"));
+    }
+    for root in roots {
+        if let Some(found) = find_chrome_binary_in(&root, 4) {
+            return Some(found.to_string_lossy().into_owned());
+        }
+    }
+    None
+}
+
+#[cfg(unix)]
+fn check_private_cache_unix(path: &Path, root: &Path) -> Result<(), String> {
+    use std::collections::HashSet;
+    use std::os::unix::fs::MetadataExt;
+
+    let uid = unsafe { libc::geteuid() };
+
+    fn is_within(child: &Path, parent: &Path) -> bool {
+        child.starts_with(parent)
+    }
+
+    fn walk(
+        target: &Path,
+        top: &Path,
+        uid: u32,
+        links: &mut HashSet<PathBuf>,
+    ) -> Result<(), String> {
+        let mut cur = target.to_path_buf();
+        loop {
+            if let Ok(meta) = fs::symlink_metadata(&cur) {
+                let ft = meta.file_type();
+                let mode = meta.mode();
+                let foreign_owner = meta.uid() != uid && meta.uid() != 0;
+                let sticky_dir = ft.is_dir() && (mode & 0o1000) != 0;
+                let writable_other =
+                    !ft.is_symlink() && (mode & 0o022) != 0 && (is_within(&cur, top) || !sticky_dir);
+                if foreign_owner || writable_other {
+                    return Err(format!(
+                        "{} can be changed by another user account (mode {:o}, uid {})",
+                        cur.display(),
+                        mode & 0o7777,
+                        meta.uid()
+                    ));
+                }
+                if ft.is_symlink() {
+                    if !links.insert(cur.clone()) {
+                        return Err(format!("Symlink loop detected at {}", cur.display()));
+                    }
+                    let raw = fs::read_link(&cur)
+                        .map_err(|e| format!("Cannot read symlink {}: {e}", cur.display()))?;
+                    let resolved = if raw.is_absolute() {
+                        raw
+                    } else {
+                        cur.parent().unwrap_or(Path::new("/")).join(raw)
+                    };
+                    walk(&resolved, top, uid, links)?;
+                    links.remove(&cur);
+                }
+            }
+            let Some(parent) = cur.parent() else {
+                break;
+            };
+            if parent == cur {
+                break;
+            }
+            cur = parent.to_path_buf();
+        }
+        Ok(())
+    }
+
+    let top = if root.is_absolute() {
+        root.to_path_buf()
+    } else {
+        std::env::current_dir().unwrap_or_else(|_| PathBuf::from("/")).join(root)
+    };
+    let at = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir().unwrap_or_else(|_| PathBuf::from("/")).join(path)
+    };
+    let mut links = HashSet::new();
+    walk(&at, &top, uid, &mut links)?;
+    if let (Ok(real_top), Ok(real_at)) = (fs::canonicalize(&top), fs::canonicalize(&at)) {
+        if !is_within(&real_at, &real_top) {
+            return Err(format!(
+                "{} resolves outside cache root {}",
+                at.display(),
+                top.display()
+            ));
+        }
+        let mut links2 = HashSet::new();
+        walk(&real_at, &real_top, uid, &mut links2)?;
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn check_private_cache_unix(_path: &Path, _root: &Path) -> Result<(), String> {
+    Ok(())
+}
+
+fn ensure_private_candidate(dir: &Path, create: bool) -> Result<(), String> {
+    check_private_cache_unix(dir, dir)?;
+    if create {
+        if let Some(parent) = dir.parent() {
+            if !parent.exists() {
+                crate::platform::create_dir_private(parent)
+                    .map_err(|e| format!("Cannot create {}: {e}", parent.display()))?;
+            }
+        }
+        if !dir.exists() {
+            crate::platform::create_dir_private(dir)
+                .map_err(|e| format!("Cannot create {}: {e}", dir.display()))?;
+        }
+        check_private_cache_unix(dir, dir)?;
+    }
+    Ok(())
+}
+
+/// Resolve a private HyperFrames browser cache directory without modifying `/home`,
+/// `$HOME`, `~/.cache`, or other applications' directories.
+pub fn resolve_private_cache_dir(preferred: Option<&Path>) -> HyperFramesCacheReport {
+    let mut first_error: Option<String> = None;
+    let mut candidates: Vec<(PathBuf, bool, bool)> = Vec::new(); // (dir, is_fallback, create)
+
+    if let Some(explicit) = std::env::var_os("HYPERFRAMES_CACHE_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+    {
+        if explicit.is_absolute() {
+            candidates.push((explicit, false, false));
+        } else {
+            first_error = Some("HYPERFRAMES_CACHE_DIR must be an absolute path".into());
+        }
+    }
+    if let Some(home) = dirs::home_dir() {
+        let default_hf = home.join(".cache/hyperframes");
+        candidates.push((default_hf, false, false));
+    }
+    if let Some(pref) = preferred {
+        candidates.push((pref.to_path_buf(), true, true));
+    }
+    #[cfg(unix)]
+    {
+        if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+        {
+            candidates.push((runtime.join("framebridge-hyperframes-cache"), true, true));
+        }
+        let uid = unsafe { libc::geteuid() };
+        candidates.push((
+            PathBuf::from(format!("/tmp/framebridge-hf-cache-{uid}")),
+            true,
+            true,
+        ));
+    }
+
+    for (dir, is_fallback, create) in candidates {
+        let exists = dir.exists();
+        match ensure_private_candidate(&dir, create && !exists || create) {
+            Ok(()) => {
+                // Re-check default non-created dir only counts as valid if it passes ancestors.
+                let browser_binary = find_existing_browser(&dir);
+                return HyperFramesCacheReport {
+                    cache_dir: dir.to_string_lossy().into_owned(),
+                    valid: true,
+                    repaired: false,
+                    fallback_used: is_fallback || first_error.is_some(),
+                    browser_binary,
+                    reason: first_error,
+                };
+            }
+            Err(err) => {
+                if first_error.is_none() {
+                    first_error = Some(err);
+                }
+            }
+        }
+    }
+
+    let fallback = preferred
+        .map(PathBuf::from)
+        .or_else(|| dirs::cache_dir().map(|c| c.join("framebridge-rust-studio/hyperframes")))
+        .unwrap_or_else(|| std::env::temp_dir().join("framebridge-hyperframes-cache"));
+    HyperFramesCacheReport {
+        cache_dir: fallback.to_string_lossy().into_owned(),
+        valid: false,
+        repaired: false,
+        fallback_used: false,
+        browser_binary: None,
+        reason: first_error.or_else(|| Some("No private cache directory available".into())),
+    }
+}
+
+/// Safely tighten permissions to `0700` ONLY on FrameBridge-owned HyperFrames cache
+/// directories. Never modifies `/home`, `$HOME`, `~/.cache`, or other apps' directories.
+pub fn repair_private_cache_dir(preferred: Option<&Path>) -> AppResult<HyperFramesCacheReport> {
+    let owned_dir = preferred
+        .map(PathBuf::from)
+        .or_else(|| dirs::cache_dir().map(|c| c.join("framebridge-rust-studio/hyperframes")));
+    let mut repaired = false;
+
+    #[cfg(unix)]
+    if let Some(ref dir) = owned_dir {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = fs::symlink_metadata(dir) {
+            let uid = unsafe { libc::geteuid() };
+            use std::os::unix::fs::MetadataExt;
+            if meta.file_type().is_dir() && meta.uid() == uid && (meta.mode() & 0o077) != 0 {
+                fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
+                repaired = true;
+            }
+        }
+    }
+
+    let mut report = resolve_private_cache_dir(owned_dir.as_deref());
+    report.repaired = repaired;
+    Ok(report)
+}
 
 fn gsap_script() -> String {
     format!(r#"<script src="{GSAP_PATH}" integrity="{GSAP_INTEGRITY}"></script>"#)
@@ -237,6 +502,14 @@ impl HyperFramesAdapter {
             .or_else(Self::detect_cli)
     }
 
+    pub fn resolved_cache_dir_env() -> Option<(String, String)> {
+        let preferred = dirs::cache_dir().map(|c| c.join("framebridge-rust-studio/hyperframes"));
+        let report = resolve_private_cache_dir(preferred.as_deref());
+        report
+            .valid
+            .then(|| ("HYPERFRAMES_CACHE_DIR".to_string(), report.cache_dir))
+    }
+
     fn detect_studio_gui() -> Option<String> {
         #[cfg(target_os = "linux")]
         let candidates: Vec<PathBuf> = vec![PathBuf::from("/usr/bin/hyperframes")];
@@ -281,12 +554,33 @@ impl VideoEngineAdapter for HyperFramesAdapter {
         let cli = Self::detect_cli();
         let studio_gui = Self::detect_studio_gui();
         let version = cli.as_deref().and_then(probe_version);
-        let notes = if cli.is_some() {
-            "HyperFrames CLI detected for headless composition rendering.".into()
-        } else if let Some(ref gui) = studio_gui {
-            format!("HyperFrames Studio desktop entry found at {gui} (not launched automatically). Install `hyperframes` CLI or set FRAMEBRIDGE_HYPERFRAMES_CLI to the path of an installed headless CLI.")
+        let cache_report = resolve_private_cache_dir(
+            dirs::cache_dir()
+                .map(|c| c.join("framebridge-rust-studio/hyperframes"))
+                .as_deref(),
+        );
+        let cache_note = if cache_report.valid {
+            format!(
+                " Cache: {}{}.",
+                cache_report.cache_dir,
+                if cache_report.fallback_used {
+                    " (private fallback)"
+                } else {
+                    ""
+                }
+            )
         } else {
-            "HyperFrames CLI not found in PATH. Projects can still be authored by AI agents and rendered once `hyperframes` CLI is available.".into()
+            format!(
+                " Cache warning: {}.",
+                cache_report.reason.as_deref().unwrap_or("unavailable")
+            )
+        };
+        let notes = if cli.is_some() {
+            format!("HyperFrames CLI detected for headless composition rendering.{cache_note}")
+        } else if let Some(ref gui) = studio_gui {
+            format!("HyperFrames Studio desktop entry found at {gui} (not launched automatically). Install `hyperframes` CLI or set FRAMEBRIDGE_HYPERFRAMES_CLI to the path of an installed headless CLI.{cache_note}")
+        } else {
+            format!("HyperFrames CLI not found in PATH. Projects can still be authored by AI agents and rendered once `hyperframes` CLI is available.{cache_note}")
         };
 
         let cli_installed = cli.is_some();
@@ -515,10 +809,12 @@ impl VideoEngineAdapter for HyperFramesAdapter {
             } else {
                 &entry
             };
-            match run_quick_in(
+            let extra_env = self.extra_render_env(project_dir);
+            match run_quick_in_env(
                 &cli,
                 &["lint", target.to_string_lossy().as_ref()],
                 Some(project_dir),
+                &extra_env,
                 Duration::from_secs(30),
             ) {
                 Some(result) if result.success => checks.push("HyperFrames lint passed.".into()),
@@ -538,6 +834,10 @@ impl VideoEngineAdapter for HyperFramesAdapter {
             errors,
             warnings,
         })
+    }
+
+    fn extra_render_env(&self, _project_dir: &Path) -> Vec<(String, String)> {
+        Self::resolved_cache_dir_env().into_iter().collect()
     }
 
     fn build_render_command(
@@ -718,5 +1018,42 @@ mod tests {
         assert!(changed);
         assert!(rewritten.contains(&gsap_script()));
         assert!(!rewritten.contains("sha384-stale"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn private_cache_checks_reject_group_writable_and_symlinks_without_mutating_foreign_dirs() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let base = std::env::temp_dir().join(format!("fb_hf_cache_test_{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&base).unwrap();
+        fs::set_permissions(&base, fs::Permissions::from_mode(0o700)).unwrap();
+
+        let good = base.join("good");
+        fs::create_dir_all(&good).unwrap();
+        fs::set_permissions(&good, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(check_private_cache_unix(&good, &good).is_ok());
+
+        let bad = base.join("bad_group_write");
+        fs::create_dir_all(&bad).unwrap();
+        fs::set_permissions(&bad, fs::Permissions::from_mode(0o775)).unwrap();
+        assert!(check_private_cache_unix(&bad, &bad).is_err());
+        // Resolving from bad falls back to a valid private dir without mutating `bad`.
+        let report = resolve_private_cache_dir(Some(&bad));
+        assert!(report.valid);
+        assert_eq!(fs::metadata(&bad).unwrap().permissions().mode() & 0o777, 0o775);
+
+        // Symlink pointing into a group-writable directory must be rejected.
+        let link = base.join("link_to_bad");
+        std::os::unix::fs::symlink(&bad, &link).unwrap();
+        assert!(check_private_cache_unix(&link, &link).is_err());
+
+        // Repair tightens only the FrameBridge-owned target dir to 0700.
+        let repaired = repair_private_cache_dir(Some(&bad)).unwrap();
+        assert!(repaired.valid);
+        assert!(repaired.repaired);
+        assert_eq!(fs::metadata(&bad).unwrap().permissions().mode() & 0o777, 0o700);
+
+        let _ = fs::remove_dir_all(&base);
     }
 }

@@ -1,0 +1,21 @@
+{
+  "pluginsKept": 64,
+  "pluginsRemoved": 0,
+  "girepositoryRemoved": false,
+  "nonRuntimeDocsBytesRemoved": 0,
+  "unusedLocalesRemoved": 0,
+  "duplicateLibraryFilesReplacedWithSymlinks": 0,
+  "unneededLibrariesRemoved": 0,
+  "unneededLibraryBytesRemoved": 0,
+  "appdirUncompressedBytes": 420499580,
+  "desktopEntry": "usr/share/applications/io.framebridge.ruststudio.desktop",
+  "desktopEntryRenamedFromProductName": false,
+  "rootDesktopSymlink": "io.framebridge.ruststudio.desktop",
+  "metainfoInstalled": true,
+  "gstreamerHookFixed": true,
+  "inputBytes": 152607224,
+  "outputBytes": 151468536,
+  "bytesSaved": 1138688,
+  "percentReduction": 0.75,
+  "versionCheck": "framebridge-rust-studio 1.6.1"
+}

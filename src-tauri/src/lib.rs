@@ -107,7 +107,20 @@ pub fn run() {
         audio,
     };
 
-    let app = tauri::Builder::default()
+    let app = {
+        #[cfg(target_os = "linux")]
+        if gtk::init().is_ok() {
+            use webkit2gtk::{MemoryPressureSettings, WebsiteDataManager};
+            let mut mp = MemoryPressureSettings::new();
+            mp.set_memory_limit(256);
+            mp.set_strict_threshold(0.75);
+            mp.set_conservative_threshold(0.55);
+            mp.set_poll_interval(5.0);
+            mp.set_kill_threshold(0.0);
+            WebsiteDataManager::set_memory_pressure_settings(&mut mp);
+        }
+        tauri::Builder::default()
+    }
         .manage(app_state)
         .register_uri_scheme_protocol("fbmedia", |ctx, request| {
             let state = ctx.app_handle().state::<AppState>();
@@ -143,17 +156,7 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.with_webview(|wv| {
-                    use webkit2gtk::{
-                        CacheModel, MemoryPressureSettings, WebContextExt, WebViewExt,
-                        WebsiteDataManager,
-                    };
-                    let mut mp = MemoryPressureSettings::new();
-                    mp.set_memory_limit(320);
-                    mp.set_conservative_threshold(0.55);
-                    mp.set_strict_threshold(0.75);
-                    mp.set_poll_interval(10.0);
-                    mp.set_kill_threshold(0.0);
-                    WebsiteDataManager::set_memory_pressure_settings(&mut mp);
+                    use webkit2gtk::{CacheModel, WebContextExt, WebViewExt};
                     if let Some(ctx) = wv.inner().context() {
                         ctx.set_cache_model(CacheModel::DocumentViewer);
                     }
@@ -243,6 +246,8 @@ pub fn run() {
             commands::skills::remove_skill_source,
             // Engines & Render
             commands::engines::list_engines,
+            commands::engines::hyperframes_cache_status,
+            commands::engines::repair_hyperframes_cache,
             commands::engine_runtime::remotion_plan,
             commands::engine_runtime::manage_remotion,
             commands::engine_runtime::cancel_remotion_install,

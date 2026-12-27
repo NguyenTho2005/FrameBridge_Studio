@@ -417,7 +417,7 @@ pub fn list_messages(
     paged: Option<bool>,
 ) -> AppResult<Vec<ChatMessage>> {
     if paged.unwrap_or(false) {
-        return state.db.message_page(&session_id, before.as_deref(), 81);
+        return state.db.message_page(&session_id, before.as_deref(), 41);
     }
     state.db.list_messages(&session_id)
 }

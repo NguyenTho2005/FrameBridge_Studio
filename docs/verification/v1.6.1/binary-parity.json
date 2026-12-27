@@ -1,0 +1,16 @@
+{
+  "text_sha256": {
+    "release": "0904ba78ebf33d0e5c865a732b0d16f5de0c4d7a4f10aaab17bbc05a43943d12",
+    "deb": "0904ba78ebf33d0e5c865a732b0d16f5de0c4d7a4f10aaab17bbc05a43943d12",
+    "rpm": "0904ba78ebf33d0e5c865a732b0d16f5de0c4d7a4f10aaab17bbc05a43943d12",
+    "appimage": "0904ba78ebf33d0e5c865a732b0d16f5de0c4d7a4f10aaab17bbc05a43943d12"
+  },
+  "file_sha256": {
+    "release": "3b61c4d77c7076a2ff3273bf4e58efe67c3dac22441d3f26aedc41441d76ed89",
+    "deb": "56c74c17b87c096e74d64be6501e8117ba5f4b415eca8518e94a68a3c6c2cb0a",
+    "rpm": "d8b14e6d5e32e389538837733c86264f50ca1d3668219cc492af7801f0b3c0d4",
+    "appimage": "3b61c4d77c7076a2ff3273bf4e58efe67c3dac22441d3f26aedc41441d76ed89"
+  },
+  "all_equal": true,
+  "files_equal": false
+}

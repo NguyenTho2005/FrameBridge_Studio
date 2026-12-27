@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Active stress + soak test for FrameBridge Studio v1.5.4 Soft Neo-Brutalism refinement.
 
-Runs 100 workspace switches, 100 Audio Studio open/close cycles, 100 dropdown cycles,
+Runs 500 workspace switches, 100 Audio Studio open/close cycles, 100 dropdown cycles,
 50 theme switches, 50 project switches, repeated TTS, agent cancellation, preview
 playback and draft rendering, then an active soak (default 30 minutes) sampling PSS,
 RSS, CPU, process count, file descriptors and GPU memory when available.
@@ -330,7 +330,7 @@ def main() -> int:
         counts = {"workspace": 6, "audio_toggle": 4, "dropdown": 4, "theme": 4, "project": 4}
         duration = min(args.duration, 20)
     else:
-        counts = {"workspace": 100, "audio_toggle": 100, "dropdown": 100, "theme": 50, "project": 50}
+        counts = {"workspace": 500, "audio_toggle": 100, "dropdown": 100, "theme": 50, "project": 50}
         duration = args.duration
     report = {
         "binary": str(binary), "durationTargetSeconds": duration, "countsTarget": counts,
@@ -365,11 +365,11 @@ def main() -> int:
                        "tts_generations": 0, "agent_cancellations": 0, "preview_play_pauses": 0, "renders": 0, "soak_actions": 0}
             started = time.monotonic()
 
-            # ---------- 100 workspace switches ----------
+            # ---------- 500 workspace switches ----------
             ws_cycle = ["dashboard", "studio", "script", "editor", "audio"]
             t0 = time.monotonic()
             for i in range(counts["workspace"]):
-                ui.tab(ws_cycle[i % len(ws_cycle)], pause=0.12 if ws_cycle[i % len(ws_cycle)] != "editor" else 0.35)
+                ui.tab(ws_cycle[i % len(ws_cycle)], pause=0.42 if ws_cycle[i % len(ws_cycle)] != "editor" else 0.65)
                 actions["workspace_switch"] += 1
             report["stress"]["workspaceSwitch"] = {"count": actions["workspace_switch"], "seconds": round(time.monotonic() - t0, 2), "snapshot": sampler.snapshot("after-workspace")}
 
@@ -382,8 +382,8 @@ def main() -> int:
             for i in range(counts["audio_toggle"]):
                 if ui.current != "studio":
                     ui.tab("studio", pause=0.2)
-                ui.tab("audio", pause=0.15)
-                ui.tab("studio", pause=0.15)
+                ui.tab("audio", pause=0.45)
+                ui.tab("studio", pause=0.45)
                 actions["audio_open_close"] += 1
             report["stress"]["audioStudioToggle"] = {"count": actions["audio_open_close"], "seconds": round(time.monotonic() - t0, 2), "snapshot": sampler.snapshot("after-audio-toggle")}
             time.sleep(0.4)
@@ -391,15 +391,15 @@ def main() -> int:
             # ---------- 100 dropdown open/close ----------
             t0 = time.monotonic()
             for i in range(counts["dropdown"]):
-                app.click(420, 799, pause=0.09)
-                app.key("Escape", pause=0.08)
+                app.click(420, 799, pause=0.25)
+                app.key("Escape", pause=0.25)
                 actions["dropdown_open_close"] += 1
             report["stress"]["dropdown"] = {"count": actions["dropdown_open_close"], "seconds": round(time.monotonic() - t0, 2), "snapshot": sampler.snapshot("after-dropdown")}
 
             # ---------- 50 theme switches ----------
             t0 = time.monotonic()
             for i in range(counts["theme"]):
-                ui.right("theme", pause=0.1)
+                ui.right("theme", pause=0.35)
                 actions["theme_switch"] += 1
             ui.ensure_dark()
             time.sleep(0.5)
@@ -407,18 +407,37 @@ def main() -> int:
 
             # ---------- 50 project switches ----------
             t0 = time.monotonic()
-            img = ui.shot_rgb("project-probe.png")
-            boxes = color_boxes(img, (69, 64, 82), tol=5, region=(15, 247, 245, 850), min_area=1500)
+            # Theme changes can leave a partially faded sidebar for several frames.
+            stable_frames = 0
+            for attempt in range(80):
+                img = ui.shot_rgb("project-probe.png")
+                boxes = color_boxes(img, (69, 64, 82), tol=5, region=(15, 247, 245, 850), min_area=1500)
+                stable_frames = stable_frames + 1 if boxes else 0
+                if stable_frames >= 5:
+                    break
+                time.sleep(0.25)
             if not boxes:
                 raise RuntimeError("Sidebar selected project card not found")
             active_center = boxes[0]
-            first_click = (max(40, active_center["cx"]), active_center["cy"])
-            second_click = (max(40, active_center["cx"]), active_center["cy"] + 78)
-            bottom_click = (max(40, active_center["cx"]), active_center["cy"] + 76)
+            app.key("Escape", pause=0.8)
+            bottom_click = (85, active_center["top"] + 94)
             for i in range(counts["project"]):
                 # Selecting the bottom card flips the two projects to the top (ordered by last_opened_at),
                 # so every click genuinely switches project.
-                app.click(*bottom_click, pause=0.18)
+                query = "SELECT id FROM projects ORDER BY last_opened_at DESC, updated_at DESC LIMIT 1"
+                previous = app.db_query(query)
+                for attempt in range(3):
+                    if app.db_query(query) != previous:
+                        break
+                    app.click(*bottom_click, pause=0.7)
+                    try:
+                        app.wait_db(query, lambda rows: rows if rows and rows != previous else None, timeout=5)
+                        break
+                    except TimeoutError:
+                        report.setdefault("missedClicks", []).append({"index":i, "attempt":attempt})
+                        app.screenshot(out / f"project-timeout-{i}-{attempt}.png")
+                        if attempt == 2:
+                            raise
                 actions["project_switch"] += 1
             # Make sure the fixture project (pkg-fixture) is active for the agent-cancel / render checks.
             for _ in range(4):
@@ -576,7 +595,7 @@ def main() -> int:
                     elif step % theme_every == 2:
                         if ui.current != "studio":
                             ui.tab("studio", pause=0.12)
-                        ui.right("theme", pause=0.1)
+                        ui.right("theme", pause=0.35)
                         actions["soak_actions"] += 1
                     elif step % dd_every == 6:
                         if ui.current != "studio":

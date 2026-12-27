@@ -5,7 +5,7 @@ Tauri 2.13.x names the installed desktop entry after ``productName``
 (``FrameBridge Studio.desktop``), which contains a space and does not match the
 application identifier / AppStream ``launchable`` (``io.framebridge.ruststudio.desktop``).
 This post-bundle step renames the desktop entry inside the DEB and RPM packages
-without changing package names, versions, binaries, dependencies or the
+without changing package names, versions, binaries or the
 application identifier, so upgrades from earlier releases keep working.
 """
 from __future__ import annotations
@@ -91,7 +91,7 @@ def rebuild_deb(source: pathlib.Path, output: pathlib.Path) -> dict:
                 sums.append(f"{digest}  {rel}\n")
         (root / "DEBIAN/md5sums").write_text("".join(sums), encoding="utf-8")
         out = work / output.name
-        run(["dpkg-deb", "--root-owner-group", "-Zgzip", "-b", str(root), str(out)])
+        run(["dpkg-deb", "--root-owner-group", "-Zxz", "-b", str(root), str(out)])
         output.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(out, output)
         os.chmod(output, 0o644)
@@ -159,6 +159,9 @@ def rebuild_rpm(
             ).stdout.decode().strip()
 
         name = qf("%{NAME}")
+        # Preserve the installed RPM identity used by the 1.6.0 release.
+        if name == "frame-bridge-studio":
+            name = "framebridge-rust-studio"
         version = qf("%{VERSION}")
         release = qf("%{RELEASE}")
         summary = qf("%{SUMMARY}")
@@ -170,6 +173,13 @@ def rebuild_rpm(
         ).stdout.decode().splitlines()
         requires = [r for r in (line.strip() for line in requires_raw) if r and not r.startswith("rpmlib(")]
 
+        # Fedora ships these tools in ffmpeg-free. Require both binaries
+        # regardless of which package provides them.
+        requires = [r for r in requires if r != "ffmpeg"]
+        for tool in ("/usr/bin/ffmpeg", "/usr/bin/ffprobe"):
+            if tool not in requires:
+                requires.append(tool)
+
         top = work / "rpmbuild"
         for sub in ("BUILD", "BUILDROOT", "RPMS", "SOURCES", "SPECS", "SRPMS"):
             (top / sub).mkdir(parents=True)
@@ -180,7 +190,7 @@ def rebuild_rpm(
         for p in sorted(root.rglob("*")):
             rel = "/" + p.relative_to(root).as_posix()
             if p.is_dir():
-                files_lines.append(f'%dir "{rel}"')
+                continue  # Shared system directories belong to the distribution.
             else:
                 mode = "0755" if (p.stat().st_mode & stat.S_IXUSR) else "0644"
                 files_lines.append(f'%attr({mode},root,root) "{rel}"')

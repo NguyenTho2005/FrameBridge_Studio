@@ -118,7 +118,12 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
   useEffect(() => {
     const canvas = waveformCanvasRef.current;
     const peaks = timeline?.audioPeaks ?? [];
-    if (!canvas || peaks.length === 0) return;
+    if (!canvas) return;
+    if (peaks.length === 0) {
+      canvas.width = 0;
+      canvas.height = 0;
+      return;
+    }
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const drawH = TRACK_H - 6;
@@ -163,6 +168,10 @@ export const TimelinePanel: React.FC<TimelinePanelProps> = ({
       ctx.fillRect(b * barPitch, mid - h / 2, barW, h);
     }
     ctx.globalAlpha = 1;
+    return () => {
+      canvas.width = 0;
+      canvas.height = 0;
+    };
   }, [timeline?.audioPeaks, totalWidth, resolvedTheme]);
 
   // Visible time range for horizontal clip culling

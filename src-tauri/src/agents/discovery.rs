@@ -431,9 +431,20 @@ pub fn run_quick_in(
     directory: Option<&Path>,
     timeout: Duration,
 ) -> Option<QuickOutput> {
+    run_quick_in_env(bin, args, directory, &[], timeout)
+}
+
+pub fn run_quick_in_env(
+    bin: &Path,
+    args: &[&str],
+    directory: Option<&Path>,
+    extra_env: &[(String, String)],
+    timeout: Duration,
+) -> Option<QuickOutput> {
     let mut cmd = Command::new(bin);
     cmd.args(args)
         .env("PATH", build_enriched_path())
+        .envs(extra_env.iter().map(|(k, v)| (k.as_str(), v.as_str())))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

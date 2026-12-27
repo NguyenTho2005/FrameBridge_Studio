@@ -283,5 +283,10 @@ pub fn sanitize_env_overrides(
         project_dir.to_string_lossy().into_owned(),
     );
     env.insert("PATH".to_string(), crate::paths::build_enriched_path());
+    if !env.contains_key("HYPERFRAMES_CACHE_DIR") {
+        if let Some((k, v)) = crate::engines::hyperframes::HyperFramesAdapter::resolved_cache_dir_env() {
+            env.insert(k, v);
+        }
+    }
     env
 }

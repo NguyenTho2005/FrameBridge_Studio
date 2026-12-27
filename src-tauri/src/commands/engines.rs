@@ -17,6 +17,30 @@ pub async fn list_engines(state: State<'_, AppState>) -> AppResult<Vec<EngineSta
 }
 
 #[tauri::command]
+pub async fn hyperframes_cache_status(
+    state: State<'_, AppState>,
+) -> AppResult<crate::engines::hyperframes::HyperFramesCacheReport> {
+    let preferred = state.paths.cache_dir.join("hyperframes");
+    tokio::task::spawn_blocking(move || {
+        crate::engines::hyperframes::resolve_private_cache_dir(Some(&preferred))
+    })
+    .await
+    .map_err(|err| AppError::Internal(format!("Cache check worker failed: {err}")))
+}
+
+#[tauri::command]
+pub async fn repair_hyperframes_cache(
+    state: State<'_, AppState>,
+) -> AppResult<crate::engines::hyperframes::HyperFramesCacheReport> {
+    let preferred = state.paths.cache_dir.join("hyperframes");
+    tokio::task::spawn_blocking(move || {
+        crate::engines::hyperframes::repair_private_cache_dir(Some(&preferred))
+    })
+    .await
+    .map_err(|err| AppError::Internal(format!("Cache repair worker failed: {err}")))?
+}
+
+#[tauri::command]
 pub fn inspect_composition(
     state: State<'_, AppState>,
     project_id: String,

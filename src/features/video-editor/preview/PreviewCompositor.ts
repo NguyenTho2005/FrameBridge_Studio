@@ -127,11 +127,26 @@ export class PreviewCompositor {
     return el;
   }
 
+  private static readonly MAX_IMAGES = 64;
+  private static readonly MAX_SVG_IMAGES = 32;
+
   private ensureImage(absPath: string): HTMLImageElement | null {
     const existing = this.images.get(absPath);
-    if (existing) return existing;
+    if (existing) {
+      // Refresh LRU insertion order.
+      this.images.delete(absPath);
+      this.images.set(absPath, existing);
+      return existing;
+    }
     const url = this.requestUrl(absPath);
     if (!url) return null;
+    while (this.images.size >= PreviewCompositor.MAX_IMAGES) {
+      const oldestKey = this.images.keys().next().value;
+      if (oldestKey === undefined) break;
+      const oldest = this.images.get(oldestKey);
+      this.images.delete(oldestKey);
+      if (oldest) oldest.src = "";
+    }
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.src = url;
@@ -141,7 +156,21 @@ export class PreviewCompositor {
 
   private ensureSvgGraphic(id: string, markup: string): HTMLImageElement {
     const existing = this.svgImages.get(id);
-    if (existing) return existing;
+    if (existing) {
+      this.svgImages.delete(id);
+      this.svgImages.set(id, existing);
+      return existing;
+    }
+    while (this.svgImages.size >= PreviewCompositor.MAX_SVG_IMAGES) {
+      const oldestKey = this.svgImages.keys().next().value;
+      if (oldestKey === undefined) break;
+      const oldest = this.svgImages.get(oldestKey);
+      this.svgImages.delete(oldestKey);
+      if (oldest) {
+        if (oldest.src.startsWith("blob:")) URL.revokeObjectURL(oldest.src);
+        oldest.src = "";
+      }
+    }
     const img = new Image();
     const blob = new Blob([markup], { type: "image/svg+xml" });
     img.src = URL.createObjectURL(blob);
@@ -648,9 +677,13 @@ export class PreviewCompositor {
       a.load();
     }
     this.audios.clear();
+    for (const img of this.images.values()) {
+      img.src = "";
+    }
     this.images.clear();
     for (const img of this.svgImages.values()) {
       if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+      img.src = "";
     }
     this.svgImages.clear();
     this.urlCache.clear();

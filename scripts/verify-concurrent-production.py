@@ -162,7 +162,7 @@ def exercise(app, db, roots):
                 w
                 for w in words
                 if w.left < 120
-                and 255 < w.top < (510 if args.three_agents else 415)
+                and 255 < w.top < 510
                 and name in w.text.lower()
                 and "project" not in w.text.lower()
             ]

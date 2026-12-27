@@ -353,6 +353,24 @@ export const ipc = {
       engineId,
       projectPath: projectPath ?? null,
     }),
+  hyperframesCacheStatus: () =>
+    invoke<{
+      cacheDir: string;
+      valid: boolean;
+      repaired: boolean;
+      fallbackUsed: boolean;
+      browserBinary: string | null;
+      reason: string | null;
+    }>("hyperframes_cache_status"),
+  repairHyperframesCache: () =>
+    invoke<{
+      cacheDir: string;
+      valid: boolean;
+      repaired: boolean;
+      fallbackUsed: boolean;
+      browserBinary: string | null;
+      reason: string | null;
+    }>("repair_hyperframes_cache"),
 
   // ---- Video Studio (HyperFrames / RAEA) AI Visual Review & Source Refinement ----
   studioReviewCapabilities: (projectId?: string | null, profileId?: string | null, modelId?: string | null) =>

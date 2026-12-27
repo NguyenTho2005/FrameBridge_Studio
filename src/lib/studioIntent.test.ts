@@ -136,3 +136,20 @@ test("resume a project only with explicit render instructions", () => {
   expect(studioIntent("Tiếp tục dự án này và xuất MP4 được không?")).toBe("chat");
   expect(studioIntent("Tiếp tục trên dự án hiện tại")).toBe("chat");
 });
+
+test("negative tool/style constraints do not suppress explicit video generation", () => {
+  expect(
+    studioIntent(
+      "Create a 4-second 640x360 30fps HyperFrames video in this project. Use FrameBridge broker tools directly (do NOT run hyperframes CLI via shell)."
+    )
+  ).toBe("generate");
+  expect(
+    studioIntent("Create a 60s 1080x1920 60fps vertical video without music.")
+  ).toBe("generate");
+  expect(
+    studioIntent("Create a 4-second 640x360 video. Do not edit files.")
+  ).toBe("chat");
+  expect(
+    studioIntent("Create a 4-second 640x360 video. Don't render or modify files.")
+  ).toBe("chat");
+});

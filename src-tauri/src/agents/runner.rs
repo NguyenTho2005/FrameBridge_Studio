@@ -53,6 +53,7 @@ pub(crate) struct WatchdogState {
     pub last_activity: Option<Instant>,
     pub pending_approvals: usize,
     pub(crate) bounded_renders: usize,
+    pub(crate) bounded_tools: usize,
     pub(crate) verified_export: bool,
 }
 
@@ -76,6 +77,30 @@ impl Drop for RenderWait {
     }
 }
 
+// Bounded broker tool calls (speech, STT, download, validation, preview) carry
+// their own timeouts; suspend only the provider idle deadline while executing.
+pub(crate) struct BrokerToolWait(watch::Sender<WatchdogState>);
+
+impl BrokerToolWait {
+    pub(crate) fn start(tx: watch::Sender<WatchdogState>) -> Self {
+        tx.send_modify(|state| state.bounded_tools += 1);
+        Self(tx)
+    }
+}
+
+impl Drop for BrokerToolWait {
+    fn drop(&mut self) {
+        self.0.send_modify(|state| {
+            state.bounded_tools = state.bounded_tools.saturating_sub(1);
+            state.last_activity = Some(Instant::now());
+        });
+    }
+}
+
+const CIRCUIT_FAILURE_THRESHOLD: u8 = 3;
+const CIRCUIT_WINDOW: Duration = Duration::from_secs(60);
+const CIRCUIT_COOLDOWN: Duration = Duration::from_secs(30);
+
 #[derive(Default)]
 pub struct AgentRunManager {
     pub(crate) desktops: Mutex<HashMap<String, std::sync::Weak<tauri::AppHandle>>>,
@@ -84,9 +109,47 @@ pub struct AgentRunManager {
     projects: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
     approvals: Mutex<HashMap<String, PendingApproval>>,
     session_grants: Mutex<HashMap<String, std::collections::HashSet<String>>>,
+    failures: Mutex<HashMap<String, (u8, Instant)>>,
 }
 
 impl AgentRunManager {
+    pub async fn check_circuit(&self, profile_id: &str) -> AppResult<()> {
+        let mut map = self.failures.lock().await;
+        if let Some((count, at)) = map.get(profile_id).copied() {
+            let elapsed = at.elapsed();
+            if count >= CIRCUIT_FAILURE_THRESHOLD {
+                if elapsed < CIRCUIT_COOLDOWN {
+                    let wait = (CIRCUIT_COOLDOWN - elapsed).as_secs().max(1);
+                    return Err(AppError::Unavailable(format!(
+                        "Agent provider temporarily paused after {count} consecutive connection failures; retry in {wait}s"
+                    )));
+                }
+                map.remove(profile_id);
+            } else if elapsed >= CIRCUIT_WINDOW {
+                map.remove(profile_id);
+            }
+        }
+        Ok(())
+    }
+
+    pub async fn record_transport_failure(&self, profile_id: &str) {
+        let now = Instant::now();
+        let mut map = self.failures.lock().await;
+        match map.get_mut(profile_id) {
+            Some((count, at)) if now.duration_since(*at) < CIRCUIT_WINDOW => {
+                *count = count.saturating_add(1);
+                *at = now;
+            }
+            _ => {
+                map.insert(profile_id.into(), (1, now));
+            }
+        }
+    }
+
+    pub async fn record_transport_success(&self, profile_id: &str) {
+        self.failures.lock().await.remove(profile_id);
+    }
+
     pub fn claim_project(&self, project_id: &str) -> AppResult<AgentProjectLease> {
         let mut projects = self
             .projects
@@ -307,11 +370,14 @@ fn total_duration(
     production: bool,
 ) -> Option<Duration> {
     use AgentDeadlinePolicy::*;
-    let policy = policy.unwrap_or(if configured_secs == 300 { Adaptive } else { Custom });
+    let policy = policy.unwrap_or(Adaptive);
     Some(Duration::from_secs(match policy {
         Standard => 1800,
         Extended => 7200,
-        Adaptive => if production { 7200 } else { 1800 },
+        Adaptive => {
+            let floor = if production { 7200 } else { 1800 };
+            configured_secs.max(floor).clamp(15, 86_400)
+        }
         Custom => configured_secs.clamp(15, 86_400),
         Unlimited => return None,
     }))
@@ -371,7 +437,7 @@ async fn wait_for_run_deadline(
     let total_deadline = total.map(|duration| start + duration);
     loop {
         let state = *activity.borrow_and_update();
-        if state.pending_approvals > 0 || state.bounded_renders > 0 {
+        if state.pending_approvals > 0 || state.bounded_renders > 0 || state.bounded_tools > 0 {
             tokio::select! {
                 _ = async {
                     if let Some(end) = total_deadline {
@@ -409,7 +475,7 @@ async fn wait_for_run_deadline(
                     return format!("FrameBridge agent task deadline reached ({} seconds)", total.as_secs());
                 }
                 let latest = *activity.borrow();
-                if latest.pending_approvals == 0 && latest.bounded_renders == 0 && now >= latest.last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT {
+                if latest.pending_approvals == 0 && latest.bounded_renders == 0 && latest.bounded_tools == 0 && now >= latest.last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT {
                     let stage = if latest.last_activity.is_some() {
                         "received no progress"
                     } else {
@@ -496,7 +562,7 @@ where
     if expects_changes && params.project.engine_id == "hyperframes" {
         let script = crate::engines::hyperframes::prepare_gsap(&project_dir)?;
         params.full_prompt.push_str(&format!(
-            "\n\nHyperFrames dependency (mandatory): use this exact pinned local script in index.html: {script}. Preserve its integrity attribute and the local file. Never replace it with a remote CDN URL, a different GSAP version, or a different integrity hash. Register the paused timeline in window.__timelines under the composition ID.\nHyperFrames composition rules (mandatory): keep the starter's finite data-duration and stable element ids; animate with GSAP only (no CSS @keyframes, CSS animations/transitions, or timer-based motion); never use repeat: -1; use absolute GSAP values, or fromTo() with explicit endpoints, instead of relative += or -= values on a property that another tween also writes; do not put a CSS transform, translate, rotate, or scale on an element that GSAP animates (set those values only through GSAP). Write index.html once and finish immediately without running shell commands or validation."
+            "\n\nHyperFrames dependency (mandatory): use this exact pinned local script in index.html: {script}. Preserve its integrity attribute and the local file. Never replace it with a remote CDN URL, a different GSAP version, or a different integrity hash. Register the paused timeline in window.__timelines under the composition ID.\nHyperFrames composition rules (mandatory): keep the starter's finite data-duration and stable element ids; animate with GSAP only (no CSS @keyframes, CSS animations/transitions, or timer-based motion); never use repeat: -1; use absolute GSAP values, or fromTo() with explicit endpoints, instead of relative += or -= values on a property that another tween also writes; do not put a CSS transform, translate, rotate, or scale on an element that GSAP animates (set those values only through GSAP). When FrameBridge broker tools are available, use framebridge_generate_speech, framebridge_media_search, framebridge_media_download, framebridge_validate_composition, framebridge_render_video, and framebridge_inspect_preview instead of invoking `hyperframes` shell commands inside an agent sandbox."
         ));
     }
     let before_hashes = expects_changes.then(|| compute_source_hashes(&project_dir));
@@ -552,12 +618,16 @@ where
     let mut permission_denied = None;
     let mut reported_error = None;
     let mut last_checkpoint = Instant::now();
+    let mut seen_progress = false;
     let mut capture = |event| {
         // Only a decision from the approval manager can clear a pending prompt.
         // ACP may interleave tool events while the dialog is still open.
         if is_agent_progress(&event) || matches!(&event,
             ParsedAgentLine::AwaitingPermission(_) | ParsedAgentLine::Error(_) | ParsedAgentLine::PermissionDenied(_)
         ) {
+            if is_agent_progress(&event) {
+                seen_progress = true;
+            }
             activity_tx.send_modify(|state| state.last_activity = Some(Instant::now()));
         }
         let checkpoint = matches!(&event, ParsedAgentLine::ToolResult(_))
@@ -699,6 +769,7 @@ where
             session_id: &params.session.id,
         }
     });
+    run_manager.check_circuit(&params.profile.id).await?;
     let total = total_duration(
         params.profile.deadline_policy,
         params.profile.timeout_secs,
@@ -825,6 +896,14 @@ where
     };
     let outcome = run_with_watchdog(run, &cancel_tx, total, activity_rx).await;
     run_manager.remove(&params.run_id).await;
+    match &outcome {
+        Ok(Ok(())) => run_manager.record_transport_success(&params.profile.id).await,
+        Ok(Err(AppError::Process(_))) | Ok(Err(AppError::Unavailable(_))) if !seen_progress && !*cancel_rx.borrow() => {
+            run_manager.record_transport_failure(&params.profile.id).await;
+        }
+        _ if seen_progress => run_manager.record_transport_success(&params.profile.id).await,
+        _ => {}
+    }
     if !pending_delta.is_empty() {
         emit_event("running", Some(pending_delta), None, None, None, None, None);
     }
@@ -1148,13 +1227,81 @@ mod tests {
         use AgentDeadlinePolicy::*;
         assert_eq!(total_duration(None, 300, false), Some(Duration::from_secs(1800)));
         assert_eq!(total_duration(None, 300, true), Some(Duration::from_secs(7200)));
-        assert_eq!(total_duration(None, 120, true), Some(Duration::from_secs(120)));
+        assert_eq!(total_duration(None, 240, true), Some(Duration::from_secs(7200)));
+        assert_eq!(total_duration(None, 240, false), Some(Duration::from_secs(1800)));
+        assert_eq!(total_duration(None, 10_800, true), Some(Duration::from_secs(10_800)));
         assert_eq!(total_duration(Some(Standard), 300, true), Some(Duration::from_secs(1800)));
+        assert_eq!(total_duration(Some(Custom), 120, true), Some(Duration::from_secs(120)));
         assert_eq!(total_duration(Some(Custom), 300, true), Some(Duration::from_secs(300)));
         assert_eq!(total_duration(Some(Extended), 300, false), Some(Duration::from_secs(7200)));
         assert_eq!(total_duration(Some(Unlimited), 300, false), None);
         assert!(!is_agent_progress(&ParsedAgentLine::Log("still alive".into())));
         assert!(!is_agent_progress(&ParsedAgentLine::TextDelta(" ".into())));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn broker_tool_wait_suspends_idle_timeout_past_300s_while_enforcing_total_deadline() {
+        let (cancel, _) = watch::channel(false);
+        let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
+        let begin = Instant::now();
+        let run = async {
+            let guard = BrokerToolWait::start(activity_tx.clone());
+            tokio::time::sleep(Duration::from_secs(450)).await;
+            drop(guard);
+            tokio::time::sleep(Duration::from_secs(200)).await;
+            Ok(())
+        };
+        assert!(matches!(
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(1800)), activity_rx.clone()).await,
+            Ok(Ok(()))
+        ));
+        assert_eq!(begin.elapsed(), Duration::from_secs(650));
+
+        // Total deadline still fires even while a bounded tool wait is held.
+        let (cancel2, _) = watch::channel(false);
+        let (tx2, rx2) = watch::channel(WatchdogState::default());
+        let _guard2 = BrokerToolWait::start(tx2);
+        let res = run_with_watchdog(std::future::pending(), &cancel2, Some(Duration::from_secs(90)), rx2).await;
+        assert!(res.unwrap_err().contains("task deadline reached (90 seconds)"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn active_streaming_completes_past_600s_and_1200s_without_false_timeout() {
+        let (cancel, _) = watch::channel(false);
+        let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
+        let begin = Instant::now();
+        let run = async {
+            for _ in 0..8 {
+                tokio::time::sleep(Duration::from_secs(180)).await;
+                activity_tx.send_modify(|s| s.last_activity = Some(Instant::now()));
+            }
+            Ok(())
+        };
+        assert!(matches!(
+            run_with_watchdog(run, &cancel, Some(Duration::from_secs(7200)), activity_rx).await,
+            Ok(Ok(()))
+        ));
+        assert_eq!(begin.elapsed(), Duration::from_secs(1440));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn circuit_breaker_opens_after_three_failures_and_resets_after_cooldown_or_success() {
+        let manager = AgentRunManager::default();
+        assert!(manager.check_circuit("p1").await.is_ok());
+        manager.record_transport_failure("p1").await;
+        manager.record_transport_failure("p1").await;
+        assert!(manager.check_circuit("p1").await.is_ok());
+        manager.record_transport_failure("p1").await;
+        let err = manager.check_circuit("p1").await.unwrap_err();
+        assert!(err.to_string().contains("temporarily paused"));
+        tokio::time::sleep(CIRCUIT_COOLDOWN + Duration::from_secs(1)).await;
+        assert!(manager.check_circuit("p1").await.is_ok());
+
+        manager.record_transport_failure("p2").await;
+        manager.record_transport_failure("p2").await;
+        manager.record_transport_success("p2").await;
+        manager.record_transport_failure("p2").await;
+        assert!(manager.check_circuit("p2").await.is_ok());
     }
 
     #[tokio::test(start_paused = true)]

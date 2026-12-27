@@ -1,0 +1,17 @@
+{
+  "modelId": "whisper-tiny-ct2",
+  "sourceWav": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.6.1/zerotts-offline/zerotts_offline_vi.wav",
+  "modelBytes": 78203619,
+  "transcribeExitCode": 0,
+  "stderr": "",
+  "segmentCount": 1,
+  "srtPath": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.6.1/faster-whisper/zerotts_offline_vi.srt",
+  "srtBytes": 178,
+  "assPath": "/home/tho/VIDEO-EDITOR/FrameBridge_studio/docs/verification/v1.6.1/faster-whisper/zerotts_offline_vi.ass",
+  "assBytes": 926,
+  "status": "PASS",
+  "fullText": "Xin chào, đây là bay kind thử giọng nói tính nghiệp ngoại điện trên frame risk studio, phim bản một chăm sau chăm một.",
+  "elapsedMs": 428,
+  "durationSecs": 6.08,
+  "wordCount": 24
+}

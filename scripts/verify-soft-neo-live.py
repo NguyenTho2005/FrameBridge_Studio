@@ -111,13 +111,16 @@ def main() -> int:
     ap.add_argument("binary", type=pathlib.Path)
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("--display", type=int, default=197)
+    ap.add_argument("--model", default="opencode/mimo-v2.6-flash-free")
     args = ap.parse_args()
+    if not re.fullmatch(r"opencode/[a-z0-9.-]+-free", args.model):
+        ap.error("This scenario requires a free OpenCode model")
     binary = args.binary.resolve(strict=True)
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(f"/tmp/fb-softneo-live-{os.getpid()}")
     shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
+    work.mkdir(parents=True, mode=0o700)
     report: dict = {"binary": str(binary), "checks": {}, "approvals": [], "startedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
     def check(name, ok, detail=None):
@@ -136,11 +139,17 @@ def main() -> int:
         boot.start(timeout=90)
         time.sleep(1.2)
         boot.close_gracefully()
-        live_model = "opencode/mimo-v2.6-flash-free"
+        live_model = args.model
+        report["model"] = live_model
         seed_profile(env, opencode=True, model=live_model)
         seed_zerotts(profile)
         project = seed_fixture_project(env, "Soft Neo Live OpenCode Project")
+        launcher = work / "isolated-opencode"
+        shutil.copyfile(ROOT / "scripts/opencode-test-sandbox.py", launcher)
+        launcher.chmod(0o700)
+        subprocess.run([launcher, "--version"], check=True, timeout=15)
         with sqlite3.connect(str(profile / "data/framebridge-rust-studio/framebridge.db")) as _db:
+            _db.execute("UPDATE agent_profiles SET executable_path=? WHERE id='prof-opencode'", (str(launcher),))
             _db.execute("UPDATE projects SET model_id=? WHERE id=?", (live_model, project["id"]))
             _db.commit()
         root = pathlib.Path(project["root"])
@@ -170,19 +179,10 @@ def main() -> int:
             app.screenshot = _fast_screenshot
             app.screenshot(out / "01-started.png")
 
-            # Switch composer task mode to Generate (Chat -> Plan -> Generate)
-            app.click(424, 838, pause=0.3)
-            app.key("Home")
-            app.key("Down")
-            app.key("Down")
-            app.key("Return")
-            time.sleep(0.4)
-            app.screenshot(out / "02-generate-mode.png")
-
             prompt = (
-                "Use FrameBridge's built-in tools to prepare real assets and build this HyperFrames video. "
-                "Call framebridge_media_search once for a Rust programming logo/illustration, then call "
-                "framebridge_media_download once to save a suitable image into this project's assets (approved=true when asked). "
+                "Create a HyperFrames video using only FrameBridge broker tools and project-local edits. Stop and report missing capabilities if any tool is unavailable. "
+                "Call framebridge_media_search once for a public-domain photograph of the Moon, then call "
+                "framebridge_media_download once to save a public-domain image into this project's assets (approved=true when asked). "
                 "Then call framebridge_generate_speech once with the local ZeroTTS model to create Vietnamese narration: "
                 "'Xin chào, đây là video kiểm thử FrameBridge Studio.' "
                 "Then edit index.html into a 4-second 640x360 HyperFrames composition: keep the root element "
@@ -208,21 +208,26 @@ def main() -> int:
             last_click = 0.0
             status = None
             content = ""
-            while time.time() - started < 300:
+            while time.time() - started < 900:
                 rows = app.db_query("SELECT id,status,content FROM messages WHERE role='assistant' ORDER BY rowid DESC LIMIT 1")
                 if rows:
                     _, status, content = rows[0]
                     if status not in ("running", "connected", "awaiting_permission", "queued", ""):
                         break
                 now = time.time()
-                if now - last_click > 1.6:
+                if seen < 5 and now - last_click > 3:
+                    last_click = now
                     probe_path = work / "approval-probe.png"
                     app.screenshot(probe_path)
-                    amber = color_boxes(load_rgb(probe_path), SCRIPT, tol=10, region=(270, 90, 630, 690), min_area=900)
-                    if amber:
-                        card = amber[0]
-                        words = app.ocr(image=probe_path)
-                        approve = [w for w in words if "approve" in w.text.lower() and card["left"] <= w.cx <= card["right"] and card["top"] <= w.cy <= card["bottom"]]
+                    card = dict(left=270, right=625, top=90, bottom=690)
+                    words = [w for w in app.ocr(image=probe_path) if 270 < w.cx < 625 and 90 < w.cy < 690]
+                    label = " ".join(w.text.lower() for w in words)
+                    if "requests permission" in label and any(
+                        phrase in label.split("requests permission")[-1].split("approve")[0]
+                        for phrase in ("zerotts", "download", "search public")
+                    ):
+                        approve = [w for w in words if w.text.lower().endswith("approve") and any(
+                            v.text.lower() == "once" and abs(v.cy-w.cy)<8 and 0<v.cx-w.cx<90 for v in words)]
                         if approve:
                             w = approve[0]
                             shot = out / f"approval-{seen + 1}.png"
@@ -259,6 +264,8 @@ def main() -> int:
                 report["ttsProbe"] = {"probe": json.loads(probe), "meanVolumeDb": float(m.group(1)) if m else None}
                 check("live_tts_audible", bool(m) and float(m.group(1)) > -45, report["ttsProbe"])
 
+            if status != "completed" or not (wavs and images and index_uses_wav and index_uses_image):
+                raise RuntimeError("Incomplete production turn, refusing to render the seed composition")
             # Render draft + final through UI
             renders = []
             try:

@@ -1,0 +1,51 @@
+{
+  "binary": "/tmp/fb161/new/usr/bin/framebridge-rust-studio",
+  "checks": {
+    "opencode_live_turn_completed": {
+      "status": "FAIL",
+      "detail": {
+        "status": "running",
+        "approvals": 0,
+        "elapsed": 300.5
+      }
+    },
+    "live_media_downloaded": {
+      "status": "FAIL",
+      "detail": []
+    },
+    "live_tts_generated": {
+      "status": "FAIL",
+      "detail": []
+    },
+    "opencode_edited_composition": {
+      "status": "FAIL",
+      "detail": {
+        "usesWav": false,
+        "usesImage": false
+      }
+    },
+    "hyperframes_mp4_with_real_audio": {
+      "status": "FAIL",
+      "detail": "TimeoutError: DB condition timed out after 180s; last=[('pkg-render', 'draft', 'completed', '/tmp/fb-softneo-live-329023/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_fixture.mp4', None)]; error=None"
+    }
+  },
+  "approvals": [],
+  "startedAt": "2026-12-27T02:50:06Z",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "promptResult": {
+    "status": "running",
+    "content": "",
+    "approvals": 0,
+    "elapsedSeconds": 300.5
+  },
+  "assets": {
+    "wavs": [],
+    "images": [],
+    "audioAssets": []
+  },
+  "renders": [],
+  "exitStatus": -15,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-27T02:50:08.319903Z  INFO framebridge_rust_studio_lib: FrameBridge Studio initialized in 144 ms\n",
+  "pass": false,
+  "finishedAt": "2026-12-27T02:58:28Z"
+}

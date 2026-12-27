@@ -39,35 +39,27 @@ fn build_acp_command(request: &AgentInvocationRequest) -> AppResult<BuiltCliComm
         executable,
         args,
         stdin_payload: None,
-        extra_env: sanitize_env_overrides(&request.profile, &request.project_dir),
+        extra_env: if kind == "opencode" {
+            super::opencode::restricted_env(request)?
+        } else {
+            sanitize_env_overrides(&request.profile, &request.project_dir)
+        },
     })
 }
 
 use crate::platform::ProcessGroupGuard as AcpProcessGroup;
 
-fn select_permission_option(params: &Value, allow: bool) -> String {
-    let opts = params
-        .get("options")
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[]);
-    let want = if allow { "allow" } else { "reject" };
-    if let Some(opt) = opts.iter().find(|o| {
-        let kind = o.get("kind").and_then(Value::as_str).unwrap_or("").to_ascii_lowercase();
-        kind.starts_with(want) && kind.contains("once")
-    }) {
-        return opt["optionId"].as_str().unwrap_or(if allow { "allow_once" } else { "reject_once" }).into();
+fn permission_outcome(params: &Value, allow: bool) -> Value {
+    // Never promote a single decision to an "always" grant or invent option IDs.
+    let wanted = if allow { "allow_once" } else { "reject_once" };
+    let id = params.get("options").and_then(Value::as_array)
+        .and_then(|options| options.iter().find(|o| o["kind"] == wanted))
+        .and_then(|o| o.get("optionId")?.as_str())
+        .filter(|id| !id.is_empty());
+    match id {
+        Some(id) => json!({"outcome":"selected","optionId":id}),
+        None => json!({"outcome":"cancelled"}),
     }
-    if let Some(opt) = opts.iter().find(|o| {
-        o.get("kind")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_ascii_lowercase()
-            .contains(want)
-    }) {
-        return opt["optionId"].as_str().unwrap_or(if allow { "allow_once" } else { "reject_once" }).into();
-    }
-    if allow { "allow_once" } else { "reject_once" }.into()
 }
 
 fn is_framebridge_mcp_call(tool_call: &Value) -> bool {
@@ -82,12 +74,14 @@ fn is_framebridge_mcp_call(tool_call: &Value) -> bool {
         .or_else(|| tool_call.pointer("/args/toolName"))
         .and_then(Value::as_str)
         .unwrap_or("");
-    let title = tool_call.get("title").and_then(Value::as_str).unwrap_or("");
-    server == "framebridge"
-        || name.starts_with("framebridge_")
-        || name.starts_with("mcp__framebridge__")
-        || tool_name.starts_with("framebridge_")
-        || title.to_ascii_lowercase().contains("framebridge_")
+    if matches!(tool_call.get("kind").and_then(Value::as_str), Some("execute" | "edit" | "delete" | "move")) {
+        return false;
+    }
+    // A display title can contain a tool name as ordinary text.
+    if !server.is_empty() {
+        return server == "framebridge" && tool_name.starts_with("framebridge_");
+    }
+    name.starts_with("mcp__framebridge__framebridge_") || name.starts_with("framebridge_")
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -199,7 +193,7 @@ async fn run_once(
     }
 
     // Track pending server->client permission decisions resolved asynchronously via FrameBridge UI.
-    let (perm_tx, mut perm_rx) = mpsc::unbounded_channel::<(Value, String)>();
+    let (perm_tx, mut perm_rx) = mpsc::unbounded_channel::<(Value, Value)>();
 
     let mut next_id: u64 = 1;
     let mut alloc_id = || {
@@ -263,7 +257,7 @@ async fn run_once(
                 let _ = send_json(&mut stdin, &json!({
                     "jsonrpc": "2.0",
                     "id": rpc_id,
-                    "result": { "outcome": { "outcome": "selected", "optionId": option_id } }
+                    "result": { "outcome": option_id }
                 })).await;
             }
             packet = line_rx.recv() => {
@@ -300,27 +294,27 @@ async fn run_once(
                             let tc = params.get("toolCall").cloned().unwrap_or_else(|| json!({}));
                             if is_framebridge_mcp_call(&tc) {
                                 // ToolBroker applies its own scoped approval / session-grant gate.
-                                let opt = select_permission_option(&params, true);
+                                let opt = permission_outcome(&params, mcp_server.is_some());
                                 send_json(&mut stdin, &json!({
                                     "jsonrpc": "2.0",
                                     "id": rpc_id,
-                                    "result": { "outcome": { "outcome": "selected", "optionId": opt } }
+                                    "result": { "outcome": opt }
                                 })).await?;
                             } else {
                                 let kind = tc.get("kind").and_then(Value::as_str).unwrap_or("");
                                 if !request.mode.expects_changes() && matches!(kind, "edit" | "execute") {
-                                    let opt = select_permission_option(&params, false);
+                                    let opt = permission_outcome(&params, false);
                                     send_json(&mut stdin, &json!({
                                         "jsonrpc": "2.0",
                                         "id": rpc_id,
-                                        "result": { "outcome": { "outcome": "selected", "optionId": opt } }
+                                        "result": { "outcome": opt }
                                     })).await?;
-                                } else if manager.has_session_grant(session_id_scope, "agent_edit").await {
-                                    let opt = select_permission_option(&params, true);
+                                } else if kind == "edit" && manager.has_session_grant(session_id_scope, "agent_edit").await {
+                                    let opt = permission_outcome(&params, true);
                                     send_json(&mut stdin, &json!({
                                         "jsonrpc": "2.0",
                                         "id": rpc_id,
-                                        "result": { "outcome": { "outcome": "selected", "optionId": opt } }
+                                        "result": { "outcome": opt }
                                     })).await?;
                                 } else {
                                     let title = tc.get("title").or_else(|| tc.get("name")).and_then(Value::as_str).unwrap_or("agent action");
@@ -332,7 +326,7 @@ async fn run_once(
                                     let perm_tx = perm_tx.clone();
                                     tokio::spawn(async move {
                                         let allowed = rx.await == Ok(true);
-                                        let opt = select_permission_option(&params, allowed);
+                                        let opt = permission_outcome(&params, allowed);
                                         let _ = perm_tx.send((rpc_id, opt));
                                     });
                                 }
@@ -558,6 +552,32 @@ mod tests {
     use std::collections::BTreeMap;
     use std::os::unix::fs::PermissionsExt;
 
+    #[test]
+    fn agent_display_text_cannot_grant_broker_access() {
+        let only_always = json!({"options":[{"kind":"allow_always","optionId":"persist"}]});
+        assert_eq!(permission_outcome(&only_always, true), json!({"outcome":"cancelled"}));
+        for call in [
+            json!({"title":"shell framebridge_media_search"}),
+            json!({"name":"framebridge_media_search","kind":"execute"}),
+            json!({"args":{"ServerName":"other","ToolName":"framebridge_media_search"}}),
+        ] {
+            assert!(!is_framebridge_mcp_call(&call));
+        }
+        assert!(is_framebridge_mcp_call(&json!({"args":{"ServerName":"framebridge","ToolName":"framebridge_media_search"}})));
+    }
+
+    #[test]
+    fn opencode_limits_follow_existing_profile_rules() {
+        use super::super::opencode::restrict_opencode_config;
+        let raw = r#"{"model":"x","permissions":[{"action":"shell","resource":"*","effect":"allow"}]}"#;
+        let config: Value = serde_json::from_str(&restrict_opencode_config(Some(raw)).unwrap()).unwrap();
+        assert_eq!(config["model"], "x");
+        assert_eq!(config["permissions"][1]["action"], "external_directory");
+        assert_eq!(config["permissions"][2]["action"], "shell");
+        assert_eq!(config["permissions"][2]["effect"], "deny");
+        assert!(restrict_opencode_config(Some("[]")).is_err());
+    }
+
     #[tokio::test]
     async fn acp_roundtrip_initializes_selects_model_streams_and_handles_permission() {
         let base = std::env::temp_dir().join(format!("fb_acp_test_{}", uuid::Uuid::new_v4()));
@@ -606,7 +626,8 @@ if Path("drop_prompt").exists():
     sys.exit(1)
 send({"jsonrpc":"2.0","id":99,"method":"session/request_permission","params":{"sessionId":"s-1","toolCall":{"name":"call_mcp_tool","args":{"ServerName":"framebridge","ToolName":"framebridge_audio_models"}},"options":[{"optionId":"allow_once","kind":"allow_once"},{"optionId":"reject_once","kind":"reject_once"}]}})
 perm = json.loads(sys.stdin.readline())
-assert perm["id"] == 99 and perm["result"]["outcome"]["optionId"] == "allow_once"
+# This fixture has no broker attached. A claimed broker name alone grants nothing.
+assert perm["id"] == 99 and perm["result"]["outcome"]["optionId"] == "reject_once"
 send({"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s-1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"ACP OK"}}}})
 send({"jsonrpc":"2.0","id":pr["id"],"result":{"stopReason":"end_turn"}})
 "#,

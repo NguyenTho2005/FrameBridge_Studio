@@ -908,6 +908,7 @@ pub async fn import_chat_attachment(
     result
 }
 
+#[cfg(target_os = "linux")]
 fn parse_file_references(data: &[u8]) -> Vec<String> {
     String::from_utf8_lossy(data)
         .trim_end_matches('\0')

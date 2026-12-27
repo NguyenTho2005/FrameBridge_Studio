@@ -1,0 +1,689 @@
+[
+  {
+    "category": "audio",
+    "description": "List built-in and custom audio engines with verified capabilities",
+    "inputSchema": {
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "name": "audio.list_engines",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "List AI audio models with install status, license, hardware compatibility, and disk sizes",
+    "inputSchema": {
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "name": "audio.list_models",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Get detailed lifecycle, RAM/VRAM, and disk status of a model",
+    "inputSchema": {
+      "properties": {
+        "model_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.get_model_status",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "List Voice Library profiles",
+    "inputSchema": {
+      "properties": {
+        "engine_id": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "audio.list_voices",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Get metadata for a single Voice Library profile",
+    "inputSchema": {
+      "properties": {
+        "voice_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.get_voice",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Generate speech audio from text using an installed local/configured engine",
+    "inputSchema": {
+      "properties": {
+        "format": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "name": "audio.generate_speech",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Batch generate speech segments into individual verified audio files",
+    "inputSchema": {
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "output_dir": {
+          "type": "string"
+        },
+        "segments": {
+          "type": "array"
+        },
+        "voice_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "segments"
+      ],
+      "type": "object"
+    },
+    "name": "audio.generate_batch",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Zero-shot voice clone synthesis using a user-consented reference clip",
+    "inputSchema": {
+      "properties": {
+        "consent_confirmed": {
+          "type": "boolean"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "reference_audio": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "reference_audio"
+      ],
+      "type": "object"
+    },
+    "name": "audio.clone_voice",
+    "permission": "write",
+    "requiresUserApproval": true,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Voice design from natural language description (reports UNSUPPORTED if no local engine supports it)",
+    "inputSchema": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    },
+    "name": "audio.design_voice",
+    "permission": "write",
+    "requiresUserApproval": true,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Transcribe audio/video with an installed Whisper model (returns real word/segment timestamps)",
+    "inputSchema": {
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "word_timestamps": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.transcribe",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Export SRT/ASS/VTT/TXT subtitles from transcription segments",
+    "inputSchema": {
+      "properties": {
+        "dest_path": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "transcription": {
+          "type": "object"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "transcription",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "audio.generate_subtitles",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Generate synchronized voiceover from parsed subtitle cues",
+    "inputSchema": {
+      "properties": {
+        "cues": {
+          "type": "array"
+        },
+        "output_dir": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "timing_mode": {
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider_id",
+        "output_dir",
+        "cues"
+      ],
+      "type": "object"
+    },
+    "name": "audio.subtitle_to_voice",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Report real forced-alignment availability (never fabricates fake word timings)",
+    "inputSchema": {
+      "properties": {
+        "audio_path": {
+          "type": "string"
+        },
+        "transcript": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "audio_path",
+        "transcript"
+      ],
+      "type": "object"
+    },
+    "name": "audio.align_subtitles",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Return downsampled waveform peaks for an audio file",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "peaks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.inspect_waveform",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Measure duration, codec, sample rate, LUFS, true peak, silence spans, clipping, and issues",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.analyze_audio",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Non-destructively trim an audio file",
+    "inputSchema": {
+      "properties": {
+        "end_secs": {
+          "type": "number"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        },
+        "start_secs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "source_path",
+        "output_path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.trim",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Non-destructively split an audio file at a timestamp into two output files",
+    "inputSchema": {
+      "properties": {
+        "output_dir": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        },
+        "split_secs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "source_path",
+        "split_secs",
+        "output_dir"
+      ],
+      "type": "object"
+    },
+    "name": "audio.split",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Loudness normalize audio using FFmpeg EBU R128 loudnorm",
+    "inputSchema": {
+      "properties": {
+        "output_path": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        },
+        "target_lufs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "source_path",
+        "output_path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.normalize",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Mix multiple audio tracks non-destructively",
+    "inputSchema": {
+      "properties": {
+        "output_path": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "tracks",
+        "output_path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.mix",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Mix narration + background music with real FFmpeg sidechain compression ducking",
+    "inputSchema": {
+      "properties": {
+        "music_path": {
+          "type": "string"
+        },
+        "narration_path": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "ratio": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "narration_path",
+        "music_path",
+        "output_path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.duck_music",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Regenerate a single speech segment bypassing cache",
+    "inputSchema": {
+      "properties": {
+        "output_path": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "voice_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "name": "audio.regenerate_segment",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Copy/register audio asset into a Studio project assets/audio/ folder",
+    "inputSchema": {
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "source_path"
+      ],
+      "type": "object"
+    },
+    "name": "audio.insert_into_timeline",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Export audio to WAV/MP3/FLAC/AAC",
+    "inputSchema": {
+      "properties": {
+        "format": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_path",
+        "output_path",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "audio.export",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Check status of an audio/TTS job",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.get_job_status",
+    "permission": "read",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Cancel a running audio/TTS job",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.cancel_job",
+    "permission": "write",
+    "requiresUserApproval": false,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Request model download (requires explicit user confirmation in FrameBridge UI)",
+    "inputSchema": {
+      "properties": {
+        "model_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.download_model",
+    "permission": "admin",
+    "requiresUserApproval": true,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Request model deletion from disk (requires explicit user confirmation in FrameBridge UI)",
+    "inputSchema": {
+      "properties": {
+        "model_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.delete_model",
+    "permission": "admin",
+    "requiresUserApproval": true,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Request voice profile deletion (requires explicit user confirmation in FrameBridge UI)",
+    "inputSchema": {
+      "properties": {
+        "voice_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_id"
+      ],
+      "type": "object"
+    },
+    "name": "audio.delete_voice",
+    "permission": "admin",
+    "requiresUserApproval": true,
+    "version": "1.0"
+  },
+  {
+    "category": "audio",
+    "description": "Request storage migration (requires explicit user confirmation in FrameBridge UI)",
+    "inputSchema": {
+      "properties": {
+        "target_dir": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_dir"
+      ],
+      "type": "object"
+    },
+    "name": "audio.migrate_storage",
+    "permission": "admin",
+    "requiresUserApproval": true,
+    "version": "1.0"
+  }
+]

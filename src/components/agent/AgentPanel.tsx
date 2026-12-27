@@ -184,6 +184,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
     setHistoryPage(null);
     setPaging(false);
     setPageError("");
+    setExpandedLogs({});
     stickToBottomRef.current = true;
   }, [activeSessionId]);
   const [elapsedSecs, setElapsedSecs] = useState(0);
@@ -309,9 +310,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
 
   // The extra row indicates another page. Only keep the latest and viewed pages.
   const page = historyPage?.[0]?.sessionId === activeSessionId && historyPage ? historyPage : messages;
-  const renderedMessages = useMemo(() => page.slice(-80), [page]);
+  const renderedMessages = useMemo(() => page.slice(-40), [page]);
   const loadEarlier = async () => {
-    if (!activeSessionId || paging || page.length <= 80) return;
+    if (!activeSessionId || paging || page.length <= 40) return;
     const request = ++pageRequest.current;
     setPaging(true);
     setPageError("");
@@ -452,7 +453,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
         }}
       >
         {pageError && <div role="alert">{pageError}</div>}
-        {page.length > 80 && (
+        {page.length > 40 && (
           <button
             className="secondary"
             style={{ alignSelf: "center", fontSize: 11 }}

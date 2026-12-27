@@ -1,0 +1,22 @@
+{
+  "bytes": {
+    "repo_total": 7732436152,
+    ".git": 537157675,
+    "src_tauri_target": 6226575629,
+    "node_modules": 136663721,
+    ".sysroot": 23935185,
+    "dist": 1326447,
+    "dist_packages": 491086597,
+    "dist_packages_v155": 164992652,
+    "dist_packages_v160": 163027516,
+    "dist_packages_v161": 163066103,
+    "docs": 206582877,
+    "test_artifacts": 102897329,
+    "tmp_fb161": 3747226479,
+    "tmp_fb161_pkg_deb": 14872913,
+    "tmp_fb161_pkg_rpm": 14872913,
+    "tmp_fb161_pkg_160": 14831648
+  },
+  "root_fs_free_bytes": 74711785472,
+  "root_fs_used_bytes": 76965941248
+}

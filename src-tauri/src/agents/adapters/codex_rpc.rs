@@ -78,25 +78,54 @@ pub(crate) async fn run(
     cancel: &mut watch::Receiver<bool>,
     mut emit: impl FnMut(ParsedAgentLine),
 ) -> AppResult<bool> {
-    let (err_tx, mut errors) = mpsc::channel(32);
-    let mut rpc = match command(&request.profile, &request.project_dir)
-        .and_then(|cmd| RpcProcess::spawn(cmd, &request.project_dir, err_tx))
-    {
-        Ok(rpc) => rpc,
-        Err(error) => {
-            emit(ParsedAgentLine::Log(format!(
-                "Codex app-server unavailable: {error}"
-            )));
+    let max_retries = request
+        .profile
+        .adapter_options
+        .as_ref()
+        .and_then(|o| o.connect_retries)
+        .unwrap_or(2)
+        .min(2);
+    let mut rpc = None;
+    let mut attempt = 0u8;
+    loop {
+        if *cancel.borrow() {
+            return Ok(true);
+        }
+        let (err_tx, err_rx) = mpsc::channel(32);
+        let spawned = command(&request.profile, &request.project_dir)
+            .and_then(|cmd| RpcProcess::spawn(cmd, &request.project_dir, err_tx));
+        match spawned {
+            Ok(mut proc) => {
+                let handshake =
+                    timeout(Duration::from_secs(15), initialize(&mut proc, &mut |_| {})).await;
+                if matches!(handshake, Ok(Ok(()))) {
+                    rpc = Some((proc, err_rx));
+                    break;
+                }
+                emit(ParsedAgentLine::Log(format!(
+                    "Codex app-server initialization failed (attempt {}): {handshake:?}",
+                    attempt + 1
+                )));
+            }
+            Err(error) => {
+                emit(ParsedAgentLine::Log(format!(
+                    "Codex app-server unavailable (attempt {}): {error}",
+                    attempt + 1
+                )));
+            }
+        }
+        if attempt >= max_retries {
             return Ok(false);
         }
-    };
-    let handshake = timeout(Duration::from_secs(8), initialize(&mut rpc, &mut |_| {})).await;
-    if !matches!(handshake, Ok(Ok(()))) {
-        emit(ParsedAgentLine::Log(format!(
-            "Codex app-server initialization failed: {handshake:?}"
-        )));
-        return Ok(false);
+        let wait = super::reconnect_delay(attempt);
+        attempt += 1;
+        emit(ParsedAgentLine::Reconnecting(attempt));
+        tokio::select! {
+            _ = tokio::time::sleep(wait) => {}
+            _ = cancel.wait_for(|cancelled| *cancelled) => return Ok(true),
+        }
     }
+    let (mut rpc, mut errors) = rpc.expect("codex rpc initialized");
 
     let cwd = &request.project_dir;
     let sandbox = if request.mode.expects_changes() {
@@ -233,6 +262,14 @@ pub(crate) async fn run(
                 if let Some(delta) = params["delta"].as_str() {
                     streamed.insert(params["itemId"].clone());
                     emit(ParsedAgentLine::TextDelta(delta.into()));
+                }
+            }
+            "item/commandExecution/outputDelta"
+            | "item/fileChange/outputDelta"
+            | "item/reasoning/summaryTextDelta" => {
+                if let Some(delta) = params["delta"].as_str().filter(|s| !s.trim().is_empty()) {
+                    let snippet: String = delta.trim().chars().take(240).collect();
+                    emit(ParsedAgentLine::Progress(snippet));
                 }
             }
             "item/started" | "item/completed" => {

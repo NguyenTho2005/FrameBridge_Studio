@@ -103,6 +103,9 @@ pub trait VideoEngineAdapter: Send + Sync {
         quality: &str,
         output_path: &Path,
     ) -> AppResult<(PathBuf, Vec<String>)>;
+    fn extra_render_env(&self, _project_dir: &Path) -> Vec<(String, String)> {
+        Vec::new()
+    }
 }
 
 pub struct EngineRegistry {
@@ -152,6 +155,7 @@ struct PreparedRender {
     root: PathBuf,
     bin: PathBuf,
     args: Vec<String>,
+    extra_env: Vec<(String, String)>,
     staging: RenderStaging,
     staged_output: PathBuf,
     output: PathBuf,
@@ -264,6 +268,7 @@ impl RenderManager {
         let staging = RenderStaging(staging_dir);
         let staged_output = staging.0.join("video.mp4");
         let (bin, args) = adapter.build_render_command(&root, &quality, &staged_output)?;
+        let extra_env = adapter.extra_render_env(&root);
         let entry_file = adapter
             .inspect_composition(&root)
             .ok()
@@ -298,6 +303,7 @@ impl RenderManager {
                 root,
                 bin,
                 args,
+                extra_env,
                 staging,
                 staged_output,
                 output,
@@ -322,6 +328,7 @@ impl RenderManager {
             root,
             bin,
             args,
+            extra_env,
             staging: _staging,
             staged_output,
             output,
@@ -396,6 +403,7 @@ impl RenderManager {
             .current_dir(&root)
             .env("PWD", &root)
             .env("PATH", build_enriched_path())
+            .envs(extra_env)
             .kill_on_drop(true)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())

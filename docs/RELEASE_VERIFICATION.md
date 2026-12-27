@@ -1,22 +1,22 @@
-# Release Verification (`v1.6.0` — Cross-Platform Edition)
+# Release Verification (`v1.6.1` — Stabilization & Production Readiness)
 
-Full 20-section report: [`docs/verification/v1.6.0/README.md`](verification/v1.6.0/README.md) · Memory: [`docs/MEMORY_PROFILE.md`](MEMORY_PROFILE.md) · Cleanup: [`docs/DISK_CLEANUP_REPORT.md`](DISK_CLEANUP_REPORT.md).
+Full 20-section Vietnamese report: [`docs/verification/v1.6.1/README.md`](verification/v1.6.1/README.md) · Memory: [`docs/MEMORY_PROFILE.md`](MEMORY_PROFILE.md) · Cleanup: [`docs/DISK_CLEANUP_REPORT.md`](DISK_CLEANUP_REPORT.md).
 
 ## Release Classification (Per OS)
-- **Linux x86_64:** **`Release Candidate`** (all functional, upgrade, codec, Remotion, concurrency, UI stress, and post-cleanup suites PASS; rollback [`dist-packages/v1.5.5/`](../dist-packages/v1.5.5/) preserved).
-- **Windows 10/11 x64:** **`Experimental`** (`x86_64-pc-windows-gnu --release --locked` cross-build **EXIT 0**, `13M` `.exe`; pending native Windows CI runner EXE/MSI + WebView2 live E2E).
-- **macOS arm64 & x64:** **`Experimental`** (platform layer + WKWebView/VideoToolbox config + CI matrix ready; pending macOS runner DMG + live E2E).
+- **Linux x86_64:** **`Release Candidate`** (all P0 fixes, 10/10 non-regression suites, Live Codex full-video E2E, ZeroTTS offline, Faster Whisper live STT, 15-min soak, and post-cleanup checks PASS; rollback [`dist-packages/v1.6.0/`](../dist-packages/v1.6.0/) preserved; open items: 60–120 min extended soak + GPU VRAM profiling).
+- **Windows 10/11 x64:** **`Experimental`** (`x86_64-pc-windows-gnu --release --locked --features tauri/custom-protocol` cross-build **PASS**, `12,999,680 B`, `WIN_ASSETS_COUNT=22`; pending native Windows runner EXE/MSI + WebView2 E2E).
+- **macOS arm64 & x64:** **`Experimental`** (CI matrix configured; pending native macOS runner DMG + WKWebView E2E).
 
-## Linux Packages & Checksums (`dist-packages/`)
-- `framebridge-rust-studio_1.6.0_amd64.AppImage` — `151,452,152 B` (`144.4 MiB`, `64` GStreamer plugins) · `aede5740b28157952b9344fde667c067b36dd382523e3d559c1043b64fd1c421`
-- `framebridge-rust-studio_1.6.0_amd64.deb` — `5,004,380 B` (`4.77 MiB`, `-Zxz`) · `c7c8c2922890a0f748fa5be3d05f6300db267a35bf49aaed4eb829e83d83f22d`
-- `framebridge-rust-studio-1.6.0-1.x86_64.rpm` — `6,570,658 B` (`6.27 MiB`) · `03c3f0066e9743073a430cd2c7dd6d2bb4ff5eef78597f41b381d30ce696a6e5`
-- ELF `.text` parity ([`binary-parity.json`](verification/v1.6.0/binary-parity.json)): `all_equal: true` (`783385452abb651f8a1b0a5c66c2becc4c629b122a7c7e57f680d0ef13711a0b`).
-- Post-cleanup `bash scripts/verify-release.sh` → **`release 1.6.0 verified`**; `verify-soft-neo-packages-ui.py` → **`appimage PASS`, `deb PASS`, `rpm PASS`**.
+## Linux Packages & Checksums (`dist-packages/v1.6.1/linux/`)
+- `framebridge-rust-studio_1.6.1_amd64.AppImage` — `142,371,320 B` (`135.78 MiB`, `64` GStreamer plugins) · `e60d37c1b62f394e6820cb5c5120d40c696f84ec6bb7003361fd71a6f1bd11bf`
+- `framebridge-rust-studio_1.6.1_amd64.deb` — `5,015,124 B` (`4.78 MiB`, `-Zxz`) · `22f87f205de08760f320e9bb0d745e7f47cffd899faeb294758f4bad0d627688`
+- `framebridge-rust-studio-1.6.1-1.x86_64.rpm` — `6,614,656 B` (`6.31 MiB`) · `76ba579458a7267f9a5d878685778a255a4d60f09da372fc655416055b9619f0`
+- [Đối chiếu ELF](verification/v1.6.1/binary-parity.json) cho thấy phần mã máy khớp, SHA-256 toàn tệp khác nhau do nhãn định dạng gói.
+- Post-cleanup `bash scripts/verify-release.sh` → **`release 1.6.1 verified`**; AppImage launch → `closed=0`, `unique_colors=2918`, `bg=[25,25,31]`, `crit=0`.
 
-## Key Verification Highlights (`docs/verification/v1.6.0/`)
-- **Tests**: Rust `183 passed / 0 failed / 7 ignored` ([`rust-tests.log`](verification/v1.6.0/rust-tests.log)); Frontend `19/19` files, `66/66` tests; Windows cross-build `EXIT 0` ([`windows-cross-build.log`](verification/v1.6.0/windows-cross-build.log)).
-- **Upgrades (`v1.5.5 → v1.6.0`)**: **7/7 PASS** ([`upgrade-matrix.log`](verification/v1.6.0/upgrade-matrix.log)), v6 WAL→v7 **3/3 PASS** ([`packages-ui.log`](verification/v1.6.0/packages-ui.log)), active-job guard **PASS** ([`active-job-guard.log`](verification/v1.6.0/active-job-guard.log)), real user DB read-only parity **EXACT MATCH** ([`storage-before.json`](verification/v1.6.0/storage-before.json) == [`storage-after.json`](verification/v1.6.0/storage-after.json)).
-- **GUI, Media, NLE, Remotion**: GUI `14/14` ([`gui.log`](verification/v1.6.0/gui.log)), deletion `17/17` ([`deletion.log`](verification/v1.6.0/deletion.log)), multimedia `13/13` video + `5/5` audio + seek ([`multimedia.log`](verification/v1.6.0/multimedia.log)), NLE export `h264`/`aac` `4.0 s` `−22.7 dB` ([`nle.log`](verification/v1.6.0/nle.log)), Remotion `install → render → repair → remove` **PASS** ([`remotion.log`](verification/v1.6.0/remotion.log)).
-- **Concurrency & Soak**: `--mixed-engines` **PASS**, `--long-export` **PASS**, `--three-agents` **PASS**, parallel broker (ZeroTTS + image + 2× MP4) **PASS**, UI stress soak **PASS** (`+4.76 MiB`), 15-min production soak `idle_delta +55.16 MiB` (`slope 2.93 MiB/min`, Rust `+0.83 MiB`, FDs `124 → 123`).
-- **Agents**: `custom_cli`, `custom_rpc`, `custom_http`, `codex` (smoke), `agy`, `gemini` **PASS**; `xkiro` & `claude` **BLOCKED** (paid plan / not logged in); live `codex` full-video Auto-intent run **FAIL** (`240 s` deadline; HyperFrames CLI refused `/home` browser cache; [`live-codex/report.json`](verification/v1.6.0/live-codex/report.json)).
+## Key Verification Highlights (`docs/verification/v1.6.1/`)
+- **Tests**: Rust `189 passed / 0 failed / 7 ignored` ([`rust-tests.log`](verification/v1.6.1/rust-tests.log)); Frontend `19/19` files, `67/67` tests; Windows cross-build `EXIT 0`, `WIN_ASSETS_COUNT=22` ([`windows-cross-build.log`](verification/v1.6.1/windows-cross-build.log)).
+- **Upgrades & Startup**: `v1.5.5 → v1.6.1` **7/7 PASS**, `v1.6.0 → v1.6.1` **7/7 PASS**, v6 WAL→v7 **3/3 PASS** (`uniqueColors: 21395`), active-job guard **PASS**, `0` WebKitGTK `MemoryPressureSettings` `CRITICAL` logs across DEB/RPM/AppImage, real user DB read-only parity **EXACT MATCH**.
+- **GUI, Media, NLE, Remotion, TTS/Subtitles**: GUI `14/14`, deletion `17/17`, AppImage multimedia `13/13` video + `5/5` audio + seek, NLE live export `h264`/`aac` `4.0 s` `−22.7 dB`, Remotion lifecycle **PASS**, TTS/subtitles E2E + Edge TTS + libass MP4 **PASS** (`204` MCP tools).
+- **Live Agents & Audio**: `custom_cli`, `custom_rpc`, `custom_http`, `codex`, `agy`, `gemini` **PASS** (`xkiro`/`claude` **BLOCKED**); **Live Codex + HyperFrames + ZeroTTS full-video E2E PASS** (`73.16s`, `4.00s` `h264`/`aac`, `-14.9 dB`, `0` fallback, `0` WebKit CRITICAL); **ZeroTTS offline** (`unshare -r -n`, `6.08s`, `-14.7 dB`) **PASS**; **Faster Whisper live STT** (`whisper-tiny-ct2`, `428 ms`, SRT+ASS) **PASS**.
+- **Concurrency & Soak**: `4/4` concurrency suites **PASS**; `idle-bench` `277.07 / 275.09 MiB` (`61.8 FPS`, `0` dropped); `soak-ui --quick` **PASS** (`+13.89 MiB`); 15-min `soak-prod` (`22` cycles, `16` exports, `idle_delta +49.28 MiB`, `slope 2.27 MiB/min`, Rust `86.05 → 84.04 MiB`, FDs `116 → 123`) **PASS**.

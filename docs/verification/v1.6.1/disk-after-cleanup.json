@@ -1,0 +1,26 @@
+{
+  "bytes": {
+    "repo_total": 1178805702,
+    ".git": 537157675,
+    "src_tauri_target": 0,
+    "node_modules": 0,
+    ".sysroot": 0,
+    "dist": 0,
+    "dist_packages": 326093945,
+    "dist_packages_v155": 0,
+    "dist_packages_v160": 163027516,
+    "dist_packages_v161": 163066103,
+    "docs": 206446061,
+    "test_artifacts": 102897329
+  },
+  "root_fs_free_bytes": 85042532352,
+  "root_fs_used_bytes": 66635194368,
+  "repo_reclaimed_bytes": 6553630450,
+  "repo_reclaimed_GiB": 6.1,
+  "tmp_reclaimed_bytes": 3791803953,
+  "tmp_reclaimed_GiB": 3.53,
+  "total_reclaimed_bytes": 10345434403,
+  "total_reclaimed_GiB": 9.63,
+  "repo_after_MiB": 1124.2,
+  "repo_before_GiB": 7.2
+}

@@ -473,6 +473,10 @@ impl ToolBroker<'_> {
                     ),
                 )
                 .await?;
+                let _tool_wait = manager
+                    .watchdog(run_id)
+                    .await
+                    .map(crate::agents::runner::BrokerToolWait::start);
                 let _permit = AUDIO_JOBS
                     .try_acquire()
                     .map_err(|_| AppError::Conflict("Audio inference worker is busy".into()))?;
@@ -627,6 +631,10 @@ impl ToolBroker<'_> {
                 let cancel = manager.cancellation(run_id).await.unwrap_or(fallback_rx);
                 let _slot = self.audio.db.acquire_production(self.project_id, crate::db::production::Kind::Speech, cancel.clone(), || {}).await
                     .ok_or_else(|| AppError::Process("Production request cancelled".into()))?;
+                let _tool_wait = manager
+                    .watchdog(run_id)
+                    .await
+                    .map(crate::agents::runner::BrokerToolWait::start);
                 let mut cancel = cancel;
                 let budget = speech_budget(&speech.text, online);
                 tokio::select! {
@@ -713,6 +721,10 @@ impl ToolBroker<'_> {
                 let cancel = manager.cancellation(run_id).await.unwrap_or(fallback_rx);
                 let _slot = self.audio.db.acquire_production(self.project_id, crate::db::production::Kind::Download, cancel.clone(), || {}).await
                     .ok_or_else(|| AppError::Process("Production request cancelled".into()))?;
+                let _tool_wait = manager
+                    .watchdog(run_id)
+                    .await
+                    .map(crate::agents::runner::BrokerToolWait::start);
                 let rx = cancel;
                 timeout(
                     Duration::from_secs(60),
@@ -928,6 +940,10 @@ impl ToolBroker<'_> {
                 }))
             }
             VALIDATE_COMP => {
+                let _tool_wait = manager
+                    .watchdog(run_id)
+                    .await
+                    .map(crate::agents::runner::BrokerToolWait::start);
                 let custom_dir = self.audio.paths.custom_engines_dir.clone();
                 let engine_id = self.engine_id.to_string();
                 let root = self.project_root.to_path_buf();
@@ -947,6 +963,10 @@ impl ToolBroker<'_> {
                 Ok(serde_json::to_value(report)?)
             }
             INSPECT_PREVIEW => {
+                let _tool_wait = manager
+                    .watchdog(run_id)
+                    .await
+                    .map(crate::agents::runner::BrokerToolWait::start);
                 let db = self.audio.db.clone();
                 let paths = self.audio.paths.clone();
                 let pid = self.project_id.to_string();

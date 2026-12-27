@@ -1,0 +1,63 @@
+{
+  "binary": "/tmp/fb161/final/usr/bin/framebridge-rust-studio",
+  "checks": {
+    "nle_live_export_mp4_with_real_audio": {
+      "status": "PASS",
+      "detail": {
+        "bytes": 2074082,
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio"
+            }
+          ],
+          "format": {
+            "duration": "4.000000"
+          }
+        },
+        "meanVolumeDb": -22.7,
+        "duration": 4.0
+      }
+    }
+  },
+  "voiceoverSource": "live Edge TTS WAV from tts-subtitles E2E",
+  "nleProjectId": "c4c69449-1519-4f71-b78e-65b8d6a43d5d",
+  "inserted": [
+    1,
+    1
+  ],
+  "job": [
+    "completed",
+    "/tmp/soft-neo-nle-live.mp4",
+    null
+  ],
+  "export": {
+    "bytes": 2074082,
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio"
+        }
+      ],
+      "format": {
+        "duration": "4.000000"
+      }
+    },
+    "meanVolumeDb": -22.7,
+    "duration": 4.0
+  },
+  "exitStatus": 0,
+  "pass": true
+}

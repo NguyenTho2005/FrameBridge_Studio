@@ -1,0 +1,258 @@
+{
+  "binary": "/tmp/fb161/final/usr/bin/framebridge-rust-studio",
+  "checks": {
+    "opencode_live_turn_completed": {
+      "status": "PASS",
+      "detail": {
+        "status": "completed",
+        "approvals": 3,
+        "elapsed": 337.16
+      }
+    },
+    "live_media_downloaded": {
+      "status": "PASS",
+      "detail": [
+        "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/11990269166_81b7218793_b-02ba79a4f065.jpg"
+      ]
+    },
+    "live_tts_generated": {
+      "status": "PASS",
+      "detail": [
+        [
+          "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-661f6d76-a64e-4152-89ba-4f0450f5bf62.wav",
+          "zerotts-vi-onnx",
+          3440
+        ]
+      ]
+    },
+    "opencode_edited_composition": {
+      "status": "PASS",
+      "detail": {
+        "usesWav": true,
+        "usesImage": true
+      }
+    },
+    "live_tts_audible": {
+      "status": "PASS",
+      "detail": {
+        "probe": {
+          "programs": [],
+          "streams": [
+            {
+              "codec_name": "pcm_s16le",
+              "sample_rate": "48000"
+            }
+          ],
+          "format": {
+            "duration": "3.440000"
+          }
+        },
+        "meanVolumeDb": -15.5
+      }
+    },
+    "hyperframes_mp4_with_real_audio": {
+      "status": "PASS",
+      "detail": [
+        {
+          "quality": "draft",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261227_031633_d631b1de-0bcd-4ca8-83ff-25f723125da2.mp4",
+          "error": null,
+          "seconds": 6.57,
+          "bytes": 176843,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "4.000000"
+            }
+          },
+          "meanVolumeDb": -16.2,
+          "evidence": "opencode-hyperframes-draft.mp4",
+          "durationSeconds": 4.0
+        },
+        {
+          "quality": "final",
+          "status": "completed",
+          "output": "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261227_031641_6ccc6023-3edb-4dc3-b442-6150000a51d8.mp4",
+          "error": null,
+          "seconds": 7.08,
+          "bytes": 331254,
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video"
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "4.000000"
+            }
+          },
+          "meanVolumeDb": -16.2,
+          "evidence": "opencode-hyperframes-final.mp4",
+          "durationSeconds": 4.0
+        }
+      ]
+    }
+  },
+  "approvals": [
+    {
+      "index": 1,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        615
+      ],
+      "card": {
+        "left": 270,
+        "right": 625,
+        "top": 90,
+        "bottom": 690
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 2,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        614
+      ],
+      "card": {
+        "left": 270,
+        "right": 625,
+        "top": 90,
+        "bottom": 690
+      },
+      "messageStatus": "running"
+    },
+    {
+      "index": 3,
+      "ocrWord": "‘Approve",
+      "xy": [
+        351,
+        614
+      ],
+      "card": {
+        "left": 270,
+        "right": 625,
+        "top": 90,
+        "bottom": 690
+      },
+      "messageStatus": "running"
+    }
+  ],
+  "startedAt": "2026-12-27T03:10:46Z",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "promptResult": {
+    "status": "completed",
+    "content": "Composition created and validated in `index.html`.\n\n- **Image path:** `assets/media/11990269166_81b7218793_b-02ba79a4f065.jpg`  \n  (“To the Moon!” by Matt Hecht, Public Domain Mark 1.0)\n- **WAV path:** `framebridge-narration-661f6d76-a64e-4152-89ba-4f0450f5bf62.wav`  \n  (ZeroTTS Vietnamese narration, 3.44s)\n\nIncluded:\n- 640×360, 30 fps, 4s HyperFrames composition with preserved `#root` attributes\n- Visible Vietnamese title caption: **“Chào Việt Nam”**\n- Project-relative `<img>` and `<audio data-start=\"0\" data-duration=\"4\">` references\n- Pinned local GSAP script with integrity hash\n- Single paused `window.__timelines.main` timeline animating only transform/opacity\n\n`framebridge_validate_composition` passed, and a draft render completed successfully (`out/draft_20261227_031548_c1b30474-526e-4cba-a3f7-826777277d39.mp4`).",
+    "approvals": 3,
+    "elapsedSeconds": 337.16
+  },
+  "assets": {
+    "wavs": [
+      "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-661f6d76-a64e-4152-89ba-4f0450f5bf62.wav"
+    ],
+    "images": [
+      "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/assets/media/11990269166_81b7218793_b-02ba79a4f065.jpg"
+    ],
+    "audioAssets": [
+      [
+        "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/framebridge-narration-661f6d76-a64e-4152-89ba-4f0450f5bf62.wav",
+        "zerotts-vi-onnx",
+        3440
+      ]
+    ]
+  },
+  "ttsProbe": {
+    "probe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "pcm_s16le",
+          "sample_rate": "48000"
+        }
+      ],
+      "format": {
+        "duration": "3.440000"
+      }
+    },
+    "meanVolumeDb": -15.5
+  },
+  "renders": [
+    {
+      "quality": "draft",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/out/draft_20261227_031633_d631b1de-0bcd-4ca8-83ff-25f723125da2.mp4",
+      "error": null,
+      "seconds": 6.57,
+      "bytes": 176843,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      },
+      "meanVolumeDb": -16.2,
+      "evidence": "opencode-hyperframes-draft.mp4",
+      "durationSeconds": 4.0
+    },
+    {
+      "quality": "final",
+      "status": "completed",
+      "output": "/tmp/fb-softneo-live-515661/profile/data/framebridge-rust-studio/projects/package-fixture/out/final_20261227_031641_6ccc6023-3edb-4dc3-b442-6150000a51d8.mp4",
+      "error": null,
+      "seconds": 7.08,
+      "bytes": 331254,
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      },
+      "meanVolumeDb": -16.2,
+      "evidence": "opencode-hyperframes-final.mp4",
+      "durationSeconds": 4.0
+    }
+  ],
+  "exitStatus": 0,
+  "appLogTail": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n\u001b[2m2026-12-27T03:10:48.917546Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mframebridge_rust_studio_lib\u001b[0m\u001b[2m:\u001b[0m FrameBridge Studio initialized in 127 ms\n",
+  "pass": true,
+  "finishedAt": "2026-12-27T03:16:48Z"
+}

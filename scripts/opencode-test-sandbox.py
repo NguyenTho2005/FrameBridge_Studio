@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Linux live-test launcher. Expose only the test project, public runtime and CA roots."""
+import os
+import sys
+from pathlib import Path
+
+project = Path(__file__).resolve().parent / "profile/data/framebridge-rust-studio/projects/package-fixture"
+if not project.is_dir() or project.resolve() != project or not project.is_relative_to("/tmp"):
+    sys.exit("Refusing to launch outside a temporary project")
+binary = (Path.home() / ".opencode/bin/opencode").resolve(strict=True)
+args = [
+    "/usr/bin/bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc",
+    "--unshare-uts", "--clearenv", "--ro-bind", "/usr", "/usr",
+    "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+    "--symlink", "usr/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev",
+    "--tmpfs", "/tmp", "--dir", "/home/test", "--setenv", "HOME", "/home/test",
+    "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8",
+    "--ro-bind", str(binary), "/agent", "--bind", str(project), str(project),
+    "--chdir", str(project),
+]
+for path in ["/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/ssl/certs"]:
+    args.extend(["--ro-bind", str(Path(path).resolve()), path])
+if "OPENCODE_CONFIG_CONTENT" in os.environ:
+    args.extend(["--setenv", "OPENCODE_CONFIG_CONTENT", os.environ["OPENCODE_CONFIG_CONTENT"]])
+os.execv(args[0], [*args, "/agent", *sys.argv[1:]])

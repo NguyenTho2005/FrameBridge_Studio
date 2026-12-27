@@ -1,34 +1,30 @@
-# Disk Cleanup Report (`v1.6.0` Release Candidate)
+# Disk Cleanup Report (`v1.6.1` Release Candidate)
 
-Previous `v1.5.4` report preserved in Git history; full `v1.6.0` details in [`docs/verification/v1.6.0/README.md`](verification/v1.6.0/README.md).
+Previous `v1.6.0` report preserved in Git history; full `v1.6.1` details in [`docs/verification/v1.6.1/README.md`](verification/v1.6.1/README.md).
 
-## Before / After (`v1.6.0`)
+## Before / After (`v1.6.1`)
 
-| Scope | `v1.5.5` Clean Baseline | `v1.6.0` Pre-Cleanup Peak | `v1.6.0` Post-Cleanup |
-| --- | ---: | ---: | ---: |
-| Workspace root (`du -sb .`) | `~1.52 GB` | `8.09 GiB` (`8,684,450,490 B`) | **`1.04 GiB` (`1,113,220,390 B`)** |
-| `/tmp` build/test scratch | — | `2.44 GiB` (`2,624,372,777 B`) | **`0 B`** |
-| **Total reclaimed** | — | — | **`9.50 GiB` (`10,195,602,877 B`)** |
+| Scope | `v1.6.1` Pre-Cleanup Peak | `v1.6.1` Post-Cleanup |
+| --- | ---: | ---: |
+| Workspace root (`du -sb .`) | `7.20 GiB` (`7,732,436,152 B`) | **`1,124.20 MiB` (`1,178,805,702 B`)** |
+| `/tmp` build/test scratch | `3.53 GiB` (`3,791,803,953 B`) | **`0 B`** |
+| **Total reclaimed** | — | **`9.63 GiB` (`10,345,434,403 B`)** |
+| Root FS free (`df -B1 /`) | `74,711,785,472 B` | **`85,042,532,352 B`** |
 
-## Removed (Reproducible / Superseded / Untracked Only)
-- `node scripts/clean.mjs all --yes` reclaimed **`6.74 GiB` (`7,240,328,990 B`)**: `src-tauri/target` (`6.60 GiB`), `node_modules` (`130.56 MiB`), `.sysroot` (`11.62 MiB`), `dist` (`1.26 MiB`).
-- `/tmp` scratch (`2.44 GiB`): `/tmp/fb160` (MinGW cross-build target), `/tmp/fb160-pkg-deb`, `/tmp/fb-pair-*`, `/tmp/fb-softneo-*`.
-- Superseded rollback packages: `dist-packages/v1.5.4/` and `dist-packages/rollback-0ea453f0/` (`~316 MiB`).
-- `15` unlinked duplicate staging directories in `docs/verification/v1.5.5/` (`85,738,074 B`; **62/62** relative links in `v1.5.5/README.md` verified intact).
-- `1,026` untracked media files in `docs/verification/v1.5.4/` (`240,218,839 B`; all `.md`, `.json`, `.log` reports kept).
+## Removed (Canonical Paths Verified, Reproducible / Superseded Only)
+- Repo build/dev caches (**`6.10 GiB`** / `6,553,630,450 B`): `src-tauri/target` (`6,226,575,629 B`), `node_modules` (`136,663,721 B`), `.sysroot` (`23,935,185 B`), `dist` (`1,326,447 B`), superseded `dist-packages/v1.5.5/` (`164,992,652 B`).
+- Temporary staging/extraction dirs (**`3.53 GiB`** / `3,791,803,953 B`): `/tmp/fb161`, `/tmp/fb161-pkg-deb`, `/tmp/fb161-pkg-rpm`, `/tmp/fb161-pkg-160`, `/tmp/fb161-whisper`, `/tmp/fbdiag-*.png`, and temporary `docs/verification/v1.6.1/embed-smoke.png`.
 
-## Post-Cleanup Workspace Breakdown (`1.04 GiB` / `1.1G` `du -sh`)
+## Post-Cleanup Workspace Breakdown (`1,124.20 MiB`)
 
-| Path | Size | Purpose |
+| Path | Size (`du -sb`) | Purpose |
 | --- | ---: | --- |
-| `.git/` | `513M` | Full Git history (untouched) |
-| `dist-packages/` | `313M` | `v1.6.0` Linux packages (`AppImage` `144.4 MiB`, `DEB` `4.77 MiB`, `RPM` `6.27 MiB`, `SHA256SUMS`) + `v1.5.5/` rollback (`158M`) |
-| `docs/` | `142M` | Documentation & verification evidence (`v1.6.0`: `53M`, `v1.5.5`: `32M`, `v1.5.3-soft-neo`: `31M`, `v1.5.4`: `3.2M`) |
-| `test-artifacts/` | `100M` | Git-tracked test drivers & regression fixtures |
-| `src-tauri/` | `4.5M` | Rust/Tauri source, tests, packaging, lockfile |
-| `src/` | `1.7M` | React/TypeScript frontend source |
-| `scripts/` | `476K` | Build, optimize, cleanup & verification scripts |
+| `.git/` | `537,157,675 B` (`512.3 MiB`) | Full Git history (untouched) |
+| `dist-packages/v1.6.1/` | `163,066,103 B` (`155.5 MiB`) | `v1.6.1` Linux packages (hardlinked at `dist-packages/`) |
+| `dist-packages/v1.6.0/` | `163,027,516 B` (`155.5 MiB`) | Active `v1.6.0` rollback (`SHA256SUMS` 3/3 OK) |
+| `docs/` | `206,446,061 B` (`196.9 MiB`) | Documentation & verification evidence |
+| `test-artifacts/` | `102,897,329 B` (`98.1 MiB`) | Git-tracked test drivers & regression fixtures |
 
-## Preserved & Post-Cleanup Verification
-- Zero source files, lockfiles, `.git` history, `dist-packages/v1.5.5/` rollback, or user XDG data touched (`storage-before.json == storage-after.json`).
-- Verified without rebuilding: `bash scripts/verify-release.sh` → `release 1.6.0 verified`; `SHA256SUMS` 3/3 OK (`v1.6.0` and `v1.5.5`); `verify-soft-neo-packages-ui.py` → `appimage PASS`, `deb PASS`, `rpm PASS`.
+## Preserved & Post-Cleanup Verification (No Rebuild)
+- Zero source files, lockfiles, `.git` history, `dist-packages/v1.6.0/` rollback, or user XDG data touched (`storage-before.json == storage-after.json`).
+- `bash scripts/verify-release.sh` → `release 1.6.1 verified`; `SHA256SUMS` 3/3 OK (`v1.6.0` & `v1.6.1`); AppImage launch post-cleanup → `closed=0`, `unique_colors=2918`, `bg=[25,25,31]`, `center=[15,15,19]`, `crit=0`.

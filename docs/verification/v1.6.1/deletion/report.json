@@ -1,0 +1,38 @@
+{
+  "cases": {
+    "missing_managed_dialog": {
+      "showsManaged": true,
+      "showsMissing": true,
+      "notExternal": true
+    },
+    "cancel_preserves_missing": true,
+    "managed_dialog": {
+      "showsManaged": true,
+      "nonZeroSize": true
+    },
+    "managed_remove_library": true,
+    "managed_undo_restore": true,
+    "managed_move_to_trash": true,
+    "managed_restore_from_trash": true,
+    "external_dialog": {
+      "showsExternal": true,
+      "showsOptIn": true,
+      "nonZeroSize": true
+    },
+    "external_opt_in_enabled_options": true,
+    "external_move_to_trash_opt_in": true,
+    "external_restore_from_trash": true,
+    "shared_blocked": true,
+    "active_render_blocked": true,
+    "legacy_dialog": {
+      "showsExternal": true,
+      "showsOptIn": true
+    },
+    "missing_cleanup_via_ui": true,
+    "permanent_wrong_name_blocked": true,
+    "managed_permanent_delete": true
+  },
+  "work": "/tmp/fb-del-e2e-obqx0fbe",
+  "sqliteIntegrity": "ok",
+  "ok": true
+}

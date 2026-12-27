@@ -2,7 +2,42 @@ use super::{
     detect_awaiting_permission, detect_permission_denied, parse_plain_line, resolve_profile_bin,
     sanitize_env_overrides, AgentInvocationRequest, BuiltCliCommand, ParsedAgentLine,
 };
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
+use serde_json::{json, Value};
+
+// Append mandatory restrictions after user-supplied rules. OpenCode 2 defaults
+// to allowing external directories. Shell commands can also access paths that
+// aren't visible to the provider's file tool checks.
+pub(super) fn restrict_opencode_config(raw: Option<&str>) -> AppResult<String> {
+    let invalid = || AppError::Validation("Invalid OpenCode inline permissions".into());
+    let mut config = match raw {
+        Some(s) if !s.trim().is_empty() => {
+            serde_json::from_str::<Value>(s).map_err(|_| invalid())?
+        }
+        _ => json!({}),
+    };
+    let rules = config
+        .as_object_mut()
+        .ok_or_else(invalid)?
+        .entry("permissions")
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+        .ok_or_else(invalid)?;
+    for action in ["external_directory", "shell"] {
+        rules.push(json!({"action":action, "resource":"*", "effect":"deny"}));
+    }
+    Ok(config.to_string())
+}
+
+pub(super) fn restricted_env(
+    req: &AgentInvocationRequest,
+) -> AppResult<std::collections::BTreeMap<String, String>> {
+    let mut env = sanitize_env_overrides(&req.profile, &req.project_dir);
+    let key = "OPENCODE_CONFIG_CONTENT";
+    let raw = env.remove(key).or_else(|| std::env::var(key).ok());
+    env.insert(key.to_owned(), restrict_opencode_config(raw.as_deref())?);
+    Ok(env)
+}
 
 pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand> {
     let executable = resolve_profile_bin(&req.profile, "opencode")?;
@@ -47,7 +82,7 @@ pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand>
         executable,
         args,
         stdin_payload: None,
-        extra_env: sanitize_env_overrides(&req.profile, &req.project_dir),
+        extra_env: restricted_env(req)?,
     })
 }
 
