@@ -102,7 +102,8 @@ const STATUS_BADGE_MAP: Record<string, { key: TranslationKey; cls: string }> = {
   validation_failed: { key: "statusValidationFailed", cls: "err" },
   rendering: { key: "statusRendering", cls: "info" },
   preview_ready: { key: "statusPreviewReady", cls: "ok" },
-  completed: { key: "statusCompleted", cls: "ok" },
+  completed: { key: "statusAgentReplied", cls: "info" },
+  incomplete: { key: "statusAgentIncomplete", cls: "warn" },
   login_required: { key: "statusLoginRequired", cls: "warn" },
   quota_exhausted: { key: "statusQuotaExhausted", cls: "warn" },
   rate_limited: { key: "statusRateLimited", cls: "warn" },
@@ -642,7 +643,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                           fontWeight: 500,
                         }}
                       >
-                        {t("statusCompleted")}
+                        {t("statusAgentReplied")}
                       </span>
                     )}
                   </div>
@@ -659,6 +660,39 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                   {msg.content && !isUser ? <AgentMarkdown text={msg.content} />
                     : msg.content || (msg.status === "running" ? t("thinkingPlaceholder") : "")}
                 </div>
+
+                {!isUser && msg.status === "incomplete" && (
+                  <div
+                    role="status"
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: 12,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <span>{t("agentIncompleteHint")}</span>
+                    {latest?.id === msg.id && msg.sessionId === activeSessionId &&
+                      !activeRunId && activeProfileId && !terminalOnly && !attachmentDraft.busy &&
+                      !prompt.trim() && !attachmentDraft.rows.length && (
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() =>
+                            onSendPrompt(
+                              t("agentContinuePrompt"),
+                              availableEfforts.includes(effort) ? effort : undefined,
+                              "edit"
+                            )
+                          }
+                        >
+                          {t("agentContinueVideo")}
+                        </button>
+                    )}
+                  </div>
+                )}
 
                 {msg.changedFiles.length > 0 && (
                   <div className="row" style={{ flexWrap: "wrap", gap: 4 }}>

@@ -866,6 +866,45 @@ pub fn resolve_skills_for_turn(
         try_add(core);
     }
 
+    // An explicit skill in this brief outranks defaults saved on the project.
+    let mut explicit_tokens: Vec<&str> = Vec::new();
+    let mut rest = prompt_lower.as_str();
+    while let Some(idx) = rest.find("skill") {
+        let before = &rest[..idx];
+        let after = &rest[idx + 5..];
+        let before_ok = before.is_empty()
+            || !before.chars().next_back().is_some_and(char::is_alphanumeric);
+        let after_ok = after.is_empty()
+            || !after.chars().next().is_some_and(char::is_alphanumeric);
+        if before_ok && after_ok {
+            let post = after.trim_start_matches([' ', '\t', ':', '`', '"', '\'', '*']);
+            let post_tok = post
+                .split(|c: char| !c.is_alphanumeric() && c != '-' && c != '_')
+                .next()
+                .unwrap_or("");
+            if !post_tok.is_empty() {
+                explicit_tokens.push(post_tok);
+            }
+            let pre = before.trim_end_matches([' ', '\t', '`', '"', '\'', '*']);
+            let pre_tok = pre
+                .rsplit(|c: char| !c.is_alphanumeric() && c != '-' && c != '_')
+                .next()
+                .unwrap_or("");
+            if !pre_tok.is_empty() {
+                explicit_tokens.push(pre_tok);
+            }
+        }
+        rest = after;
+    }
+    for token in explicit_tokens {
+        if let Some(skill) = catalog
+            .iter()
+            .find(|s| s.duplicate_of.is_none() && s.name.eq_ignore_ascii_case(token))
+        {
+            try_add(skill);
+        }
+    }
+
     // Priority 2: User-explicitly-selected skills.
     for sel in user_selected {
         match catalog
@@ -1107,6 +1146,38 @@ fn compact_skill_instructions(body: &str, max_chars: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn production_followups_prioritize_named_skills_over_saved_defaults() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        for name in ["raea", "bevy", "threejs", "coded-diorama-shorts"] {
+            fs::create_dir_all(root.join(name)).unwrap();
+            fs::write(root.join(name).join("SKILL.md"), format!("---\nname: {name}\n---\nUse the library.")).unwrap();
+        }
+        let mut skills = Vec::new();
+        scan_dir_for_skills(&root, "test", &mut HashSet::new(), &mut skills);
+        for s in &mut skills { s.available = true; }
+        let resolve = |skills: &[SkillInfo], prompt: &str| resolve_skills_for_turn(
+            "raea", "studio", TaskMode::Generate, prompt,
+            &["bevy".into(), "threejs".into()], None, &[], skills, None,
+        );
+        let result = resolve(&skills, "Dựng phim dùng skill `coded-diorama-shorts` và ThreeJS");
+        assert_eq!(result.loaded_names, ["raea", "coded-diorama-shorts", "bevy"]);
+        assert_eq!(
+            resolve(&skills, "use the coded-diorama-shorts skill").loaded_names,
+            ["raea", "coded-diorama-shorts", "bevy"]
+        );
+        assert_eq!(
+            resolve(&skills, "dùng skill: coded-diorama-shorts").loaded_names,
+            ["raea", "coded-diorama-shorts", "bevy"]
+        );
+        skills.iter_mut().find(|s| s.name == "coded-diorama-shorts").unwrap().disabled = true;
+        assert_eq!(
+            resolve(&skills, "Dựng phim dùng skill `coded-diorama-shorts` và ThreeJS").loaded_names,
+            ["raea", "bevy", "threejs"]
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn parses_skill_frontmatter_and_limits_prompt_context() {

@@ -8,3 +8,4 @@ pub mod broker_media;
 pub(crate) mod broker_mcp_http;
 mod broker_research;
 pub(crate) mod tool_broker;
+mod production;

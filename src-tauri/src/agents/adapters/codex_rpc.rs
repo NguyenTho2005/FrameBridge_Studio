@@ -3,7 +3,10 @@ use super::{
     BuiltCliCommand, ParsedAgentLine,
 };
 use crate::{
-    agents::{runner::AgentRunManager, tool_broker::{self, ToolBroker}},
+    agents::{
+        runner::AgentRunManager,
+        tool_broker::{self, ToolBroker},
+    },
     db::models::AgentProfile,
     error::{AppError, AppResult},
 };
@@ -141,23 +144,19 @@ pub(crate) async fn run(
         "read-only"
     };
     let approval_policy = if allow_full { "never" } else { "on-request" };
-    let mut params =
-        json!({"cwd":cwd,"model":request.model_id,"sandbox":sandbox,"approvalPolicy":approval_policy});
+    let mut params = json!({"cwd":cwd,"model":request.model_id,"sandbox":sandbox,"approvalPolicy":approval_policy});
     let thread_method = if let Some(thread) = &request.external_session_id {
         params["threadId"] = json!(thread);
         params["excludeTurns"] = json!(true);
         "thread/resume"
     } else {
         if let Some(tools) = broker {
-            params["dynamicTools"] = json!(tool_broker::definitions_for_scope(tools.allow_audio_output));
+            params["dynamicTools"] =
+                json!(tool_broker::definitions_for_scope(tools.allow_audio_output));
         }
         "thread/start"
     };
-    let result = rpc
-        .call(2, thread_method, params, &mut |line| {
-            emit(ParsedAgentLine::Log(line))
-        })
-        .await?;
+    let result = rpc.call(2, thread_method, params, &mut |_| {}).await?;
     let thread = result["thread"]["id"]
         .as_str()
         .ok_or_else(|| AppError::Process("Codex returned no thread ID".into()))?;
@@ -175,17 +174,11 @@ pub(crate) async fn run(
             input.push(json!({"type":"localImage","path":path}));
         }
     }
-    let turn = rpc
-        .call_streaming(
-            3,
-            "turn/start",
-            json!({"threadId":thread,"input":input,"effort":request.reasoning_effort}),
-            &mut |line| emit(ParsedAgentLine::Log(line)),
-        )
-        .await?;
-    let turn = turn["turn"]["id"]
-        .as_str()
-        .ok_or_else(|| AppError::Process("Codex returned no turn ID".into()))?;
+    let mut turn = start_turn(&mut rpc, 3, thread, input, request, false).await?;
+    let mut can_correct = request.mode.expects_changes();
+    let mut correcting = false;
+    let mut edited_source = false;
+    let mut has_message = false;
     let mut streamed = HashSet::new();
 
     loop {
@@ -207,12 +200,25 @@ pub(crate) async fn run(
         if let Some(id) = event.get("id").filter(|_| !method.is_empty()) {
             if method == "item/tool/call" {
                 let name = params["tool"].as_str().unwrap_or_default();
+                let inspection = tool_broker::is_composition_inspection(name);
                 let result = match broker {
-                    Some(broker) if params["threadId"] == thread && params["turnId"] == turn
-                        && params["namespace"].is_null() => {
-                        let call = broker.call(name, &params["arguments"], manager, run_id, |id, detail| {
-                            emit(ParsedAgentLine::Approval { id, detail });
-                        });
+                    _ if correcting && !inspection => Err(AppError::PermissionDenied(
+                        "Automatic integration is restricted to source edits and validation".into(),
+                    )),
+                    Some(broker)
+                        if params["threadId"] == thread
+                            && params["turnId"] == turn
+                            && params["namespace"].is_null() =>
+                    {
+                        let call = broker.call(
+                            name,
+                            &params["arguments"],
+                            manager,
+                            run_id,
+                            |id, detail| {
+                                emit(ParsedAgentLine::Approval { id, detail });
+                            },
+                        );
                         tokio::select! {
                             biased;
                             _ = async { let _ = cancel.wait_for(|cancelled| *cancelled).await; } => {
@@ -222,16 +228,24 @@ pub(crate) async fn run(
                             result = call => result,
                         }
                     }
-                    _ => Err(AppError::PermissionDenied("Tool call is outside the active FrameBridge turn".into())),
+                    _ => Err(AppError::PermissionDenied(
+                        "Tool call is outside the active FrameBridge turn".into(),
+                    )),
                 };
                 let success = result.is_ok();
-                let content = result.unwrap_or_else(|error| json!({"code":error.code(),"message":error.to_string()}));
+                can_correct &= success && inspection;
+                let content = result.unwrap_or_else(
+                    |error| json!({"code":error.code(),"message":error.to_string()}),
+                );
                 rpc.write(json!({"id":id,"result":{
                     "success": success,
                     "contentItems":[{"type":"inputText","text":content.to_string()}]
-                }})).await?;
+                }}))
+                .await?;
                 continue;
             }
+            can_correct = false; // Never follow up automatically after a permission boundary.
+            let allow_full = allow_full && !correcting;
             let decision = match method {
                 "item/commandExecution/requestApproval" | "item/fileChange/requestApproval" => {
                     let detail = params["command"]
@@ -261,8 +275,10 @@ pub(crate) async fn run(
                             .get("permissions")
                             .cloned()
                             .unwrap_or_else(|| json!({}));
-                        rpc.write(json!({"id":id,"result":{"permissions":perms,"scope":"session"}}))
-                            .await?;
+                        rpc.write(
+                            json!({"id":id,"result":{"permissions":perms,"scope":"session"}}),
+                        )
+                        .await?;
                         emit(ParsedAgentLine::Log(
                             "[permission] Full-access granted additional permissions".into(),
                         ));
@@ -284,10 +300,20 @@ pub(crate) async fn run(
                 .await?;
             continue;
         }
+        if params["threadId"].as_str().is_some_and(|id| id != thread)
+            || params["turnId"].as_str().is_some_and(|id| id != turn)
+        {
+            continue;
+        }
         match method {
             "item/agentMessage/delta" => {
                 if let Some(delta) = params["delta"].as_str() {
-                    streamed.insert(params["itemId"].clone());
+                    if streamed.insert(params["itemId"].clone()) {
+                        if has_message {
+                            emit(ParsedAgentLine::TextDelta("\n\n".into()));
+                        }
+                        has_message = true;
+                    }
                     emit(ParsedAgentLine::TextDelta(delta.into()));
                 }
             }
@@ -302,17 +328,49 @@ pub(crate) async fn run(
             "item/started" | "item/completed" => {
                 let item = &params["item"];
                 let kind = item["type"].as_str().unwrap_or_default();
+                if method == "item/completed" {
+                    edited_source |= kind == "fileChange"
+                        && item["status"] == "completed"
+                        && params["threadId"] == thread
+                        && params["turnId"] == turn
+                        && item["changes"].as_array().is_some_and(|changes| {
+                            changes.iter().any(|change| {
+                                let Some(path) = change["path"].as_str() else {
+                                    return false;
+                                };
+                                let path = cwd.join(path);
+                                matches!(
+                                    path.extension().and_then(|e| e.to_str()),
+                                    Some("tsx" | "ts" | "jsx" | "js" | "html")
+                                ) && path
+                                    .canonicalize()
+                                    .is_ok_and(|path| path.starts_with(cwd) && path.is_file())
+                            })
+                        });
+                    can_correct &= !matches!(
+                        item["status"].as_str(),
+                        Some("failed" | "declined" | "cancelled")
+                    ) && kind != "mcpToolCall";
+                }
                 if kind == "agentMessage"
                     && method == "item/completed"
                     && !streamed.contains(&item["id"])
                 {
                     if let Some(text) = item["text"].as_str() {
+                        if has_message {
+                            emit(ParsedAgentLine::TextDelta("\n\n".into()));
+                        }
+                        has_message = true;
                         emit(ParsedAgentLine::TextDelta(text.into()));
                     }
                 } else if matches!(
                     kind,
                     "commandExecution" | "fileChange" | "mcpToolCall" | "dynamicToolCall"
                 ) {
+                    let kind = item["tool"]
+                        .as_str()
+                        .filter(|name| name.starts_with("framebridge_"))
+                        .unwrap_or(kind);
                     emit(if method == "item/started" {
                         ParsedAgentLine::ToolCall(kind.into())
                     } else {
@@ -330,9 +388,63 @@ pub(crate) async fn run(
                         .unwrap_or("Codex turn did not complete");
                     return Err(AppError::Process(error.into()));
                 }
-                return Ok(true);
+                // One corrective turn in the same thread, never a replay of the original request.
+                if !can_correct || !edited_source || *cancel.borrow() {
+                    return Ok(true);
+                }
+                let (Some(tools), Some(tx)) = (broker, manager.watchdog(run_id).await) else {
+                    return Ok(true);
+                };
+                let state = *tx.borrow();
+                if state.verified_export
+                    || state.pending_approvals != 0
+                    || !tools.allow_audio_output
+                {
+                    return Ok(true);
+                }
+                let Some(issue) = state.movie.issue(tools.project_root, tools.engine_id) else {
+                    return Ok(true);
+                };
+                if *cancel.borrow() {
+                    return Ok(true);
+                }
+                can_correct = false;
+                correcting = true;
+                emit(ParsedAgentLine::Progress(
+                    "Checking the active composition and integrating unfinished scenes".into(),
+                ));
+                let correction = format!(
+                    "FrameBridge detected unfinished integration. {issue} Continue only the original requested source work, using the files already written. Respect all prior limits. Do not repeat any tool with side effects, render, generate audio, download, install, or spend credits. Validate the active composition. If blocked or awaiting user input, explain and stop."
+                );
+                let input = vec![json!({"type":"text","text":correction,"textElements":[]})];
+                turn = start_turn(&mut rpc, 5, thread, input, request, correcting).await?;
+                streamed.clear();
             }
+            "mcpServer/startupStatus/updated" | "thread/status/changed" | "turn/started" => {}
             _ => emit(ParsedAgentLine::Log(line)),
         }
     }
+}
+
+async fn start_turn(
+    rpc: &mut RpcProcess,
+    id: u32,
+    thread: &str,
+    input: Vec<Value>,
+    request: &AgentInvocationRequest,
+    correcting: bool,
+) -> AppResult<String> {
+    let mut params = json!({"threadId":thread,"input":input,"effort":request.reasoning_effort});
+    if correcting {
+        params["sandboxPolicy"] = json!({"type":"workspaceWrite","networkAccess":false,
+            "excludeSlashTmp":true,"excludeTmpdirEnvVar":true});
+        params["approvalPolicy"] = json!("never");
+    }
+    let result = rpc
+        .call_streaming(id, "turn/start", params, &mut |_| {})
+        .await?;
+    result["turn"]["id"]
+        .as_str()
+        .map(str::to_owned)
+        .ok_or_else(|| AppError::Process("Codex returned no turn ID".into()))
 }

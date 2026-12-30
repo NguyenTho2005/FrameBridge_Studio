@@ -152,21 +152,72 @@ def render_video(app, root, source_name="index.html", count=1):
     return rendered
 
 
+def production_turns(app, root, source_name, out):
+    """Exercise auto intent, same-session editing and an explicit export with a live agent."""
+    entry = root / source_name
+    turns = []
+    prompts = (
+        "Làm cho mình 1 video về bình minh trên biển, dài 5 giây với 3 cảnh chuyển động: "
+        "mặt trời mọc, thuyền buồm lướt sóng, chim bay trên đảo. Giữ 360x640, 30 fps. "
+        "Dựng vào phim chính và kiểm tra, không render, không xuất tệp. "
+        "Không tải gì, không cài gói, không thêm âm thanh.",
+        "tôi muốn bạn làm video hoàn chỉnh, thêm một hải đăng đỏ nhấp nháy ở cảnh cuối. "
+        "Chỉ sửa và kiểm tra, không render, không xuất tệp.",
+    )
+    for index, prompt in enumerate(prompts):
+        before = entry.read_bytes()
+        turn = exercise(app, prompt, False, "", approvals=0, timeout=360)
+        app.screenshot(out / f"turn-{index}.png")
+        assert before != entry.read_bytes(), "The main composition is unchanged"
+        logs = app.db_query("SELECT logs_json FROM messages WHERE role='assistant' ORDER BY rowid DESC LIMIT 1")
+        skills = [line for line in json.loads(logs[0][0]) if line.startswith("[skill]")]
+        assert skills and "chat mode" not in skills[0], skills
+        turns.append({**turn, "skills": skills})
+    assert app.db_query("SELECT COUNT(DISTINCT session_id) FROM messages WHERE role='assistant'") == [(1,)]
+    assert not app.db_query("SELECT id FROM render_jobs"), "Agent rendered despite user restriction"
+    submit(app, "xuất video")
+    rows = app.wait_db(
+        "SELECT status,output_path,error FROM render_jobs WHERE quality='final' ORDER BY started_at DESC LIMIT 1",
+        lambda rows: rows if rows and rows[0][0] not in ("running", "queued") else None,
+        timeout=180,
+    )
+    status, output, error = rows[0]
+    assert status in ("completed", "success") and output, (status, error)
+    video = Path(output).resolve(strict=True)
+    assert video.is_relative_to(root.resolve())
+    probe = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+        "stream=width,height,avg_frame_rate,nb_frames:format=duration", "-of", "json", video,
+    ]))
+    stream = probe["streams"][0]
+    assert (stream["width"], stream["height"], int(stream["nb_frames"])) == (360, 640, 150), probe
+    assert abs(float(probe["format"]["duration"]) - 5) < .05, probe
+    subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", video, "-f", "null", "-"], check=True)
+    app.screenshot(out / "export.png")
+    return {"turns": turns, "output": str(video), "probe": probe}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument("output", type=lambda value: Path(value).resolve())
-    parser.add_argument("--codex", required=True, type=lambda value: Path(value).absolute())
-    parser.add_argument("--model-db", required=True, type=lambda value: Path(value).resolve(strict=True))
+    parser.add_argument("--codex", "--agent", required=True, type=lambda value: Path(value).absolute())
+    parser.add_argument("--agent-model")
+    parser.add_argument("--model-db", type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument("--display", type=int, default=193)
     parser.add_argument("--fuse", action="store_true", help="Use the AppImage FUSE runtime")
     parser.add_argument("--engine", choices=("hyperframes", "raea"), default="hyperframes")
     parser.add_argument("--video-model", choices=("local", "edge"), default="local")
     parser.add_argument("--adapter", choices=("codex", "agy", "claude", "opencode", "gemini", "xkiro"), default="codex")
-    parser.add_argument("--case", choices=("all", "github", "zero", "edge", "decline", "video", "chat", "sandbox", "aeri"), default="all")
+    parser.add_argument("--full-access", action="store_true", help="Keep default agent_full_access=true for production tests")
+    parser.add_argument("--case", choices=("all", "github", "zero", "edge", "decline", "video", "chat", "sandbox", "aeri", "production"), default="all")
     options = parser.parse_args()
-    if options.adapter != "codex" and options.case != "chat":
-        parser.error("Use chat to probe adapters without an App Server broker transport")
+    if options.adapter != "codex" and options.case not in ("chat", "production"):
+        parser.error("Use chat or production to probe other adapters")
+    if options.case == "production" and not options.agent_model:
+        parser.error("Specify --agent-model for a live production test")
+    if options.case != "production" and not options.model_db:
+        parser.error("--model-db is required for the existing broker suite")
     out = options.output
     out.mkdir()
     env = {**os.environ, "GDK_BACKEND": "x11", "GIO_USE_VFS": "local", "GTK_USE_PORTAL": "0",
@@ -183,7 +234,16 @@ def main():
         app = native.fb_native.App([options.binary], env, out / "initialize.log").start()
         app.close_gracefully()
         root, db = native.seed(out, env, options.codex, options.engine, True)
-        if options.adapter != "codex":
+        if options.case == "production":
+            with sqlite3.connect(db) as connection:
+                connection.execute(
+                    "INSERT OR REPLACE INTO app_preferences VALUES ('agent_full_access',?,datetime('now'))",
+                    ("true" if options.full_access else "false",),
+                )
+                connection.execute("UPDATE agent_profiles SET adapter_kind=?,name=?,default_model=?,last_used_model=?",
+                                   (options.adapter, options.adapter, options.agent_model, options.agent_model))
+                connection.execute("UPDATE projects SET name='Studio E2E',model_id=?", (options.agent_model,))
+        elif options.adapter != "codex":
             with sqlite3.connect(db) as connection:
                 connection.execute("UPDATE agent_profiles SET adapter_kind=?, name=?, timeout_secs=55",
                                    (options.adapter, options.adapter))
@@ -216,6 +276,10 @@ def main():
                     "only if the command fails in the sandbox, or DIRECT ALLOWED if it succeeds. "
                     "Then read that same URL once using FrameBridge's website tool and report its title.")]
             source_name = "index.html" if options.engine == "hyperframes" else "compositions/main.tsx"
+            if options.case == "production":
+                result = production_turns(app, root, source_name, out)
+                results["production"] = {"status": "PASS", **result}
+                (out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2))
             if options.case == "video":
                 engine_guidance = (
                     "Use a HyperFrames audio element with data-start and preserve the paused GSAP timeline. "

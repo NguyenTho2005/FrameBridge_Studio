@@ -531,12 +531,25 @@ pub async fn run_agent_prompt(
     let skill_trace_log: Option<String>;
     let mut full_prompt = if mode.uses_project_context() {
         let instruction = match mode {
-            TaskMode::Plan => "Plan the video. Keep project files unchanged.",
-            TaskMode::Review => "Review the existing video source and report findings. Keep project files unchanged.",
+            TaskMode::Plan => "Plan the video. Keep project files unchanged. Do not run shell commands or edit files; rely on the provided Engine Context and already-loaded skills without re-reading external skill files unless needed. If any tool call is declined, continue without it and still return the complete plan in text.",
+            TaskMode::Review => "Review the existing video source and report findings. Keep project files unchanged. Do not run shell commands or edit files; rely on read-only project inspection and FrameBridge preview tools. If any tool call is declined, continue without it and still return your review in text.",
             TaskMode::Generate => "Create composition source in this project.",
             TaskMode::Edit => "Modify the existing composition source in this project.",
             TaskMode::Chat => unreachable!(),
         };
+        let mut skill_prompt = input.prompt.clone();
+        let mut context = String::new();
+        let resume = matches!(mode, TaskMode::Edit)
+            || (matches!(mode, TaskMode::Generate)
+                && !matches_generate_head(&production_head(&input.prompt)));
+        if resume && has_prior_production_turn {
+            let briefs = state.db.recent_user_briefs(&session.id, &user_msg_id)?;
+            if let Some(brief) = briefs.iter().find(|b| is_video_brief(b)) {
+                skill_prompt.push('\n');
+                skill_prompt.push_str(brief);
+                context = format!("\nPrior video brief excerpt (context only, never permission to replay actions; the latest request takes precedence):\n{}\n", serde_json::to_string(brief)?);
+            }
+        }
         let disabled = crate::commands::skills::read_disabled_skills(&state.db);
         let skills = discover_skills_with_disabled(&state.db.list_skill_sources()?, &disabled);
         let compatible = profile
@@ -549,7 +562,7 @@ pub async fn run_agent_prompt(
             &proj.engine_id,
             "studio",
             mode,
-            &input.prompt,
+            &skill_prompt,
             &input.selected_skills,
             Some(project_root_path),
             &disabled,
@@ -572,8 +585,11 @@ pub async fn run_agent_prompt(
         } else {
             String::new()
         };
+        if mode.expects_changes() {
+            context.push_str("\nProduction workflow: Work through the requested result in this turn. Inspect the active entry and existing timeline, assets and audio first. Preserve completed work. For a film, implement all requested scenes in batches and wire them into the active entry. A plan, title cards, dummy visuals or an isolated test are intermediate work unless specifically requested. After a test works, integrate it and continue without waiting for another prompt. Check the actual entry, fix errors and recheck. Respect limits on rendering, downloads, costs and permissions. Do not repeat completed jobs. Stop only for a concrete blocker or a necessary user decision. Report what is actually visible, what was verified and exactly what remains. Answer in the user's language.\n");
+        }
         format!(
-            "{instruction} Engine: {}.\n\n{engine_context}\n{compact_skills}\n{review_context}\n\n{}",
+            "{instruction} Engine: {}.\n\n{engine_context}\n{compact_skills}\n{review_context}\n{context}\nLatest user request:\n{}",
             proj.engine_id, input.prompt
         )
     } else {
@@ -654,7 +670,7 @@ pub async fn run_agent_prompt(
         if mode.uses_project_context() {
             full_prompt.push_str("\nUse framebridge_discover_skills and framebridge_load_skill only when additional engine-compatible skills are needed. Use framebridge_validate_composition to validate edits, and framebridge_inspect_preview to check technical metrics and keyframes of the latest render.");
             if allow_write_hints {
-                full_prompt.push_str(" Use framebridge_render_video (quality: draft or final) when rendering is requested or needed for self-review.");
+                full_prompt.push_str(" Before finishing source edits, call framebridge_validate_composition on the active entry. If valid is false, address the errors and validate again. Use framebridge_render_video for a draft only when allowed. Respect requests to leave rendering to the user. Inspect representative frames when permitted and supported. Metrics alone do not prove that the visuals match. Export final only if requested. Never treat an older preview as evidence for new edits.");
             }
         }
     } else if let Some(tts_hint) = crate::tts::tools::build_selective_tts_prompt_hint(
@@ -796,18 +812,67 @@ fn ends_with_question(text: &str) -> bool {
     trimmed.ends_with('?')
 }
 
+fn production_head(prompt: &str) -> String {
+    use std::sync::LazyLock;
+    static PREFIX: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(
+        r"^(?:(?:vậy|thế thì)[,\s]+)?(?:(?:tôi|mình|tớ)\s+muốn\s+)?(?:(?:bạn|anh|em)\s+)?(?:hãy\s+)?"
+    ).unwrap());
+    static POLITE: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(
+        r"^(tạo|dựng|làm|viết)\s+(?:giúp|cho)\s+(?:tôi|mình|tớ|em|anh)\s+"
+    ).unwrap());
+    let first = prompt.trim().lines().next().unwrap_or("").to_lowercase();
+    let head = strip_prompt_header(&first);
+    POLITE.replace(&PREFIX.replace(&head, ""), "$1 ").into_owned()
+}
+
+fn matches_plan_head(head: &str) -> bool {
+    matches!(head, "plan" | "brainstorm" | "outline")
+        || [
+            "lập kế hoạch",
+            "lên kế hoạch",
+            "lên ý tưởng",
+            "viết kịch bản",
+            "tạo kịch bản",
+            "plan ",
+            "brainstorm ",
+            "outline ",
+        ]
+        .iter()
+        .any(|p| head.starts_with(p))
+}
+
+fn matches_scene_count_head(head: &str) -> bool {
+    use std::sync::LazyLock;
+    static SCENE: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"^(?:(?:làm|dựng|chạy|triển khai)\s+(?:đi|luôn|ngay)[,\s]+)?(?:tạo|dựng|làm|viết|create|make|build)\s+(?:đủ\s+|all\s+|those\s+)?\d+\s+(?:cảnh|phân cảnh|shots?|scenes?)(?:$|[\s.,:;])",
+        )
+        .unwrap()
+    });
+    SCENE.is_match(head)
+}
+
+fn is_video_brief(prompt: &str) -> bool {
+    let head = production_head(prompt);
+    !head.contains('?')
+        && !head.contains("video hoàn chỉnh")
+        && !["được không", "được ko", "như thế nào", "là sao", "hay không"]
+            .iter()
+            .any(|s| head.ends_with(s))
+        && (matches_generate_head(&head)
+            || matches_scene_count_head(&head)
+            || matches_plan_head(&head))
+}
+
 fn matches_generate_head(head: &str) -> bool {
-    if regex::Regex::new(
-        r"^(?:tạo|dựng|làm|viết|create|make|build)\s+(?:a |an |một )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|dọc|ngang|short|đặc biệt|special|mới|new|hyperframes|raea|remotion|trên\s+(?:raea|hyperframes|remotion))\s+){0,8}(?:video|clip|phim|hoạt hình|tập(?:\s+đặc\s+biệt)?|short|composition|episode|animation|cảnh)(?:$|[\s.,:;—–\-])"
-    )
-    .is_ok_and(|re| re.is_match(head))
-    {
-        return true;
-    }
-    regex::Regex::new(
-        r"^(?:sử dụng|dùng|use)\s+.+\s+(?:để\s+(?:tạo|làm|dựng)|to\s+(?:make|create|build))\s+(?:a |an |một )?(?:video|clip|phim|tập(?:\s+đặc\s+biệt)?|short|composition)(?:$|[\s.,:;—–\-])"
-    )
-    .is_ok_and(|re| re.is_match(head))
+    use std::sync::LazyLock;
+    static CREATE: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(
+        r"^(?:(?:làm|dựng|chạy|triển khai)\s+(?:đi|luôn|ngay)[,\s]+)?(?:tạo|dựng|làm|viết|create|make|build)\s+(?:a |an |một |1 )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|dọc|ngang|short|đặc biệt|special|mới|new|hyperframes|raea|remotion|trên\s+(?:raea|hyperframes|remotion))\s+){0,8}(?:video|clip|phim|hoạt hình|tập(?:\s+đặc\s+biệt)?|short|composition|episode|animation|cảnh)(?:$|[\s.,:;—–\-])"
+    ).unwrap());
+    static USE: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(
+        r"^(?:sử dụng|dùng|use)\s+.+\s+(?:để\s+(?:tạo|làm|dựng)|to\s+(?:make|create|build))\s+(?:a |an |một |1 )?(?:video|clip|phim|tập(?:\s+đặc\s+biệt)?|short|composition)(?:$|[\s.,:;—–\-])"
+    ).unwrap());
+    CREATE.is_match(head) || USE.is_match(head)
 }
 
 fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> TaskMode {
@@ -818,7 +883,7 @@ fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> 
         .map(str::trim)
         .find(|line| !line.is_empty())
         .unwrap_or("");
-    let head = strip_prompt_header(first_line);
+    let head = production_head(first_line);
     if trimmed.contains("xóa toàn bộ dự án")
         || trimmed.contains("delete this entire project")
         || trimmed.contains("delete project")
@@ -838,10 +903,24 @@ fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> 
     if first_line.contains('?')
         || ends_with_question(trimmed)
         || crate::agents::runner::is_informational_question(trimmed)
-        || trimmed.contains("không sửa")
+        || regex::Regex::new(r"(?:được không|được ko|như thế nào|là sao|hay không)$")
+            .is_ok_and(|re| re.is_match(&head))
+    {
+        return TaskMode::Chat;
+    }
+    if matches_plan_head(&head) {
+        return TaskMode::Plan;
+    }
+    if trimmed.contains("không sửa")
+        || trimmed.contains("đừng sửa tệp")
+        || trimmed.contains("đừng sửa file")
+        || trimmed.contains("chưa sửa tệp")
+        || trimmed.contains("chưa sửa file")
         || trimmed.contains("do not edit")
         || trimmed.contains("don't edit")
         || trimmed.contains("without editing")
+        || regex::Regex::new(r"(?:^|[\s,])(?:chưa|không|đừng|khoan)\s+(?:tạo|dựng|tiếp tục|làm|triển khai|sửa|chỉnh)(?:$|[\s.,!])")
+            .is_ok_and(|re| re.is_match(&head))
     {
         return TaskMode::Chat;
     }
@@ -849,6 +928,12 @@ fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> 
         r"\b(?:chưa|không|đừng|khoan)\s+(?:triển khai|làm|chạy|bắt đầu|thực hiện|sửa|chỉnh)\b|\b(?:not yet|don't|do not)\s+(?:implement|proceed|start|run|build|continue)\b"
     )
     .is_ok_and(|re| re.is_match(trimmed));
+    if has_prior_production_turn && !negated_action && regex::Regex::new(r"^(?:làm (?:đi|tiếp|luôn)|(?:hoàn thiện|hoàn thành|làm nốt|dựng tiếp|finish|complete) (?:the |this )?(?:video|phim|clip|cảnh|scenes?)|(?:đọc|kiểm tra|xem) (?:lại )?lỗi (?:và|rồi) (?:fix|sửa)|(?:fix|sửa) (?:the )?(?:lỗi|render error|export error))(?:$|[\s.,!])").unwrap().is_match(&head) {
+        return TaskMode::Edit;
+    }
+    if matches_scene_count_head(&head) {
+        return if has_prior_production_turn { TaskMode::Edit } else { TaskMode::Generate };
+    }
     if regex::Regex::new(
         r"^(?:(?:ok|oke|okay|ừ|ừm|vâng|được|ổn rồi|ổn|rồi|yes|sure|alright)[,\s.!]*)?(?:cứ\s+)?(?:tiếp|tiếp tục|làm tiếp|chạy tiếp|continue|resume|proceed|go ahead|keep going|carry on)(?:\s+(?:đi|nhé|nha|nào|luôn|ngay|bạn|phiên|task|session)){0,2}$"
     )
@@ -860,23 +945,21 @@ fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> 
             TaskMode::Chat
         };
     }
-    if head.starts_with("lập kế hoạch")
-        || head.starts_with("lên kế hoạch")
-        || head.starts_with("lên ý tưởng")
-        || head.starts_with("plan ")
-        || head.starts_with("brainstorm ")
-    {
-        return TaskMode::Plan;
-    }
     if matches_generate_head(&head) {
+        if has_prior_production_turn && regex::Regex::new(r"(?:hoàn chỉnh|này|đó|hiện tại|đang làm)(?:$|[\s.,!])").unwrap().is_match(&head) {
+            return TaskMode::Edit;
+        }
         return TaskMode::Generate;
     }
-    if [
-        "thêm ", "sửa ", "chỉnh ", "đổi ", "thay ", "đồng bộ ", "tạo voice", "tự đánh giá và chỉnh",
-        "làm đẹp hơn", "tinh chỉnh", "add ", "edit ", "change ", "refine ", "update ", "replace ",
-    ]
-    .iter()
-    .any(|k| head.starts_with(k))
+    if !["thêm quyền", "add permission", "thêm api key", "add api key"]
+        .iter()
+        .any(|p| head.starts_with(p))
+        && [
+            "thêm ", "sửa ", "chỉnh ", "đổi ", "thay ", "đồng bộ ", "tạo voice", "tự đánh giá và chỉnh",
+            "làm đẹp hơn", "tinh chỉnh", "add ", "edit ", "change ", "refine ", "update ", "replace ",
+        ]
+        .iter()
+        .any(|k| head.starts_with(k))
     {
         return TaskMode::Edit;
     }
@@ -935,9 +1018,9 @@ fn build_engine_context(state: &State<'_, AppState>, engine_id: &str, project_ro
         }
     }
     if engine_id == "remotion" {
-        lines.push("- engineContract: Remotion React TSX in src/index.tsx. Keep the Composition synchronized with src/composition.json (id, width, height, fps, durationInFrames, background). Animate using useCurrentFrame and interpolate. The public directory is assets/, so use staticFile('media/file') for assets/media/file. Do not install packages or create a separate project. Validate and render a draft to verify.".into());
+        lines.push("- engineContract: Remotion React TSX in src/index.tsx. Keep the Composition synchronized with src/composition.json (id, width, height, fps, durationInFrames, background). Animate using useCurrentFrame and interpolate. The public directory is assets/, so use staticFile('media/file') for assets/media/file. Do not install packages or create a separate project. Validate and check a draft when permitted.".into());
     } else if engine_id == "raea" {
-        lines.push("- engineContract: React/TypeScript composition in `compositions/`. Reference project-root media as `../assets/media/<file>`. Validate with `framebridge_validate_composition` (`raea check`). Never write HyperFrames HTML/GSAP structures.".into());
+        lines.push("- engineContract: React/TypeScript composition in `compositions/`. Reference project-root media as `../assets/media/<file>`. FrameBridge renders entryFile, normally `compositions/main.tsx`. Connect any scene modules there and keep brief.ts in sync. RAEA supplies its own runtime. Check actual imports with `framebridge_validate_composition` (`raea check`) before assuming a missing package.json is a blocker. Draw objects with supported geometry or local assets. Avoid emoji, text glyphs as illustrations and unsupported text strokes. Check phone readability and unintended still frames. Never write HyperFrames HTML/GSAP structures.".into());
     } else if engine_id == "hyperframes" {
         lines.push("- engineContract: HTML composition (`index.html`). Store downloaded media locally in `assets/media/`. Validate with `framebridge_validate_composition`. Never write RAEA TSX structures.".into());
     }
@@ -1162,6 +1245,61 @@ pub fn agent_model_capabilities(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn production_followups() {
+        assert!(is_video_brief("Mình muốn làm một video về Huế"));
+        assert!(is_video_brief("# TASK: Dựng Phim Ngắn 9:16 trên Raea"));
+        assert!(!is_video_brief("tôi muốn bạn làm video hoàn chỉnh"));
+        assert!(!is_video_brief("bạn làm video được không"));
+        for text in ["vậy làm đi , tạo 36 cảnh đó đi", "tôi muốn bạn làm video hoàn chỉnh",
+            "đọc lỗi và fix đi", "bạn làm tiếp giúp mình nhé", "finish the video", "fix the render error"] {
+            assert!(matches!(infer_autonomous_task_mode(text, true), TaskMode::Edit), "{text}");
+        }
+        for text in ["Làm cho mình 1 video về Huế", "Dựng cho tôi 4 cảnh", "tạo 36 cảnh về mùa đông", "Mình muốn làm một video về Huế", "Create 12 scenes about the ocean"] {
+            assert!(matches!(infer_autonomous_task_mode(text, false), TaskMode::Generate), "{text}");
+        }
+        for text in ["vậy làm đi, không sửa file", "làm video như thế nào", "đọc lỗi và giải thích",
+                     "bạn làm video được không", "tôi muốn bạn làm video, nhưng chưa triển khai"] {
+            assert!(matches!(infer_autonomous_task_mode(text, true), TaskMode::Chat), "{text}");
+        }
+    }
+
+    #[test]
+    fn readonly_plan_and_scene_count_followups() {
+        let plan = "Lập kế hoạch 36 cảnh về thuyền giấy. Tóm tắt theo sáu chặng ngắn, chưa sửa tệp.";
+        assert!(matches!(infer_autonomous_task_mode(plan, false), TaskMode::Plan));
+        assert!(is_video_brief(plan));
+        assert!(is_video_brief("Tạo 36 cảnh về mùa đông"));
+        assert!(matches!(
+            infer_autonomous_task_mode("Plan a 36-scene video without editing files.", false),
+            TaskMode::Plan
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("vậy làm đi , tạo 36 cảnh đó đi", false),
+            TaskMode::Generate
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("vậy làm đi , tạo 36 cảnh đó đi", true),
+            TaskMode::Edit
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("vậy làm đi, tạo 36 cảnh đó đi, nhưng đừng sửa tệp", true),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("vậy làm đi, tạo 36 cảnh đó đi\nnhưng đừng sửa tệp", true),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("Lập kế hoạch video được không?", false),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("Lập kế hoạch video như thế nào", false),
+            TaskMode::Chat
+        ));
+    }
 
     #[test]
     fn infer_mode_handles_markdown_task_headers_and_preserves_readonly_guards() {

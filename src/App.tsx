@@ -649,7 +649,7 @@ const StudioWorkspace: React.FC<{
         if ((event.status === "completed" || event.status === "failed") && (elapsedSecs >= 60 || document.hidden)) {
           void ipc.getPreference<boolean>("desktop_notifications").then((pref) => {
             if (pref === false) return;
-            const title = event.status === "completed" ? "FrameBridge Agent Completed" : "FrameBridge Agent Failed";
+            const title = event.status === "completed" ? "FrameBridge Agent Replied" : "FrameBridge Agent Failed";
             const body = event.status === "completed"
               ? `Finished in ${Math.floor(elapsedSecs / 60)}m${elapsedSecs % 60}s`
               : (event.error ?? event.status);
@@ -667,7 +667,7 @@ const StudioWorkspace: React.FC<{
       if (pending && isFinalAgentStatus(event.status)) {
         if (!pending.runId) pending.completion = event;
         if (pending.runId === event.runId) {
-          const success = event.status === "completed";
+          const success = event.status === "completed" || event.status === "incomplete";
           finishAttachmentSubmission(pending.key, success, pending.prompt, pending.paths);
           pendingDraftRuns.current.delete(event.projectId);
           if (!success && ownsProject(event.projectId)) setAgentError(event.error ?? event.status);
@@ -978,7 +978,7 @@ const StudioWorkspace: React.FC<{
       });
       pending.runId = res.runId;
       if (pending.completion?.runId === res.runId) {
-        const success = pending.completion.status === "completed";
+        const success = pending.completion.status === "completed" || pending.completion.status === "incomplete";
         finishAttachmentSubmission(pending.key, success, prompt, pending.paths);
         pendingDraftRuns.current.delete(id);
         if (!success && projectIdRef.current === id) setAgentError(pending.completion.error ?? pending.completion.status);

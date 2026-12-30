@@ -632,7 +632,7 @@ impl Database {
         let conn = self.lock()?;
         let mut query = conn.prepare(
             "SELECT role, substr(content, 1, 1500) FROM messages
-             WHERE session_id = ?1 AND id != ?2 AND status = 'completed'
+             WHERE session_id = ?1 AND id != ?2 AND status IN ('completed', 'incomplete')
              AND role IN ('user', 'assistant') ORDER BY created_at DESC LIMIT 6",
         )?;
         let mut messages = query
@@ -648,12 +648,24 @@ impl Database {
         self.message_page(session_id, None, -1)
     }
 
+    // Only user messages, never provider output, can supply the original brief.
+    pub fn recent_user_briefs(&self, session: &str, excluding: &str) -> AppResult<Vec<String>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT substr(content, 1, 1800) FROM messages
+             WHERE session_id=?1 AND id!=?2 AND role='user' AND status='completed'
+             ORDER BY created_at DESC, rowid DESC LIMIT 20",
+        )?;
+        let rows = stmt.query_map(params![session, excluding], |row| row.get(0))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     pub fn has_production_history(&self, session_id: &str) -> AppResult<bool> {
         Ok(self.lock()?.query_row(
             "SELECT EXISTS(SELECT 1 FROM messages WHERE session_id=?1 AND
              (json_array_length(CASE WHEN json_valid(changed_files_json) THEN changed_files_json ELSE '[]' END)>0
               OR EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(logs_json) THEN logs_json ELSE '[]' END)
-                        WHERE substr(value,1,7)='[skill]' OR substr(value,1,6)='[tool]')))",
+                        WHERE (substr(value,1,7)='[skill]' AND value NOT LIKE '%(chat mode:%') OR substr(value,1,6)='[tool]')))",
             [session_id], |row| row.get(0),
         )?)
     }
@@ -1076,6 +1088,15 @@ mod tests {
         assert!(db2.message_page("conversation", Some("unknown"), 81).unwrap().is_empty());
         assert!(db2.has_production_history("conversation").unwrap());
         assert!(!db2.has_production_history("another").unwrap());
+
+        next.role = "user".into();
+        next.status = "completed".into();
+        next.id = "brief".into();
+        next.content = "Dựng phim với skill diorama".into();
+        db2.upsert_message(&next).unwrap();
+        assert_eq!(db2.recent_user_briefs("conversation", "current").unwrap(), [next.content]);
+        assert!(db2.recent_user_briefs("conversation", "brief").unwrap().is_empty());
+        assert!(db2.recent_user_briefs("other", "current").unwrap().is_empty());
 
         let backup_path = db2.create_backup("unit").unwrap();
         assert!(Path::new(&backup_path).exists());

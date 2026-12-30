@@ -54,6 +54,10 @@ const VALIDATE_COMP: &str = "framebridge_validate_composition";
 const INSPECT_PREVIEW: &str = "framebridge_inspect_preview";
 const RENDER_VIDEO: &str = "framebridge_render_video";
 
+pub(crate) fn is_composition_inspection(name: &str) -> bool {
+    matches!(name, VALIDATE_COMP | SKILL_DISCOVER | SKILL_LOAD | INSPECT_PREVIEW | MODELS | MEDIA_LIST)
+}
+
 pub(crate) struct ToolBroker<'a> {
     pub audio: &'a AudioToolContext,
     pub project_id: &'a str,
@@ -1132,10 +1136,9 @@ impl ToolBroker<'_> {
                 }))
             }
             VALIDATE_COMP => {
-                let _tool_wait = manager
-                    .watchdog(run_id)
-                    .await
-                    .map(crate::agents::runner::BrokerToolWait::start);
+                let activity = manager.watchdog(run_id).await;
+                let movie = activity.as_ref().map(|tx| tx.borrow().movie).unwrap_or_default();
+                let _tool_wait = activity.clone().map(crate::agents::runner::BrokerToolWait::start);
                 let custom_dir = self.audio.paths.custom_engines_dir.clone();
                 let engine_id = self.engine_id.to_string();
                 let root = self.project_root.to_path_buf();
@@ -1146,12 +1149,20 @@ impl ToolBroker<'_> {
                         let adapter = registry.get(&engine_id).ok_or_else(|| {
                             AppError::Validation(format!("Unknown engine '{engine_id}'"))
                         })?;
-                        adapter.validate_project(&root)
+                        let mut report = adapter.validate_project(&root)?;
+                        if let Some(issue) = movie.issue(&root, &engine_id) {
+                            report.valid = false;
+                            report.errors.push(issue.to_owned());
+                        }
+                        Ok::<_, AppError>(report)
                     }),
                 )
                 .await
                 .map_err(|_| AppError::Unavailable("Composition validation timed out".into()))?
                 .map_err(|_| AppError::Internal("Composition validation task failed".into()))??;
+                if let Some(tx) = activity {
+                    tx.send_modify(|state| state.validation_failed = !report.valid);
+                }
                 Ok(serde_json::to_value(report)?)
             }
             INSPECT_PREVIEW => {

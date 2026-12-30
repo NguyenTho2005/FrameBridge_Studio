@@ -663,6 +663,20 @@ async fn acceptance_run(
                 tts: Arc::new(TtsManager::new(&paths.data_dir)), audio: Arc::new(AudioStudioManager::new()),
             }
         });
+    // Match Studio's running row so streamed tool checkpoints can persist.
+    let assistant_message_id = uuid::Uuid::new_v4().to_string();
+    db.upsert_message(&framebridge_rust_studio_lib::db::models::ChatMessage {
+        id: assistant_message_id.clone(),
+        session_id: session.id.clone(),
+        role: "assistant".into(),
+        status: "running".into(),
+        content: String::new(),
+        attachments: vec![],
+        logs: vec![],
+        changed_files: vec![],
+        output_path: None,
+        created_at: Utc::now().to_rfc3339(),
+    }).unwrap();
     execute_agent_job(
         AgentExecutionParams {
             audio_tools,
@@ -671,7 +685,7 @@ async fn acceptance_run(
             profile,
             session,
             user_message_id: uuid::Uuid::new_v4().to_string(),
-            assistant_message_id: uuid::Uuid::new_v4().to_string(),
+            assistant_message_id,
             prompt: prompt.into(),
             full_prompt: prompt.into(),
             model_id,
@@ -1151,4 +1165,66 @@ fn legacy_tool_discovery_does_not_interrupt_active_studio_jobs() {
 
     drop(db);
     let _ = fs::remove_dir_all(base);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn codex_detached_scene_gets_one_scoped_correction_unless_declined() {
+    use framebridge_rust_studio_lib::agents::adapters::TaskMode;
+    use std::os::unix::fs::PermissionsExt;
+    let (base, paths, db, secrets) = temp_env("studio-follow-through");
+    let paths = Arc::new(paths);
+    let agent = base.join("app-server");
+    fs::write(&agent, r#"#!/usr/bin/python3
+import json, sys, pathlib
+def emit(**packet):
+    print(json.dumps(packet), flush=True)
+for raw in sys.stdin:
+    msg=json.loads(raw)
+    method=msg.get('method')
+    if method=='initialize': emit(id=msg['id'],result={})
+    if method=='thread/start': emit(id=msg['id'],result={'thread':{'id':'movie'}})
+    if method=='turn/start':
+        assert msg['params']['threadId']=='movie'
+        n=len(pathlib.Path('turns').read_text()) if pathlib.Path('turns').exists() else 0
+        pathlib.Path('turns').write_text('x'*(n+1))
+        assert n < 2
+        emit(id=msg['id'],result={'turn':{'id':str(n)}})
+        if n == 1:
+            assert msg['params']['sandboxPolicy']['type']=='workspaceWrite'
+            assert not msg['params']['sandboxPolicy']['networkAccess']
+            assert msg['params']['approvalPolicy']=='never'
+            emit(id=99,method='item/tool/call',params={'threadId':'movie','turnId':str(n),'tool':'framebridge_render_video','arguments':{}})
+            reply=json.loads(sys.stdin.readline())['result']
+            assert not reply['success'] and 'Automatic integration' in str(reply)
+        if n == 0:
+            pathlib.Path('compositions/demo.tsx').write_text('export const scene = 1')
+            if pathlib.Path('decline').exists():
+                emit(id=91,method='item/fileChange/requestApproval',params={'reason':'decline fixture'})
+                assert json.loads(sys.stdin.readline())['result']['decision']=='decline'
+        elif pathlib.Path('integrate').exists():
+            pathlib.Path('compositions/main.tsx').write_text("import {scene} from './demo'; render(scene)")
+        emit(method='item/completed',params={'threadId':'movie','turnId':str(n),'item':{'type':'fileChange','status':'completed','changes':[{'path':'compositions/demo.tsx'}]}})
+        emit(method='item/agentMessage/delta',params={'itemId':'first','delta':'Step'})
+        emit(method='item/agentMessage/delta',params={'itemId':'last','delta':'Report'})
+        emit(method='turn/completed',params={'turn':{'id':str(n),'status':'completed'}})
+"#).unwrap();
+    fs::set_permissions(&agent, fs::Permissions::from_mode(0o700)).unwrap();
+    for (scenario, turns, status) in [("integrate", "xx", "completed"), ("detached", "xx", "incomplete"), ("decline", "x", "incomplete")] {
+        let root = base.join(scenario);
+        fs::create_dir_all(root.join("compositions")).unwrap();
+        fs::write(root.join(scenario), "").unwrap();
+        fs::write(root.join("compositions/main.tsx"), "const opening = 1").unwrap();
+        let mut project = acceptance_project(&root, &db);
+        project.engine_id = "raea".into();
+        db.update_project(&project).unwrap();
+        let mut profile = acceptance_profile("codex", scenario);
+        profile.executable_path = Some(agent.display().to_string());
+        let result = acceptance_run(profile, project, scenario.into(), "vậy làm đi, tạo 36 cảnh đó đi",
+            TaskMode::Edit, db.clone(), paths.clone(), secrets.clone()).await;
+        assert_eq!(fs::read_to_string(root.join("turns")).unwrap(), turns, "{scenario}: {}", result.content);
+        assert_eq!(result.status, status, "{scenario}: {:?} {}", result.logs, result.content);
+        assert!(result.content.ends_with("Step\n\nReport"));
+    }
+    fs::remove_dir_all(base).unwrap();
 }

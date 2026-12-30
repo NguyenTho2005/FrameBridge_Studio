@@ -54,6 +54,8 @@ pub(crate) struct WatchdogState {
     pub(crate) bounded_renders: usize,
     pub(crate) bounded_tools: usize,
     pub(crate) verified_export: bool,
+    pub(crate) movie: super::production::MovieCheck,
+    pub(crate) validation_failed: bool,
 }
 
 // Desktop renders enforce their own timeout. Suspend only the provider idle
@@ -435,6 +437,8 @@ pub(crate) fn prompt_forbids_edits(prompt: &str) -> bool {
     let text = prompt.trim().to_lowercase();
     [
         "không sửa",
+        "đừng sửa tệp",
+        "đừng sửa file",
         "do not edit",
         "don't edit",
         "without editing",
@@ -717,7 +721,10 @@ where
         vec![]
     };
     let (cancel_tx, mut cancel_rx) = watch::channel(false);
-    let (activity_tx, activity_rx) = watch::channel(WatchdogState::default());
+    let movie = super::production::MovieCheck::start(
+        params.mode, &params.prompt, &project_dir, &params.project.engine_id,
+    );
+    let (activity_tx, activity_rx) = watch::channel(WatchdogState { movie, ..Default::default() });
 
     let emit_event = |status: &str,
                       text_delta,
@@ -1140,6 +1147,8 @@ where
         })
         .unwrap_or_default();
 
+    let activity = *activity_tx.borrow();
+    let issue = movie.issue(&project_dir, &params.project.engine_id);
     let (status, error) = match outcome {
         Err(reason) => ("failed", Some(reason)),
         _ if *cancel_rx.borrow() => ("cancelled", Some("Agent run cancelled".into())),
@@ -1155,6 +1164,12 @@ where
             && !(params.full_access && is_informational_question(&params.prompt) && has_response(params.mode, &content)) => (
             "source_unchanged",
             Some("Agent completed without changing composition or asset files".into()),
+        ),
+        Ok(Ok(())) if expects_changes && issue.is_some() => (
+            "incomplete", issue.map(str::to_owned),
+        ),
+        Ok(Ok(())) if expects_changes && activity.validation_failed && !activity.verified_export => (
+            "incomplete", Some("The last composition validation did not pass.".into()),
         ),
         Ok(Ok(())) if !expects_changes && !has_response(params.mode, &content) => (
             "failed",

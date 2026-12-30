@@ -8,7 +8,7 @@ type LifecycleEvent = Pick<AgentStreamEvent, "projectId" | "runId" | "status"> &
   error?: string | null;
 };
 
-const finalStatuses = new Set(["completed", "failed", "cancelled", "permission_denied", "source_unchanged", "interrupted"]);
+const finalStatuses = new Set(["completed", "failed", "cancelled", "permission_denied", "source_unchanged", "incomplete", "interrupted"]);
 
 export function isFinalAgentStatus(status: string) {
   return finalStatuses.has(status);

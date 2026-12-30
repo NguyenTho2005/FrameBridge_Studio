@@ -62,7 +62,9 @@ export function studioIntent(
       .split(/\r?\n/u)
       .map((line) => line.trim())
       .find((line) => line.length > 0) ?? "";
-  const head = stripPromptHeader(firstLine);
+  const head = stripPromptHeader(firstLine)
+    .replace(/^(?:(?:vậy|thế thì)[,\s]+)?(?:(?:tôi|mình|tớ)\s+muốn\s+)?(?:(?:bạn|anh|em)\s+)?(?:hãy\s+)?/u, "")
+    .replace(/^(tạo|dựng|làm|viết)\s+(?:giúp|cho)\s+(?:tôi|mình|tớ|em|anh)\s+/u, "$1 ");
   const endsWithQuestion = /\?(?:["'”’)\]]*)$/u.test(instruction.trimEnd());
 
   // Destructive project deletion stays read-only so safety confirmation is required.
@@ -96,7 +98,21 @@ export function studioIntent(
     firstLine.includes("?") ||
     endsWithQuestion ||
     isInformationalQuestion(instruction, head) ||
-    /\b(?:without editing|(?:do not|don't)\s+(?:edit|modify|change|write|touch|update|overwrite|delete|remove|render|export|make\s+(?:any\s+)?changes?|save|create\s+files?))\b|không (?:sửa|thay đổi|chỉnh)/u.test(
+    /(?:được không|được ko|như thế nào|là sao|hay không)$/u.test(head)
+  ) {
+    return "chat";
+  }
+
+  if (
+    /^(plan|brainstorm|outline|lập kế hoạch|lên kế hoạch|lên ý tưởng|viết kịch bản|tạo kịch bản)(\s|$)/u.test(
+      head
+    )
+  ) {
+    return "plan";
+  }
+
+  if (
+    /\b(?:without editing|(?:do not|don't)\s+(?:edit|modify|change|write|touch|update|overwrite|delete|remove|render|export|make\s+(?:any\s+)?changes?|save|create\s+files?))\b|không (?:sửa|thay đổi|chỉnh)|(?:đừng|chưa)\s+(?:sửa|thay đổi|chỉnh)\s+(?:tệp|file|mã|code|nguồn)/u.test(
       instruction
     )
   ) {
@@ -110,6 +126,10 @@ export function studioIntent(
       instruction
     );
 
+  if (/(?:^|[\s,])(?:chưa|không|đừng|khoan)\s+(?:tạo|dựng|tiếp tục|làm|triển khai|sửa|chỉnh)(?:$|[\s.,!])/u.test(head)) return "chat";
+  if (hasActiveProduction && !negatedAction && !/^(?:thêm|add) (?:quyền|api key|permission|access)/u.test(head) && /^(?:thêm|add|làm (?:đi|tiếp|luôn)|(?:hoàn thiện|hoàn thành|làm nốt|dựng tiếp|finish|complete) (?:the |this )?(?:video|phim|clip|cảnh|scenes?)|(?:đọc|kiểm tra|xem) (?:lại )?lỗi (?:và|rồi) (?:fix|sửa)|(?:fix|sửa) (?:the )?(?:lỗi|render error|export error))(?:$|[\s.,!])/u.test(head)) return "edit";
+  if (/^(?:(?:làm|dựng|chạy|triển khai)\s+(?:đi|luôn|ngay)[,\s]+)?(?:tạo|dựng|làm|viết|create|make|build)\s+(?:đủ\s+|all\s+|those\s+)?\d+\s+(?:cảnh|phân cảnh|shots?|scenes?)(?:$|[\s.,:;])/u.test(head)) return hasActiveProduction ? "edit" : "generate";
+
   // Resume / continue inherits the prior session's capability scope.
   if (
     /^(?:(?:ok|oke|okay|ừ|ừm|vâng|được|ổn rồi|ổn|rồi|yes|sure|alright)[,\s.!]*)?(?:cứ\s+)?(?:tiếp|tiếp tục|làm tiếp|chạy tiếp|continue|resume|proceed|go ahead|keep going|carry on)(?:\s+(?:đi|nhé|nha|nào|luôn|ngay|bạn|phiên|task|session)){0,2}$/u.test(
@@ -118,14 +138,6 @@ export function studioIntent(
   ) {
     if (hasActiveProduction && !negatedAction) return prev === "plan" ? "edit" : prev;
     return "chat";
-  }
-
-  if (
-    /^(plan|brainstorm|outline|lập kế hoạch|lên kế hoạch|lên ý tưởng|viết kịch bản|tạo kịch bản)(\s|$)/u.test(
-      head
-    )
-  ) {
-    return "plan";
   }
 
   // A planning response may ask for confirmation before making the first edit.
@@ -160,14 +172,15 @@ export function studioIntent(
 
   // Generation / creation imperatives (including markdown-headed and skill-directed creation).
   if (
-    /^(tạo|dựng|làm|viết|create|make|build)\s+(?:a |an |một )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|dọc|ngang|short|đặc biệt|special|mới|new|hyperframes|raea|remotion|trên\s+(?:raea|hyperframes|remotion))\s+){0,8}(?:video|clip|phim|hoạt hình|tập(?:\s+đặc\s+biệt)?|short|composition|episode|animation|cảnh)(?=$|[\s.,:;—–\-])/u.test(
+    /^(?:(?:làm|dựng|chạy|triển khai)\s+(?:đi|luôn|ngay)[,\s]+)?(tạo|dựng|làm|viết|create|make|build)\s+(?:a |an |một |1 )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|dọc|ngang|short|đặc biệt|special|mới|new|hyperframes|raea|remotion|trên\s+(?:raea|hyperframes|remotion))\s+){0,8}(?:video|clip|phim|hoạt hình|tập(?:\s+đặc\s+biệt)?|short|composition|episode|animation|cảnh)(?=$|[\s.,:;—–\-])/u.test(
       head
     ) ||
-    /^(sử dụng|dùng|use)\s+.+\s+(để\s+(tạo|làm|dựng)|to\s+(make|create|build))\s+(?:a |an |một )?(?:video|clip|phim|tập(?:\s+đặc\s+biệt)?|short|composition)(?=$|[\s.,:;—–\-])/u.test(
+    /^(sử dụng|dùng|use)\s+.+\s+(để\s+(tạo|làm|dựng)|to\s+(make|create|build))\s+(?:a |an |một |1 )?(?:video|clip|phim|tập(?:\s+đặc\s+biệt)?|short|composition)(?=$|[\s.,:;—–\-])/u.test(
       head
     )
   ) {
-    return "generate";
+    return hasActiveProduction && /(?:hoàn chỉnh|này|đó|hiện tại|đang làm)(?:$|[\s.,!])/u.test(head)
+      ? "edit" : "generate";
   }
 
   // Editing, media insertion, voice, subtitles, and autonomous self-refinement.

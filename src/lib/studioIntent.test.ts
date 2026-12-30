@@ -221,3 +221,50 @@ test("natural Vietnamese/English follow-ups keep production mode across intermed
     ])
   ).toBe("edit");
 });
+
+test("production follow-ups keep the active movie after a question", () => {
+  const ctx = { previousMode: inferSessionPreviousMode([
+    "# TASK: Dựng Phim Ngắn Văn Học Điện Ảnh 9:16 trên Raea",
+    "ủa video đâu, bản dựng sơ bộ là sao",
+  ]) };
+  for (const prompt of [
+    "vậy làm đi , tạo 36 cảnh đó đi", "tôi muốn bạn làm video hoàn chỉnh",
+    "đọc lỗi và fix đi", "bạn làm tiếp giúp mình nhé", "hoàn thiện video này đi",
+    "finish the video", "fix the render error",
+  ]) expect(studioIntent(prompt, ctx), prompt).toBe("edit");
+  for (const prompt of [
+    "tôi muốn bạn làm video hoàn chỉnh được không?", "làm video như thế nào",
+    "vậy làm đi, không sửa file", "đừng tạo 36 cảnh", "đọc lỗi và giải thích",
+    "mình muốn biết cách tạo video", "bạn làm video được không",
+    "tôi muốn bạn làm video, nhưng chưa triển khai",
+  ]) expect(studioIntent(prompt, ctx), prompt).toBe("chat");
+  expect(studioIntent("tạo 36 cảnh về mùa đông")).toBe("generate");
+  expect(studioIntent("Mình muốn làm một video về Huế")).toBe("generate");
+  expect(studioIntent("Create 12 scenes about the ocean")).toBe("generate");
+  expect(studioIntent("vậy làm đi")).toBe("chat");
+});
+
+test("plain requests and short edits do not depend on production jargon", () => {
+  for (const prompt of ["Làm cho mình 1 video về Huế", "Tạo giúp tôi một phim ngắn", "Dựng cho tôi 4 cảnh"]) {
+    expect(studioIntent(prompt), prompt).toBe("generate");
+  }
+  const previousMode = "edit";
+  expect(studioIntent("thêm một hải đăng đỏ", { previousMode })).toBe("edit");
+  expect(studioIntent("bạn thêm được không", { previousMode })).toBe("chat");
+  expect(studioIntent("Làm cho mình 1 video được ko")).toBe("chat");
+  expect(studioIntent("thêm một hải đăng đỏ")).toBe("chat");
+});
+
+test("a read-only planning request can be followed by an explicit production request", () => {
+  const plan = "Lập kế hoạch 36 cảnh về thuyền giấy. Tóm tắt theo sáu chặng ngắn, chưa sửa tệp.";
+  const next = "vậy làm đi , tạo 36 cảnh đó đi";
+  expect(studioIntent(plan)).toBe("plan");
+  expect(studioIntent("Plan a 36-scene video without editing files.")).toBe("plan");
+  expect(studioIntent("Lập kế hoạch video được không?")).toBe("chat");
+  expect(studioIntent("Lập kế hoạch video như thế nào")).toBe("chat");
+  expect(studioIntent(next, { previousMode: inferSessionPreviousMode([plan]) })).toBe("edit");
+  expect(studioIntent(next)).toBe("generate");
+  expect(studioIntent("vậy làm đi, tạo video về thuyền giấy")).toBe("generate");
+  expect(studioIntent("vậy làm đi, tạo 36 cảnh đó đi, nhưng đừng sửa tệp")).toBe("chat");
+  expect(studioIntent("vậy làm đi, tạo 36 cảnh đó đi\nnhưng đừng sửa tệp")).toBe("chat");
+});

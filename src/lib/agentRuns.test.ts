@@ -126,3 +126,10 @@ it("formats multi-hour elapsed timers and parses latest context usage", () => {
   ).toEqual({ used: 20000, size: 200000, percent: 10 });
   expect(extractLatestContextUsage(["no usage here"])).toBeNull();
 });
+
+it("unfinished production releases its run and leaves other projects running", () => {
+  let runs = updateAgentRuns(new Map(), { projectId: "A", runId: "1", status: "running" });
+  runs = updateAgentRuns(runs, { projectId: "B", runId: "2", status: "running" });
+  runs = updateAgentRuns(runs, { projectId: "A", runId: "1", status: "incomplete" });
+  expect([...runs.keys()]).toEqual(["B"]);
+});

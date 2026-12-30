@@ -91,7 +91,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = React.memo(({
     const label = {
       queued: t("statusQueued"), connecting: t("statusConnecting"), reconnecting: t("statusReconnecting"),
       awaiting_permission: t("statusAwaitingPermission"), waiting_tool: t("statusWaitingTool"),
-      completed: t("statusCompleted"), failed: t("statusFailed"), cancelled: t("statusCancelled")
+      incomplete: t("statusAgentIncomplete"), source_unchanged: t("statusSourceUnchanged"),
+      completed: showLast ? t("statusAgentReplied") : t("statusCompleted"), failed: t("statusFailed"), cancelled: t("statusCancelled")
     }[job.status] ?? (agent ? t("statusRunning") : showLast || render?.finishedAt ? t("statusFailed") : t("statusRendering"));
     const name = agent && profiles.find(a => a.id === p.agentProfileId)?.name;
     return <div className="project-activity" title={agent || showLast ? label : render?.error ?? render?.outputPath ?? label}>
