@@ -219,6 +219,7 @@ pub async fn list_models(profile: &crate::db::models::AgentProfile) -> AppResult
     let request = AgentInvocationRequest {
         profile: profile.clone(),
         mode: super::TaskMode::Chat,
+        full_access: false,
         project_dir: cwd,
         prompt: String::new(),
         history: vec![],

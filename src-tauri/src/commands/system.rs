@@ -84,6 +84,73 @@ pub fn set_preference(
 }
 
 #[tauri::command]
+pub fn send_desktop_notification(
+    title: String,
+    body: String,
+    urgency: Option<String>,
+) {
+    if std::env::var("FRAMEBRIDGE_NO_NOTIFY").as_deref() == Ok("1") {
+        return;
+    }
+    let clean = |s: &str| -> String {
+        s.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(200)
+            .collect()
+    };
+    let title = clean(&title);
+    let body = clean(&body);
+    if title.is_empty() && body.is_empty() {
+        return;
+    }
+    let urg = match urgency.as_deref() {
+        Some("critical") => "critical",
+        Some("low") => "low",
+        _ => "normal",
+    };
+    #[cfg(target_os = "linux")]
+    {
+        if let Some(bin) = crate::paths::resolve_executable("notify-send") {
+            let mut cmd = std::process::Command::new(bin);
+            cmd.args([
+                "-a",
+                "FrameBridge Studio",
+                "-u",
+                urg,
+                &title,
+                &body,
+            ])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+            let _ = cmd.spawn();
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = urg;
+        if let Some(bin) = crate::paths::resolve_executable("osascript") {
+            let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+            let script = format!(
+                "display notification \"{}\" with title \"{}\"",
+                esc(&body),
+                esc(&title)
+            );
+            let _ = std::process::Command::new(bin)
+                .args(["-e", &script])
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn();
+        }
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let _ = (title, body, urg);
+}
+
+#[tauri::command]
 pub fn create_db_backup(state: State<'_, AppState>, label: Option<String>) -> AppResult<String> {
     state.db.create_backup(label.as_deref().unwrap_or("manual"))
 }

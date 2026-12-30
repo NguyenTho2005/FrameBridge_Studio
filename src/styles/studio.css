@@ -3009,6 +3009,50 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--action); }
   border-radius: var(--radius-sm);
 }
 .composer-actions > button { margin-inline-start: auto; }
+.panel-header .task-mode-select {
+  max-width: 84px;
+  min-height: 22px;
+  height: 22px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.panel-header {
+  flex-wrap: nowrap;
+}
+.panel-header .full-access-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 1px 6px;
+  min-height: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.panel-header .full-access-pill[data-enabled="true"] {
+  background: var(--accent);
+  color: #161810;
+}
+.panel-header .full-access-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
 @container (width < 235px) {
   .project-library-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .project-library-tabs .segmented-tab { white-space: normal; overflow-wrap: anywhere; }

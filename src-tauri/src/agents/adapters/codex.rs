@@ -14,7 +14,11 @@ pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand>
             "-C".into(),
             req.project_dir.to_string_lossy().into_owned(),
             "--sandbox".into(),
-            if req.mode.expects_changes() {
+            if req.full_access
+                && !matches!(req.mode, super::TaskMode::Plan | super::TaskMode::Review)
+            {
+                "danger-full-access"
+            } else if req.mode.expects_changes() {
                 "workspace-write"
             } else {
                 "read-only"

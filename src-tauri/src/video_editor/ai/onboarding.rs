@@ -378,6 +378,7 @@ pub async fn invoke_agent_once(
     let req = AgentInvocationRequest {
         profile: profile.clone(),
         mode: TaskMode::Plan,
+        full_access: false,
         project_dir: project_dir.to_path_buf(),
         prompt: prompt.to_string(),
         history: Vec::new(),

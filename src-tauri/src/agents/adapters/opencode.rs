@@ -82,7 +82,11 @@ pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand>
         executable,
         args,
         stdin_payload: None,
-        extra_env: restricted_env(req)?,
+        extra_env: if req.full_access {
+            sanitize_env_overrides(&req.profile, &req.project_dir)
+        } else {
+            restricted_env(req)?
+        },
     })
 }
 

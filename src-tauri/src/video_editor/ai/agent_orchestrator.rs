@@ -402,6 +402,7 @@ pub async fn run_agent_edit_job(
                 let req = AgentInvocationRequest {
                     profile: prof.clone(),
                     mode: TaskMode::Plan,
+                    full_access: false,
                     project_dir: db.paths.project_dir(&project.id).unwrap_or_else(|_| PathBuf::from(".")),
                     prompt: full_prompt,
                     history: Vec::new(),

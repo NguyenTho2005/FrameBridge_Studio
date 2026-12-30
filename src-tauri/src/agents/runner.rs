@@ -294,8 +294,38 @@ impl AgentRunManager {
         accept: bool,
         grant_session: bool,
     ) -> bool {
-        let Some(entry) = self.approvals.lock().await.remove(id) else {
-            return false;
+        let (entry, siblings) = {
+            let mut approvals = self.approvals.lock().await;
+            let Some(entry) = approvals.remove(id) else {
+                return false;
+            };
+            let mut siblings = Vec::new();
+            if accept && grant_session {
+                if let (Some(sid), Some(scope)) =
+                    (entry.session_id.as_deref(), entry.scope.as_deref())
+                {
+                    self.session_grants
+                        .lock()
+                        .await
+                        .entry(sid.to_owned())
+                        .or_default()
+                        .insert(scope.to_owned());
+                    let matching_ids: Vec<String> = approvals
+                        .iter()
+                        .filter(|(_, other)| {
+                            other.session_id.as_deref() == Some(sid)
+                                && other.scope.as_deref() == Some(scope)
+                        })
+                        .map(|(other_id, _)| other_id.clone())
+                        .collect();
+                    for other_id in matching_ids {
+                        if let Some(other) = approvals.remove(&other_id) {
+                            siblings.push(other);
+                        }
+                    }
+                }
+            }
+            (entry, siblings)
         };
         if let Some(tx) = self.watchdog(&entry.run_id).await {
             tx.send_modify(|state| {
@@ -303,15 +333,14 @@ impl AgentRunManager {
                 state.pending_approvals = state.pending_approvals.saturating_sub(1);
             });
         }
-        if accept && grant_session {
-            if let (Some(sid), Some(scope)) = (entry.session_id, entry.scope) {
-                self.session_grants
-                    .lock()
-                    .await
-                    .entry(sid)
-                    .or_default()
-                    .insert(scope);
+        for sibling in siblings {
+            if let Some(tx) = self.watchdog(&sibling.run_id).await {
+                tx.send_modify(|state| {
+                    state.last_activity = Some(Instant::now());
+                    state.pending_approvals = state.pending_approvals.saturating_sub(1);
+                });
             }
+            let _ = sibling.sender.send(true);
         }
         entry.sender.send(accept).is_ok()
     }
@@ -358,7 +387,63 @@ pub struct AgentExecutionParams {
     pub reasoning_effort: Option<String>,
     pub attachments: Vec<String>,
     pub mode: TaskMode,
+    pub full_access: bool,
     pub initial_logs: Vec<String>,
+}
+
+pub(crate) fn is_informational_question(prompt: &str) -> bool {
+    let text = prompt.trim().to_lowercase();
+    let trimmed = text.trim_end_matches(|c| c == '.' || c == '!');
+    let first_line = trimmed
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .unwrap_or("");
+    let head = first_line
+        .trim_start_matches(['#', '>', '-', '*', '•', '_', ' '])
+        .trim_start();
+    let has_action = regex::Regex::new(
+        r"\b(?:tạo|dựng|sửa|chỉnh|thay|đổi|thêm|xóa|render|xuất|create|make|build|edit|fix|replace|add|delete|export)\b"
+    )
+    .is_ok_and(|re| re.is_match(head))
+        || [
+            "chèn vào",
+            "thay bằng",
+            "đổi sang",
+            "sửa lại",
+            "chỉnh lại",
+            "xuất mp4",
+            "render draft",
+            "render final",
+        ]
+        .iter()
+        .any(|p| trimmed.contains(p));
+    if has_action {
+        return false;
+    }
+    regex::Regex::new(
+        r"(?:có bao nhiêu|bao nhiêu|có những\s+[^\n.!?]{0,40}\s+nào|là gì|ở đâu|như thế nào|tại sao|vì sao|cho (?:tôi|mình) biết|\bliệt kê\b)"
+    )
+    .is_ok_and(|re| re.is_match(trimmed))
+        || regex::Regex::new(
+            r"^(?:how many|what (?:is|are)|which |where (?:is|are)|why |list all |show me what )"
+        )
+        .is_ok_and(|re| re.is_match(head))
+}
+
+pub(crate) fn prompt_forbids_edits(prompt: &str) -> bool {
+    let text = prompt.trim().to_lowercase();
+    [
+        "không sửa",
+        "do not edit",
+        "don't edit",
+        "without editing",
+        "xóa toàn bộ dự án",
+        "delete this entire project",
+        "delete project",
+    ]
+    .iter()
+    .any(|phrase| text.contains(phrase))
 }
 
 const AGENT_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
@@ -380,6 +465,28 @@ fn total_duration(
         Custom => configured_secs.clamp(15, 86_400),
         Unlimited => return None,
     }))
+}
+
+fn effective_run_limits(
+    policy: Option<AgentDeadlinePolicy>,
+    configured_secs: u64,
+    production: bool,
+    full_access: bool,
+) -> (Option<Duration>, Option<Duration>) {
+    use AgentDeadlinePolicy::*;
+    let unlimited_total = matches!(policy, Some(Unlimited))
+        || (full_access && matches!(policy, None | Some(Adaptive)));
+    let total = if unlimited_total {
+        None
+    } else {
+        total_duration(policy, configured_secs, production)
+    };
+    let idle = if full_access && unlimited_total {
+        None
+    } else {
+        Some(AGENT_IDLE_TIMEOUT)
+    };
+    (total, idle)
 }
 
 // Antigravity may end an ACP turn normally after streaming only a quota notice.
@@ -423,16 +530,27 @@ fn is_agent_progress(event: &ParsedAgentLine) -> bool {
         | ParsedAgentLine::ToolCall(text)
         | ParsedAgentLine::ToolResult(text)
         | ParsedAgentLine::Progress(text) => !text.trim().is_empty(),
-        ParsedAgentLine::Approval { .. } => true,
+        ParsedAgentLine::Approval { .. } | ParsedAgentLine::Usage(_) => true,
         _ => false,
     }
 }
 
-async fn wait_for_run_deadline(
+async fn wait_for_run_deadline_with_idle(
     start: Instant,
     total: Option<Duration>,
+    idle_timeout: Option<Duration>,
     activity: &mut watch::Receiver<WatchdogState>,
 ) -> String {
+    let Some(idle_timeout) = idle_timeout else {
+        if let Some(duration) = total {
+            sleep_until(start + duration).await;
+            return format!(
+                "FrameBridge agent task deadline reached ({} seconds)",
+                duration.as_secs()
+            );
+        }
+        return std::future::pending::<String>().await;
+    };
     let total_deadline = total.map(|duration| start + duration);
     loop {
         let state = *activity.borrow_and_update();
@@ -465,7 +583,7 @@ async fn wait_for_run_deadline(
             }
             continue;
         }
-        let idle_deadline = state.last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT;
+        let idle_deadline = state.last_activity.unwrap_or(start) + idle_timeout;
         let next_deadline = total_deadline.map_or(idle_deadline, |end| end.min(idle_deadline));
         tokio::select! {
             _ = sleep_until(next_deadline) => {
@@ -474,13 +592,13 @@ async fn wait_for_run_deadline(
                     return format!("FrameBridge agent task deadline reached ({} seconds)", total.as_secs());
                 }
                 let latest = *activity.borrow();
-                if latest.pending_approvals == 0 && latest.bounded_renders == 0 && latest.bounded_tools == 0 && now >= latest.last_activity.unwrap_or(start) + AGENT_IDLE_TIMEOUT {
+                if latest.pending_approvals == 0 && latest.bounded_renders == 0 && latest.bounded_tools == 0 && now >= latest.last_activity.unwrap_or(start) + idle_timeout {
                     let stage = if latest.last_activity.is_some() {
                         "received no progress"
                     } else {
                         "received no initial response"
                     };
-                    return format!("FrameBridge {stage} for {} seconds", AGENT_IDLE_TIMEOUT.as_secs());
+                    return format!("FrameBridge {stage} for {} seconds", idle_timeout.as_secs());
                 }
             }
             changed = activity.changed() => {
@@ -499,10 +617,11 @@ async fn wait_for_run_deadline(
     }
 }
 
-async fn run_with_watchdog(
+async fn run_with_watchdog_limits(
     run: impl std::future::Future<Output = AppResult<()>>,
     cancel_tx: &watch::Sender<bool>,
     total: Option<Duration>,
+    idle_timeout: Option<Duration>,
     mut activity: watch::Receiver<WatchdogState>,
 ) -> Result<AppResult<()>, String> {
     let mut cancellation = cancel_tx.subscribe();
@@ -511,7 +630,7 @@ async fn run_with_watchdog(
         biased;
         _ = cancellation.wait_for(|cancelled| *cancelled) => None,
         output = &mut run => return Ok(output),
-        reason = wait_for_run_deadline(Instant::now(), total, &mut activity) => Some(reason),
+        reason = wait_for_run_deadline_with_idle(Instant::now(), total, idle_timeout, &mut activity) => Some(reason),
     };
     if reason.is_some() {
         let _ = cancel_tx.send(true);
@@ -519,6 +638,16 @@ async fn run_with_watchdog(
     // Give the adapter time to send its interrupt before process guards take over.
     let _ = timeout(Duration::from_secs(3), &mut run).await;
     reason.map_or(Ok(Ok(())), Err)
+}
+
+#[cfg(test)]
+async fn run_with_watchdog(
+    run: impl std::future::Future<Output = AppResult<()>>,
+    cancel_tx: &watch::Sender<bool>,
+    total: Option<Duration>,
+    activity: watch::Receiver<WatchdogState>,
+) -> Result<AppResult<()>, String> {
+    run_with_watchdog_limits(run, cancel_tx, total, Some(AGENT_IDLE_TIMEOUT), activity).await
 }
 
 pub async fn execute_agent_job<F>(
@@ -550,6 +679,13 @@ where
     }
     let expects_changes = params.mode.expects_changes();
     let adapter = AdapterContract::for_profile(&params.profile);
+    let effective_full_access = params.full_access && adapter.capabilities.file_modification;
+    let explicit_readonly = prompt_forbids_edits(&params.prompt);
+    let allow_write_tools = expects_changes
+        || (effective_full_access
+            && !matches!(params.mode, TaskMode::Plan | TaskMode::Review)
+            && !explicit_readonly);
+    let request_full_access = effective_full_access && !explicit_readonly;
     if matches!(adapter.transport, Transport::Pty) {
         return Err(AppError::Unavailable(
             "This adapter runs in the integrated terminal".into(),
@@ -573,7 +709,8 @@ where
             "\n\nHyperFrames dependency (mandatory): use this exact pinned local script in index.html: {script}. Preserve its integrity attribute and the local file. Never replace it with a remote CDN URL, a different GSAP version, or a different integrity hash. Register the paused timeline in window.__timelines under the composition ID.\nHyperFrames composition rules (mandatory): keep the starter's finite data-duration and stable element ids; animate with GSAP only (no CSS @keyframes, CSS animations/transitions, or timer-based motion); never use repeat: -1; use absolute GSAP values, or fromTo() with explicit endpoints, instead of relative += or -= values on a property that another tween also writes; do not put a CSS transform, translate, rotate, or scale on an element that GSAP animates (set those values only through GSAP). When FrameBridge broker tools are available, use framebridge_generate_speech, framebridge_media_search, framebridge_media_download, framebridge_validate_composition, framebridge_render_video, and framebridge_inspect_preview instead of invoking `hyperframes` shell commands inside an agent sandbox."
         ));
     }
-    let before_hashes = expects_changes.then(|| compute_source_hashes(&project_dir));
+    let before_hashes =
+        (expects_changes || allow_write_tools).then(|| compute_source_hashes(&project_dir));
     let history = if matches!(adapter.transport, Transport::Http | Transport::Acp) {
         db.recent_conversation(&params.session.id, &params.user_message_id)?
     } else {
@@ -754,6 +891,7 @@ where
 
     let mut request = AgentInvocationRequest {
         mode: params.mode,
+        full_access: request_full_access,
         profile: params.profile.clone(),
         project_dir: project_dir.clone(),
         prompt: params.full_prompt.clone(),
@@ -773,15 +911,17 @@ where
             project_id: &params.project.id,
             project_root: root,
             engine_id: &params.project.engine_id,
-            allow_audio_output: expects_changes && root == project_dir,
+            allow_audio_output: allow_write_tools && root == project_dir,
+            full_access: request_full_access,
             session_id: &params.session.id,
         }
     });
     run_manager.check_circuit(&params.profile.id).await?;
-    let total = total_duration(
+    let (total, idle_timeout) = effective_run_limits(
         params.profile.deadline_policy,
         params.profile.timeout_secs,
-        expects_changes,
+        expects_changes || allow_write_tools,
+        request_full_access,
     );
     run_manager.register(params.run_id.clone(), cancel_tx.clone()).await;
     run_manager.register_watchdog(params.run_id.clone(), activity_tx.clone()).await;
@@ -812,7 +952,8 @@ where
                     project_id: params.project.id.clone(),
                     project_root: root.to_path_buf(),
                     engine_id: params.project.engine_id.clone(),
-                    allow_write: expects_changes && root == project_dir,
+                    allow_write: allow_write_tools && root == project_dir,
+                    full_access: request_full_access,
                     session_id: params.session.id.clone(),
                     run_id: params.run_id.clone(),
                     manager: Arc::clone(&run_manager),
@@ -883,7 +1024,8 @@ where
                 project_id: params.project.id.clone(),
                 project_root: root.to_path_buf(),
                 engine_id: params.project.engine_id.clone(),
-                allow_write: expects_changes && root == project_dir,
+                allow_write: allow_write_tools && root == project_dir,
+                full_access: request_full_access,
                 session_id: params.session.id.clone(),
                 run_id: params.run_id.clone(),
                 manager: Arc::clone(&run_manager),
@@ -905,7 +1047,7 @@ where
         drop(mcp_guard);
         res
     };
-    let outcome = run_with_watchdog(run, &cancel_tx, total, activity_rx).await;
+    let outcome = run_with_watchdog_limits(run, &cancel_tx, total, idle_timeout, activity_rx).await;
     run_manager.remove(&params.run_id).await;
     match &outcome {
         Ok(Ok(())) => run_manager.record_transport_success(&params.profile.id).await,
@@ -1009,7 +1151,8 @@ where
             ("failed", Some(content.trim().chars().take(512).collect()))
         }
         Ok(Ok(())) if expects_changes && changed_files.is_empty()
-            && !export_fulfilled(params.mode, &params.prompt, activity_tx.borrow().verified_export) => (
+            && !export_fulfilled(params.mode, &params.prompt, activity_tx.borrow().verified_export)
+            && !(params.full_access && is_informational_question(&params.prompt) && has_response(params.mode, &content)) => (
             "source_unchanged",
             Some("Agent completed without changing composition or asset files".into()),
         ),
@@ -1406,6 +1549,29 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn granting_session_scope_resolves_queued_matching_approvals_only() {
+        let manager = AgentRunManager::default();
+        let (tx, _) = watch::channel(WatchdogState::default());
+        manager.register_watchdog("r1".into(), tx.clone()).await;
+        let (r1, rx_r1) = manager.request_approval_scoped("r1", "sess-1", "agent_read").await;
+        let (_r2, rx_r2) = manager.request_approval_scoped("r1", "sess-1", "agent_read").await;
+        let (_r3, rx_r3) = manager.request_approval_scoped("r1", "sess-1", "agent_read").await;
+        let (exec_id, mut rx_exec) = manager.request_approval_scoped("r1", "sess-1", "agent_execute").await;
+        assert_eq!(tx.borrow().pending_approvals, 4);
+
+        assert!(manager.resolve_approval_with_grant(&r1, true, true).await);
+        assert_eq!(rx_r1.await, Ok(true));
+        assert_eq!(rx_r2.await, Ok(true));
+        assert_eq!(rx_r3.await, Ok(true));
+        assert!(rx_exec.try_recv().is_err());
+        assert_eq!(tx.borrow().pending_approvals, 1);
+        assert!(manager.has_session_grant("sess-1", "agent_read").await);
+        assert!(!manager.has_session_grant("sess-1", "agent_execute").await);
+        assert!(manager.resolve_approval(&exec_id, false).await);
+        assert_eq!(tx.borrow().pending_approvals, 0);
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn watchdog_pauses_idle_timeout_while_awaiting_permission_and_resumes_after_resolve() {
         let manager = AgentRunManager::default();
         let (cancel, _) = watch::channel(false);
@@ -1486,5 +1652,60 @@ mod tests {
         assert!(*rx1.borrow());
         assert!(*rx2.borrow());
         assert_eq!(manager.cancel_all().await, 0);
+    }
+
+    #[test]
+    fn full_access_removes_total_and_idle_deadlines_unless_explicitly_capped() {
+        use AgentDeadlinePolicy::*;
+        assert_eq!(effective_run_limits(None, 300, false, true), (None, None));
+        assert_eq!(effective_run_limits(Some(Adaptive), 300, false, true), (None, None));
+        assert_eq!(effective_run_limits(Some(Unlimited), 300, false, true), (None, None));
+        assert_eq!(effective_run_limits(Some(Unlimited), 300, false, false), (None, Some(AGENT_IDLE_TIMEOUT)));
+        assert_eq!(effective_run_limits(Some(Standard), 300, true, true), (Some(Duration::from_secs(1800)), Some(AGENT_IDLE_TIMEOUT)));
+        assert_eq!(effective_run_limits(Some(Extended), 300, false, true), (Some(Duration::from_secs(7200)), Some(AGENT_IDLE_TIMEOUT)));
+        assert_eq!(effective_run_limits(Some(Custom), 600, false, true), (Some(Duration::from_secs(600)), Some(AGENT_IDLE_TIMEOUT)));
+        assert_eq!(effective_run_limits(None, 300, false, false), (Some(Duration::from_secs(1800)), Some(AGENT_IDLE_TIMEOUT)));
+        assert_eq!(effective_run_limits(None, 300, true, false), (Some(Duration::from_secs(7200)), Some(AGENT_IDLE_TIMEOUT)));
+        assert!(is_agent_progress(&ParsedAgentLine::Usage(serde_json::json!({"used": 100}))));
+    }
+
+    #[test]
+    fn informational_questions_without_question_mark_are_detected() {
+        assert!(is_informational_question("hiện tại zeroTTS có bao nhiêu voice trong máy tội"));
+        assert!(is_informational_question("liệt kê các voice zeroTTS hiện tại"));
+        assert!(is_informational_question("how many voices are installed"));
+        assert!(!is_informational_question("Tìm hình ảnh phù hợp và chèn vào video."));
+        assert!(!is_informational_question("thay voice bằng voice quang minh đi"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn unlimited_full_access_watchdog_runs_past_five_hours_without_timeout() {
+        let (cancel, _) = watch::channel(false);
+        let (_activity_tx, activity_rx) = watch::channel(WatchdogState::default());
+        let begin = Instant::now();
+        let run = async {
+            // Simulate 6 hours (21,600s) including a 1-hour silent stretch.
+            tokio::time::sleep(Duration::from_secs(3_600)).await;
+            tokio::time::sleep(Duration::from_secs(18_000)).await;
+            Ok(())
+        };
+        assert!(matches!(
+            run_with_watchdog_limits(run, &cancel, None, None, activity_rx.clone()).await,
+            Ok(Ok(()))
+        ));
+        assert_eq!(begin.elapsed(), Duration::from_secs(21_600));
+
+        // User cancellation still terminates promptly within the 3s grace period.
+        let (cancel2, _) = watch::channel(false);
+        let (_tx2, rx2) = watch::channel(WatchdogState::default());
+        let cancel_trigger = cancel2.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(10)).await;
+            let _ = cancel_trigger.send(true);
+        });
+        let begin2 = Instant::now();
+        let res = run_with_watchdog_limits(std::future::pending(), &cancel2, None, None, rx2).await;
+        assert!(matches!(res, Ok(Ok(()))));
+        assert_eq!(begin2.elapsed(), Duration::from_secs(13));
     }
 }

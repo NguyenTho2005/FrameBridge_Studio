@@ -22,7 +22,7 @@ def reply(obj):
 def list_builtin_voices():
     voices = []
     if _MODEL is not None:
-        for attr in ("voices", "available_voices", "preset_voices", "speakers"):
+        for attr in ("list_voices", "voices", "available_voices", "preset_voices", "speakers"):
             if hasattr(_MODEL, attr):
                 raw = getattr(_MODEL, attr)
                 if callable(raw):

@@ -459,6 +459,8 @@ impl RenderManager {
 
         let mut cancelled = false;
         let mut last_lines: Vec<String> = Vec::new();
+        let mut raea_wrote_video = false;
+        let mut raea_all_lines: Vec<String> = Vec::new();
         let exit_status = loop {
             tokio::select! {
                 _ = cancel_rx.changed() => {
@@ -474,6 +476,14 @@ impl RenderManager {
                 maybe_line = rx.recv() => {
                     match maybe_line {
                         Some(line) => {
+                            if job.engine_id == "raea" {
+                                if raea_reported_video(&line) {
+                                    raea_wrote_video = true;
+                                }
+                                if raea_all_lines.len() < 400 {
+                                    raea_all_lines.push(line.clone());
+                                }
+                            }
                             last_lines.push(line.clone());
                             if last_lines.len() > 25 {
                                 last_lines.remove(0);
@@ -544,15 +554,66 @@ impl RenderManager {
                 }
             }
         } else {
-            job.status = "failed".into();
-            job.error = Some(format!(
-                "Render failed: {}",
-                if last_lines.is_empty() {
-                    "non-zero exit".into()
-                } else {
-                    last_lines.join("\n")
+            let x264_enabled = db
+                .get_preference("raea_master_x264_fallback")
+                .ok()
+                .flatten()
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true);
+            let mut fallback_succeeded = false;
+            let mut fallback_err: Option<String> = None;
+            if job.engine_id == "raea"
+                && job.quality == "final"
+                && raea_wrote_video
+                && x264_enabled
+                && raea_failed_only_dark_blocks(&raea_all_lines)
+            {
+                let emit_fb = |line: String| {
+                    emit(RenderStreamEvent {
+                        job_id: job_id.clone(),
+                        project_id: project_id.clone(),
+                        status: "running".into(),
+                        log_line: Some(line),
+                        output_path: None,
+                        error: None,
+                    });
+                };
+                match raea::raea_x264_fallback_render(&root, &staged_output, &output, &mut cancel_rx, emit_fb).await {
+                    Ok(path) => {
+                        job.status = "completed".into();
+                        job.output_path = Some(path.to_string_lossy().into_owned());
+                        fallback_succeeded = true;
+                    }
+                    Err(err) => {
+                        fallback_err = Some(err.to_string());
+                    }
                 }
-            ));
+            }
+            if !fallback_succeeded {
+                job.status = if *cancel_rx.borrow() { "cancelled" } else { "failed" }.into();
+                let status = exit_status.map(|s| s.to_string()).unwrap_or_else(|| "unknown exit status".into());
+                let mut detail = format!("Render failed ({status})");
+                if let Some(fb_err) = fallback_err {
+                    detail.push_str(&format!("\nx264 CRF 8 fallback failed: {fb_err}"));
+                }
+                if raea_wrote_video {
+                    let recovery = output.with_file_name(format!(".raea-review-{job_id}"));
+                    match tokio::task::spawn_blocking(move || retain_raea_review(&staged_output, &recovery)).await {
+                        Ok(Ok(path)) => {
+                            detail.push_str(&format!(
+                                "\nRAEA wrote a playable review copy before returning an error. Final export was not approved. Review copy: {}",
+                                path.display()
+                            ));
+                        }
+                        Ok(Err(err)) => detail.push_str(&format!("\nCould not retain RAEA review copy: {err}")),
+                        Err(err) => detail.push_str(&format!("\nRAEA review verification failed: {err}")),
+                    }
+                }
+                job.error = Some(format!(
+                    "{detail}{}",
+                    if last_lines.is_empty() { String::new() } else { format!("\n{}", last_lines.join("\n")) }
+                ));
+            }
         }
 
         db.upsert_render_job(&job)?;
@@ -581,6 +642,49 @@ fn validation_details(result: &crate::agents::discovery::QuickOutput) -> String 
         .take(12)
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+fn raea_reported_video(line: &str) -> bool {
+    line.trim_start().strip_prefix("APPLIED").is_some_and(|message| {
+        message.split_once(" frames rendered to ").is_some_and(|(count, _)| {
+            count.trim().parse::<u64>().is_ok_and(|frames| frames > 0)
+        })
+    })
+}
+
+pub(crate) fn raea_failed_only_dark_blocks(lines: &[String]) -> bool {
+    let mut saw_blocks_error = false;
+    for line in lines {
+        let lower = line.trim().to_ascii_lowercase();
+        let is_error = lower.starts_with("raea: error ")
+            || lower.starts_with("raea: error\t")
+            || lower.starts_with("error ");
+        if !is_error {
+            continue;
+        }
+        // Only match pure dark-region compression block errors; any other blocking error aborts fallback.
+        let is_blocks = lower.contains(" blocks ")
+            || lower.contains(" blocks\t")
+            || lower.ends_with(" blocks")
+            || lower.contains("error  blocks")
+            || lower.contains("error blocks");
+        if is_blocks {
+            saw_blocks_error = true;
+        } else {
+            return false;
+        }
+    }
+    saw_blocks_error
+}
+
+fn retain_raea_review(staged_output: &Path, recovery: &Path) -> AppResult<PathBuf> {
+    let media = media_probe::probe_media(staged_output)?;
+    if media.video_codec.is_none() || !media.duration_secs.is_finite() || media.duration_secs <= 0.0 {
+        return Err(AppError::Validation("RAEA review copy has no playable video stream".into()));
+    }
+    let staging = staged_output.parent().ok_or_else(|| AppError::Internal("Missing RAEA staging directory".into()))?;
+    fs::rename(staging, recovery)?;
+    Ok(recovery.join("video.mp4"))
 }
 
 pub fn find_latest_rendered_video(project_dir: &Path) -> Option<PathBuf> {
@@ -614,6 +718,58 @@ pub fn find_latest_rendered_video(project_dir: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn detects_pure_raea_dark_block_errors_only() {
+        let pure = vec![
+            "raea: warn  subject-cut  frames 10-20".into(),
+            "ERROR blocks out/.render-1/video.mp4  12.4 s  compression blocks in dark shadow".into(),
+            "APPLIED  120 frames rendered to out/.render-1/video.mp4".into(),
+        ];
+        assert!(raea_failed_only_dark_blocks(&pure));
+
+        let mixed = vec![
+            "ERROR blocks out/.render-1/video.mp4  12.4 s  compression blocks".into(),
+            "raea: error type-over-part  frames 10-20: caption overlaps prop".into(),
+        ];
+        assert!(!raea_failed_only_dark_blocks(&mixed));
+
+        let audio_only = vec![
+            "ERROR floor out/.render-1/video.mp4  37.1 s  steady sound stops dead".into(),
+        ];
+        assert!(!raea_failed_only_dark_blocks(&audio_only));
+        assert!(!raea_failed_only_dark_blocks(&[]));
+    }
+
+    #[test]
+    fn detects_raea_video_completion_without_treating_warnings_as_completion() {
+        assert!(raea_reported_video("APPLIED  2194 frames rendered to /tmp/video.mp4"));
+        assert!(!raea_reported_video("raea: warn  subject-cut  frames 1449-1473"));
+        assert!(!raea_reported_video("APPLIED  0 frames rendered to /tmp/video.mp4"));
+    }
+
+    #[test]
+    fn rejected_raea_artifact_is_kept_apart_from_final_outputs() {
+        let root = std::env::temp_dir().join(format!("fb_raea_review_{}", uuid::Uuid::new_v4()));
+        let stage = root.join(".render-test");
+        let staging = RenderStaging(stage.clone());
+        let review_path = root.join(".raea-review-test");
+        let staged_video = stage.join("video.mp4");
+        fs::create_dir_all(&stage).unwrap();
+        fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../docs/verification/v1.2.0/live-ai-deterministic.mp4"),
+            &staged_video,
+        ).unwrap();
+        fs::write(stage.join("render.json"), "{}").unwrap();
+        let video = retain_raea_review(&staged_video, &review_path).unwrap();
+        drop(staging);
+        assert!(video.is_file());
+        assert!(review_path.join("render.json").is_file());
+        assert!(!stage.exists());
+        assert!(find_latest_rendered_video(&root).is_none());
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[tokio::test]
     async fn cancel_all_signals_active_render_jobs() {

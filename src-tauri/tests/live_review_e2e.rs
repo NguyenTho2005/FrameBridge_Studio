@@ -617,6 +617,7 @@ Technical requirements: keep the pinned local scripts/GSAP tag from index.html e
                 reasoning_effort: None,
                 attachments: vec![],
                 mode: TaskMode::Generate,
+                full_access: false,
                 initial_logs: vec![],
             },
             Arc::clone(&db),

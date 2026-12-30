@@ -15,7 +15,9 @@ pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand>
         req.project_dir.to_string_lossy().into_owned(),
     ];
 
-    if !req.mode.expects_changes() {
+    if req.full_access && !matches!(req.mode, super::TaskMode::Plan | super::TaskMode::Review) {
+        args.extend(["--approval-mode".into(), "yolo".into()]);
+    } else if !req.mode.expects_changes() {
         args.extend(["--approval-mode".into(), "plan".into()]);
     }
     if let Some(ref m) = req.model_id {

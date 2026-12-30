@@ -6,6 +6,40 @@ export interface StudioIntentContext {
   previousMode?: TaskMode | null;
 }
 
+function stripPromptHeader(raw: string): string {
+  let out = raw.trim();
+  for (let i = 0; i < 4; i++) {
+    const next = out
+      .replace(/^(?:#{1,6}|>|[-*•])\s+/u, "")
+      .replace(/^[*_]+/u, "")
+      .replace(/^(?:task|nhiệm vụ|yêu cầu|brief|prompt|mục tiêu)\s*[*_]*\s*[:\-–—]\s*[*_]*/u, "")
+      .replace(/^(?:please|hãy)\s+/u, "")
+      .trimStart();
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+function isInformationalQuestion(instruction: string, head: string): boolean {
+  const hasActionImperative =
+    /\b(?:tạo|dựng|sửa|chỉnh|thay|đổi|thêm|xóa|render|xuất|create|make|build|edit|fix|replace|add|delete|export)\b/u.test(
+      head
+    ) ||
+    /\b(?:chèn vào|thay bằng|đổi sang|sửa lại|chỉnh lại|xuất mp4|render draft|render final)\b/u.test(
+      instruction
+    );
+  if (hasActionImperative) return false;
+  return (
+    /(?:có bao nhiêu|bao nhiêu|có những\s+[^\n.!?]{0,40}\s+nào|là gì|ở đâu|như thế nào|tại sao|vì sao|cho (?:tôi|mình) biết|\bliệt kê\b)/u.test(
+      instruction
+    ) ||
+    /^(?:how many|what (?:is|are)|which |where (?:is|are)|why |list all |show me what )/u.test(
+      head
+    )
+  );
+}
+
 // Pure deterministic routing for the unified autonomous composer.
 // Only explicit production imperatives may select a write-capable mode.
 export function studioIntent(
@@ -23,6 +57,13 @@ export function studioIntent(
   const instruction = text
     .replace(/https?:\/\/[^\s?]+\?(?=[^\s?=]+=)/gu, "")
     .replace(/\bdo not (?:try|use) other urls(?=$|[.!])/gu, "");
+  const firstLine =
+    instruction
+      .split(/\r?\n/u)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0) ?? "";
+  const head = stripPromptHeader(firstLine);
+  const endsWithQuestion = /\?(?:["'”’)\]]*)$/u.test(instruction.trimEnd());
 
   // Destructive project deletion stays read-only so safety confirmation is required.
   if (
@@ -36,23 +77,25 @@ export function studioIntent(
   // Explicit read-only review questions get read-only review context (no edits).
   if (
     /^(is this video|does this video look|review|critique|inspect|evaluate|xem lại|đánh giá|kiểm tra)(\s|$)/u.test(
-      instruction
+      head
     ) &&
     !/\b(and|rồi|và)\s+(edit|fix|refine|improve|adjust|chỉnh|sửa|tinh chỉnh)\b/u.test(
       instruction
     ) &&
-    !/^tự\s+đánh\s+giá\s+và\s+(chỉnh|sửa|tinh chỉnh)/u.test(instruction)
+    !/^tự\s+đánh\s+giá\s+và\s+(chỉnh|sửa|tinh chỉnh)/u.test(head)
   ) {
     return "review";
   }
   if (
-    /^video (này|hiện tại) (có đẹp|ổn|tốt|thế nào|ra sao)/u.test(instruction)
+    /^video (này|hiện tại) (có đẹp|ổn|tốt|thế nào|ra sao)/u.test(head)
   ) {
     return "review";
   }
 
   if (
-    instruction.includes("?") ||
+    firstLine.includes("?") ||
+    endsWithQuestion ||
+    isInformationalQuestion(instruction, head) ||
     /\b(?:without editing|(?:do not|don't)\s+(?:edit|modify|change|write|touch|update|overwrite|delete|remove|render|export|make\s+(?:any\s+)?changes?|save|create\s+files?))\b|không (?:sửa|thay đổi|chỉnh)/u.test(
       instruction
     )
@@ -60,16 +103,26 @@ export function studioIntent(
     return "chat";
   }
 
+  const prev = context?.previousMode;
+  const hasActiveProduction = prev === "generate" || prev === "edit" || prev === "plan";
+  const negatedAction =
+    /\b(?:chưa|không|đừng|khoan)\s+(?:triển khai|làm|chạy|bắt đầu|thực hiện|sửa|chỉnh)\b|\b(?:not yet|don't|do not)\s+(?:implement|proceed|start|run|build|continue)\b/u.test(
+      instruction
+    );
+
   // Resume / continue inherits the prior session's capability scope.
-  if (/^(tiếp tục|làm tiếp|continue|resume)(\s+(đi|nhé|phiên|task|session))?$/u.test(text)) {
-    const prev = context?.previousMode;
-    if (prev && prev !== "chat" && prev !== "render") return prev;
+  if (
+    /^(?:(?:ok|oke|okay|ừ|ừm|vâng|được|ổn rồi|ổn|rồi|yes|sure|alright)[,\s.!]*)?(?:cứ\s+)?(?:tiếp|tiếp tục|làm tiếp|chạy tiếp|continue|resume|proceed|go ahead|keep going|carry on)(?:\s+(?:đi|nhé|nha|nào|luôn|ngay|bạn|phiên|task|session)){0,2}$/u.test(
+      head
+    )
+  ) {
+    if (hasActiveProduction && !negatedAction) return prev === "plan" ? "edit" : prev;
     return "chat";
   }
 
   if (
     /^(plan|brainstorm|outline|lập kế hoạch|lên kế hoạch|lên ý tưởng|viết kịch bản|tạo kịch bản)(\s|$)/u.test(
-      text
+      head
     )
   ) {
     return "plan";
@@ -78,13 +131,13 @@ export function studioIntent(
   // A planning response may ask for confirmation before making the first edit.
   // Keep bare acknowledgements and discussion of a plan read-only.
   if (
-    (/^(?:tiếp tục|làm tiếp) (?:trên )?dự án (?:hiện tại|này)(?:[,. ]|$)/u.test(text) &&
-      /(?:[.,]\s*|\s+(?:và|rồi)\s+)(?:xuất mp4|render (?:draft|final)|dùng công cụ framebridge_render_video)(?:[,. ]|$)/u.test(text) &&
-      !/(?:không|chưa|đừng) (?:xuất|render|dùng công cụ)/u.test(text)) ||
-    /^(?:tiếp tục|làm tiếp|continue|resume) (?:the |this )?(?:video|clip|composition)(?:[\s.,]|$)/u.test(text) ||
-    /^xác nhận kế hoạch[^.!?\n]*[.,!]\s*triển khai ngay(?:[\s.,!]|$)/u.test(text) ||
-    /^(?:triển khai (?:ngay )?kế hoạch video|implement (?:the )?video plan)(?:[\s.,!]|$)/u.test(text) ||
-    (context?.previousMode === "plan" && /^(?:triển khai ngay|implement now)$/u.test(text))
+    (/^(?:tiếp tục|làm tiếp) (?:trên )?dự án (?:hiện tại|này)(?:[,. ]|$)/u.test(head) &&
+      /(?:[.,]\s*|\s+(?:và|rồi)\s+)(?:xuất mp4|render (?:draft|final)|dùng công cụ framebridge_render_video)(?:[,. ]|$)/u.test(instruction) &&
+      !/(?:không|chưa|đừng) (?:xuất|render|dùng công cụ)/u.test(instruction)) ||
+    /^(?:tiếp tục|làm tiếp|continue|resume) (?:the |this )?(?:video|clip|composition)(?:[\s.,]|$)/u.test(head) ||
+    /^xác nhận kế hoạch[^.!?\n]*[.,!]\s*triển khai ngay(?:[\s.,!]|$)/u.test(head) ||
+    /^(?:triển khai (?:ngay )?kế hoạch video|implement (?:the )?video plan)(?:[\s.,!]|$)/u.test(head) ||
+    (context?.previousMode === "plan" && /^(?:triển khai ngay|implement now)$/u.test(head))
   ) {
     return "edit";
   }
@@ -105,13 +158,13 @@ export function studioIntent(
     return "final";
   }
 
-  // Generation / creation imperatives (including skill-directed creation).
+  // Generation / creation imperatives (including markdown-headed and skill-directed creation).
   if (
-    /^(tạo|dựng|làm|create|make|build)\s+(a |an |một )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|short|hyperframes|raea|remotion)\s+){0,6}(video|clip|phim|hoạt hình)(\s|$)/u.test(
-      text
+    /^(tạo|dựng|làm|viết|create|make|build)\s+(?:a |an |một )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|dọc|ngang|short|đặc biệt|special|mới|new|hyperframes|raea|remotion|trên\s+(?:raea|hyperframes|remotion))\s+){0,8}(?:video|clip|phim|hoạt hình|tập(?:\s+đặc\s+biệt)?|short|composition|episode|animation|cảnh)(?=$|[\s.,:;—–\-])/u.test(
+      head
     ) ||
-    /^(sử dụng|dùng|use)\s+.+\s+(để\s+(tạo|làm|dựng)|to\s+(make|create|build))\s+(a |an |một )?(video|clip|phim)/u.test(
-      text
+    /^(sử dụng|dùng|use)\s+.+\s+(để\s+(tạo|làm|dựng)|to\s+(make|create|build))\s+(?:a |an |một )?(?:video|clip|phim|tập(?:\s+đặc\s+biệt)?|short|composition)(?=$|[\s.,:;—–\-])/u.test(
+      head
     )
   ) {
     return "generate";
@@ -120,20 +173,50 @@ export function studioIntent(
   // Editing, media insertion, voice, subtitles, and autonomous self-refinement.
   if (
     /^(tự\s+đánh\s+giá\s+và\s+(chỉnh|sửa|tinh chỉnh)|tự\s+chỉnh|tự\s+tinh\s+chỉnh)/u.test(
-      text
+      head
     ) ||
-    (/^(thêm|tìm|sửa|chỉnh|chỉnh sửa|đổi|thay đổi|đồng bộ|tạo voice|tạo giọng|làm đẹp hơn|tinh chỉnh|cải thiện|add|find|change|edit|refine|improve|sync|update|insert|replace)\s+/u.test(
-      text + " "
+    (/^(thêm|tìm|sửa|chỉnh|chỉnh sửa|đổi|thay đổi|thay|đồng bộ|tạo voice|tạo giọng|làm đẹp hơn|tinh chỉnh|cải thiện|add|find|change|edit|refine|improve|sync|update|insert|replace)\s+/u.test(
+      head + " "
     ) &&
-      !/\b(example|sample prompt)\b/u.test(text) &&
+      !/\b(example|sample prompt)\b/u.test(instruction) &&
       /video|hình ảnh|ảnh|voice|giọng đọc|lồng tiếng|lời thoại|phụ đề|karaoke|motion|tiêu đề|nội dung|cảnh|chuyển động|đẹp hơn|composition|title|image|scene|subtitle|animation|narration|audio/u.test(
-        text
+        instruction
+      ))
+  ) {
+    return "edit";
+  }
+
+  // Natural confirmation & direction follow-ups stay in production mode when a session is already active.
+  if (
+    hasActiveProduction &&
+    !negatedAction &&
+    (/^(?:(?:ok|oke|okay|ừ|ừm|vâng|được|ổn rồi|ổn|rồi|đồng ý|chốt|tốt|ngon|yes|sure|alright|yep|sounds good|looks good)[,\s.!]*)+(?:(?:cứ|hãy|thì|vậy)\s+)*(?:triển khai|làm|chạy|bắt đầu|tiếp|tiếp tục|dựng|tạo|viết|thực hiện|dùng|chọn|sửa|chỉnh|bỏ|thêm|đổi|thay|build|implement|proceed|start|run|execute|do it|go ahead|use|pick|follow|fix|update|keep)(?=$|[\s.,!:])/u.test(
+      head
+    ) ||
+      /^(?:cứ\s+)?(?:triển khai|làm đi|làm luôn|làm ngay|chạy đi|chạy luôn|bắt đầu đi|bắt đầu luôn|tiếp đi|tiếp luôn|dùng\s+\S+|chọn\s+(?:phương án|cách|option|mục)|làm theo\s+|theo phương án|go ahead|proceed|start building|build it|do it)(?=$|[\s.,!:])/u.test(
+        head
       ))
   ) {
     return "edit";
   }
 
   return "chat";
+}
+
+export function inferSessionPreviousMode(userPrompts: string[]): TaskMode | null {
+  let prev: TaskMode | null = null;
+  let lastProduction: TaskMode | null = null;
+  for (const prompt of userPrompts) {
+    const m = studioIntent(prompt, { previousMode: prev });
+    const normalized: TaskMode = m === "final" ? "render" : m;
+    if (normalized === "generate" || normalized === "edit" || normalized === "plan") {
+      lastProduction = normalized;
+      prev = normalized;
+    } else {
+      prev = lastProduction;
+    }
+  }
+  return lastProduction;
 }
 
 export function nleAutoIntent(prompt: string): NleAutoMode {

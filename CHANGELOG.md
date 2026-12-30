@@ -6,7 +6,31 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.8.0 — 2026-12-30
+
+- **Informational Question Intent Fix**: Detects Vietnamese/English informational queries without `?` (e.g. `"có bao nhiêu"`, `"liệt kê"`, `"how many"`) as `Chat` so answers never trigger false `source_unchanged` warnings. Also skips `source_unchanged` in Full Access when an informational question produces a reply.
+- **Auto-Synced Built-in ZeroTTS Voices in Audio Studio**: `audio_list_voices` and `audio.list_voices` now merge built-in ZeroTTS voices (`maichi`, `baotrang`, `kimoanh`, `giahuy`, `huuduc`, `quangminh`, `tiendat`, `hamy`) with saved Voice Library profiles, show descriptions and `built-in` badges, prevent accidental deletion of built-ins, and add 1-click **Set Default / ★ Default** persistence. Shared `discover_zerotts_builtin_voices` with ToolBroker.
+- **Live Render Progress & Automatic RAEA x264 CRF 8 Fallback**: Parses live frame/chunk/percentage progress and ETA into the Preview render badge, and automatically retries RAEA Final exports via chunked PNG (250 frames/chunk) + FFmpeg `libx264 -crf 8` when Master fails solely on dark-region compression `blocks` errors.
+- **Context Window Indicator, `H:MM:SS` Timer & Desktop Notifications**: Displays live `% ctx` token usage badges on assistant messages, formats multi-hour run timers cleanly as `H:MM:SS`, and fires native desktop notifications (`notify-send` / `osascript`) when long (`>= 60s` or background) agent/render jobs complete or fail.
+- **RAEA Quick Single-Frame Still Preview**: Added `render_preview_frame` (`raea render --frame N`) with a compact Camera button in the bottom transport bar and empty-preview card so frames can be inspected in seconds without exporting a full MP4.
+- **Long-Session Memory Hygiene**: Memoized `AgentMarkdown` to avoid re-parsing completed chat turns during streaming, kept rendered chat slices bounded to 40 messages, and reclaimed idle memory after failed/long renders.
+
+## 1.7.1 — 2026-12-30
+
+- **Unlimited Multi-Hour Runs in Full Access Mode**: Full Access removes total task deadline, idle timeout, and `framebridge_render_video` duration ceilings (unless an explicit policy cap like `Standard`, `Extended`, or `Custom` is set on the agent profile), enabling uninterrupted 5-hour+ / overnight autonomous runs while keeping startup handshake timeouts, process crash/EOF detection, and Stop cancellation active. Also treats `ParsedAgentLine::Usage` as progress.
+- **Heavier RAEA Validation Budgets**: Raised `framebridge_validate_composition` timeout from `30s` to `180s` and `RaeaAdapter::validate_project` from `30s` to `150s`.
+- **Settings UI Polish**: Fixed horizontal row alignment (`flexDirection: "row"`) for the Full Access toggle button inside **Settings → Agents** and updated EN/VI descriptions.
+
+## 1.7.0 — 2026-12-30
+
+- **Full Access Mode (`agent_full_access`, default ON)**: Autonomous zero-prompt execution across ACP (`agy`, `opencode`, `gemini`, `xkiro`, `custom_acp`), Codex RPC/CLI, Claude CLI, Gemini CLI, and ToolBroker. Adds persistent toggle in Settings → Agents and a compact header pill (`Full`/`Safe`) in the Agent panel while preserving explicit `Plan`/`Review`/read-only guards, `custom_cli` Bubblewrap sandbox isolation, and all security unit tests.
+- **Full Voice & TTS Broker Access**: `framebridge_audio_models` now discovers and exposes all built-in ZeroTTS voices from `<install_path>/voices/index.json` (plus directory scan fallback) and all Voice Library voices (preset, cloned, designed, imported) with no filesystem paths leaked. `framebridge_generate_speech` adds optional `voice` (built-in name/display name, library preset/cloned voice, or Edge TTS voice) and `speed` (`0.5–2.0`, FFmpeg `atempo` post-processing for ZeroTTS) parameters, plus `clone_synthesize` support for cloned voices and automatic Edge TTS model inference.
+- **Agent Intent, ACP & Follow-up Stability**: Strips prompt markdown headers, narrows question-mark read-only guards so multi-line script dialogue stays actionable, supports natural Vietnamese/English follow-up continuations, resets sticky ACP `plan` mode on `session/load`, forwards `thought_level`, supports `agy` `call_mcp_tool` wrappers, resolves parallel queued session approvals atomically, and adds a compact task-mode selector in `.panel-header`.
+- **RAEA Review-Copy Preservation**: Preserves playable MP4 review copies and full diagnostics when RAEA fails post-render checks.
+
 ## 1.6.2 — 2026-12-27
+
+- RAEA Final uses Master encoding. If RAEA writes a readable MP4 before returning an error, FrameBridge preserves that file and its diagnostics for review while keeping the job failed.
 
 - Linux Custom CLI runs and metadata probes use Bubblewrap. Read-only modes can read the project, and edit modes can write to it. Each run uses a private home and temporary directory.
 - Custom CLI processes start with a minimal environment for execution and metadata probes. Profiles can still explicitly map credentials required by their tools.

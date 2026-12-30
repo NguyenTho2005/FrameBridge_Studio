@@ -149,7 +149,7 @@ pub fn invoke_audio_tool(ctx: &AudioToolContext, name: &str, args: &Value) -> Ap
         }
         "audio.list_voices" => {
             let eng = args.get("engine_id").and_then(|v| v.as_str());
-            let mut voices = ctx.db.list_audio_voices()?;
+            let mut voices = super::storage::list_merged_audio_voices(&ctx.db)?;
             if let Some(e) = eng.filter(|s| !s.is_empty()) {
                 voices.retain(|v| v.engine_id == e);
             }

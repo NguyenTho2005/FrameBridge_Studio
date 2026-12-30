@@ -1,12 +1,218 @@
 //! Storage Manager: real inode-deduplicated disk usage, statvfs free space,
 //! dry-run cleanup, and atomic storage location migration.
 use super::types::{CleanupReport, StorageBreakdown, StorageEntry};
+use crate::db::models::{AudioModelRecord, AudioVoiceProfile};
 use crate::db::Database;
 use crate::error::{AppError, AppResult};
 use crate::paths::AppPaths;
+use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone)]
+pub struct BuiltinZeroTtsVoice {
+    pub name: String,
+    pub display_name: String,
+    pub language: String,
+    pub gender: Option<String>,
+    pub description: Option<String>,
+    pub tags: Vec<String>,
+    pub model_id: String,
+}
+
+pub fn discover_zerotts_builtin_voices(model: &AudioModelRecord) -> Vec<BuiltinZeroTtsVoice> {
+    let voices_dir = Path::new(&model.install_path).join("voices");
+    if !voices_dir.is_dir() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+
+    let index_path = voices_dir.join("index.json");
+    if let Ok(raw) = fs::read_to_string(&index_path) {
+        if let Ok(parsed) = serde_json::from_str::<Value>(&raw) {
+            if let Some(items) = parsed.get("voices").and_then(Value::as_array) {
+                for item in items {
+                    let Some(name) = item
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                    else {
+                        continue;
+                    };
+                    if !seen.insert(name.to_ascii_lowercase()) {
+                        continue;
+                    }
+                    let display_name = item
+                        .get("display_name")
+                        .or_else(|| item.get("displayName"))
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or(name)
+                        .to_owned();
+                    let language = item
+                        .get("language")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or("vi")
+                        .to_owned();
+                    let gender = item
+                        .get("gender")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_owned);
+                    let description = item
+                        .get("description")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_owned);
+                    let tags = item
+                        .get("tags")
+                        .and_then(Value::as_array)
+                        .map(|arr| {
+                            arr.iter()
+                                .filter_map(Value::as_str)
+                                .map(str::trim)
+                                .filter(|s| !s.is_empty())
+                                .map(str::to_owned)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    out.push(BuiltinZeroTtsVoice {
+                        name: name.to_owned(),
+                        display_name,
+                        language,
+                        gender,
+                        description,
+                        tags,
+                        model_id: model.id.clone(),
+                    });
+                }
+            }
+        }
+    }
+
+    if let Ok(entries) = fs::read_dir(&voices_dir) {
+        let mut extra = Vec::new();
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let file_name = entry.file_name().to_string_lossy().into_owned();
+            let candidate = if path.is_dir()
+                && (path.join("voice.npz").is_file() || path.join("voice.bin").is_file())
+            {
+                Some(file_name)
+            } else if path.is_file() {
+                let ext = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(str::to_ascii_lowercase);
+                if matches!(ext.as_deref(), Some("npz" | "pt" | "npy" | "bin" | "wav")) {
+                    path.file_stem()
+                        .and_then(|s| s.to_str())
+                        .map(str::to_owned)
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            if let Some(name) = candidate.filter(|s| !s.trim().is_empty()) {
+                if seen.insert(name.to_ascii_lowercase()) {
+                    extra.push(name);
+                }
+            }
+        }
+        extra.sort_by_key(|a| a.to_ascii_lowercase());
+        for name in extra {
+            out.push(BuiltinZeroTtsVoice {
+                display_name: name.clone(),
+                name,
+                language: "vi".into(),
+                gender: None,
+                description: None,
+                tags: Vec::new(),
+                model_id: model.id.clone(),
+            });
+        }
+    }
+    out
+}
+
+pub fn list_merged_audio_voices(db: &Database) -> AppResult<Vec<AudioVoiceProfile>> {
+    let default_voice_id = db
+        .get_audio_setting("default_voice_id")
+        .ok()
+        .flatten()
+        .and_then(|v| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned));
+
+    let mut voices = db.list_audio_voices()?;
+    let mut shadowed_zerotts = HashSet::new();
+    for v in &mut voices {
+        if v.engine_id == "zerotts" {
+            shadowed_zerotts.insert(v.name.to_ascii_lowercase());
+        }
+        v.is_default = default_voice_id
+            .as_deref()
+            .is_some_and(|def| def == v.id || def.eq_ignore_ascii_case(&v.name));
+    }
+
+    let models = db.list_audio_models().unwrap_or_default();
+    let mut seen_builtin = HashSet::new();
+    for model in models.iter().filter(|m| {
+        m.model_type == "tts"
+            && m.engine_id == "zerotts"
+            && Path::new(&m.install_path).is_dir()
+            && !matches!(m.status.as_str(), "corrupted" | "missing_files")
+    }) {
+        for bv in discover_zerotts_builtin_voices(model) {
+            let key = bv.name.to_ascii_lowercase();
+            if shadowed_zerotts.contains(&key) || !seen_builtin.insert(key) {
+                continue;
+            }
+            let mut tags = bv.tags;
+            if !tags.iter().any(|t| t.eq_ignore_ascii_case("builtin")) {
+                tags.push("builtin".into());
+            }
+            let desc = match bv.description {
+                Some(ref d) if !d.is_empty() => format!("{} — {d}", bv.display_name),
+                _ => format!("{} — Built-in ZeroTTS voice", bv.display_name),
+            };
+            let is_default = default_voice_id
+                .as_deref()
+                .is_some_and(|def| def.eq_ignore_ascii_case(&bv.name));
+            voices.push(AudioVoiceProfile {
+                id: bv.name.clone(),
+                name: bv.name.clone(),
+                engine_id: "zerotts".into(),
+                compatible_models: vec![model.id.clone()],
+                language: if bv.language == "vi" {
+                    "vi-VN".into()
+                } else {
+                    bv.language
+                },
+                voice_type: "preset".into(),
+                reference_audio_path: None,
+                managed_reference: false,
+                preview_audio_path: None,
+                description: desc,
+                tags,
+                preset_params: json!({ "displayName": bv.display_name, "gender": bv.gender, "builtin": true }),
+                favorite: false,
+                is_default,
+                storage_bytes: 0,
+                created_at: model.installed_at.clone(),
+                last_used_at: None,
+            });
+        }
+    }
+    Ok(voices)
+}
 
 pub fn resolve_audio_storage_root(paths: &AppPaths, db: &Database) -> PathBuf {
     db.get_audio_setting("storage_root")
@@ -439,4 +645,89 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> AppResult<(u64, u64)> {
         }
     }
     Ok((files, bytes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn merges_builtin_zerotts_voices_marks_default_and_never_leaks_paths() {
+        let base = std::env::temp_dir().join(format!("fb_merged_voices_{}", uuid::Uuid::new_v4()));
+        let paths = AppPaths::from_roots(base.join("data"), base.join("config")).unwrap();
+        let db = Database::open_for_tools(&paths).unwrap();
+        let model_dir = base.join("models/zerotts-vi-onnx");
+        let voices_dir = model_dir.join("voices");
+        fs::create_dir_all(voices_dir.join("extra")).unwrap();
+        fs::write(voices_dir.join("extra/voice.npz"), b"npz").unwrap();
+        fs::write(
+            voices_dir.join("index.json"),
+            serde_json::to_string(&json!({
+                "voices": [
+                    {"name": "quangminh", "display_name": "Quang Minh", "language": "vi", "gender": "nam", "description": "rõ ràng", "tags": ["nam"]},
+                    {"name": "maichi", "display_name": "Mai Chi", "language": "vi", "gender": "nữ", "description": "nhẹ nhàng", "tags": ["nữ"]}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let now = chrono::Utc::now().to_rfc3339();
+        db.upsert_audio_model(&AudioModelRecord {
+            id: "zerotts-vi-onnx".into(),
+            engine_id: "zerotts".into(),
+            name: "ZeroTTS VI".into(),
+            version: "1".into(),
+            revision: "r1".into(),
+            model_type: "tts".into(),
+            source_kind: "managed".into(),
+            install_path: model_dir.to_string_lossy().into_owned(),
+            canonical_path: model_dir.to_string_lossy().into_owned(),
+            size_bytes: 10,
+            sha256_manifest_json: "{}".into(),
+            license: "MIT".into(),
+            commercial_ok: Some(true),
+            source_repo: None,
+            status: "ready".into(),
+            metadata_json: "{}".into(),
+            installed_at: now.clone(),
+            last_used_at: None,
+        })
+        .unwrap();
+        // Add a custom DB profile shadowing maichi to verify deduplication.
+        db.upsert_audio_voice(&AudioVoiceProfile {
+            id: "saved-maichi".into(),
+            name: "maichi".into(),
+            engine_id: "zerotts".into(),
+            compatible_models: vec!["zerotts-vi-onnx".into()],
+            language: "vi-VN".into(),
+            voice_type: "preset".into(),
+            reference_audio_path: None,
+            managed_reference: false,
+            preview_audio_path: None,
+            description: "Saved override".into(),
+            tags: vec![],
+            preset_params: json!({}),
+            favorite: true,
+            is_default: false,
+            storage_bytes: 0,
+            created_at: now,
+            last_used_at: None,
+        })
+        .unwrap();
+        db.set_audio_setting("default_voice_id", &json!("quangminh")).unwrap();
+
+        let merged = list_merged_audio_voices(&db).unwrap();
+        let serialized = serde_json::to_string(&merged).unwrap();
+        assert!(!serialized.contains(&model_dir.to_string_lossy().to_string()));
+        let names: Vec<_> = merged.iter().map(|v| v.name.as_str()).collect();
+        assert_eq!(names, vec!["maichi", "quangminh", "extra"]);
+        let qm = merged.iter().find(|v| v.name == "quangminh").unwrap();
+        assert!(qm.is_default);
+        assert!(qm.tags.contains(&"builtin".to_string()));
+        assert!(qm.description.contains("Quang Minh"));
+        let mc = merged.iter().find(|v| v.name == "maichi").unwrap();
+        assert_eq!(mc.id, "saved-maichi");
+        assert!(!mc.is_default);
+        let _ = fs::remove_dir_all(&base);
+    }
 }

@@ -233,7 +233,7 @@ pub fn audio_set_setting(state: State<'_, AppState>, key: String, value: Value) 
 
 #[tauri::command]
 pub fn audio_list_voices(state: State<'_, AppState>) -> AppResult<Vec<AudioVoiceProfile>> {
-    state.db.list_audio_voices()
+    crate::audio_studio::storage::list_merged_audio_voices(&state.db)
 }
 
 #[derive(Debug, Deserialize)]
@@ -320,10 +320,23 @@ pub fn audio_save_voice(
 
 #[tauri::command]
 pub fn audio_delete_voice(state: State<'_, AppState>, voice_id: String) -> AppResult<u64> {
-    let existing = state
-        .db
-        .get_audio_voice(&voice_id)?
-        .ok_or_else(|| AppError::NotFound(format!("Voice '{voice_id}' not found")))?;
+    let existing = match state.db.get_audio_voice(&voice_id)? {
+        Some(v) => v,
+        None => {
+            let is_builtin = crate::audio_studio::storage::list_merged_audio_voices(&state.db)?
+                .into_iter()
+                .any(|v| {
+                    (v.id == voice_id || v.name.eq_ignore_ascii_case(&voice_id))
+                        && v.tags.iter().any(|t| t == "builtin")
+                });
+            if is_builtin {
+                return Err(AppError::Validation(
+                    "Built-in model voices cannot be deleted.".into(),
+                ));
+            }
+            return Err(AppError::NotFound(format!("Voice '{voice_id}' not found")));
+        }
+    };
     let mut reclaimed = 0u64;
     if existing.managed_reference {
         let vdir = resolve_audio_storage_root(&state.paths, &state.db).join("voices").join(&voice_id);

@@ -14,7 +14,7 @@ function inline(text: string) {
   });
 }
 
-export function AgentMarkdown({ text }: { text: string }) {
+export const AgentMarkdown = React.memo(function AgentMarkdown({ text }: { text: string }) {
   const blocks = text.split(/(```[^\n]*\n[\s\S]*?(?:```|$))/g);
   return <div className="agent-reply">{blocks.map((block, index) => {
     if (!block.trim()) return null;
@@ -34,4 +34,4 @@ export function AgentMarkdown({ text }: { text: string }) {
       </React.Fragment>)}</p>;
     })}</React.Fragment>;
   })}</div>;
-}
+});

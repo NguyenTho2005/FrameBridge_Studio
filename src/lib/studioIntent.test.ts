@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { nleAutoIntent, studioIntent, studioSkills } from "./studioIntent";
+import { inferSessionPreviousMode, nleAutoIntent, studioIntent, studioSkills } from "./studioIntent";
 
 test("continuous production leaves questions read-only", () => {
   expect(
@@ -116,6 +116,18 @@ test("duration and engine qualifiers preserve generation intent", () => {
   expect(studioIntent("Create a plan for a video")).toBe("chat");
 });
 
+test("informational questions without question marks stay read-only chat", () => {
+  expect(
+    studioIntent("hiện tại zeroTTS có bao nhiêu voice trong máy tội", { previousMode: "edit" })
+  ).toBe("chat");
+  expect(
+    studioIntent("liệt kê các voice zeroTTS hiện tại", { previousMode: "generate" })
+  ).toBe("chat");
+  expect(studioIntent("how many voices are installed", { previousMode: "edit" })).toBe("chat");
+  expect(studioIntent("Tìm hình ảnh phù hợp và chèn vào video.")).toBe("edit");
+  expect(studioIntent("thay voice bằng voice quang minh đi", { previousMode: "edit" })).toBe("edit");
+});
+
 test("resume a video and execute a confirmed plan without a manual mode switch", () => {
   expect(studioIntent("Tiếp tục video công nghệ trước. Tạo ngay index.html và xuất MP4.")).toBe("edit");
   expect(studioIntent("Xác nhận kế hoạch 42 giây. TRIỂN KHAI NGAY tới khi xuất MP4.")).toBe("edit");
@@ -152,4 +164,60 @@ test("negative tool/style constraints do not suppress explicit video generation"
   expect(
     studioIntent("Create a 4-second 640x360 video. Don't render or modify files.")
   ).toBe("chat");
+});
+
+test("markdown-headed briefs and multi-line dialogue questions route to generate while preserving guards", () => {
+  expect(
+    studioIntent(
+      '# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea — "Incursion — Thế Giới Không Có Ông Tám" (~82 giây)'
+    )
+  ).toBe("generate");
+  expect(
+    studioIntent(
+      '# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea — "Incursion"\n\nLời thoại: "Ông Tám đâu rồi?"\nKết thúc bằng fade out.'
+    )
+  ).toBe("generate");
+  expect(studioIntent("## Nhiệm vụ: Tạo tập 9:16 trên Raea")).toBe("generate");
+  expect(studioIntent("**Task:** Dựng short 60s trên HyperFrames")).toBe("generate");
+  expect(studioIntent("Tạo composition 9:16 trên Raea")).toBe("generate");
+  expect(studioIntent("# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea?")).toBe("chat");
+  expect(
+    studioIntent(
+      '# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea\nCó làm được không?'
+    )
+  ).toBe("chat");
+  expect(
+    studioIntent("# TASK: Dựng Tập Đặc Biệt 9:16. Không sửa tệp.")
+  ).toBe("chat");
+});
+
+test("natural Vietnamese/English follow-ups keep production mode across intermediate questions", () => {
+  expect(
+    studioIntent("ok  cứ triển khai đi , nếu ko có three.js thì dùng bevy gì đó", {
+      previousMode: "generate",
+    })
+  ).toBe("edit");
+  expect(
+    studioIntent("ok  cứ triển khai đi , nếu ko có three.js thì dùng bevy gì đó", {
+      previousMode: "plan",
+    })
+  ).toBe("edit");
+  expect(studioIntent("tiếp", { previousMode: "generate" })).toBe("generate");
+  expect(studioIntent("tiếp", { previousMode: "edit" })).toBe("edit");
+  expect(studioIntent("tiếp", { previousMode: "plan" })).toBe("edit");
+  expect(studioIntent("tiếp", { previousMode: null })).toBe("chat");
+  expect(studioIntent("tiếp đi", { previousMode: "edit" })).toBe("edit");
+  expect(studioIntent("dùng bevy đi", { previousMode: "generate" })).toBe("edit");
+  expect(studioIntent("Xin chào.", { previousMode: "generate" })).toBe("chat");
+  expect(
+    studioIntent("ok cứ triển khai đi, không sửa file.", { previousMode: "generate" })
+  ).toBe("chat");
+  expect(
+    inferSessionPreviousMode([
+      "# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea",
+      "Three.js có sẵn không?",
+      "ok  cứ triển khai đi , nếu ko có three.js thì dùng bevy gì đó",
+      "tiếp",
+    ])
+  ).toBe("edit");
 });

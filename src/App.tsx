@@ -1,7 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen } from "@tauri-apps/api/event";
 import { applyRender, type LiveRender } from "./lib/production";
-import { studioIntent, studioSkills } from "./lib/studioIntent";
+import { inferSessionPreviousMode, studioIntent, studioSkills } from "./lib/studioIntent";
 import { attachmentError, finishAttachmentSubmission, useAttachmentDraft, type AttachmentDraft } from "./components/attachments/attachmentState";
 import { enableAttachmentTiming } from "./components/attachments/attachmentTiming";
 import type { TerminalAgentLaunch } from "./components/terminal/TerminalDrawer";
@@ -42,7 +42,7 @@ import { StudioStage } from "./components/studio/StudioStage";
 import { I18nProvider, useI18n } from "./i18n/I18nContext";
 import { ipc } from "./lib/ipc";
 import { createLatestRequest } from "./lib/latestRequest";
-import { clearAgentApproval, isFinalAgentStatus, updateAgentRuns } from "./lib/agentRuns";
+import { clearAgentApproval, extractApprovalScope, isFinalAgentStatus, updateAgentRuns } from "./lib/agentRuns";
 import type {
   AgentProfile,
   AgentStreamEvent,
@@ -213,9 +213,24 @@ const StudioWorkspace: React.FC<{
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [lastAgent, setLastAgent] = useState<ReadonlyMap<string, {status:string; at:number}>>(() => new Map());
   const [agentRuns, setAgentRuns] = useState<Parameters<typeof updateAgentRuns>[0]>(() => new Map());
+  const agentRunsRef = useRef(agentRuns);
+  agentRunsRef.current = agentRuns;
   const [agentLaunch, setAgentLaunch] = useState<TerminalAgentLaunch | null>(null);
   const [agentError, setAgentError] = useState("");
+  const [agentFullAccess, setAgentFullAccess] = useState<boolean>(true);
   const [sessionGrants, setSessionGrants] = useState<string[]>([]);
+  useEffect(() => {
+    void ipc
+      .getPreference<boolean>("agent_full_access")
+      .then((val) => {
+        if (typeof val === "boolean") setAgentFullAccess(val);
+      })
+      .catch(() => {});
+  }, []);
+  const handleToggleFullAccess = useCallback(async (next: boolean) => {
+    setAgentFullAccess(next);
+    await ipc.setPreference("agent_full_access", next).catch(() => {});
+  }, []);
   const activeSessionRef = useRef<string | null>(null);
   useEffect(() => {
     activeSessionRef.current = activeSessionId;
@@ -629,8 +644,24 @@ const StudioWorkspace: React.FC<{
       const receivedAt = Date.now();
       if (isFinalAgentStatus(event.status)) {
         setLastAgent((prev) => pruneLastAgent(prev, event.projectId, { status: event.status, at: receivedAt }));
+        const startedAt = agentRunsRef.current.get(event.projectId)?.startedAt ?? receivedAt;
+        const elapsedSecs = Math.max(0, Math.floor((receivedAt - startedAt) / 1000));
+        if ((event.status === "completed" || event.status === "failed") && (elapsedSecs >= 60 || document.hidden)) {
+          void ipc.getPreference<boolean>("desktop_notifications").then((pref) => {
+            if (pref === false) return;
+            const title = event.status === "completed" ? "FrameBridge Agent Completed" : "FrameBridge Agent Failed";
+            const body = event.status === "completed"
+              ? `Finished in ${Math.floor(elapsedSecs / 60)}m${elapsedSecs % 60}s`
+              : (event.error ?? event.status);
+            void ipc.sendDesktopNotification(title, body, event.status === "failed" ? "critical" : "normal").catch(() => {});
+          }).catch(() => {});
+        }
       }
-      setAgentRuns((runs) => updateAgentRuns(runs, event, receivedAt));
+      setAgentRuns((runs) => {
+        const next = updateAgentRuns(runs, event, receivedAt);
+        agentRunsRef.current = next;
+        return next;
+      });
       const pending = pendingDraftRuns.current.get(event.projectId);
       if (pending && event.status === "connecting" && !pending.runId) pending.runId = event.runId;
       if (pending && isFinalAgentStatus(event.status)) {
@@ -692,6 +723,23 @@ const StudioWorkspace: React.FC<{
         refreshAssets(event.projectId);
         refreshTimeline(event.projectId);
         void ipc.reclaimIdleMemory().catch(() => {});
+      }
+      if (job.finishedAt && (event.status === "completed" || event.status === "failed")) {
+        const startedMs = job.startedAt ? Date.parse(job.startedAt) : Date.now();
+        const elapsedSecs = Number.isFinite(startedMs) ? Math.max(0, Math.floor((Date.now() - startedMs) / 1000)) : 0;
+        if (elapsedSecs >= 60 || document.hidden) {
+          void ipc.getPreference<boolean>("desktop_notifications").then((pref) => {
+            if (pref === false) return;
+            const title = event.status === "completed" ? "FrameBridge Render Completed" : "FrameBridge Render Failed";
+            const body = event.status === "completed"
+              ? `${job.quality.toUpperCase()} export ready`
+              : (event.error ?? event.status);
+            void ipc.sendDesktopNotification(title, body, event.status === "failed" ? "critical" : "normal").catch(() => {});
+          }).catch(() => {});
+        }
+        if (event.status === "failed") {
+          void ipc.reclaimIdleMemory().catch(() => {});
+        }
       }
     }).then(keep).catch(() => {});
 
@@ -1392,6 +1440,8 @@ const StudioWorkspace: React.FC<{
               attachmentDraft={studioDraft}
               language={layout.language}
               composerVisible={layout.agentOpen}
+              fullAccess={agentFullAccess}
+              onToggleFullAccess={(next) => void handleToggleFullAccess(next)}
               prefillPrompt={prefillPrompt}
               onClearPrefill={() => setPrefillPrompt(null)}
               onChangeEngine={(e) => void handleChangeEngine(e)}
@@ -1456,8 +1506,9 @@ const StudioWorkspace: React.FC<{
               }}
               onApproval={(accept, grantSession = false) => {
                 if (approval && activeProjectId) {
+                  const grantScope = accept && grantSession ? extractApprovalScope(approval.detail) : undefined;
                   void ipc.resolveAgentApproval(approval.id, accept, grantSession).then(() => {
-                    setAgentRuns((runs) => clearAgentApproval(runs, activeProjectId, approval.id));
+                    setAgentRuns((runs) => clearAgentApproval(runs, activeProjectId, approval.id, grantScope));
                     if (accept && grantSession && activeSessionId) {
                       void ipc.listSessionGrants(activeSessionId).then(setSessionGrants).catch(() => {});
                     }
@@ -1466,10 +1517,15 @@ const StudioWorkspace: React.FC<{
                   });
                 }
               }}
-              onSendPrompt={(prompt, effort) => {
-                const lastUser = [...messages].reverse().find((m) => m.role === "user");
-                const prevMode = lastUser ? studioIntent(lastUser.content) : null;
-                const mode = studioIntent(prompt, { previousMode: prevMode === "final" ? "render" : prevMode });
+              onSendPrompt={(prompt, effort, modeOverride) => {
+                if (modeOverride) {
+                  void handleSendPrompt(prompt, modeOverride, effort);
+                  return;
+                }
+                const prevMode = inferSessionPreviousMode(
+                  messages.filter((m) => m.role === "user").map((m) => m.content)
+                );
+                const mode = studioIntent(prompt, { previousMode: prevMode });
                 if (mode === "render" || mode === "final") {
                   if (!["running", "queued"].includes(activeRenderJob?.status ?? "")) void handleStartRender(mode === "final" ? "final" : "draft");
                 } else void handleSendPrompt(prompt, mode, effort);
@@ -1478,11 +1534,20 @@ const StudioWorkspace: React.FC<{
                 if (activeRunId) void ipc.cancelAgentRun(activeRunId);
               }}
               onRetryLast={() => {
-                const lastUser = [...messages]
-                  .reverse()
-                  .find((m) => m.role === "user");
-                const mode = studioIntent(lastUser?.content ?? "");
-                if (lastUser && mode !== "render" && mode !== "final") void handleSendPrompt(lastUser.content, mode, undefined, studioDraft, lastUser.attachments);
+                const userMessages = messages.filter((m) => m.role === "user");
+                const lastUser = userMessages[userMessages.length - 1];
+                if (!lastUser) return;
+                const rawOverride = studioDraft.preferences.modeOverride ?? "";
+                const override = (["edit", "generate", "plan", "chat"].includes(rawOverride)
+                  ? rawOverride
+                  : "") as "" | "edit" | "generate" | "plan" | "chat";
+                const prevMode = inferSessionPreviousMode(
+                  userMessages.slice(0, -1).map((m) => m.content)
+                );
+                const mode = override || studioIntent(lastUser.content, { previousMode: prevMode });
+                if (mode !== "render" && mode !== "final") {
+                  void handleSendPrompt(lastUser.content, mode, undefined, studioDraft, lastUser.attachments);
+                }
               }}
               onOpenTerminal={() => {
                 const profile = profiles.find((p) => p.id === activeProfileId);
@@ -1667,6 +1732,8 @@ const StudioWorkspace: React.FC<{
           engines={engines}
           skills={skills}
           layout={layout}
+          fullAccess={agentFullAccess}
+          onToggleFullAccess={(next) => void handleToggleFullAccess(next)}
           onUpdateLayout={updateLayout}
           onOpenWizard={(editing) => {
             setShowSettings(false);

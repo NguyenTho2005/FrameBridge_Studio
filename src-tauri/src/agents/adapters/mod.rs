@@ -44,6 +44,7 @@ impl TaskMode {
 pub struct AgentInvocationRequest {
     pub profile: AgentProfile,
     pub mode: TaskMode,
+    pub full_access: bool,
     pub project_dir: PathBuf,
     pub prompt: String,
     pub history: Vec<(String, String)>,

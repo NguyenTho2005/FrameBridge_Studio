@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearAgentApproval, updateAgentRuns, agentDisplayStatus, deriveAgentActivityKey, extractUsedSkills } from "./agentRuns";
+import { clearAgentApproval, extractApprovalScope, extractLatestContextUsage, formatElapsedTimer, updateAgentRuns, agentDisplayStatus, deriveAgentActivityKey, extractUsedSkills } from "./agentRuns";
 
 describe("agent runs shown per project", () => {
   it("retains an offscreen run and isolates its approval from the selected project", () => {
@@ -43,6 +43,21 @@ describe("agent runs shown per project", () => {
 
     runs = clearAgentApproval(runs, "p", "a3");
     expect(runs.get("p")).toMatchObject({ runId: "r1" });
+  });
+
+  it("extracts scope and clears queued approvals sharing a granted session scope", () => {
+    expect(extractApprovalScope("Antigravity · Agent action\nread_file: /a\n[scope: agent_read]")).toBe("agent_read");
+    expect(extractApprovalScope("No scope marker")).toBeUndefined();
+
+    let runs = updateAgentRuns(new Map(), { projectId: "p", runId: "r1", status: "connected" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a1", error: "f1\n[scope: agent_read]" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a2", error: "f2\n[scope: agent_read]" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a3", error: "cmd\n[scope: agent_execute]" });
+    runs = updateAgentRuns(runs, { projectId: "p", runId: "r1", status: "awaiting_permission", approvalId: "a4", error: "f3\n[scope: agent_read]" });
+
+    runs = clearAgentApproval(runs, "p", "a1", "agent_read");
+    expect(runs.get("p")?.approval).toEqual({ id: "a3", detail: "cmd\n[scope: agent_execute]" });
+    expect(runs.get("p")?.queuedApprovals).toBeUndefined();
   });
 });
 
@@ -94,4 +109,20 @@ it("derives truthful dynamic status and loaded skills from live log lines", () =
     "[skill] engine=hyperframes loaded=hyperframes,mech-pixel est_tokens=500 ms=3",
     '[tool] framebridge:framebridge_load_skill {"skill":"media-use"}',
   ])).toEqual(["hyperframes", "mech-pixel", "media-use"]);
+});
+
+it("formats multi-hour elapsed timers and parses latest context usage", () => {
+  expect(formatElapsedTimer(42)).toBe("0:42");
+  expect(formatElapsedTimer(3725)).toBe("1:02:05");
+  expect(
+    extractLatestContextUsage([
+      '[agent usage] {"sessionUpdate":"usage_update","used":507582,"size":1048576}',
+    ])
+  ).toEqual({ used: 507582, size: 1048576, percent: 48 });
+  expect(
+    extractLatestContextUsage([
+      '[agent usage] {"last_token_usage":{"input_tokens":20000},"model_context_window":200000}',
+    ])
+  ).toEqual({ used: 20000, size: 200000, percent: 10 });
+  expect(extractLatestContextUsage(["no usage here"])).toBeNull();
 });

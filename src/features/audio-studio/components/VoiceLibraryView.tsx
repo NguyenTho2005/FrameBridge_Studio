@@ -168,34 +168,76 @@ export const VoiceLibraryView: React.FC<VoiceLibraryViewProps> = ({
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
-        {filtered.map((v) => (
-          <div key={v.id} className="audio-card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <b>{v.name}</b>
-              <div style={{ display: "flex", gap: 4 }}>
-                <button
-                  className="icon-btn ghost-btn"
-                  onClick={() => void ipc.audioSaveVoice({ ...v, favorite: !v.favorite }).then(() => onRefresh())}
-                  title="Favorite"
+        {filtered.map((v) => {
+          const isBuiltin = v.tags.includes("builtin");
+          return (
+            <div key={v.id} className="audio-card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                <b>{v.name}</b>
+                <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                  <button
+                    type="button"
+                    className={v.isDefault ? "audio-cta-btn" : "audio-sec-btn"}
+                    style={{ padding: "2px 8px", fontSize: 11, minHeight: 22 }}
+                    onClick={() =>
+                      void ipc
+                        .audioSetSetting("default_voice_id", v.id)
+                        .then(() => {
+                          setMsg(
+                            lang === "vi"
+                              ? `Đã đặt giọng mặc định: ${v.name}`
+                              : `Default voice set to ${v.name}.`
+                          );
+                          return onRefresh();
+                        })
+                    }
+                    title={t("audioSetDefaultVoiceBtn")}
+                  >
+                    {v.isDefault ? `★ ${t("audioDefaultVoiceBadge")}` : t("audioSetDefaultVoiceBtn")}
+                  </button>
+                  {!isBuiltin && (
+                    <>
+                      <button
+                        className="icon-btn ghost-btn"
+                        onClick={() => void ipc.audioSaveVoice({ ...v, favorite: !v.favorite }).then(() => onRefresh())}
+                        title="Favorite"
+                      >
+                        <Heart size={13} fill={v.favorite ? "currentColor" : "none"} />
+                      </button>
+                      <button
+                        className="icon-btn ghost-btn"
+                        onClick={() => void ipc.audioDeleteVoice(v.id).then((b) => { setMsg(`Deleted voice (reclaimed ${b} B).`); return onRefresh(); })}
+                        title="Delete"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+              {v.description && (
+                <div
+                  className="muted"
+                  style={{
+                    fontSize: 11.5,
+                    lineHeight: 1.35,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
                 >
-                  <Heart size={13} fill={v.favorite ? "currentColor" : "none"} />
-                </button>
-                <button
-                  className="icon-btn ghost-btn"
-                  onClick={() => void ipc.audioDeleteVoice(v.id).then((b) => { setMsg(`Deleted voice (reclaimed ${b} B).`); return onRefresh(); })}
-                  title="Delete"
-                >
-                  <Trash2 size={13} />
-                </button>
+                  {v.description}
+                </div>
+              )}
+              <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                <span className="audio-pill">{v.engineId}</span>
+                <span className="audio-pill">{v.language}</span>
+                <span className="audio-pill lime">{isBuiltin ? t("audioBuiltinBadge") : v.voiceType}</span>
               </div>
             </div>
-            <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-              <span className="audio-pill">{v.engineId}</span>
-              <span className="audio-pill">{v.language}</span>
-              <span className="audio-pill lime">{v.voiceType}</span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
         {filtered.length === 0 && (
           <div className="muted" style={{ fontSize: 13 }}>{t("audioNoVoicesSaved")}</div>
         )}

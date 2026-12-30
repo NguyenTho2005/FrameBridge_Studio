@@ -161,7 +161,7 @@ fn collect_media_items(root: &Path, dir: &Path, out: &mut Vec<ProjectMediaItem>)
         let name = entry.file_name().to_string_lossy().into_owned();
         if dir.ends_with("assets/attachments") && name.starts_with('.') { continue; }
         if kind.is_dir() {
-            if (dir == root.join("out") && name.starts_with(".render-")) || matches!(
+            if (dir == root.join("out") && (name.starts_with(".render-") || name.starts_with(".raea-review-"))) || matches!(
                 name.as_str(),
                 ".git" | "node_modules" | "target" | ".cache" | ".next"
             ) {

@@ -2,7 +2,13 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
-**v1.6.2 is a Linux x86_64 release candidate.** This update hardens Custom HTTP credentials, restricts preview routes to supported media, and bounds project watcher memory. See the [release notes](docs/verification/v1.6.2/RELEASE_NOTES.md) and [verification results](docs/verification/v1.6.2/README.md). Native Windows and macOS packages are pending.
+**v1.8.0 is a Linux x86_64 release candidate.** Fixes false `source_unchanged` on questions without `?`, syncs built-in ZeroTTS voices into Audio Studio Voice Library with 1-click Default selection, adds live render progress + automatic RAEA dark-block x264 CRF 8 fallback, context-window `% ctx` badges + `H:MM:SS` timers + native desktop notifications, RAEA single-frame still preview, and memoized `AgentMarkdown` for long sessions. Native Windows and macOS packages are pending.
+
+**v1.7.1 (previous release candidate)** removed total task, idle, and render duration ceilings in Full Access mode for uninterrupted multi-hour runs and raised RAEA validation timeouts.
+
+**v1.7.0 (previous release candidate)** added Full Access autonomous mode, full built-in ZeroTTS and Voice Library discovery with per-call `voice`/`speed` selection in `framebridge_generate_speech`, ACP/intent follow-up stability fixes, and RAEA review-copy preservation.
+
+**v1.6.2 (previous release candidate)** hardened Custom HTTP credentials, restricted preview routes to supported media, and bounded project watcher memory. See the [release notes](docs/verification/v1.6.2/RELEASE_NOTES.md) and [verification results](docs/verification/v1.6.2/README.md).
 
 **v1.6.0 Cross-Platform Edition** (**Release Candidate** on Linux x86_64; **Experimental** on Windows 10/11 x64, macOS arm64 & x64 pending native CI runners) preserves App ID `io.framebridge.ruststudio`, XDG data paths, and SQLite schema 7. It adds the cross-platform `platform/` abstraction layer, Engine Manager platform manifests, portable `.fbportable` project export/import, WebKitGTK/SQLite memory reclamation (`idle_delta +55.16 MiB` vs `+200.56 MiB` in `v1.5.5`), `-Zxz` DEB compression (`4.77 MiB`), and `.github/workflows/release-cross-platform.yml`. Rollback `v1.5.5` packages remain preserved in `dist-packages/v1.5.5/`. See [v1.6.0 final release report](docs/verification/v1.6.0/README.md), [memory profile](docs/MEMORY_PROFILE.md), [disk cleanup report](docs/DISK_CLEANUP_REPORT.md), and [release verification](docs/RELEASE_VERIFICATION.md).
 

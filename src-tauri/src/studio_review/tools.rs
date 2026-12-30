@@ -175,6 +175,25 @@ pub fn render_project_blocking(
     project_id: &str,
     quality: &str,
 ) -> AppResult<Value> {
+    render_project_blocking_with_limit(db, paths, project_id, quality, Some(Duration::from_secs(1200)))
+}
+
+pub fn render_project_blocking_unlimited(
+    db: &Database,
+    paths: &AppPaths,
+    project_id: &str,
+    quality: &str,
+) -> AppResult<Value> {
+    render_project_blocking_with_limit(db, paths, project_id, quality, None)
+}
+
+fn render_project_blocking_with_limit(
+    db: &Database,
+    paths: &AppPaths,
+    project_id: &str,
+    quality: &str,
+    max_duration: Option<Duration>,
+) -> AppResult<Value> {
     let project = studio_project(db, project_id)?;
     let root = fs::canonicalize(&project.root_path)?;
     let adapters = engine_registry(paths);
@@ -234,7 +253,7 @@ pub fn render_project_blocking(
                     return Err(AppError::Process(format!("Engine render failed: {}", tail.trim())));
                 }
                 None => {
-                    if started.elapsed() > Duration::from_secs(1200) {
+                    if max_duration.is_some_and(|limit| started.elapsed() > limit) {
                         let pid = child.id();
                         kill_process_group(pid);
                         let _ = child.kill();

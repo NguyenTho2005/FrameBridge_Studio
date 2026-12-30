@@ -47,21 +47,34 @@ export function updateAgentRuns(runs: ProjectRuns, event: LifecycleEvent, now = 
   });
 }
 
-export function clearAgentApproval(runs: ProjectRuns, projectId: string, approvalId: string): ProjectRuns {
+export function extractApprovalScope(detail: string): string | undefined {
+  return /\[scope:\s*([^\]]+)\]/.exec(detail)?.[1]?.trim() || undefined;
+}
+
+export function clearAgentApproval(
+  runs: ProjectRuns,
+  projectId: string,
+  approvalId: string,
+  grantScope?: string
+): ProjectRuns {
   const current = runs.get(projectId);
   if (!current) return runs;
+  const keepItem = (item: PendingApproval) =>
+    item.id !== approvalId && (!grantScope || extractApprovalScope(item.detail) !== grantScope);
   if (current.approval?.id === approvalId) {
     const { approval: _, queuedApprovals: queue = [], ...run } = current;
-    if (queue.length === 0) {
+    const remaining = queue.filter(keepItem);
+    if (remaining.length === 0) {
       return new Map(runs).set(projectId, { ...run, status: "running" });
     }
-    const [nextApproval, ...rest] = queue;
+    const [nextApproval, ...rest] = remaining;
     const updated: AgentRun = { ...run, approval: nextApproval };
     if (rest.length > 0) updated.queuedApprovals = rest;
     return new Map(runs).set(projectId, updated);
   }
-  if (!current.queuedApprovals?.some((item) => item.id === approvalId)) return runs;
-  const rest = current.queuedApprovals.filter((item) => item.id !== approvalId);
+  const hasQueued = current.queuedApprovals?.some((item) => !keepItem(item));
+  if (!hasQueued) return runs;
+  const rest = current.queuedApprovals!.filter(keepItem);
   const { queuedApprovals: _, ...remaining } = current;
   const updated: AgentRun = remaining;
   if (rest.length > 0) updated.queuedApprovals = rest;
@@ -105,6 +118,60 @@ export function deriveAgentActivityKey(status: string | null, logs: string[]): A
     if (/framebridge_(web_search|web_read|github_read|read_pdf)/i.test(line)) return "statusSearchingWeb";
     if (/framebridge_(discover_skills|load_skill)|^\[skill\]/i.test(line)) return "statusDiscoveringSkills";
     if (/^\[tool\]/i.test(line)) return "statusEditingVideo";
+  }
+  return null;
+}
+
+export function formatElapsedTimer(secs: number): string {
+  const s = Math.max(0, Math.floor(secs));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
+
+export interface ContextUsage {
+  used: number;
+  size?: number;
+  percent?: number;
+}
+
+export function extractLatestContextUsage(logs: string[]): ContextUsage | null {
+  for (let i = logs.length - 1; i >= 0; i--) {
+    const line = logs[i];
+    if (!line.startsWith("[agent usage] ")) continue;
+    try {
+      const payload = JSON.parse(line.slice("[agent usage] ".length)) as Record<string, unknown>;
+      // ACP usage_update shape: { used, size }
+      if (typeof payload.used === "number" && Number.isFinite(payload.used) && payload.used >= 0) {
+        const size =
+          typeof payload.size === "number" && Number.isFinite(payload.size) && payload.size > 0
+            ? payload.size
+            : undefined;
+        const percent = size ? Math.min(100, Math.round((payload.used / size) * 100)) : undefined;
+        return { used: Math.round(payload.used), size: size ? Math.round(size) : undefined, percent };
+      }
+      // Codex / OpenAI shape: { total_token_usage: { input_tokens / total_tokens }, model_context_window }
+      const total = payload.total_token_usage as Record<string, unknown> | undefined;
+      const last = payload.last_token_usage as Record<string, unknown> | undefined;
+      const usedRaw =
+        (typeof last?.input_tokens === "number" ? last.input_tokens : undefined) ??
+        (typeof total?.total_tokens === "number" ? total.total_tokens : undefined) ??
+        (typeof payload.input_tokens === "number" ? payload.input_tokens : undefined);
+      if (typeof usedRaw === "number" && Number.isFinite(usedRaw) && usedRaw >= 0) {
+        const size =
+          typeof payload.model_context_window === "number" && payload.model_context_window > 0
+            ? payload.model_context_window
+            : undefined;
+        const percent = size ? Math.min(100, Math.round((usedRaw / size) * 100)) : undefined;
+        return { used: Math.round(usedRaw), size: size ? Math.round(size) : undefined, percent };
+      }
+    } catch {
+      continue;
+    }
   }
   return null;
 }

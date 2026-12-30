@@ -42,6 +42,7 @@ pub(crate) struct BrokerHttpContext {
     pub project_root: PathBuf,
     pub engine_id: String,
     pub allow_write: bool,
+    pub full_access: bool,
     pub session_id: String,
     pub run_id: String,
     pub manager: Arc<AgentRunManager>,
@@ -277,6 +278,7 @@ async fn handle_request(
                 project_root: &ctx.project_root,
                 engine_id: &ctx.engine_id,
                 allow_audio_output: ctx.allow_write,
+                full_access: ctx.full_access,
                 session_id: &ctx.session_id,
             };
             let events_tx = ctx.events_tx.clone();
@@ -340,6 +342,7 @@ mod tests {
             project_root,
             engine_id: "hyperframes".into(),
             allow_write,
+            full_access: false,
             session_id: "sess-1".into(),
             run_id: "run-1".into(),
             manager: Arc::new(AgentRunManager::default()),

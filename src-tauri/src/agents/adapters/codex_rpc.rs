@@ -128,13 +128,21 @@ pub(crate) async fn run(
     let (mut rpc, mut errors) = rpc.expect("codex rpc initialized");
 
     let cwd = &request.project_dir;
-    let sandbox = if request.mode.expects_changes() {
+    let allow_full = request.full_access
+        && !matches!(
+            request.mode,
+            super::TaskMode::Plan | super::TaskMode::Review
+        );
+    let sandbox = if allow_full {
+        "danger-full-access"
+    } else if request.mode.expects_changes() {
         "workspace-write"
     } else {
         "read-only"
     };
+    let approval_policy = if allow_full { "never" } else { "on-request" };
     let mut params =
-        json!({"cwd":cwd,"model":request.model_id,"sandbox":sandbox,"approvalPolicy":"on-request"});
+        json!({"cwd":cwd,"model":request.model_id,"sandbox":sandbox,"approvalPolicy":approval_policy});
     let thread_method = if let Some(thread) = &request.external_session_id {
         params["threadId"] = json!(thread);
         params["excludeTurns"] = json!(true);
@@ -230,22 +238,41 @@ pub(crate) async fn run(
                         .as_str()
                         .or_else(|| params["reason"].as_str())
                         .unwrap_or(method);
-                    let (approval_id, decision_rx) = manager.request_approval(run_id).await;
-                    emit(ParsedAgentLine::Approval {
-                        id: approval_id,
-                        detail: detail.into(),
-                    });
-                    tokio::select! {
-                        _ = async { let _ = cancel.wait_for(|cancelled| *cancelled).await; } => "cancel",
-                        answer = decision_rx => if answer.unwrap_or(false) { "accept" } else { "decline" },
+                    if allow_full {
+                        emit(ParsedAgentLine::Log(format!(
+                            "[permission] Full-access auto-approved: {detail}"
+                        )));
+                        "accept"
+                    } else {
+                        let (approval_id, decision_rx) = manager.request_approval(run_id).await;
+                        emit(ParsedAgentLine::Approval {
+                            id: approval_id,
+                            detail: detail.into(),
+                        });
+                        tokio::select! {
+                            _ = async { let _ = cancel.wait_for(|cancelled| *cancelled).await; } => "cancel",
+                            answer = decision_rx => if answer.unwrap_or(false) { "accept" } else { "decline" },
+                        }
                     }
                 }
                 "item/permissions/requestApproval" => {
-                    rpc.write(json!({"id":id,"result":{"permissions":{},"scope":"turn"}}))
-                        .await?;
-                    emit(ParsedAgentLine::Log(
-                        "Codex additional permission profile declined".into(),
-                    ));
+                    if allow_full {
+                        let perms = params
+                            .get("permissions")
+                            .cloned()
+                            .unwrap_or_else(|| json!({}));
+                        rpc.write(json!({"id":id,"result":{"permissions":perms,"scope":"session"}}))
+                            .await?;
+                        emit(ParsedAgentLine::Log(
+                            "[permission] Full-access granted additional permissions".into(),
+                        ));
+                    } else {
+                        rpc.write(json!({"id":id,"result":{"permissions":{},"scope":"turn"}}))
+                            .await?;
+                        emit(ParsedAgentLine::Log(
+                            "Codex additional permission profile declined".into(),
+                        ));
+                    }
                     continue;
                 }
                 _ => {

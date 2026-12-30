@@ -14,11 +14,15 @@ pub fn build_command(req: &AgentInvocationRequest) -> AppResult<BuiltCliCommand>
         "--no-server".to_string(),
     ];
 
-    if !req.mode.expects_changes() {
-        args.extend(["--mode".into(), "plan".into()]);
-    }
-    if !req.mode.uses_project_context() {
-        args.push("--disable-slash-commands".into());
+    if req.full_access && !matches!(req.mode, super::TaskMode::Plan | super::TaskMode::Review) {
+        args.extend(["--mode".into(), "auto".into()]);
+    } else {
+        if !req.mode.expects_changes() {
+            args.extend(["--mode".into(), "plan".into()]);
+        }
+        if !req.mode.uses_project_context() {
+            args.push("--disable-slash-commands".into());
+        }
     }
 
     if let Some(effort) = req.reasoning_effort.as_deref() {

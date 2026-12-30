@@ -48,6 +48,8 @@ interface SettingsModalProps {
   onRefreshEngines: () => Promise<void>;
   skills: SkillInfo[];
   layout: LayoutPreferences;
+  fullAccess?: boolean;
+  onToggleFullAccess?: (next: boolean) => void;
   onUpdateLayout: (patch: Partial<LayoutPreferences>) => void;
   onOpenWizard: (editing?: AgentProfile) => void;
   onProfilesChanged: () => Promise<void>;
@@ -65,6 +67,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onRefreshEngines,
   skills,
   layout,
+  fullAccess = true,
+  onToggleFullAccess,
   onUpdateLayout,
   onOpenWizard,
   onProfilesChanged,
@@ -211,6 +215,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {tab === "agents" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="bento-card" style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                  <strong>{t("settingsFullAccessTitle")}</strong>
+                  <span className="muted" style={{ fontSize: 12 }}>{t("settingsFullAccessDesc")}</span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={fullAccess}
+                  className={fullAccess ? "primary" : "secondary"}
+                  style={{ flexShrink: 0, whiteSpace: "nowrap" }}
+                  onClick={() => onToggleFullAccess?.(!fullAccess)}
+                >
+                  {fullAccess ? t("fullAccessEnabledLabel") : t("fullAccessSafeLabel")}
+                </button>
+              </div>
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <strong>
                   {t("settingsSavedProfiles")} ({profiles.length})

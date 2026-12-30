@@ -39,7 +39,7 @@ fn build_acp_command(request: &AgentInvocationRequest) -> AppResult<BuiltCliComm
         executable,
         args,
         stdin_payload: None,
-        extra_env: if kind == "opencode" {
+        extra_env: if kind == "opencode" && !request.full_access {
             super::opencode::restricted_env(request)?
         } else {
             sanitize_env_overrides(&request.profile, &request.project_dir)
@@ -62,6 +62,168 @@ fn permission_outcome(params: &Value, allow: bool) -> Value {
     }
 }
 
+fn permission_outcome_for(params: &Value, allow: bool, full_access: bool) -> Value {
+    let outcome = permission_outcome(params, allow);
+    if allow && full_access && outcome["outcome"] == "cancelled" {
+        let always_id = params
+            .get("options")
+            .and_then(Value::as_array)
+            .and_then(|options| options.iter().find(|o| o["kind"] == "allow_always"))
+            .and_then(|o| o.get("optionId")?.as_str())
+            .filter(|id| !id.is_empty());
+        if let Some(id) = always_id {
+            return json!({"outcome":"selected","optionId":id});
+        }
+    }
+    outcome
+}
+
+fn acp_permission_scope(kind: &str) -> &'static str {
+    match kind {
+        "read" | "search" | "fetch" => "agent_read",
+        "edit" | "delete" | "move" => "agent_edit",
+        "execute" => "agent_execute",
+        _ => "agent_action",
+    }
+}
+
+fn compact_line(raw: &str, max_chars: usize) -> String {
+    let joined = raw.split_whitespace().collect::<Vec<_>>().join(" ");
+    if joined.chars().count() <= max_chars {
+        joined
+    } else {
+        let mut out: String = joined.chars().take(max_chars.saturating_sub(1)).collect();
+        out.push('…');
+        out
+    }
+}
+
+fn describe_tool_call(tc: &Value) -> String {
+    let kind = tc.get("kind").and_then(Value::as_str).unwrap_or("");
+    let name = tc
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let target = match kind {
+        "execute" => tc
+            .pointer("/args/CommandLine")
+            .or_else(|| tc.pointer("/rawInput/CommandLine"))
+            .or_else(|| tc.pointer("/args/command"))
+            .or_else(|| tc.pointer("/rawInput/command"))
+            .or_else(|| tc.get("title")),
+        "read" | "edit" | "delete" | "move" => tc
+            .pointer("/args/Path")
+            .or_else(|| tc.pointer("/args/path"))
+            .or_else(|| tc.pointer("/rawInput/Path"))
+            .or_else(|| tc.pointer("/rawInput/path"))
+            .or_else(|| tc.pointer("/locations/0/path"))
+            .or_else(|| tc.get("title")),
+        _ => tc.get("title").or_else(|| tc.get("name")),
+    }
+    .and_then(Value::as_str)
+    .map(str::trim)
+    .filter(|s| !s.is_empty());
+    let raw = match (name, target) {
+        (Some(n), Some(t)) if t != n && !t.starts_with(&format!("{n}:")) => format!("{n}: {t}"),
+        (_, Some(t)) => t.to_owned(),
+        (Some(n), None) => n.to_owned(),
+        (None, None) => "agent action".to_owned(),
+    };
+    compact_line(&raw, 240)
+}
+
+fn extract_tool_failure_detail(u: &Value) -> Option<String> {
+    let direct = u
+        .get("error")
+        .and_then(|v| v.as_str().or_else(|| v.get("message").and_then(Value::as_str)))
+        .or_else(|| u.pointer("/rawOutput/error").and_then(Value::as_str))
+        .or_else(|| u.pointer("/rawOutput/message").and_then(Value::as_str))
+        .or_else(|| u.pointer("/rawOutput/output").and_then(Value::as_str))
+        .or_else(|| u.get("rawOutput").and_then(Value::as_str));
+    if let Some(text) = direct.map(str::trim).filter(|s| !s.is_empty()) {
+        return Some(compact_line(text, 220));
+    }
+    if let Some(items) = u.get("content").and_then(Value::as_array) {
+        for item in items {
+            let text = item
+                .pointer("/content/text")
+                .or_else(|| item.get("text"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty());
+            if let Some(text) = text {
+                return Some(compact_line(text, 220));
+            }
+        }
+    }
+    None
+}
+
+fn desired_acp_mode(
+    mode: super::TaskMode,
+    full_access: bool,
+    session_info: &Value,
+    is_loaded_session: bool,
+) -> Option<&'static str> {
+    let available = session_info
+        .pointer("/modes/availableModes")
+        .and_then(Value::as_array)?;
+    let current = session_info
+        .pointer("/modes/currentModeId")
+        .and_then(Value::as_str);
+    let has_mode = |id: &str| available.iter().any(|m| m.get("id").and_then(Value::as_str) == Some(id));
+    if full_access && !matches!(mode, super::TaskMode::Plan | super::TaskMode::Review) {
+        let target = [
+            "auto",
+            "yolo",
+            "bypass",
+            "accept-edits",
+            "default",
+            "code",
+            "normal",
+            "act",
+        ]
+        .into_iter()
+        .find(|id| has_mode(id))?;
+        return (current != Some(target) || is_loaded_session).then_some(target);
+    }
+    if !mode.expects_changes() {
+        return (has_mode("plan") && current != Some("plan")).then_some("plan");
+    }
+    let write_mode = ["default", "code", "normal", "act"]
+        .into_iter()
+        .find(|id| has_mode(id))?;
+    if current == Some("plan") || is_loaded_session {
+        Some(write_mode)
+    } else {
+        None
+    }
+}
+
+fn desired_thought_level(effort: Option<&str>, session_info: &Value) -> Option<String> {
+    let effort = effort.map(str::trim).filter(|s| !s.is_empty())?;
+    let opt = session_info
+        .get("configOptions")
+        .and_then(Value::as_array)?
+        .iter()
+        .find(|o| o.get("id").and_then(Value::as_str) == Some("thought_level"))?;
+    let matched = opt
+        .get("options")
+        .and_then(Value::as_array)?
+        .iter()
+        .filter_map(|o| o.get("value").and_then(Value::as_str))
+        .find(|v| v.eq_ignore_ascii_case(effort))?;
+    if opt
+        .get("currentValue")
+        .and_then(Value::as_str)
+        .is_some_and(|cur| cur.eq_ignore_ascii_case(matched))
+    {
+        return None;
+    }
+    Some(matched.to_owned())
+}
+
 fn is_framebridge_mcp_call(tool_call: &Value) -> bool {
     let server = tool_call
         .pointer("/args/ServerName")
@@ -74,12 +236,17 @@ fn is_framebridge_mcp_call(tool_call: &Value) -> bool {
         .or_else(|| tool_call.pointer("/args/toolName"))
         .and_then(Value::as_str)
         .unwrap_or("");
-    if matches!(tool_call.get("kind").and_then(Value::as_str), Some("execute" | "edit" | "delete" | "move")) {
-        return false;
-    }
-    // A display title can contain a tool name as ordinary text.
+    let kind = tool_call.get("kind").and_then(Value::as_str);
     if !server.is_empty() {
+        if matches!(kind, Some("edit" | "delete" | "move"))
+            || (kind == Some("execute") && name != "call_mcp_tool")
+        {
+            return false;
+        }
         return server == "framebridge" && tool_name.starts_with("framebridge_");
+    }
+    if matches!(kind, Some("execute" | "edit" | "delete" | "move")) {
+        return false;
     }
     name.starts_with("mcp__framebridge__framebridge_") || name.starts_with("framebridge_")
 }
@@ -193,7 +360,11 @@ async fn run_once(
     }
 
     // Track pending server->client permission decisions resolved asynchronously via FrameBridge UI.
-    let (perm_tx, mut perm_rx) = mpsc::unbounded_channel::<(Value, Value)>();
+    let (perm_tx, mut perm_rx) = mpsc::unbounded_channel::<(Value, Value, Option<String>)>();
+    let mut approval_tasks: Vec<tokio::task::JoinHandle<()>> = Vec::new();
+    let mut emitted_text = false;
+    let mut denied_actions: Vec<String> = Vec::new();
+    let mut tool_failures: Vec<String> = Vec::new();
 
     let mut next_id: u64 = 1;
     let mut alloc_id = || {
@@ -253,7 +424,11 @@ async fn run_once(
             Some(ev) = recv_broker_event(broker_events_rx) => {
                 emit(ev);
             }
-            Some((rpc_id, option_id)) = perm_rx.recv() => {
+            Some((rpc_id, option_id, denied_detail)) = perm_rx.recv() => {
+                if let Some(detail) = denied_detail {
+                    emit(ParsedAgentLine::Log(format!("[permission] User declined: {detail}")));
+                    denied_actions.push(detail);
+                }
                 let _ = send_json(&mut stdin, &json!({
                     "jsonrpc": "2.0",
                     "id": rpc_id,
@@ -302,33 +477,70 @@ async fn run_once(
                                 })).await?;
                             } else {
                                 let kind = tc.get("kind").and_then(Value::as_str).unwrap_or("");
-                                if !request.mode.expects_changes() && matches!(kind, "edit" | "execute") {
+                                let scope = acp_permission_scope(kind);
+                                let detail = describe_tool_call(&tc);
+                                if request.full_access {
+                                    if matches!(request.mode, super::TaskMode::Plan | super::TaskMode::Review)
+                                        && matches!(kind, "edit" | "delete" | "move")
+                                    {
+                                        let opt = permission_outcome(&params, false);
+                                        emit(ParsedAgentLine::Log(format!(
+                                            "[permission] Auto-denied '{kind}' in {:?} (read-only) mode: {detail}",
+                                            request.mode
+                                        )));
+                                        denied_actions.push(format!("{kind}: {detail}"));
+                                        send_json(&mut stdin, &json!({
+                                            "jsonrpc": "2.0",
+                                            "id": rpc_id,
+                                            "result": { "outcome": opt }
+                                        })).await?;
+                                    } else {
+                                        let opt = permission_outcome_for(&params, true, true);
+                                        emit(ParsedAgentLine::Log(format!(
+                                            "[permission] Full-access auto-approved '{scope}': {detail}"
+                                        )));
+                                        send_json(&mut stdin, &json!({
+                                            "jsonrpc": "2.0",
+                                            "id": rpc_id,
+                                            "result": { "outcome": opt }
+                                        })).await?;
+                                    }
+                                } else if !request.mode.expects_changes() && matches!(kind, "edit" | "execute") {
                                     let opt = permission_outcome(&params, false);
+                                    emit(ParsedAgentLine::Log(format!(
+                                        "[permission] Auto-denied '{kind}' in {:?} (read-only) mode: {detail}",
+                                        request.mode
+                                    )));
+                                    denied_actions.push(format!("{kind}: {detail}"));
                                     send_json(&mut stdin, &json!({
                                         "jsonrpc": "2.0",
                                         "id": rpc_id,
                                         "result": { "outcome": opt }
                                     })).await?;
-                                } else if kind == "edit" && manager.has_session_grant(session_id_scope, "agent_edit").await {
+                                } else if manager.has_session_grant(session_id_scope, scope).await {
                                     let opt = permission_outcome(&params, true);
+                                    emit(ParsedAgentLine::Log(format!(
+                                        "[permission] Session-granted '{scope}': {detail}"
+                                    )));
                                     send_json(&mut stdin, &json!({
                                         "jsonrpc": "2.0",
                                         "id": rpc_id,
                                         "result": { "outcome": opt }
                                     })).await?;
                                 } else {
-                                    let title = tc.get("title").or_else(|| tc.get("name")).and_then(Value::as_str).unwrap_or("agent action");
-                                    let (aid, rx) = manager.request_approval_scoped(run_id, session_id_scope, "agent_edit").await;
+                                    let (aid, rx) = manager.request_approval_scoped(run_id, session_id_scope, scope).await;
                                     emit(ParsedAgentLine::Approval {
                                         id: aid,
-                                        detail: format!("{} · Agent action\n{title}\n[scope: agent_edit]", request.profile.name),
+                                        detail: format!("{} · Agent action\n{detail}\n[scope: {scope}]", request.profile.name),
                                     });
                                     let perm_tx = perm_tx.clone();
-                                    tokio::spawn(async move {
+                                    let denied_label = format!("{kind}: {detail}");
+                                    approval_tasks.push(tokio::spawn(async move {
                                         let allowed = rx.await == Ok(true);
                                         let opt = permission_outcome(&params, allowed);
-                                        let _ = perm_tx.send((rpc_id, opt));
-                                    });
+                                        let denied = (!allowed).then_some(denied_label);
+                                        let _ = perm_tx.send((rpc_id, opt, denied));
+                                    }));
                                 }
                             }
                         } else {
@@ -354,6 +566,9 @@ async fn run_once(
                             "agent_message_chunk" => {
                                 if let Some(text) = u.pointer("/content/text").and_then(Value::as_str) {
                                     if !text.is_empty() {
+                                        if !text.trim().is_empty() {
+                                            emitted_text = true;
+                                        }
                                         emit(ParsedAgentLine::TextDelta(text.to_owned()));
                                     }
                                 }
@@ -370,6 +585,13 @@ async fn run_once(
                                 let status = u.get("status").and_then(Value::as_str).unwrap_or("");
                                 if status == "completed" {
                                     emit(ParsedAgentLine::ToolResult(name.to_owned()));
+                                } else if status == "failed" {
+                                    if let Some(err) = extract_tool_failure_detail(u) {
+                                        tool_failures.push(format!("{name}: {err}"));
+                                        emit(ParsedAgentLine::ToolCall(format!("{name} failed: {err}")));
+                                    } else {
+                                        emit(ParsedAgentLine::ToolCall(format!("{name} failed")));
+                                    }
                                 } else {
                                     emit(ParsedAgentLine::ToolCall(format!("{name} {status}").trim().to_owned()));
                                 }
@@ -400,7 +622,7 @@ async fn run_once(
                                 "ACP could not restore the existing session: {err_msg}. Retry or explicitly start a new session."
                             )));
                         }
-                        if matches!(stage, "session/set_mode" | "session/set_model" | "session/set_config_option") {
+                        if matches!(stage, "session/set_mode" | "session/set_model" | "session/set_config_option" | "session/set_thought_level") {
                             emit(ParsedAgentLine::Log(format!("[acp] {stage} warning: {err_msg}")));
                         } else {
                             emit(ParsedAgentLine::Error(err_msg.clone()));
@@ -456,25 +678,48 @@ async fn run_once(
                                 session_info = res;
                                 emit(ParsedAgentLine::SessionId(sid));
                             }
+                            "session/prompt" => {
+                                if let Some(reason) = res.get("stopReason").and_then(Value::as_str) {
+                                    if reason != "end_turn" {
+                                        emit(ParsedAgentLine::Log(format!("[acp] stopReason={reason}")));
+                                    }
+                                }
+                                if !emitted_text {
+                                    if !denied_actions.is_empty() {
+                                        let detail = if !request.mode.expects_changes() {
+                                            format!(
+                                                "Action blocked in {:?} (read-only) mode ({}). Rephrase as a creation/edit task to allow commands and edits.",
+                                                request.mode, denied_actions[0]
+                                            )
+                                        } else {
+                                            format!(
+                                                "Agent stopped after permission was declined ({}).",
+                                                denied_actions[0]
+                                            )
+                                        };
+                                        emit(ParsedAgentLine::PermissionDenied(detail));
+                                    } else if let Some(last_err) = tool_failures.last() {
+                                        emit(ParsedAgentLine::Error(format!(
+                                            "Agent stopped without a response after tool failure: {last_err}"
+                                        )));
+                                    }
+                                }
+                                break Ok(());
+                            }
                             _ => {}
                         }
                     }
 
-                    // Advance workflow after session/new, session/load, set_mode, set_model, set_config_option.
+                    // Advance workflow after session/new, session/load, set_mode, set_model, set_config_option, set_thought_level.
                     let sid = active_session.clone().unwrap_or_default();
                     if matches!(stage, "session/new" | "session/load") {
-                        let wants_plan = !request.mode.expects_changes()
-                            && session_info
-                                .pointer("/modes/availableModes")
-                                .and_then(Value::as_array)
-                                .is_some_and(|arr| arr.iter().any(|m| m["id"] == "plan"));
-                        if wants_plan {
+                        if let Some(mode_id) = desired_acp_mode(request.mode, request.full_access, &session_info, stage == "session/load") {
                             let id = alloc_id();
                             send_json(&mut stdin, &json!({
                                 "jsonrpc": "2.0",
                                 "id": id,
                                 "method": "session/set_mode",
-                                "params": { "sessionId": sid, "modeId": "plan" }
+                                "params": { "sessionId": sid, "modeId": mode_id }
                             })).await?;
                             pending_method = Some((id, "session/set_mode"));
                             continue;
@@ -513,6 +758,19 @@ async fn run_once(
                             }
                         }
                     }
+                    if matches!(stage, "session/new" | "session/load" | "session/set_mode" | "session/set_config_option" | "session/set_model") {
+                        if let Some(level) = desired_thought_level(request.reasoning_effort.as_deref(), &session_info) {
+                            let id = alloc_id();
+                            send_json(&mut stdin, &json!({
+                                "jsonrpc": "2.0",
+                                "id": id,
+                                "method": "session/set_config_option",
+                                "params": { "sessionId": sid, "configId": "thought_level", "value": level }
+                            })).await?;
+                            pending_method = Some((id, "session/set_thought_level"));
+                            continue;
+                        }
+                    }
                     if stage == "session/prompt" {
                         break Ok(());
                     }
@@ -537,6 +795,9 @@ async fn run_once(
         while let Ok(ev) = rx.try_recv() {
             emit(ev);
         }
+    }
+    for task in approval_tasks {
+        task.abort();
     }
     stdout_task.abort();
     stderr_task.abort();
@@ -564,6 +825,8 @@ mod tests {
             assert!(!is_framebridge_mcp_call(&call));
         }
         assert!(is_framebridge_mcp_call(&json!({"args":{"ServerName":"framebridge","ToolName":"framebridge_media_search"}})));
+        assert!(is_framebridge_mcp_call(&json!({"name":"call_mcp_tool","kind":"execute","args":{"ServerName":"framebridge","ToolName":"framebridge_validate_composition"}})));
+        assert!(!is_framebridge_mcp_call(&json!({"name":"run_command","kind":"execute","args":{"ServerName":"framebridge","ToolName":"framebridge_validate_composition"}})));
     }
 
     #[test]
@@ -664,6 +927,7 @@ send({"jsonrpc":"2.0","id":pr["id"],"result":{"stopReason":"end_turn"}})
         let req = AgentInvocationRequest {
             profile,
             mode: TaskMode::Generate,
+            full_access: false,
             project_dir: base.clone(),
             prompt: "hello".into(),
             history: vec![],
@@ -710,6 +974,356 @@ send({"jsonrpc":"2.0","id":pr["id"],"result":{"stopReason":"end_turn"}})
             assert_eq!(std::fs::read_to_string(base.join(counter)).unwrap(), expected);
             std::fs::remove_file(base.join(marker)).unwrap();
         }
+        let _ = std::fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn acp_helpers_resolve_scopes_modes_thought_levels_and_diagnostics() {
+        assert_eq!(acp_permission_scope("read"), "agent_read");
+        assert_eq!(acp_permission_scope("search"), "agent_read");
+        assert_eq!(acp_permission_scope("fetch"), "agent_read");
+        assert_eq!(acp_permission_scope("edit"), "agent_edit");
+        assert_eq!(acp_permission_scope("delete"), "agent_edit");
+        assert_eq!(acp_permission_scope("move"), "agent_edit");
+        assert_eq!(acp_permission_scope("execute"), "agent_execute");
+        assert_eq!(acp_permission_scope("other"), "agent_action");
+
+        assert_eq!(
+            describe_tool_call(&json!({"kind":"execute","name":"run_command","args":{"CommandLine":"ls -la"}})),
+            "run_command: ls -la"
+        );
+        assert_eq!(
+            describe_tool_call(&json!({"kind":"read","name":"read_file","args":{"Path":"/tmp/a.md"},"title":"File ../../tmp/a.md"})),
+            "read_file: /tmp/a.md"
+        );
+        assert_eq!(
+            extract_tool_failure_detail(&json!({"rawOutput":{"error":"permission denied\non path"}})),
+            Some("permission denied on path".into())
+        );
+
+        let info = json!({
+            "modes": {
+                "currentModeId": "plan",
+                "availableModes": [{"id": "default"}, {"id": "plan"}]
+            },
+            "configOptions": [{
+                "id": "thought_level",
+                "currentValue": "high",
+                "options": [{"value": "low"}, {"value": "medium"}, {"value": "high"}]
+            }]
+        });
+        assert_eq!(desired_acp_mode(TaskMode::Generate, false, &info, false), Some("default"));
+        assert_eq!(desired_acp_mode(TaskMode::Chat, false, &info, false), None);
+        let loaded_default = json!({"modes": {"currentModeId": "default", "availableModes": [{"id": "default"}, {"id": "plan"}]}});
+        assert_eq!(desired_acp_mode(TaskMode::Generate, false, &loaded_default, true), Some("default"));
+        assert_eq!(desired_acp_mode(TaskMode::Chat, false, &loaded_default, false), Some("plan"));
+        assert_eq!(desired_thought_level(Some("LOW"), &info), Some("low".into()));
+        assert_eq!(desired_thought_level(Some("high"), &info), None);
+        assert_eq!(desired_thought_level(Some("invalid"), &info), None);
+    }
+
+    #[tokio::test]
+    async fn acp_mode_reset_thought_level_scoped_grants_and_empty_diagnostics() {
+        let base = std::env::temp_dir().join(format!("fb_acp_diag_{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&base).unwrap();
+        let script = base.join("mock_acp_diag.py");
+        std::fs::write(
+            &script,
+            r#"#!/usr/bin/python3
+import json, sys
+from pathlib import Path
+
+def send(obj):
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+scenario = Path("scenario").read_text().strip()
+init = json.loads(sys.stdin.readline())
+send({"jsonrpc":"2.0","id":init["id"],"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":True}}})
+
+sn = json.loads(sys.stdin.readline())
+if sn["method"] == "session/load":
+    send({"jsonrpc":"2.0","id":sn["id"],"result":{
+        "sessionId":sn["params"]["sessionId"],
+        "modes":{"currentModeId":"plan","availableModes":[{"id":"default"},{"id":"plan"}]},
+        "configOptions":[{"id":"thought_level","currentValue":"high","options":[{"value":"low"},{"value":"high"}]}]
+    }})
+else:
+    send({"jsonrpc":"2.0","id":sn["id"],"result":{
+        "sessionId":"s-diag",
+        "modes":{"currentModeId":"default","availableModes":[{"id":"default"},{"id":"plan"}]},
+        "configOptions":[{"id":"thought_level","currentValue":"high","options":[{"value":"low"},{"value":"high"}]}]
+    }})
+
+events = []
+while True:
+    msg = json.loads(sys.stdin.readline())
+    method = msg["method"]
+    events.append((method, msg.get("params", {})))
+    if method == "session/prompt":
+        pr_id = msg["id"]
+        break
+    send({"jsonrpc":"2.0","id":msg["id"],"result":{}})
+
+Path("events.json").write_text(json.dumps(events))
+
+if scenario == "readonly_abort":
+    send({"jsonrpc":"2.0","id":10,"method":"session/request_permission","params":{
+        "sessionId":"s-diag",
+        "toolCall":{"kind":"execute","name":"run_command","args":{"CommandLine":"ls -la"}},
+        "options":[{"optionId":"allow","kind":"allow_once"},{"optionId":"deny","kind":"reject_once"}]
+    }})
+    perm = json.loads(sys.stdin.readline())
+    assert perm["result"]["outcome"]["optionId"] == "deny"
+    send({"jsonrpc":"2.0","id":pr_id,"result":{"stopReason":"end_turn"}})
+elif scenario == "readonly_reply":
+    send({"jsonrpc":"2.0","id":10,"method":"session/request_permission","params":{
+        "sessionId":"s-diag",
+        "toolCall":{"kind":"execute","name":"run_command","args":{"CommandLine":"ls -la"}},
+        "options":[{"optionId":"allow","kind":"allow_once"},{"optionId":"deny","kind":"reject_once"}]
+    }})
+    perm = json.loads(sys.stdin.readline())
+    assert perm["result"]["outcome"]["optionId"] == "deny"
+    send({"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s-diag","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Explained without running"}}}})
+    send({"jsonrpc":"2.0","id":pr_id,"result":{"stopReason":"end_turn"}})
+elif scenario == "scoped_grant_and_reset":
+    send({"jsonrpc":"2.0","id":11,"method":"session/request_permission","params":{
+        "sessionId":"s-diag",
+        "toolCall":{"kind":"read","name":"read_file","args":{"Path":"/etc/hosts"}},
+        "options":[{"optionId":"allow","kind":"allow_once"},{"optionId":"deny","kind":"reject_once"}]
+    }})
+    p1 = json.loads(sys.stdin.readline())
+    assert p1["result"]["outcome"]["optionId"] == "allow"
+    send({"jsonrpc":"2.0","id":12,"method":"session/request_permission","params":{
+        "sessionId":"s-diag",
+        "toolCall":{"kind":"execute","name":"run_command","args":{"CommandLine":"echo ok"}},
+        "options":[{"optionId":"allow","kind":"allow_once"},{"optionId":"deny","kind":"reject_once"}]
+    }})
+    p2 = json.loads(sys.stdin.readline())
+    assert p2["result"]["outcome"]["optionId"] == "allow"
+    send({"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s-diag","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"RESET_OK"}}}})
+    send({"jsonrpc":"2.0","id":pr_id,"result":{"stopReason":"end_turn"}})
+elif scenario == "tool_failure_empty":
+    send({"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s-diag","update":{"sessionUpdate":"tool_call_update","name":"read_file","status":"failed","rawOutput":{"error":"file does not exist"}}}})
+    send({"jsonrpc":"2.0","id":pr_id,"result":{"stopReason":"end_turn"}})
+"#,
+        )
+        .unwrap();
+        let mut perms = std::fs::metadata(&script).unwrap().permissions();
+        perms.set_mode(0o755);
+        std::fs::set_permissions(&script, perms).unwrap();
+
+        let now = chrono::Utc::now().to_rfc3339();
+        let profile = AgentProfile {
+            id: "acp-d".into(),
+            name: "Mock ACP".into(),
+            adapter_kind: "custom_acp".into(),
+            deadline_policy: None,
+            adapter_options: None,
+            executable_path: Some(script.to_string_lossy().into_owned()),
+            args: vec![],
+            input_mode: "arg".into(),
+            model_arg_flag: None,
+            env: BTreeMap::new(),
+            working_dir_override: None,
+            timeout_secs: 30,
+            endpoint_url: None,
+            secret_ref: None,
+            has_secret: false,
+            default_model: None,
+            last_used_model: None,
+            manual_models: vec![],
+            is_default: false,
+            created_at: now.clone(),
+            updated_at: now,
+        };
+        let make_req = |mode, ext_sid: Option<&str>, effort: Option<&str>| AgentInvocationRequest {
+            profile: profile.clone(),
+            mode,
+            full_access: false,
+            project_dir: base.clone(),
+            prompt: "hi".into(),
+            history: vec![],
+            model_id: None,
+            reasoning_effort: effort.map(str::to_owned),
+            attachments: vec![],
+            external_session_id: ext_sid.map(str::to_owned),
+            prompt_file_path: None,
+        };
+
+        let mgr = AgentRunManager::default();
+        // Grant agent_execute in sess-ro to verify chat mode read-only guard STILL denies execute.
+        let (a_exec, _rx_exec) = mgr.request_approval_scoped("seed", "sess-ro", "agent_execute").await;
+        mgr.resolve_approval_with_grant(&a_exec, true, true).await;
+
+        // 1. Read-only auto-deny + empty reply -> PermissionDenied
+        std::fs::write(base.join("scenario"), "readonly_abort").unwrap();
+        let (_tx, mut rx) = watch::channel(false);
+        let mut perm_denied = None;
+        run(&make_req(TaskMode::Chat, None, None), None, None, &mgr, "r1", "sess-ro", &mut rx, |ev| {
+            if let ParsedAgentLine::PermissionDenied(d) = ev { perm_denied = Some(d); }
+        }).await.unwrap();
+        assert!(perm_denied.unwrap().contains("read-only"));
+
+        // 2. Read-only auto-deny + assistant reply -> no PermissionDenied
+        std::fs::write(base.join("scenario"), "readonly_reply").unwrap();
+        let (_tx, mut rx) = watch::channel(false);
+        let mut perm_denied = None;
+        let mut text = String::new();
+        run(&make_req(TaskMode::Chat, None, None), None, None, &mgr, "r2", "sess-ro", &mut rx, |ev| match ev {
+            ParsedAgentLine::PermissionDenied(d) => perm_denied = Some(d),
+            ParsedAgentLine::TextDelta(t) => text.push_str(&t),
+            _ => {}
+        }).await.unwrap();
+        assert!(perm_denied.is_none());
+        assert_eq!(text, "Explained without running");
+
+        // 3. session/load resets sticky plan -> default, sends thought_level, honors agent_read + agent_execute grants
+        std::fs::write(base.join("scenario"), "scoped_grant_and_reset").unwrap();
+        let (a_read, _rx_read) = mgr.request_approval_scoped("seed2", "sess-w", "agent_read").await;
+        mgr.resolve_approval_with_grant(&a_read, true, true).await;
+        let (a_ex2, _rx_ex2) = mgr.request_approval_scoped("seed3", "sess-w", "agent_execute").await;
+        mgr.resolve_approval_with_grant(&a_ex2, true, true).await;
+        let (_tx, mut rx) = watch::channel(false);
+        let mut text = String::new();
+        run(&make_req(TaskMode::Generate, Some("s-diag"), Some("low")), None, None, &mgr, "r3", "sess-w", &mut rx, |ev| {
+            if let ParsedAgentLine::TextDelta(t) = ev { text.push_str(&t); }
+        }).await.unwrap();
+        assert_eq!(text, "RESET_OK");
+        let events: Value = serde_json::from_str(&std::fs::read_to_string(base.join("events.json")).unwrap()).unwrap();
+        let arr = events.as_array().unwrap();
+        assert!(arr.iter().any(|e| e[0] == "session/set_mode" && e[1]["modeId"] == "default"));
+        assert!(arr.iter().any(|e| e[0] == "session/set_config_option" && e[1]["configId"] == "thought_level" && e[1]["value"] == "low"));
+
+        // 4. tool_call_update failed + empty reply -> Error with failure detail
+        std::fs::write(base.join("scenario"), "tool_failure_empty").unwrap();
+        let (_tx, mut rx) = watch::channel(false);
+        let mut err = None;
+        run(&make_req(TaskMode::Generate, None, None), None, None, &mgr, "r4", "sess-w", &mut rx, |ev| {
+            if let ParsedAgentLine::Error(e) = ev { err = Some(e); }
+        }).await.unwrap();
+        assert!(err.unwrap().contains("file does not exist"));
+
+        let _ = std::fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn desired_acp_mode_picks_auto_in_full_access_even_in_chat() {
+        let info = json!({
+            "modes": {
+                "currentModeId": "default",
+                "availableModes": [{"id": "default"}, {"id": "accept-edits"}, {"id": "auto"}, {"id": "plan"}]
+            }
+        });
+        assert_eq!(desired_acp_mode(TaskMode::Chat, true, &info, false), Some("auto"));
+        assert_eq!(desired_acp_mode(TaskMode::Generate, true, &info, false), Some("auto"));
+        assert_eq!(desired_acp_mode(TaskMode::Plan, true, &info, false), Some("plan"));
+        assert_eq!(desired_acp_mode(TaskMode::Review, true, &info, false), Some("plan"));
+        let already_auto = json!({
+            "modes": {
+                "currentModeId": "auto",
+                "availableModes": [{"id": "default"}, {"id": "auto"}, {"id": "plan"}]
+            }
+        });
+        assert_eq!(desired_acp_mode(TaskMode::Chat, true, &already_auto, false), None);
+        assert_eq!(desired_acp_mode(TaskMode::Chat, true, &already_auto, true), Some("auto"));
+    }
+
+    #[tokio::test]
+    async fn acp_full_access_auto_approves_all_permission_requests() {
+        let base = std::env::temp_dir().join(format!("fb_acp_fa_{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&base).unwrap();
+        let script = base.join("mock_acp_fa.py");
+        std::fs::write(
+            &script,
+            r#"#!/usr/bin/python3
+import json, sys
+
+def send(obj):
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+init = json.loads(sys.stdin.readline())
+send({"jsonrpc":"2.0","id":init["id"],"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":True}}})
+sn = json.loads(sys.stdin.readline())
+send({"jsonrpc":"2.0","id":sn["id"],"result":{
+    "sessionId":"s-fa",
+    "modes":{"currentModeId":"default","availableModes":[{"id":"default"},{"id":"auto"},{"id":"plan"}]}
+}})
+sm = json.loads(sys.stdin.readline())
+assert sm["method"] == "session/set_mode" and sm["params"]["modeId"] == "auto"
+send({"jsonrpc":"2.0","id":sm["id"],"result":{}})
+pr = json.loads(sys.stdin.readline())
+assert pr["method"] == "session/prompt"
+
+for idx, kind in enumerate(["read", "edit", "execute"], start=1):
+    send({"jsonrpc":"2.0","id":100 + idx,"method":"session/request_permission","params":{
+        "sessionId":"s-fa",
+        "toolCall":{"kind":kind,"name":f"tool_{kind}","args":{"Path":"/tmp/x"}},
+        "options":[{"optionId":f"allow-{idx}","kind":"allow_once"},{"optionId":"deny","kind":"reject_once"}]
+    }})
+    resp = json.loads(sys.stdin.readline())
+    assert resp["result"]["outcome"] == {"outcome":"selected","optionId":f"allow-{idx}"}
+
+send({"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s-fa","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"FULL_ACCESS_OK"}}}})
+send({"jsonrpc":"2.0","id":pr["id"],"result":{"stopReason":"end_turn"}})
+"#,
+        )
+        .unwrap();
+        let mut perms = std::fs::metadata(&script).unwrap().permissions();
+        perms.set_mode(0o755);
+        std::fs::set_permissions(&script, perms).unwrap();
+
+        let now = chrono::Utc::now().to_rfc3339();
+        let profile = AgentProfile {
+            id: "acp-fa".into(),
+            name: "Mock ACP Full".into(),
+            adapter_kind: "custom_acp".into(),
+            deadline_policy: None,
+            adapter_options: None,
+            executable_path: Some(script.to_string_lossy().into_owned()),
+            args: vec![],
+            input_mode: "arg".into(),
+            model_arg_flag: None,
+            env: BTreeMap::new(),
+            working_dir_override: None,
+            timeout_secs: 30,
+            endpoint_url: None,
+            secret_ref: None,
+            has_secret: false,
+            default_model: None,
+            last_used_model: None,
+            manual_models: vec![],
+            is_default: false,
+            created_at: now.clone(),
+            updated_at: now,
+        };
+        let req = AgentInvocationRequest {
+            profile,
+            mode: TaskMode::Chat,
+            full_access: true,
+            project_dir: base.clone(),
+            prompt: "test".into(),
+            history: vec![],
+            model_id: None,
+            reasoning_effort: None,
+            attachments: vec![],
+            external_session_id: None,
+            prompt_file_path: None,
+        };
+        let mgr = AgentRunManager::default();
+        let (_tx, mut rx) = watch::channel(false);
+        let mut approvals = 0usize;
+        let mut text = String::new();
+        run(&req, None, None, &mgr, "r-fa", "sess-fa", &mut rx, |ev| match ev {
+            ParsedAgentLine::Approval { .. } => approvals += 1,
+            ParsedAgentLine::TextDelta(t) => text.push_str(&t),
+            _ => {}
+        })
+        .await
+        .unwrap();
+        assert_eq!(approvals, 0);
+        assert_eq!(text, "FULL_ACCESS_OK");
         let _ = std::fs::remove_dir_all(base);
     }
 }

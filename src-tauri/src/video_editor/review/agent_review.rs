@@ -275,6 +275,7 @@ pub async fn invoke_agent_once(
     let req = AgentInvocationRequest {
         profile: profile.clone(),
         mode,
+        full_access: false,
         project_dir,
         prompt,
         history: vec![],
@@ -563,6 +564,7 @@ pub(crate) async fn run_agent_review_with_attachments(
     let req = AgentInvocationRequest {
         profile: profile.clone(),
         mode: TaskMode::Review,
+        full_access: false,
         project_dir: project_dir.clone(),
         prompt: prompt.clone(),
         history: vec![],

@@ -102,6 +102,8 @@ export const ipc = {
     invoke<void>("set_preference", { key, value }),
   createDbBackup: (label?: string) =>
     invoke<string>("create_db_backup", { label: label ?? null }),
+  sendDesktopNotification: (title: string, body: string, urgency?: "low" | "normal" | "critical") =>
+    invoke<void>("send_desktop_notification", { title, body, urgency: urgency ?? null }),
   reclaimIdleMemory: () => invoke<void>("reclaim_idle_memory"),
   exportPortableProject: (projectId: string, destDir: string) =>
     invoke<{ bundlePath: string; fileCount: number; totalBytes: number; excludedCount: number }>(
@@ -346,6 +348,8 @@ export const ipc = {
     invoke<boolean>("cancel_render", { jobId }),
   listRenderJobs: (projectId: string) =>
     invoke<RenderJobRecord[]>("list_render_jobs", { projectId }),
+  renderPreviewFrame: (projectId: string, timeSecs: number) =>
+    invoke<string>("render_preview_frame", { projectId, timeSecs }),
   openRenderedFile: (filePath: string) =>
     invoke<void>("open_rendered_file", { filePath }),
   openExternalStudio: (engineId: string, projectPath?: string) =>

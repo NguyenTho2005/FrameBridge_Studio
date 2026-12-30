@@ -9,20 +9,20 @@
   "artifacts": [
     {
       "file": "framebridge-rust-studio_1.6.2_amd64.AppImage",
-      "sha256": "2b4759c3ed6614ee7d6ef5fe0c7cdffe97b433f1da732125f26073ffc4e5b465",
-      "bytes": 142379512,
+      "sha256": "9523de9ffc75a3c66729e9e4b5596eda20907f80494b89703f374123412d4e5a",
+      "bytes": 142387704,
       "signature": "unsigned"
     },
     {
       "file": "framebridge-rust-studio_1.6.2_amd64.deb",
-      "sha256": "a888fa12ecfd61ee885096f185ab667baba8af989590f420bb243a1bb7879519",
-      "bytes": 5025444,
+      "sha256": "3abb619b1b4440402023afbcf0737589a71ad6141f71f06b431d3b12c797cbd9",
+      "bytes": 5025516,
       "signature": "unsigned"
     },
     {
       "file": "framebridge-rust-studio-1.6.2-1.x86_64.rpm",
-      "sha256": "99d991970afb1a19868b5718b1ddc37de26f3844164ce115dc5cc12ff54c270d",
-      "bytes": 6629786,
+      "sha256": "3525a7317fd97a92956c766f1e50e2d7b17aac1b97de2589a21e992702a1763f",
+      "bytes": 6633815,
       "signature": "unsigned"
     }
   ],
@@ -210,5 +210,71 @@
       "seek": "PASS"
     },
     "production120min": "UNVERIFIED on candidate"
+  },
+  "preRaeaExportArtifacts": [
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.AppImage",
+      "sha256": "2b4759c3ed6614ee7d6ef5fe0c7cdffe97b433f1da732125f26073ffc4e5b465",
+      "bytes": 142379512,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio_1.6.2_amd64.deb",
+      "sha256": "a888fa12ecfd61ee885096f185ab667baba8af989590f420bb243a1bb7879519",
+      "bytes": 5025444,
+      "signature": "unsigned"
+    },
+    {
+      "file": "framebridge-rust-studio-1.6.2-1.x86_64.rpm",
+      "sha256": "99d991970afb1a19868b5718b1ddc37de26f3844164ce115dc5cc12ff54c270d",
+      "bytes": 6629786,
+      "signature": "unsigned"
+    }
+  ],
+  "raeaExportRepackage": {
+    "linuxNativeStartupAndWalUpgrade": "PASS on AppImage, extracted DEB and extracted RPM",
+    "raeaNativeFinalOnDeb": "PASS",
+    "video": {
+      "durationSeconds": 6,
+      "frames": 180,
+      "codec": "h264",
+      "width": 640,
+      "height": 360
+    },
+    "audio": {
+      "codec": "opus",
+      "source": "local ZeroTTS WAV",
+      "meanVolumeDb": -16.7
+    },
+    "fullFfmpegDecode": "PASS",
+    "rustEngineTestsPassed": 14,
+    "vitestPassed": 67,
+    "packageAndChecksumVerificationAfterCleanup": "PASS",
+    "previousArtifactLocation": "dist-packages/v1.6.2/pre-raea-export-fix",
+    "previousSoakEvidenceAppliesToCurrentHashes": false,
+    "fullDemo": {
+      "nativeFinalJob": "FAIL (RAEA export floor)",
+      "renderAndFramePurity": "PASS (2194 frames, zero render errors)",
+      "failedExportRecovery": "PASS (playable MP4 and render manifest retained)",
+      "reviewVideo": {
+        "durationSeconds": 73.133333,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "videoCodec": "h264",
+        "audioCodec": "aac",
+        "fullFfmpegDecode": "PASS",
+        "integratedLoudnessLufs": -14.1,
+        "truePeakDbTp": -2.2,
+        "videoStream": "bit-for-bit unchanged from native render"
+      },
+      "reviewVideoFloor": "FAIL (dark-area blotching); audio loudness passed",
+      "encoderDiagnostic": {
+        "source": "60 frames starting at frame 300 of the demo",
+        "masterAnd50000Kbps": "Identical SHA-256 MP4s, both rejected by RAEA for dark-area blotching",
+        "actualH264Bitrate": 13239144,
+        "hevc10Bit": "FAIL (RAEA encoder stopped after one frame)"
+      }
+    }
   }
 }

@@ -198,6 +198,7 @@ pub fn run() {
             commands::system::get_preference,
             commands::system::set_preference,
             commands::system::create_db_backup,
+            commands::system::send_desktop_notification,
             commands::system::reclaim_idle_memory,
             commands::system::get_runtime_metrics,
             commands::system::report_frame_metrics,
@@ -271,6 +272,7 @@ pub fn run() {
             commands::engines::start_render,
             commands::engines::cancel_render,
             commands::engines::list_render_jobs,
+            commands::engines::render_preview_frame,
             commands::engines::open_rendered_file,
             commands::engines::open_external_studio,
             // Media

@@ -15,7 +15,7 @@ use std::time::Duration;
 pub struct RaeaAdapter;
 
 impl RaeaAdapter {
-    fn detect_cli() -> Option<PathBuf> {
+    pub(crate) fn detect_cli() -> Option<PathBuf> {
         if let Some(p) = resolve_executable("raea") {
             return Some(p);
         }
@@ -38,7 +38,7 @@ impl RaeaAdapter {
         None
     }
 
-    fn find_entry_tsx(project_dir: &Path) -> Option<PathBuf> {
+    pub(crate) fn find_entry_tsx(project_dir: &Path) -> Option<PathBuf> {
         for rel in [
             "compositions/main.tsx",
             "compositions/index.tsx",
@@ -235,7 +235,7 @@ registerRoot(() => (
                     &bin,
                     &["check", entry.to_string_lossy().as_ref(), "--no-render"],
                     Some(project_dir),
-                    Duration::from_secs(30),
+                    Duration::from_secs(150),
                 ) {
                     Some(result) if result.success => checks.push("RAEA check passed.".into()),
                     Some(result) => errors.push(format!(
@@ -273,7 +273,7 @@ registerRoot(() => (
         let entry = Self::find_entry_tsx(project_dir)
             .ok_or_else(|| AppError::Validation("No RAEA `.tsx` entry composition found".into()))?;
         let manifest_path = output_path.with_file_name("render.json");
-        let q = if quality == "final" { "high" } else { "draft" };
+        let q = if quality == "final" { "master" } else { "draft" };
         let args = vec![
             "render".to_string(),
             entry.to_string_lossy().into_owned(),
@@ -286,6 +286,199 @@ registerRoot(() => (
         ];
         Ok((bin, args))
     }
+}
+
+pub(crate) fn extract_png_frame_index(path: &Path) -> Option<u64> {
+    let stem = path.file_stem()?.to_str()?;
+    let digits: String = stem
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_digit())
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    if digits.is_empty() {
+        None
+    } else {
+        digits.parse::<u64>().ok()
+    }
+}
+
+/// Chunked PNG + x264 CRF 8 fallback for RAEA Final exports when Master encoding
+/// fails solely due to dark-region compression blocks.
+pub(crate) async fn raea_x264_fallback_render(
+    project_dir: &Path,
+    staged_output: &Path,
+    final_output: &Path,
+    cancel_rx: &mut tokio::sync::watch::Receiver<bool>,
+    mut emit_log: impl FnMut(String),
+) -> AppResult<PathBuf> {
+    let bin = RaeaAdapter::detect_cli()
+        .ok_or_else(|| AppError::Unavailable("RAEA CLI not found".into()))?;
+    let entry = RaeaAdapter::find_entry_tsx(project_dir)
+        .ok_or_else(|| AppError::Validation("No RAEA entry composition found".into()))?;
+    let ffmpeg = resolve_executable("ffmpeg")
+        .ok_or_else(|| AppError::Unavailable("FFmpeg not found for x264 fallback".into()))?;
+
+    let comp = RaeaAdapter.inspect_composition(project_dir)?;
+    let probed = probe_media(staged_output).ok();
+    let fps = probed
+        .as_ref()
+        .and_then(|m| m.fps)
+        .filter(|f| f.is_finite() && *f > 0.0)
+        .unwrap_or(comp.fps.max(1.0));
+    let duration_secs = probed
+        .as_ref()
+        .map(|m| m.duration_secs)
+        .filter(|d| d.is_finite() && *d > 0.0)
+        .unwrap_or(comp.duration_secs.max(1.0 / fps));
+    let total_frames = (duration_secs * fps).round().max(1.0) as u64;
+
+    let staging_dir = staged_output
+        .parent()
+        .ok_or_else(|| AppError::Internal("Missing render staging dir".into()))?;
+    let work_dir = staging_dir.join("x264_fallback");
+    let frames_dir = work_dir.join("frames");
+    let _ = fs::remove_dir_all(&work_dir);
+    fs::create_dir_all(&frames_dir)?;
+
+    emit_log(format!(
+        "[raea] Dark-region compression blocks detected; retrying via chunked PNG + x264 CRF 8 ({total_frames} frames @ {fps:.3} fps)"
+    ));
+
+    // Extract audio track if present (non-fatal if composition is silent).
+    let audio_wav = work_dir.join("audio.wav");
+    let mut audio_cmd = tokio::process::Command::new(&bin);
+    audio_cmd
+        .args(["render"])
+        .arg(&entry)
+        .args(["-o"])
+        .arg(&audio_wav)
+        .current_dir(project_dir)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    crate::platform::configure_process_group_tokio(&mut audio_cmd);
+    let has_audio = audio_cmd
+        .status()
+        .await
+        .is_ok_and(|s| s.success() && audio_wav.is_file() && fs::metadata(&audio_wav).is_ok_and(|m| m.len() > 100));
+
+    let chunk_size: u64 = 250;
+    let mut seq_idx: u64 = 0;
+    let mut start: u64 = 0;
+    while start < total_frames {
+        if *cancel_rx.borrow() {
+            let _ = fs::remove_dir_all(&work_dir);
+            return Err(AppError::Process("Render cancelled by user".into()));
+        }
+        let end = (start + chunk_size).min(total_frames);
+        let at_list = (start..end)
+            .map(|i| i.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        let chunk_dir = work_dir.join(format!("chunk_{start}_{end}"));
+        fs::create_dir_all(&chunk_dir)?;
+        let mut cmd = tokio::process::Command::new(&bin);
+        cmd.args(["render"])
+            .arg(&entry)
+            .args(["--at", &at_list, "-o"])
+            .arg(&chunk_dir)
+            .current_dir(project_dir)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped());
+        crate::platform::configure_process_group_tokio(&mut cmd);
+        let mut child = cmd.spawn()?;
+        let pid = child.id();
+        let stderr_pipe = child.stderr.take();
+        let mut cancel_wait = cancel_rx.clone();
+        let status = tokio::select! {
+            _ = async {
+                loop {
+                    if *cancel_wait.borrow_and_update() {
+                        break;
+                    }
+                    if cancel_wait.changed().await.is_err() {
+                        std::future::pending::<()>().await;
+                    }
+                }
+            } => {
+                if let Some(p) = pid { crate::agents::runner::kill_process_group(p); }
+                let _ = child.kill().await;
+                let _ = child.wait().await;
+                let _ = fs::remove_dir_all(&work_dir);
+                return Err(AppError::Process("Render cancelled by user".into()));
+            }
+            res = child.wait() => res?,
+        };
+        if !status.success() {
+            let mut err_buf = Vec::new();
+            if let Some(mut s) = stderr_pipe {
+                use tokio::io::AsyncReadExt;
+                let _ = s.read_to_end(&mut err_buf).await;
+            }
+            let err_tail = String::from_utf8_lossy(&err_buf);
+            let _ = fs::remove_dir_all(&work_dir);
+            return Err(AppError::Process(format!(
+                "x264 fallback PNG chunk {start}..{end} failed: {}",
+                err_tail.lines().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(" ")
+            )));
+        }
+        let mut pngs: Vec<(u64, PathBuf)> = fs::read_dir(&chunk_dir)?
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("png")))
+            .filter_map(|p| extract_png_frame_index(&p).map(|idx| (idx, p)))
+            .collect();
+        pngs.sort_by_key(|(idx, _)| *idx);
+        if pngs.is_empty() {
+            let _ = fs::remove_dir_all(&work_dir);
+            return Err(AppError::Process(format!("x264 fallback chunk {start}..{end} produced no PNG frames")));
+        }
+        for (_, src) in pngs {
+            let dst = frames_dir.join(format!("frame_{seq_idx:06}.png"));
+            fs::rename(&src, &dst)?;
+            seq_idx += 1;
+        }
+        let _ = fs::remove_dir_all(&chunk_dir);
+        emit_log(format!("[raea] x264 chunk frames {end}/{total_frames}"));
+        start = end;
+    }
+
+    let x264_out = work_dir.join("video_x264.mp4");
+    let mut ff = tokio::process::Command::new(ffmpeg);
+    ff.args(["-y", "-v", "error", "-framerate"])
+        .arg(format!("{fps:.6}"))
+        .args(["-i"])
+        .arg(frames_dir.join("frame_%06d.png"));
+    if has_audio {
+        ff.args(["-i"]).arg(&audio_wav);
+    }
+    ff.args([
+        "-c:v", "libx264",
+        "-crf", "8",
+        "-preset", "slow",
+        "-pix_fmt", "yuv420p",
+    ]);
+    if has_audio {
+        ff.args(["-c:a", "aac", "-b:a", "192k", "-shortest"]);
+    }
+    ff.args(["-movflags", "+faststart"]).arg(&x264_out);
+    let ff_status = ff.status().await?;
+    if !ff_status.success() {
+        let _ = fs::remove_dir_all(&work_dir);
+        return Err(AppError::Process("FFmpeg x264 CRF 8 encode failed".into()));
+    }
+    let meta = probe_media(&x264_out)?;
+    if meta.video_codec.is_none() || !meta.duration_secs.is_finite() || meta.duration_secs <= 0.0 {
+        let _ = fs::remove_dir_all(&work_dir);
+        return Err(AppError::Validation("x264 fallback MP4 has no playable video stream".into()));
+    }
+    fs::rename(&x264_out, final_output)?;
+    let _ = fs::remove_dir_all(&work_dir);
+    Ok(final_output.to_path_buf())
 }
 
 pub(crate) fn composition_tag(source: &str) -> Option<&str> {

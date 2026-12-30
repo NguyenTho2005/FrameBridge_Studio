@@ -2,8 +2,8 @@ import { ipc } from "../../lib/ipc";
 import { AttachmentComposer, pickChatAttachments } from "../attachments/AttachmentComposer";
 import type { AttachmentDraft } from "../attachments/attachmentState";
 import { AgentMarkdown } from "./AgentMarkdown";
-import { agentDisplayStatus, deriveAgentActivityKey, extractUsedSkills } from "../../lib/agentRuns";
-import { studioIntent } from "../../lib/studioIntent";
+import { agentDisplayStatus, deriveAgentActivityKey, extractLatestContextUsage, extractUsedSkills, formatElapsedTimer } from "../../lib/agentRuns";
+import { inferSessionPreviousMode, studioIntent } from "../../lib/studioIntent";
 import { FloatingMenu } from "../ui/FloatingMenu";
 import { useExitPresence } from "../ui/AnimatedPresence";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -38,6 +38,7 @@ import type {
   ModelDiscoveryResult,
   Project,
   SkillInfo,
+  TaskMode,
 } from "../../types";
 import { EmptyAgentIllustration } from "../illustrations/StudioIllustrations";
 import { FlatSelect, SearchableSelect, type FlatSelectOption } from "../ui/Select";
@@ -60,6 +61,8 @@ interface AgentPanelProps {
   attachmentDraft: AttachmentDraft;
   language: "en" | "vi";
   composerVisible: boolean;
+  fullAccess?: boolean;
+  onToggleFullAccess?: (next: boolean) => void;
   prefillPrompt?: string | null;
   onClearPrefill?: () => void;
   onChangeEngine: (engineId: string) => void;
@@ -73,7 +76,7 @@ interface AgentPanelProps {
   onToggleSkill: (skillId: string) => void;
   onSelectSession: (sessionId: string) => void;
   onNewSession: () => void;
-  onSendPrompt: (prompt: string, effort?: string) => void;
+  onSendPrompt: (prompt: string, effort?: string, modeOverride?: Exclude<TaskMode, "render">) => void;
   approval: { id: string; detail: string } | null;
   pendingApprovalCount?: number;
   onApproval: (accept: boolean, grantSession?: boolean) => void;
@@ -139,6 +142,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   attachmentDraft,
   language,
   composerVisible,
+  fullAccess = true,
+  onToggleFullAccess,
   prefillPrompt,
   onClearPrefill,
   onChangeEngine,
@@ -166,6 +171,11 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   const { prompt, setPrompt } = attachmentDraft;
   const effort = attachmentDraft.preferences.effort ?? "";
   const setEffort = (value: string) => attachmentDraft.setPreference("effort", value);
+  const rawModeOverride = attachmentDraft.preferences.modeOverride ?? "";
+  const modeOverride = (["edit", "generate", "plan", "chat"].includes(rawModeOverride)
+    ? rawModeOverride
+    : "") as "" | "edit" | "generate" | "plan" | "chat";
+  const setModeOverride = (value: string) => attachmentDraft.setPreference("modeOverride", value);
   const [manualModelInput, setManualModelInput] = useState("");
   const [skillsOpen, setSkillsOpen] = useState(false);
   const skillsPresent = useExitPresence(skillsOpen, 160);
@@ -331,15 +341,26 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
     }
   };
 
-  const intent = studioIntent(prompt);
-  const localRender = intent === "render" || intent === "final";
+  const sessionPrevMode = useMemo(
+    () =>
+      inferSessionPreviousMode(
+        messages.filter((m) => m.role === "user").map((m) => m.content)
+      ),
+    [messages]
+  );
+  const intent = modeOverride || studioIntent(prompt, { previousMode: sessionPrevMode });
+  const localRender = !modeOverride && (intent === "render" || intent === "final");
   const sendDisabled = !project || !!activeRunId || !prompt.trim() || attachmentDraft.blocked ||
     attachmentDraft.busy || (!localRender && (!activeProfileId || terminalOnly));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (sendDisabled) return;
-    onSendPrompt(prompt.trim(), availableEfforts.includes(effort) ? effort : undefined);
+    onSendPrompt(
+      prompt.trim(),
+      availableEfforts.includes(effort) ? effort : undefined,
+      modeOverride || undefined
+    );
   };
 
   const latest = messages[messages.length - 1];
@@ -357,17 +378,44 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   return (
     <section className="panel panel-agent">
       <div className="panel-header">
-        <span className="row" style={{ gap: 6 }}>
+        <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
           <Bot size={14} color="var(--accent)" />
           <span>{t("agentPanelTitle")}</span>
+          {onToggleFullAccess && (
+            <button
+              type="button"
+              className="full-access-pill"
+              data-enabled={fullAccess ? "true" : "false"}
+              aria-pressed={fullAccess}
+              title={t("fullAccessToggleTip")}
+              onClick={() => onToggleFullAccess(!fullAccess)}
+            >
+              <span className="full-access-dot" aria-hidden="true" />
+              {fullAccess ? "Full" : "Safe"}
+            </button>
+          )}
         </span>
         <div className="row" style={{ gap: 3 }}>
-          {showHeaderStatus && statusMeta && headerBadgeKey && (
+          {showHeaderStatus && statusMeta && headerBadgeKey ? (
             <span className={`badge ${statusMeta.cls}`} style={{ fontSize: 10 }}>
               {t(headerBadgeKey)}
-              {activeRunId ? ` ${Math.floor(elapsedSecs / 60)}:${String(elapsedSecs % 60).padStart(2, "0")}` : ""}
+              {activeRunId ? ` ${formatElapsedTimer(elapsedSecs)}` : ""}
             </span>
-          )}
+          ) : project && !activeRunId ? (
+            <select
+              className="task-mode-select"
+              aria-label={t("taskMode")}
+              title={`${t("taskMode")}: ${modeOverride || intent}`}
+              value={modeOverride}
+              onChange={(event) => setModeOverride(event.target.value)}
+            >
+              <option value="">{t("autoModelShort")}</option>
+              <option value="edit">{t("taskEdit")}</option>
+              <option value="generate">{t("taskGenerate")}</option>
+              <option value="plan">{t("taskPlan")}</option>
+              <option value="chat">{t("taskChat")}</option>
+            </select>
+          ) : null}
           <button
             className="icon-btn ghost-btn"
             title={t("sessionHistoryTip")}
@@ -533,6 +581,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
             const isUser = msg.role === "user";
             const badge = messageBadge(msg);
             const usedSkills = isUser ? [] : extractUsedSkills(msg.logs);
+            const ctxUsage = isUser ? null : extractLatestContextUsage(msg.logs);
             const logsExpanded = !!expandedLogs[msg.id];
             return (
               <div
@@ -563,25 +612,40 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
                   >
                     {isUser ? t("youLabel") : t("agentLabel")}
                   </strong>
-                  {!isUser && msg.status !== "completed" && (
-                    <span
-                      className={`badge ${badge?.cls ?? "info"}`}
-                      style={{ fontSize: 10 }}
-                    >
-                      {badge ? t(badge.key) : msg.status}
-                    </span>
-                  )}
-                  {!isUser && msg.status === "completed" && (
-                    <span
-                      style={{
-                        fontSize: 10.5,
-                        color: "var(--sage-text)",
-                        fontWeight: 500,
-                      }}
-                    >
-                      {t("statusCompleted")}
-                    </span>
-                  )}
+                  <div className="row" style={{ gap: 4 }}>
+                    {ctxUsage && ctxUsage.percent !== undefined && (
+                      <span
+                        className={`badge ${ctxUsage.percent >= 90 ? "err" : ctxUsage.percent >= 75 ? "warn" : "info"}`}
+                        style={{ fontSize: 9.5, padding: "0 5px" }}
+                        title={
+                          ctxUsage.size
+                            ? `${ctxUsage.used.toLocaleString()} / ${ctxUsage.size.toLocaleString()} tokens`
+                            : `${ctxUsage.used.toLocaleString()} tokens`
+                        }
+                      >
+                        {ctxUsage.percent}% ctx
+                      </span>
+                    )}
+                    {!isUser && msg.status !== "completed" && (
+                      <span
+                        className={`badge ${badge?.cls ?? "info"}`}
+                        style={{ fontSize: 10 }}
+                      >
+                        {badge ? t(badge.key) : msg.status}
+                      </span>
+                    )}
+                    {!isUser && msg.status === "completed" && (
+                      <span
+                        style={{
+                          fontSize: 10.5,
+                          color: "var(--sage-text)",
+                          fontWeight: 500,
+                        }}
+                      >
+                        {t("statusCompleted")}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div

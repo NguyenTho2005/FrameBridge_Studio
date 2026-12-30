@@ -2,6 +2,7 @@ import { ProgressRing } from "../ui/Production";
 import { useMediaStreamUrl } from "../../hooks/useMediaStreamUrl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Camera,
   ExternalLink,
   Film,
   FolderPlus,
@@ -17,10 +18,12 @@ import {
   TerminalSquare,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import { useI18n } from "../../i18n/I18nContext";
 import { formatTimecode } from "../../lib/format";
 import { fbmediaUrl, ipc } from "../../lib/ipc";
+import { parseRenderProgress } from "../../lib/renderProgress";
 import type { CompositionInfo, MediaMetadata, RenderJobRecord } from "../../types";
 import { EmptyPreviewIllustration } from "../illustrations/StudioIllustrations";
 import { attachPreview, restorePreviewSeek, seekPreview } from "../../lib/previewSource";
@@ -85,6 +88,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   const [retryCount, setRetryCount] = useState(0);
   const [posterUrl, setPosterUrl] = useState<string | null>();
   const [showSandboxLive, setShowSandboxLive] = useState(false);
+  const [stillPath, setStillPath] = useState<string | null>(null);
+  const [stillTime, setStillTime] = useState(0);
+  const [stillVer, setStillVer] = useState(0);
+  const [renderingStill, setRenderingStill] = useState(false);
+  const [stillError, setStillError] = useState<string | null>(null);
+  const [renderTick, setRenderTick] = useState(0);
 
   const width = mediaMeta?.width ?? composition?.width ?? 1920;
   const height = mediaMeta?.height ?? composition?.height ?? 1080;
@@ -203,7 +212,40 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     setVideoError(null);
     setRetryCount(0);
     setShowSandboxLive(false);
+    setStillPath(null);
+    setStillError(null);
   }, [projectId]);
+
+  useEffect(() => {
+    setStillPath(null);
+    setStillError(null);
+  }, [videoPath]);
+
+  const isRendering = activeRenderJob?.status === "queued" || activeRenderJob?.status === "running";
+  useEffect(() => {
+    if (!isRendering) return;
+    setRenderTick(Date.now());
+    const id = window.setInterval(() => setRenderTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [isRendering]);
+
+  const isRaea = composition?.engineId === "raea";
+  const handleRenderStill = async () => {
+    if (!projectId || !isRaea || renderingStill) return;
+    setRenderingStill(true);
+    setStillError(null);
+    try {
+      const targetTime = Math.max(0, currentTime);
+      const path = await ipc.renderPreviewFrame(projectId, targetTime);
+      setStillPath(path);
+      setStillTime(targetTime);
+      setStillVer((v) => v + 1);
+    } catch (err) {
+      setStillError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRenderingStill(false);
+    }
+  };
 
   useEffect(() => {
     const changed = prevSrcUrlRef.current !== srcUrl;
@@ -218,8 +260,11 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
       v.load();
     }
   }, [srcUrl, posterUrl]);
-  const isRendering = activeRenderJob?.status === "queued" || activeRenderJob?.status === "running";
   const renderState = activeRenderJob?.status;
+  const knownFrames = duration > 0 && fps > 0 ? Math.round(duration * fps) : undefined;
+  const renderProgress = isRendering
+    ? parseRenderProgress(renderLogs, knownFrames, activeRenderJob?.startedAt, renderTick || Date.now())
+    : null;
   const renderLabel = renderState === "queued" ? t("statusQueued") : renderState === "running" ? t("statusRendering")
     : renderState === "completed" ? t("statusCompleted")
     : renderState === "cancelled" ? t("statusCancelled")
@@ -302,7 +347,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                   : { fontSize: 10.5, padding: "1px 6px" }
               }
             >
-              <ProgressRing {...activeRenderJob} /> {activeRenderJob.status === "completed" ? `✓ ${renderLabel}` : renderLabel}
+              <ProgressRing {...activeRenderJob} />{" "}
+              {activeRenderJob.status === "completed"
+                ? `✓ ${renderLabel}`
+                : isRendering && renderProgress
+                ? `${renderLabel} ${renderProgress.label}`
+                : renderLabel}
             </span>
           )}
         </div>
@@ -410,7 +460,53 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           position: "relative",
         }}
       >
-        {showSandboxLive && composition?.livePreviewUrl ? (
+        {stillPath ? (
+          <div
+            style={{
+              width: stageBox.w,
+              height: stageBox.h,
+              position: "relative",
+              background: "#000",
+              borderRadius: 10,
+              overflow: "hidden",
+              boxShadow: "3px 3px 0 var(--shadow-ink)",
+              border: "2px solid var(--editorial-outline)",
+            }}
+          >
+            <img
+              src={fbmediaUrl(stillPath, stillVer)}
+              alt={t("previewStillBadge")}
+              style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+            />
+            <div
+              className="row"
+              style={{
+                position: "absolute",
+                top: 8,
+                right: 8,
+                gap: 4,
+                background: "rgba(18, 18, 24, 0.82)",
+                border: "1.5px solid var(--editorial-outline)",
+                borderRadius: 999,
+                padding: "2px 6px 2px 10px",
+                fontSize: 11,
+                color: "#fff",
+              }}
+            >
+              <span className="mono">{t("previewStillBadge")} @ {formatTimecode(stillTime, fps)}</span>
+              <button
+                type="button"
+                className="icon-btn ghost-btn"
+                style={{ width: 18, height: 18, minHeight: 18, color: "#fff" }}
+                onClick={() => setStillPath(null)}
+                aria-label={t("previewStillClose")}
+                title={t("previewStillClose")}
+              >
+                <X size={11} />
+              </button>
+            </div>
+          </div>
+        ) : showSandboxLive && composition?.livePreviewUrl ? (
           <iframe
             src={composition.livePreviewUrl}
             sandbox="allow-scripts"
@@ -456,7 +552,10 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 }
               }}
               onTimeUpdate={(e) => onTimeUpdate(e.currentTarget.currentTime)}
-              onPlay={() => onPlayStateChange(true)}
+              onPlay={() => {
+                setStillPath(null);
+                onPlayStateChange(true);
+              }}
               onPause={() => onPlayStateChange(false)}
               onEnded={() => onPlayStateChange(false)}
               onError={(e) => {
@@ -474,9 +573,11 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           <div className="preview-empty">
             <EmptyPreviewIllustration />
             <div className="empty-state-title">{t("previewEmptyTitle")}</div>
-            <div className={isRendering || activeRenderJob?.error ? "muted render-detail" : "muted"}>
+            <div className={isRendering || activeRenderJob?.error || stillError ? "muted render-detail" : "muted"}>
               {isRendering
                 ? renderLogs[renderLogs.length - 1] ?? t("statusRendering")
+                : stillError
+                ? stillError
                 : activeRenderJob?.error
                 ? activeRenderJob.error
                 : t("previewEmptyDesc")}
@@ -484,6 +585,17 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             <div className="row">
               {projectId ? (
                 <>
+                  {isRaea && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={renderingStill}
+                      onClick={() => void handleRenderStill()}
+                    >
+                      <Camera size={13} />{" "}
+                      {renderingStill ? t("previewStillRendering") : t("previewStillBtn")}
+                    </button>
+                  )}
                   <button
                     className="primary"
                     disabled={isRendering}
@@ -581,6 +693,18 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           >
             {formatTimecode(currentTime, fps)} / {formatTimecode(duration, fps)}
           </span>
+          {isRaea && projectId && (
+            <button
+              type="button"
+              className="icon-btn secondary"
+              disabled={renderingStill}
+              onClick={() => void handleRenderStill()}
+              title={renderingStill ? t("previewStillRendering") : t("previewStillBtn")}
+              aria-label={t("previewStillBtn")}
+            >
+              <Camera size={13} />
+            </button>
+          )}
         </div>
 
         <input

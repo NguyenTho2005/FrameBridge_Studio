@@ -139,3 +139,17 @@ Bản vá kiểm tra extension DRI3 trên kết nối X11 mà GTK thực sự s�
 Cả hai bài dùng Custom CLI fixture và HyperFrames thật. Mỗi export được FFmpeg giải mã hết. Harness xác nhận SQLite và mã thoát ứng dụng. Tổng PSS có phần biến thiên do trang thư viện chia sẻ. Anonymous PSS vẫn tăng trong tải trên bản vá, dù thấp hơn ở cả ba giai đoạn. [DEB](webkit-fallback-baseline/samples.jsonl) · [Bản vá](webkit-fallback-candidate/samples.jsonl)
 
 AppDir dùng binary có bản vá đạt 13 mẫu video, 5 audio và seek. AV1 phát được với codec trong AppDir. Phép thử chạy thẳng binary không phát AV1 trên cả baseline lẫn bản vá. Soak 120 phút chưa chạy lại trên binary này. Bộ cài hiện tại vẫn là v1.6.2 Release Candidate. [Codec và seek](webkit-fallback-appdir-multimedia/multimedia-native-report.json) · [AV1 baseline trực tiếp](webkit-av1-baseline/multimedia-native-report.json) · [AV1 bản vá trực tiếp](webkit-av1-candidate/multimedia-native-report.json)
+
+## Đóng gói lại bản vá xuất RAEA
+
+Final gọi preset Master. Khi RAEA đã ghi video nhưng trả lỗi, FrameBridge vẫn báo lỗi và giữ MP4 có luồng hình, thời lượng hợp lệ cùng tệp manifest nếu có. Bản xem thử nằm trong `out/.raea-review-<job-id>/`.
+
+Kiểm thử nút Export Final trên DEB đã xuất MP4 6 giây, 180 frame, H.264 và Opus từ WAV ZeroTTS cục bộ. FFmpeg giải mã toàn bộ. Âm lượng trung bình đo được là −16,7 dB. Các bài Rust cho engine đạt 14 và Vitest đạt 67. [MP4 kiểm thử](raea-export-repackage-av-verified/raea-final.mp4)
+
+AppImage và payload của DEB, RPM khởi động được trong GUI thử nghiệm. Cả ba giữ dữ liệu mẫu khi chuyển schema SQLite 6 lên 7, gồm marker trong WAL, dự án và hồ sơ agent. Ba gói khớp SHA-256 và version 1.6.2 sau khi dọn khoảng 1,72 GiB cache có thể tái tạo. [GUI và nâng cấp](raea-export-repackage-ui/packages-ui.json) · [Manifest](RELEASE_VERIFICATION.json)
+
+Bản Linux vẫn là Release Candidate. Kết quả soak trước thuộc các binary đã ghi trong từng checkpoint. Bộ cài trước bản vá RAEA được giữ trong `dist-packages/v1.6.2/pre-raea-export-fix/`.
+
+Bài thử 73 giây qua nút Export Final trên DEB ghi đủ 2.194 frame. RAEA báo 0 lỗi dựng hình và so khớp frame, rồi trả mã 1 ở hậu kiểm vì đỉnh âm thanh và khối nén vùng tối. FrameBridge giữ MP4 và manifest đúng đường dẫn xem thử, đồng thời SQLite trả `integrity_check=ok`. Bản xem thử sau đó dùng bản trộn RAEA mới và giữ nguyên bitstream hình. FFmpeg giải mã hết H.264/AAC. Âm thanh đạt −14,1 LUFS và −2,2 dBTP. Kiểm tra RAEA trên MP4 xem thử còn báo khối nén vùng tối.
+
+Trên mẫu 60 frame từ giây thứ 10, preset Master và bitrate yêu cầu 50.000 kbit/s cho hai MP4 giống hệt theo SHA-256. Cả hai có bitrate hình khoảng 13,24 Mbit/s và bị hậu kiểm đánh lỗi khối nén vùng tối. Thử 10 bit trên RAEA Linux dừng ở frame đầu.

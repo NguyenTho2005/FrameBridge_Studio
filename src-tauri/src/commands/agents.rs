@@ -594,6 +594,21 @@ pub async fn run_agent_prompt(
         tts: state.tts.clone(),
         audio: state.audio.clone(),
     });
+    let full_access_pref = state
+        .db
+        .get_preference("agent_full_access")?
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    let adapter_can_write =
+        crate::agents::adapters::contract::AdapterContract::for_profile(&profile)
+            .capabilities
+            .file_modification;
+    let explicit_readonly = crate::agents::runner::prompt_forbids_edits(&input.prompt);
+    let allow_write_hints = mode.expects_changes()
+        || (full_access_pref
+            && adapter_can_write
+            && !matches!(mode, TaskMode::Plan | TaskMode::Review)
+            && !explicit_readonly);
     if native_tools {
         let prompt = input.prompt.to_lowercase();
         if prompt.contains("http://") || prompt.contains("https://") {
@@ -608,10 +623,19 @@ pub async fn run_agent_prompt(
         if prompt.contains(".pdf") || prompt.contains(" pdf") {
             full_prompt.push_str("\nUse framebridge_read_pdf for PDF URLs or project-local PDF files.");
         }
-        if mode.expects_changes() && ["voice", "narrat", "tts", "lồng tiếng", "giọng đọc", "thuyết minh"]
-            .iter().any(|keyword| prompt.contains(keyword))
+        if allow_write_hints
+            && [
+                "voice", "narrat", "tts", "lồng tiếng", "giọng", "thuyết minh", "zerotts", "audio",
+            ]
+            .iter()
+            .any(|keyword| prompt.contains(keyword))
         {
-            full_prompt.push_str("\nUse FrameBridge's native speech tool (framebridge_generate_speech) for narration. Omit model_id when using the Audio Studio default. Do not run terminal commands to invoke ZeroTTS or Edge TTS directly.");
+            full_prompt.push_str("\nUse framebridge_audio_models to inspect all installed built-in ZeroTTS voices (e.g. quangminh, maichi, huuduc, giahuy, tiendat, baotrang, kimoanh, hamy) and Voice Library presets/cloned voices. Use FrameBridge's native speech tool (framebridge_generate_speech) with optional `voice` and `speed` (0.5–2.0) parameters; omit `model_id` to use the Audio Studio default.");
+        } else if ["voice", "tts", "giọng", "zerotts"]
+            .iter()
+            .any(|keyword| prompt.contains(keyword))
+        {
+            full_prompt.push_str("\nUse framebridge_audio_models to inspect all installed TTS/STT models, built-in ZeroTTS voices, and Voice Library presets/cloned voices.");
         }
         if ["transcrib", "whisper", "stt", "chuyển giọng", "phụ đề từ audio", "lufs", "loudness", "analyze audio"]
             .iter()
@@ -619,7 +643,7 @@ pub async fn run_agent_prompt(
         {
             full_prompt.push_str("\nUse framebridge_transcribe_audio (installed Whisper) and framebridge_analyze_audio (LUFS/peak/silence) for project audio analysis.");
         }
-        if mode.expects_changes() && ["image", "screenshot", "icon", "illustration", "asset", "visual", "svg", "hình ảnh", "ảnh chụp", "tài nguyên", "minh họa"]
+        if allow_write_hints && ["image", "screenshot", "icon", "illustration", "asset", "visual", "svg", "hình ảnh", "ảnh chụp", "tài nguyên", "minh họa"]
             .iter().any(|keyword| prompt.contains(keyword))
         {
             full_prompt.push_str("\nUse FrameBridge's native media search and download tools to fetch licensed assets locally into assets/media/. Reference local asset paths, never remote URLs, in compositions, and respect licenseVerified and commercialUse metadata.");
@@ -629,7 +653,7 @@ pub async fn run_agent_prompt(
         }
         if mode.uses_project_context() {
             full_prompt.push_str("\nUse framebridge_discover_skills and framebridge_load_skill only when additional engine-compatible skills are needed. Use framebridge_validate_composition to validate edits, and framebridge_inspect_preview to check technical metrics and keyframes of the latest render.");
-            if mode.expects_changes() {
+            if allow_write_hints {
                 full_prompt.push_str(" Use framebridge_render_video (quality: draft or final) when rendering is requested or needed for self-review.");
             }
         }
@@ -664,6 +688,7 @@ pub async fn run_agent_prompt(
             reasoning_effort: input.reasoning_effort,
             attachments: delivery.native_paths,
             mode,
+            full_access: full_access_pref,
             initial_logs: skill_trace_log.into_iter().collect(),
         };
         let failure_context = (
@@ -720,59 +745,151 @@ pub async fn run_agent_prompt(
     }))
 }
 
+fn strip_prompt_header(raw: &str) -> String {
+    let mut out = raw.trim().to_string();
+    for _ in 0..4 {
+        let mut next = out.trim_start();
+        if let Some(rest) = next.strip_prefix('#') {
+            let trimmed = rest.trim_start_matches('#');
+            if trimmed.starts_with(char::is_whitespace) {
+                next = trimmed.trim_start();
+            }
+        }
+        if let Some(rest) = next
+            .strip_prefix("> ")
+            .or_else(|| next.strip_prefix("- "))
+            .or_else(|| next.strip_prefix("* "))
+            .or_else(|| next.strip_prefix("• "))
+        {
+            next = rest.trim_start();
+        }
+        next = next.trim_start_matches(['*', '_']).trim_start();
+        for label in ["task", "nhiệm vụ", "yêu cầu", "brief", "prompt", "mục tiêu"] {
+            if let Some(rest) = next.strip_prefix(label) {
+                let after = rest.trim_start().trim_start_matches(['*', '_']).trim_start();
+                if let Some(after_sep) = after
+                    .strip_prefix(':')
+                    .or_else(|| after.strip_prefix('-'))
+                    .or_else(|| after.strip_prefix('–'))
+                    .or_else(|| after.strip_prefix('—'))
+                {
+                    next = after_sep.trim_start_matches(['*', '_', ' ', '\t']);
+                    break;
+                }
+            }
+        }
+        for polite in ["please ", "hãy "] {
+            if let Some(rest) = next.strip_prefix(polite) {
+                next = rest.trim_start();
+            }
+        }
+        if next == out {
+            break;
+        }
+        out = next.to_string();
+    }
+    out
+}
+
+fn ends_with_question(text: &str) -> bool {
+    let trimmed = text.trim_end().trim_end_matches(['"', '\'', '”', '’', ')', ']']);
+    trimmed.ends_with('?')
+}
+
+fn matches_generate_head(head: &str) -> bool {
+    if regex::Regex::new(
+        r"^(?:tạo|dựng|làm|viết|create|make|build)\s+(?:a |an |một )?(?:(?:\d+(?:\.\d+)?[- ]?(?:s|sec|seconds?|giây|minutes?|phút)|\d+x\d+|\d+p|4k|\d+\s?fps|\d+:\d+|vertical|horizontal|portrait|landscape|dọc|ngang|short|đặc biệt|special|mới|new|hyperframes|raea|remotion|trên\s+(?:raea|hyperframes|remotion))\s+){0,8}(?:video|clip|phim|hoạt hình|tập(?:\s+đặc\s+biệt)?|short|composition|episode|animation|cảnh)(?:$|[\s.,:;—–\-])"
+    )
+    .is_ok_and(|re| re.is_match(head))
+    {
+        return true;
+    }
+    regex::Regex::new(
+        r"^(?:sử dụng|dùng|use)\s+.+\s+(?:để\s+(?:tạo|làm|dựng)|to\s+(?:make|create|build))\s+(?:a |an |một )?(?:video|clip|phim|tập(?:\s+đặc\s+biệt)?|short|composition)(?:$|[\s.,:;—–\-])"
+    )
+    .is_ok_and(|re| re.is_match(head))
+}
+
 fn infer_autonomous_task_mode(prompt: &str, has_prior_production_turn: bool) -> TaskMode {
     let text = prompt.trim().to_lowercase();
     let trimmed = text.trim_end_matches(|c| c == '.' || c == '!');
+    let first_line = trimmed
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .unwrap_or("");
+    let head = strip_prompt_header(first_line);
     if trimmed.contains("xóa toàn bộ dự án")
         || trimmed.contains("delete this entire project")
         || trimmed.contains("delete project")
     {
         return TaskMode::Chat;
     }
-    if (trimmed.starts_with("review ")
-        || trimmed.starts_with("đánh giá ")
-        || trimmed.starts_with("xem lại ")
-        || trimmed.starts_with("video này có đẹp"))
+    if (head.starts_with("review ")
+        || head.starts_with("đánh giá ")
+        || head.starts_with("xem lại ")
+        || head.starts_with("video này có đẹp"))
         && !trimmed.contains(" và chỉnh")
         && !trimmed.contains(" and edit")
         && !trimmed.contains(" and fix")
     {
         return TaskMode::Review;
     }
-    if trimmed.contains('?')
+    if first_line.contains('?')
+        || ends_with_question(trimmed)
+        || crate::agents::runner::is_informational_question(trimmed)
         || trimmed.contains("không sửa")
         || trimmed.contains("do not edit")
         || trimmed.contains("don't edit")
+        || trimmed.contains("without editing")
     {
         return TaskMode::Chat;
     }
-    if matches!(trimmed, "tiếp tục" | "làm tiếp" | "continue" | "resume") {
-        return if has_prior_production_turn {
+    let negated_action = regex::Regex::new(
+        r"\b(?:chưa|không|đừng|khoan)\s+(?:triển khai|làm|chạy|bắt đầu|thực hiện|sửa|chỉnh)\b|\b(?:not yet|don't|do not)\s+(?:implement|proceed|start|run|build|continue)\b"
+    )
+    .is_ok_and(|re| re.is_match(trimmed));
+    if regex::Regex::new(
+        r"^(?:(?:ok|oke|okay|ừ|ừm|vâng|được|ổn rồi|ổn|rồi|yes|sure|alright)[,\s.!]*)?(?:cứ\s+)?(?:tiếp|tiếp tục|làm tiếp|chạy tiếp|continue|resume|proceed|go ahead|keep going|carry on)(?:\s+(?:đi|nhé|nha|nào|luôn|ngay|bạn|phiên|task|session)){0,2}$"
+    )
+    .is_ok_and(|re| re.is_match(&head))
+    {
+        return if has_prior_production_turn && !negated_action {
             TaskMode::Edit
         } else {
             TaskMode::Chat
         };
     }
-    if trimmed.starts_with("lập kế hoạch")
-        || trimmed.starts_with("lên kế hoạch")
-        || trimmed.starts_with("lên ý tưởng")
-        || trimmed.starts_with("plan ")
-        || trimmed.starts_with("brainstorm ")
+    if head.starts_with("lập kế hoạch")
+        || head.starts_with("lên kế hoạch")
+        || head.starts_with("lên ý tưởng")
+        || head.starts_with("plan ")
+        || head.starts_with("brainstorm ")
     {
         return TaskMode::Plan;
     }
-    if ["tạo video", "dựng video", "create a video", "make a video", "build a video"]
-        .iter()
-        .any(|k| trimmed.starts_with(k))
-    {
+    if matches_generate_head(&head) {
         return TaskMode::Generate;
     }
     if [
-        "thêm ", "sửa ", "chỉnh ", "đổi ", "đồng bộ ", "tạo voice", "tự đánh giá và chỉnh",
-        "làm đẹp hơn", "tinh chỉnh", "add ", "edit ", "change ", "refine ", "update ",
+        "thêm ", "sửa ", "chỉnh ", "đổi ", "thay ", "đồng bộ ", "tạo voice", "tự đánh giá và chỉnh",
+        "làm đẹp hơn", "tinh chỉnh", "add ", "edit ", "change ", "refine ", "update ", "replace ",
     ]
     .iter()
-    .any(|k| trimmed.starts_with(k))
+    .any(|k| head.starts_with(k))
+    {
+        return TaskMode::Edit;
+    }
+    if has_prior_production_turn
+        && !negated_action
+        && (regex::Regex::new(
+            r"^(?:(?:ok|oke|okay|ừ|ừm|vâng|được|ổn rồi|ổn|rồi|đồng ý|chốt|tốt|ngon|yes|sure|alright|yep|sounds good|looks good)[,\s.!]*)+(?:(?:cứ|hãy|thì|vậy)\s+)*(?:triển khai|làm|chạy|bắt đầu|tiếp|tiếp tục|dựng|tạo|viết|thực hiện|dùng|chọn|sửa|chỉnh|bỏ|thêm|đổi|thay|build|implement|proceed|start|run|execute|do it|go ahead|use|pick|follow|fix|update|keep)(?:$|[\s.,!:])"
+        )
+        .is_ok_and(|re| re.is_match(&head))
+            || regex::Regex::new(
+                r"^(?:cứ\s+)?(?:triển khai|làm đi|làm luôn|làm ngay|chạy đi|chạy luôn|bắt đầu đi|bắt đầu luôn|tiếp đi|tiếp luôn|dùng\s+\S+|chọn\s+(?:phương án|cách|option|mục)|làm theo\s+|theo phương án|go ahead|proceed|start building|build it|do it)(?:$|[\s.,!:])"
+            )
+            .is_ok_and(|re| re.is_match(&head)))
     {
         return TaskMode::Edit;
     }
@@ -1040,4 +1157,93 @@ pub fn agent_model_capabilities(
         model_id.as_deref().unwrap_or(""),
         overrides.as_ref(),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn infer_mode_handles_markdown_task_headers_and_preserves_readonly_guards() {
+        assert!(matches!(
+            infer_autonomous_task_mode(
+                "# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea — \"Incursion — Thế Giới Không Có Ông Tám\" (~82 giây)",
+                false
+            ),
+            TaskMode::Generate
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode(
+                "# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea\n\nLời thoại: \"Ông Tám đâu rồi?\"\nKết thúc fade.",
+                false
+            ),
+            TaskMode::Generate
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("## Nhiệm vụ: Tạo tập 9:16 trên Raea", false),
+            TaskMode::Generate
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("**Task:** Dựng short 60s trên HyperFrames", false),
+            TaskMode::Generate
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("Tạo composition 9:16 trên Raea", false),
+            TaskMode::Generate
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("# TASK: Dựng Tập Đặc Biệt 9:16 trên Raea?", false),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("# TASK: Dựng Tập Đặc Biệt 9:16\nCó làm được không?", false),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("# TASK: Dựng Tập Đặc Biệt 9:16. Không sửa tệp.", false),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("Create a plan for a video", false),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode(
+                "ok  cứ triển khai đi , nếu ko có three.js thì dùng bevy gì đó",
+                true
+            ),
+            TaskMode::Edit
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode(
+                "ok  cứ triển khai đi , nếu ko có three.js thì dùng bevy gì đó",
+                false
+            ),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("tiếp", true),
+            TaskMode::Edit
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("tiếp", false),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("ok cứ triển khai đi, không sửa tệp.", true),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("hiện tại zeroTTS có bao nhiêu voice trong máy tội", true),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("liệt kê các voice zeroTTS hiện tại", true),
+            TaskMode::Chat
+        ));
+        assert!(matches!(
+            infer_autonomous_task_mode("thay voice bằng voice quang minh đi", true),
+            TaskMode::Edit
+        ));
+    }
 }
