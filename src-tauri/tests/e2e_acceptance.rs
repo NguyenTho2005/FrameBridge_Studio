@@ -1183,7 +1183,13 @@ for raw in sys.stdin:
     msg=json.loads(raw)
     method=msg.get('method')
     if method=='initialize': emit(id=msg['id'],result={})
-    if method=='thread/start': emit(id=msg['id'],result={'thread':{'id':'movie'}})
+    read_only = pathlib.Path('plan').exists()
+    if method=='thread/start':
+        tools = {tool["name"] for tool in msg["params"]["dynamicTools"]}
+        assert {"framebridge_generate_speech", "framebridge_render_video", "framebridge_audio_models"} <= tools
+        if read_only:
+            assert msg["params"]["sandbox"] == "read-only"
+        emit(id=msg['id'],result={'thread':{'id':'movie'}})
     if method=='turn/start':
         assert msg['params']['threadId']=='movie'
         n=len(pathlib.Path('turns').read_text()) if pathlib.Path('turns').exists() else 0
@@ -1197,6 +1203,13 @@ for raw in sys.stdin:
             emit(id=99,method='item/tool/call',params={'threadId':'movie','turnId':str(n),'tool':'framebridge_render_video','arguments':{}})
             reply=json.loads(sys.stdin.readline())['result']
             assert not reply['success'] and 'Automatic integration' in str(reply)
+        if read_only:
+            for tool, allowed in [('framebridge_generate_speech', False), ('framebridge_audio_models', True)]:
+                emit(id=97, method='item/tool/call', params={'threadId':'movie','turnId':str(n),'tool':tool,'arguments':{}})
+                assert json.loads(sys.stdin.readline())['result']['success'] == allowed
+            emit(method='item/agentMessage/delta', params={'itemId':'plan','delta':'Read-only plan'})
+            emit(method='turn/completed', params={'turn':{'id':str(n),'status':'completed'}})
+            continue
         if n == 0:
             pathlib.Path('compositions/demo.tsx').write_text('export const scene = 1')
             if pathlib.Path('decline').exists():
@@ -1210,7 +1223,12 @@ for raw in sys.stdin:
         emit(method='turn/completed',params={'turn':{'id':str(n),'status':'completed'}})
 "#).unwrap();
     fs::set_permissions(&agent, fs::Permissions::from_mode(0o700)).unwrap();
-    for (scenario, turns, status) in [("integrate", "xx", "completed"), ("detached", "xx", "incomplete"), ("decline", "x", "incomplete")] {
+    for (scenario, turns, status) in [
+        ("integrate", "xx", "completed"),
+        ("detached", "xx", "incomplete"),
+        ("decline", "x", "incomplete"),
+        ("plan", "x", "completed"),
+    ] {
         let root = base.join(scenario);
         fs::create_dir_all(root.join("compositions")).unwrap();
         fs::write(root.join(scenario), "").unwrap();
@@ -1220,11 +1238,21 @@ for raw in sys.stdin:
         db.update_project(&project).unwrap();
         let mut profile = acceptance_profile("codex", scenario);
         profile.executable_path = Some(agent.display().to_string());
-        let result = acceptance_run(profile, project, scenario.into(), "vậy làm đi, tạo 36 cảnh đó đi",
-            TaskMode::Edit, db.clone(), paths.clone(), secrets.clone()).await;
+        let (prompt, mode) = if scenario == "plan" {
+            ("Lập kế hoạch video, chưa sửa tệp", TaskMode::Plan)
+        } else {
+            ("vậy làm đi, tạo 36 cảnh đó đi", TaskMode::Edit)
+        };
+        let result = acceptance_run(profile, project, scenario.into(), prompt, mode,
+            db.clone(), paths.clone(), secrets.clone()).await;
         assert_eq!(fs::read_to_string(root.join("turns")).unwrap(), turns, "{scenario}: {}", result.content);
         assert_eq!(result.status, status, "{scenario}: {:?} {}", result.logs, result.content);
-        assert!(result.content.ends_with("Step\n\nReport"));
+        if scenario == "plan" {
+            assert_eq!(result.content, "Read-only plan");
+            assert!(!root.join("compositions/demo.tsx").exists());
+        } else {
+            assert!(result.content.ends_with("Step\n\nReport"));
+        }
     }
     fs::remove_dir_all(base).unwrap();
 }

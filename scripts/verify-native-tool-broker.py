@@ -109,7 +109,7 @@ def validate_assets(app, root, online, count=1):
     assert len(matching) >= count, f"Expected {count} registered {wanted} WAV assets, got {len(matching)}"
     audio = []
     for wav, duration_ms in matching[-count:]:
-        assert wav.parent == root and 0 < duration_ms < 30000
+        assert wav.resolve().is_relative_to(root.resolve()) and 0 < duration_ms < 30000
         probe = subprocess.check_output([
             "ffprobe", "-v", "error", "-show_entries", "stream=codec_name,sample_rate",
             "-of", "json", str(wav),
@@ -126,7 +126,7 @@ def validate_assets(app, root, online, count=1):
 
 def render_video(app, root, source_name="index.html", count=1):
     source = (root / source_name).read_text()
-    narration = list(root.glob("framebridge-narration-*.wav"))
+    narration = list(root.rglob("framebridge-narration-*.wav"))
     assert sum(wav.name in source for wav in narration) >= count, "Composition does not reference all broker WAVs"
     rendered = []
     assert app.origin()[2:] == (1440, 900), "Unexpected native preview dimensions"

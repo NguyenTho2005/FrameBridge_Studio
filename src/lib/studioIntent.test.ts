@@ -268,3 +268,10 @@ test("a read-only planning request can be followed by an explicit production req
   expect(studioIntent("vậy làm đi, tạo 36 cảnh đó đi, nhưng đừng sửa tệp")).toBe("chat");
   expect(studioIntent("vậy làm đi, tạo 36 cảnh đó đi\nnhưng đừng sửa tệp")).toBe("chat");
 });
+
+test("an inspection can lead to edits while rendering stays a separate decision", () => {
+  expect(studioIntent("Kiểm tra video rồi tự sửa các cảnh bị lệch.")).toBe("edit");
+  expect(studioIntent("Review it and fix the broken transitions. Do not render.")).toBe("edit");
+  expect(studioIntent("Kiểm tra video rồi báo lỗi.")).toBe("review");
+  expect(studioIntent("Kiểm tra video rồi sửa lỗi. Đừng sửa tệp.")).toBe("chat");
+});

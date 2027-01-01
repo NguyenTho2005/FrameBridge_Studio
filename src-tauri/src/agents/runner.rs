@@ -681,15 +681,17 @@ where
             ));
         }
     }
+    let explicit_readonly = prompt_forbids_edits(&params.prompt);
+    if explicit_readonly && params.mode.expects_changes() {
+        params.mode = TaskMode::Chat;
+    }
     let expects_changes = params.mode.expects_changes();
     let adapter = AdapterContract::for_profile(&params.profile);
-    let effective_full_access = params.full_access && adapter.capabilities.file_modification;
-    let explicit_readonly = prompt_forbids_edits(&params.prompt);
-    let allow_write_tools = expects_changes
-        || (effective_full_access
-            && !matches!(params.mode, TaskMode::Plan | TaskMode::Review)
-            && !explicit_readonly);
-    let request_full_access = effective_full_access && !explicit_readonly;
+    let request_full_access = params.full_access
+        && adapter.capabilities.file_modification
+        && !explicit_readonly
+        && !matches!(params.mode, TaskMode::Plan | TaskMode::Review);
+    let allow_write_tools = expects_changes || request_full_access;
     if matches!(adapter.transport, Transport::Pty) {
         return Err(AppError::Unavailable(
             "This adapter runs in the integrated terminal".into(),
@@ -710,7 +712,7 @@ where
     if expects_changes && params.project.engine_id == "hyperframes" {
         let script = crate::engines::hyperframes::prepare_gsap(&project_dir)?;
         params.full_prompt.push_str(&format!(
-            "\n\nHyperFrames dependency (mandatory): use this exact pinned local script in index.html: {script}. Preserve its integrity attribute and the local file. Never replace it with a remote CDN URL, a different GSAP version, or a different integrity hash. Register the paused timeline in window.__timelines under the composition ID.\nHyperFrames composition rules (mandatory): keep the starter's finite data-duration and stable element ids; animate with GSAP only (no CSS @keyframes, CSS animations/transitions, or timer-based motion); never use repeat: -1; use absolute GSAP values, or fromTo() with explicit endpoints, instead of relative += or -= values on a property that another tween also writes; do not put a CSS transform, translate, rotate, or scale on an element that GSAP animates (set those values only through GSAP). When FrameBridge broker tools are available, use framebridge_generate_speech, framebridge_media_search, framebridge_media_download, framebridge_validate_composition, framebridge_render_video, and framebridge_inspect_preview instead of invoking `hyperframes` shell commands inside an agent sandbox."
+            "\n\nHyperFrames dependency (mandatory): use this exact pinned local script in index.html: {script}. Preserve its integrity attribute and the local file. Never replace it with a remote CDN URL, a different GSAP version, or a different integrity hash. Register the paused timeline in window.__timelines under the composition ID.\nHyperFrames composition rules (mandatory): keep the starter's finite data-duration and stable element ids; animate with GSAP only (no CSS @keyframes, CSS animations/transitions, or timer-based motion); never use repeat: -1; use absolute GSAP values, or fromTo() with explicit endpoints, instead of relative += or -= values on a property that another tween also writes; do not put a CSS transform, translate, rotate, or scale on an element that GSAP animates (set those values only through GSAP). For validation or rendering, prefer the equivalent FrameBridge tool when available."
         ));
     }
     let before_hashes =

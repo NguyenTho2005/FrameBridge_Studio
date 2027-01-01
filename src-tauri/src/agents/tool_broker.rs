@@ -1405,7 +1405,10 @@ impl ToolBroker<'_> {
         // ConfinedDir keeps publication anchored to the opened project directory
         // across Linux, Windows, and macOS without relying on /proc/self/fd.
         let file_name = format!("framebridge-narration-{id}.wav");
-        let visible = self.project_root.join(&file_name);
+        let media = root.ensure_child_dir("assets")?.ensure_child_dir("media")?;
+        let media_path = self.project_root.join("assets/media");
+        let relative_path = format!("assets/media/{file_name}");
+        let visible = media_path.join(&file_name);
         root.verify_unchanged(
             self.project_root,
             "Project directory changed during speech synthesis",
@@ -1426,22 +1429,24 @@ impl ToolBroker<'_> {
             created_at: chrono::Utc::now().to_rfc3339(),
         };
         let mut source = File::open(staged_wav)?;
-        let mut output = root.create_private_file(&file_name)?;
+        let mut output = media.create_private_file(&file_name)?;
         let result = (|| -> AppResult<()> {
             std::io::copy(&mut source, &mut output)?;
             root.verify_unchanged(
                 self.project_root,
                 "Project directory changed during speech synthesis",
             )?;
+            media.verify_unchanged(&media_path, "Project media directory changed during speech synthesis")?;
             self.audio.db.upsert_audio_asset(&asset)
         })();
         if result.is_err() {
-            let _ = root.remove_file(&file_name);
+            let _ = media.remove_file(&file_name);
         }
         result?;
         Ok(json!({
             "assetId": id,
             "audioPath": asset.file_path,
+            "relativePath": relative_path,
             "modelId": model,
             "voice": asset.voice_id,
             "speed": speed,

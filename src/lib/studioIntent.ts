@@ -76,15 +76,16 @@ export function studioIntent(
     return "chat";
   }
 
+  const reviewThenEdit =
+    /^(review|inspect|evaluate|xem|đọc|đánh giá|kiểm tra)(?:\s|$)/u.test(head) &&
+    /(?:\s|,|\.)+(?:and|then|rồi|và)\s+(?:tự\s+)?(?:edit|fix|refine|improve|adjust|chỉnh|sửa|fix lỗi|tinh chỉnh)(?=$|[\s.,!])/u.test(instruction);
+
   // Explicit read-only review questions get read-only review context (no edits).
   if (
     /^(is this video|does this video look|review|critique|inspect|evaluate|xem lại|đánh giá|kiểm tra)(\s|$)/u.test(
       head
     ) &&
-    !/\b(and|rồi|và)\s+(edit|fix|refine|improve|adjust|chỉnh|sửa|tinh chỉnh)\b/u.test(
-      instruction
-    ) &&
-    !/^tự\s+đánh\s+giá\s+và\s+(chỉnh|sửa|tinh chỉnh)/u.test(head)
+    !reviewThenEdit
   ) {
     return "review";
   }
@@ -112,12 +113,14 @@ export function studioIntent(
   }
 
   if (
-    /\b(?:without editing|(?:do not|don't)\s+(?:edit|modify|change|write|touch|update|overwrite|delete|remove|render|export|make\s+(?:any\s+)?changes?|save|create\s+files?))\b|không (?:sửa|thay đổi|chỉnh)|(?:đừng|chưa)\s+(?:sửa|thay đổi|chỉnh)\s+(?:tệp|file|mã|code|nguồn)/u.test(
+    /\b(?:without editing|(?:do not|don't)\s+(?:(?:render|export)\s+(?:or|and)\s+)?(?:edit|modify|change|write|touch|update|overwrite|delete|remove|make\s+(?:any\s+)?changes?|save|create\s+files?))\b|không (?:sửa|thay đổi|chỉnh)|(?:đừng|chưa)\s+(?:sửa|thay đổi|chỉnh)\s+(?:tệp|file|mã|code|nguồn)/u.test(
       instruction
     )
   ) {
     return "chat";
   }
+
+  if (reviewThenEdit) return "edit";
 
   const prev = context?.previousMode;
   const hasActiveProduction = prev === "generate" || prev === "edit" || prev === "plan";

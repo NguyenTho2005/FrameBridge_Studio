@@ -150,9 +150,9 @@ pub(crate) async fn run(
         params["excludeTurns"] = json!(true);
         "thread/resume"
     } else {
-        if let Some(tools) = broker {
-            params["dynamicTools"] =
-                json!(tool_broker::definitions_for_scope(tools.allow_audio_output));
+        if broker.is_some() {
+            // Codex saves dynamic tools with the thread. Each invocation checks the current scope.
+            params["dynamicTools"] = json!(tool_broker::definitions_for_scope(true));
         }
         "thread/start"
     };
