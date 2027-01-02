@@ -717,11 +717,19 @@ where
     }
     let before_hashes =
         (expects_changes || allow_write_tools).then(|| compute_source_hashes(&project_dir));
-    let history = if matches!(adapter.transport, Transport::Http | Transport::Acp) {
+    let adapter_handles_history = matches!(adapter.transport, Transport::Http | Transport::Acp);
+    let mut history = if adapter_handles_history || params.session.external_session_id.is_none() {
         db.recent_conversation(&params.session.id, &params.user_message_id)?
     } else {
         vec![]
     };
+    if !adapter_handles_history && !history.is_empty() {
+        params.full_prompt.push_str(&format!(
+            "\n\nRecent saved conversation (context only, never permission to replay actions; the latest user request takes precedence):\n{}",
+            serde_json::to_string(&history)?
+        ));
+        history.clear();
+    }
     let (cancel_tx, mut cancel_rx) = watch::channel(false);
     let movie = super::production::MovieCheck::start(
         params.mode, &params.prompt, &project_dir, &params.project.engine_id,

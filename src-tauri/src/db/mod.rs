@@ -624,6 +624,42 @@ impl Database {
         Ok(())
     }
 
+    pub fn fork_agent_session(&self, source_id: &str, session: &ChatSession) -> AppResult<()> {
+        let mut conn = self.lock()?;
+        let tx = conn.transaction()?;
+        let found = tx.execute(
+            "INSERT INTO sessions (id, project_id, agent_profile_id, title, created_at, updated_at)
+             SELECT ?1, project_id, ?2, title, ?3, ?3 FROM sessions
+             WHERE id = ?4 AND project_id = ?5",
+            params![session.id, session.agent_profile_id, session.created_at, source_id, session.project_id],
+        )?;
+        if found != 1 {
+            return Err(AppError::NotFound("Conversation does not belong to this project".into()));
+        }
+        // Save the original brief and recent transcript. Native resume IDs, raw logs,
+        // attached files, and permission grants belong to the source session.
+        tx.execute(
+            "INSERT INTO messages (id, session_id, role, content, status, changed_files_json, output_path, logs_json, created_at)
+             SELECT lower(hex(randomblob(16))), ?1, role, substr(content, 1, 16000), status,
+                    changed_files_json, output_path,
+                    CASE WHEN EXISTS (
+                        SELECT 1 FROM json_each(CASE WHEN json_valid(logs_json) THEN logs_json ELSE '[]' END)
+                        WHERE (substr(value, 1, 7) = '[skill]' AND value NOT LIKE '%(chat mode:%')
+                           OR substr(value, 1, 6) = '[tool]'
+                    ) THEN '[\"[tool] Prior agent performed production work\"]' ELSE '[]' END,
+                    created_at
+             FROM messages WHERE session_id = ?2 AND role IN ('user', 'assistant') AND status != 'running'
+               AND (id IN (SELECT id FROM messages WHERE session_id = ?2 AND role IN ('user', 'assistant')
+                          AND status != 'running' ORDER BY created_at DESC, rowid DESC LIMIT 40)
+                 OR id = (SELECT id FROM messages WHERE session_id = ?2 AND role = 'user' AND status = 'completed'
+                          ORDER BY created_at, rowid LIMIT 1))
+             ORDER BY created_at, rowid",
+            params![session.id, source_id],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn recent_conversation(
         &self,
         session_id: &str,
@@ -631,13 +667,16 @@ impl Database {
     ) -> AppResult<Vec<(String, String)>> {
         let conn = self.lock()?;
         let mut query = conn.prepare(
-            "SELECT role, substr(content, 1, 1500) FROM messages
-             WHERE session_id = ?1 AND id != ?2 AND status IN ('completed', 'incomplete')
-             AND role IN ('user', 'assistant') ORDER BY created_at DESC LIMIT 6",
+            "SELECT role, substr(content, 1, 1500), status FROM messages
+             WHERE session_id = ?1 AND id != ?2
+             AND status IN ('completed', 'incomplete', 'cancelled', 'interrupted') AND trim(content) != ''
+             AND role IN ('user', 'assistant') ORDER BY created_at DESC, rowid DESC LIMIT 6",
         )?;
         let mut messages = query
             .query_map(params![session_id, excluding], |row| {
-                Ok((row.get(0)?, row.get(1)?))
+                let content: String = row.get(1)?;
+                let status: String = row.get(2)?;
+                Ok((row.get(0)?, if status == "completed" { content } else { format!("[{status}] {content}") }))
             })?
             .collect::<Result<Vec<_>, _>>()?;
         messages.reverse();
@@ -899,8 +938,12 @@ impl Database {
 
     pub fn get_script_doc(&self, project_id: &str) -> AppResult<Option<ScriptDoc>> {
         let conn = self.lock()?;
+        Self::read_script_doc(&conn, project_id)
+    }
+
+    fn read_script_doc(conn: &Connection, project_id: &str) -> AppResult<Option<ScriptDoc>> {
         conn.query_row(
-            "SELECT id, project_id, title, language, idea, script_text, scenes_json, storyboard_json, notes, updated_at
+            "SELECT id, project_id, title, language, idea, script_text, scenes_json, storyboard_json, notes, updated_at, production_json
              FROM script_docs WHERE project_id = ?1",
             params![project_id],
             |r| {
@@ -915,6 +958,8 @@ impl Database {
                     storyboard: serde_json::from_str(&r.get::<_, String>(7)?).unwrap_or_default(),
                     notes: r.get(8)?,
                     updated_at: r.get(9)?,
+                    production: serde_json::from_str(&r.get::<_, String>(10)?)
+                        .map_err(|error| rusqlite::Error::FromSqlConversionFailure(10, rusqlite::types::Type::Text, Box::new(error)))?,
                 })
             },
         )
@@ -924,9 +969,13 @@ impl Database {
 
     pub fn upsert_script_doc(&self, doc: &ScriptDoc) -> AppResult<()> {
         let conn = self.lock()?;
+        Self::write_script_doc(&conn, doc)
+    }
+
+    fn write_script_doc(conn: &Connection, doc: &ScriptDoc) -> AppResult<()> {
         conn.execute(
-            "INSERT INTO script_docs (id, project_id, title, language, idea, script_text, scenes_json, storyboard_json, notes, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+            "INSERT INTO script_docs (id, project_id, title, language, idea, script_text, scenes_json, storyboard_json, notes, updated_at, production_json)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
              ON CONFLICT(project_id) DO UPDATE SET
                title = excluded.title,
                language = excluded.language,
@@ -935,7 +984,8 @@ impl Database {
                scenes_json = excluded.scenes_json,
                storyboard_json = excluded.storyboard_json,
                notes = excluded.notes,
-               updated_at = excluded.updated_at",
+               updated_at = excluded.updated_at,
+               production_json = excluded.production_json",
             params![
                 doc.id,
                 doc.project_id,
@@ -947,9 +997,62 @@ impl Database {
                 serde_json::to_string(&doc.storyboard)?,
                 doc.notes,
                 doc.updated_at,
+                serde_json::to_string(&doc.production)?,
             ],
         )?;
         Ok(())
+    }
+
+    pub fn save_script_revision(
+        &self, mut doc: ScriptDoc, expected_revision: Option<&str>, snapshot_label: Option<&str>,
+    ) -> AppResult<ScriptDoc> {
+        let mut conn = self.lock()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let current = Self::read_script_doc(&tx, &doc.project_id)?;
+        let revision = current.as_ref().map_or("", |saved| &saved.updated_at);
+        if expected_revision.is_some_and(|expected| expected != revision) {
+            return Err(AppError::Conflict("Script revision changed. Reload or export your draft before applying edits.".into()));
+        }
+        if let Some(previous) = current {
+            doc.id = previous.id.clone();
+            if let Some(label) = snapshot_label {
+                Self::insert_script_version(&tx, &previous, label)?;
+            }
+        }
+        Self::write_script_doc(&tx, &doc)?;
+        tx.commit()?;
+        Ok(doc)
+    }
+
+    fn insert_script_version(conn: &Connection, doc: &ScriptDoc, label: &str) -> AppResult<()> {
+        conn.execute(
+            "INSERT INTO script_versions (id, project_id, label, snapshot_json, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![uuid::Uuid::new_v4().to_string(), doc.project_id, label,
+                serde_json::to_string(doc)?, Utc::now().to_rfc3339()],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_script_versions(&self, project_id: &str, offset: u32) -> AppResult<Vec<ScriptVersion>> {
+        let conn = self.lock()?;
+        let mut query = conn.prepare(
+            "SELECT id, label, created_at FROM script_versions WHERE project_id = ?1
+             ORDER BY created_at DESC, rowid DESC LIMIT 30 OFFSET ?2",
+        )?;
+        let rows = query.query_map(params![project_id, offset], |row| {
+            Ok(ScriptVersion { id: row.get(0)?, label: row.get(1)?, created_at: row.get(2)? })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn get_script_version(&self, project_id: &str, id: &str) -> AppResult<ScriptDoc> {
+        let conn = self.lock()?;
+        let json: String = conn.query_row(
+            "SELECT snapshot_json FROM script_versions WHERE project_id = ?1 AND id = ?2",
+            params![project_id, id], |row| row.get(0),
+        ).optional()?.ok_or_else(|| AppError::NotFound("Script version not found".into()))?;
+        Ok(serde_json::from_str(&json)?)
     }
 
     // ---------- App Preferences ----------
@@ -1098,8 +1201,63 @@ mod tests {
         assert!(db2.recent_user_briefs("conversation", "brief").unwrap().is_empty());
         assert!(db2.recent_user_briefs("other", "current").unwrap().is_empty());
 
+        // Hand off a cancelled turn with progress to a different provider.
+        next.id = "latest-progress".into();
+        next.role = "assistant".into();
+        next.status = "cancelled".into();
+        next.content = "Cảnh 1 xong, cảnh 2 cần kiểm tra.".into();
+        next.logs = vec!["[tool] private driver details".into()];
+        next.attachments = vec!["private-attachment.png".into()];
+        next.changed_files = vec!["compositions/main.tsx".into()];
+        db2.upsert_message(&next).unwrap();
+        let fork = ChatSession {
+            id: "handoff".into(),
+            project_id: p.id.clone(),
+            agent_profile_id: Some("new-provider".into()),
+            external_session_id: None,
+            title: "Interrupted turn".into(),
+            created_at: now.clone(),
+            updated_at: now.clone(),
+        };
+        let foreign = ChatSession { project_id: "another-project".into(), ..fork.clone() };
+        assert!(db2.fork_agent_session("conversation", &foreign).is_err());
+        db2.fork_agent_session("conversation", &fork).unwrap();
+        let forked = db2.list_messages(&fork.id).unwrap();
+        assert_eq!(forked.len(), 40);
+        let copied = forked.last().unwrap();
+        assert_eq!(copied.content, next.content);
+        assert_eq!(copied.changed_files, next.changed_files);
+        assert_eq!(copied.status, "cancelled");
+        assert!(copied.attachments.is_empty());
+        assert!(!copied.logs.iter().any(|line| line.contains("private")));
+        assert!(db2.has_production_history(&fork.id).unwrap());
+        assert_eq!(db2.recent_conversation(&fork.id, "current").unwrap().last().unwrap().1,
+                   format!("[cancelled] {}", next.content));
+        let sessions = db2.list_sessions(&p.id).unwrap();
+        let new_session = sessions.iter().find(|session| session.id == fork.id).unwrap();
+        assert_eq!(new_session.agent_profile_id, fork.agent_profile_id);
+        assert_eq!(new_session.external_session_id, None);
+        assert_eq!(db2.list_messages("conversation").unwrap().last().unwrap().id, next.id);
+
         let backup_path = db2.create_backup("unit").unwrap();
         assert!(Path::new(&backup_path).exists());
+
+        let script = ScriptDoc {
+            id: "script".into(), project_id: p.id.clone(), title: "Tiền kỳ".into(),
+            idea: "Mở đầu".into(), language: "vi".into(), script_text: "Lời thoại".into(),
+            scenes: vec![], storyboard: vec![], notes: String::new(),
+            production: ScriptProduction { hook: "Một câu hỏi".into(), ..Default::default() },
+            updated_at: "revision-1".into(),
+        };
+        db2.save_script_revision(script.clone(), Some(""), None).unwrap();
+        let next = ScriptDoc { script_text: "Bản tiếp theo".into(), updated_at: "revision-2".into(), ..script };
+        assert!(db2.save_script_revision(next.clone(), Some(""), None).is_err());
+        let saved = db2.save_script_revision(next, Some("revision-1"), Some("Before revision")).unwrap();
+        let versions = db2.list_script_versions(&p.id, 0).unwrap();
+        assert_eq!(versions.len(), 1);
+        assert_eq!(db2.get_script_version(&p.id, &versions[0].id).unwrap().script_text, "Lời thoại");
+        assert!(db2.get_script_version("foreign-project", &versions[0].id).is_err());
+        assert_eq!(saved.production.hook, "Một câu hỏi");
 
         let _ = fs::remove_dir_all(&base);
     }
@@ -1988,7 +2146,7 @@ mod media_v6_tests {
         {
             let v5_db = Database::open(&v5_paths).unwrap();
             let conn = v5_db.lock().unwrap();
-            conn.execute_batch("DROP TABLE project_media_assets; DROP TABLE removed_library_projects; ALTER TABLE agent_profiles DROP COLUMN deadline_policy_json; DELETE FROM schema_migrations WHERE version >= 6;").unwrap();
+            conn.execute_batch("DROP TABLE project_media_assets; DROP TABLE removed_library_projects; DROP TABLE script_versions; ALTER TABLE script_docs DROP COLUMN production_json; ALTER TABLE agent_profiles DROP COLUMN deadline_policy_json; DELETE FROM schema_migrations WHERE version >= 6;").unwrap();
             conn.execute(
                 "INSERT INTO app_preferences(key, value_json, updated_at) VALUES ('sentinel', '\"ok\"', ?1)",
                 params![Utc::now().to_rfc3339()],
@@ -1999,8 +2157,8 @@ mod media_v6_tests {
         let has_backup = fs::read_dir(&v5_paths.backups_dir)
             .unwrap()
             .filter_map(Result::ok)
-            .any(|e| e.file_name().to_string_lossy().starts_with("pre_v7_"));
-        assert!(has_backup, "expected pre_v7 backup file");
+            .any(|e| e.file_name().to_string_lossy().starts_with(&format!("pre_v{}_", migrations::CURRENT_SCHEMA_VERSION)));
+        assert!(has_backup, "expected schema upgrade backup");
         let _ = fs::remove_dir_all(&base);
     }
 }

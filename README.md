@@ -2,7 +2,7 @@
 
 **FrameBridge Studio Rust Edition** (`io.framebridge.ruststudio`) is a lightweight, native Linux desktop workspace for AI-powered code-to-video production built with **Rust**, **Tauri 2**, **Tokio**, **SQLite (`rusqlite`)**, **portable-pty**, **notify**, **React 19**, **TypeScript**, and **xterm.js**.
 
-**v1.8.0 is a Linux x86_64 release candidate.** Fixes false `source_unchanged` on questions without `?`, syncs built-in ZeroTTS voices into Audio Studio Voice Library with 1-click Default selection, adds live render progress + automatic RAEA dark-block x264 CRF 8 fallback, context-window `% ctx` badges + `H:MM:SS` timers + native desktop notifications, RAEA single-frame still preview, and memoized `AgentMarkdown` for long sessions. Native Windows and macOS packages are pending.
+**v1.9.0 is a Linux x86_64 release candidate.** Adds the Script Studio pre-production workflow: per-project briefs, sources, drafts and scene plans; AI proposals reviewed before applying; autosave, recovery and revision snapshots; shared project media and TTS controls; and versioned production manifests handed off to Video Studio. See the [v1.9.0 verification](docs/verification/v1.9.0/README.md). Native Windows and macOS packages are pending.
 
 **v1.7.1 (previous release candidate)** removed total task, idle, and render duration ceilings in Full Access mode for uninterrupted multi-hour runs and raised RAEA validation timeouts.
 

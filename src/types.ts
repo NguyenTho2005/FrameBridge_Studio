@@ -544,7 +544,52 @@ export interface ScriptDoc {
   scenes: ScriptScene[];
   storyboard: StoryboardCard[];
   notes: string;
+  production: ScriptProduction;
   updatedAt: string;
+}
+
+export interface ScriptProduction {
+  objective: string;
+  audience: string;
+  platform: string;
+  aspectRatio: string;
+  targetSeconds: number | null;
+  writingStyle: string;
+  visualStyle: string;
+  motionStyle: string;
+  hook: string;
+  callToAction: string;
+  sources: Array<{ id: string; title: string; url: string; notes: string }>;
+  outline: string;
+  scenePlans: Record<string, ScriptScenePlan>;
+  voice: ScriptVoice | null;
+}
+
+export interface ScriptScenePlan {
+  onScreenText: string;
+  transition: string;
+  notes: string;
+  locked: boolean;
+  approved: boolean;
+  assetPaths: string[];
+  sourceIds: string[];
+  subtitlePath: string;
+  subtitleTiming: string;
+  subtitleVoicePath: string;
+  voice: ScriptVoice | null;
+}
+
+export interface ScriptVoice {
+  path: string;
+  durationMs: number;
+  sourceText: string;
+  words: TtsWordTiming[];
+}
+
+export interface ScriptVersion {
+  id: string;
+  label: string;
+  createdAt: string;
 }
 
 export type ThemeMode = "light" | "dark" | "system";

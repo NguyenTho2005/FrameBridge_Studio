@@ -1,29 +1,30 @@
-# FrameBridge Studio Design System — Soft Neo-Brutalism (v1.5.3 Redesign)
+# FrameBridge Studio Design System
 
-Runtime tokens in [`src/styles/tokens.css`](../../src/styles/tokens.css) are the single source of truth; [`tokens.json`](tokens.json) is the reference export. The app uses a bento-grid workstation layout with thick ink outlines, soft rounded corners, hard zero-blur offset shadows, category pastel colors and tactile micro-motion.
+Runtime tokens in [`src/styles/tokens.css`](../../src/styles/tokens.css) are the single source of truth; [`tokens.json`](tokens.json) is the reference export. The app uses a bento-grid workstation layout with ink outlines, soft rounded corners, offset shadows, category pastels and tactile motion.
 
 ## Style contract
-- **Panels**: border `2–3px`, radius `14–18px`, shadow `5px 5px 0` (`#171717` light / `#080809` dark) plus a subtle top edge highlight in dark mode.
+- **Panels** use 2px outlines, 14–18px radii and 3px offset shadows. Keep the video stage and timelines opaque.
 - **Buttons**: border `2px`, radius `8–12px`, shadow `3px 3px 0`. Compact toolbar icons use `2px` resting shadows for density and the same hover/press language.
-- **Modals / dialogs**: border `3px`, radius `16–20px` (`18px` default), shadow `7px 7px 0`.
+- **Dialogs** use 2px outlines, 18px radii and 4px offset shadows. The translucent tint keeps form text readable.
 - **Bento grid**: 12-column bento layout on the Production Hub, Script Studio, Settings and eight bento tiles across each workspace; category pastel headers and cards identify each workspace.
-- **Motion**: hover `145ms`, press `95ms`, release `160ms`, workspace switch `150ms`, dropdown `160ms`, dialog `190ms`, panel collapse `210ms`, easing `cubic-bezier(0.2, 0.8, 0.2, 1)`. Motion modes: **Full Motion**, **Reduced Motion**, **Motion Off** (Settings → Appearance & Perf / `layout.motionMode`).
+- **Motion** uses 145ms hover, 95ms press, 160ms release, a 200ms navigation highlight, 160ms dropdowns and 200ms dialogs. The existing motion preferences also govern the highlight.
+- **Translucent controls** include the top bar, dropdowns and AI chat bubbles. Apply 7px backdrop blur to the top bar and dropdowns. Use tint alone for chat and dialogs.
 
 ## Palette
 | Role | Light | Dark |
 | --- | --- | --- |
-| Background | `#F8EFDF` | `#19191F` |
-| Surface / panel | `#FFFCF7` | `#26262F` |
-| Elevated surface | `#FBF2E3` | `#34333E` |
-| Text primary | `#171717` | `#F6F5F1` |
+| Background | `#F5F3EC` | `#222225` |
+| Surface / panel | `#FFFCF7` | `#2A2A31` |
+| Elevated surface | `#F0EDE4` | `#35353E` |
+| Text primary | `#171717` | `#F4F3EE` |
 | Text secondary | `#39362F` | `#B8B8C2` |
 | Outline / shadow | `#171717` | `#080809` |
-| Primary | `#D5F68A` | `#D5F68A` |
-| Video category | `#D8CAFF` | `#D8CAFF` |
+| Primary | `#D4F58B` | `#D4F58B` |
+| Video category | `#E0D9F2` | `#E0D9F2` |
 | Audio category | `#BDEEE8` | `#BDEEE8` |
 | Script category | `#FFD581` | `#FFD581` |
 | Media category | `#BDD4FF` | `#BDD4FF` |
-| Effects category | `#F7AFD3` | `#F7AFD3` |
+| Effects category | `#F4C4DB` | `#F4C4DB` |
 
 Pastel blocks always carry `#171717` ink text. Dark mode is a deliberately layered graphite surface system (lighter raised surfaces, near-black outlines and hard shadows, subtle inner highlight) — not an inversion of light mode.
 

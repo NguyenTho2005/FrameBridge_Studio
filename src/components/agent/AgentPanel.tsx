@@ -15,6 +15,7 @@ import {
   Cpu,
   FileCode2,
   FolderPlus,
+  Gauge,
   History,
   Layers,
   Paperclip,
@@ -86,6 +87,24 @@ interface AgentPanelProps {
   onRetryLast: () => void;
   onOpenTerminal: () => void;
 }
+
+const TASK_MODE_LABELS = [
+  { value: "", label: "autoModelShort" },
+  { value: "edit", label: "taskEdit" },
+  { value: "generate", label: "taskGenerate" },
+  { value: "plan", label: "taskPlan" },
+  { value: "chat", label: "taskChat" },
+] satisfies Array<{ value: string; label: TranslationKey }>;
+
+const EFFORT_LABELS = new Map<string, TranslationKey>([
+  ["none", "effortNone"],
+  ["minimal", "effortMinimal"],
+  ["low", "effortLow"],
+  ["medium", "effortMedium"],
+  ["high", "effortHigh"],
+  ["xhigh", "effortExtraHigh"],
+  ["max", "effortMax"],
+]);
 
 const STATUS_BADGE_MAP: Record<string, { key: TranslationKey; cls: string }> = {
   queued: { key: "statusQueued", cls: "warn" },
@@ -293,6 +312,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   }, [selectedModel, modelDiscovery?.defaultModel, t]);
 
   const profileKind = profiles.find((profile) => profile.id === activeProfileId)?.adapterKind;
+  const viewedSession = sessions.find((session) => session.id === activeSessionId);
+  const handoffPending = viewedSession && (messages.length > 0 || !!activeRunId)
+    && activeProfileId && viewedSession.agentProfileId !== activeProfileId;
   const availableEfforts = profileKind === "agy" ? ["none", "low", "medium", "high", "xhigh", "max"] :
     modelDiscovery?.models.find((model) => model.id === (selectedModel || modelDiscovery.defaultModel))?.reasoningEfforts ?? [];
   const terminalOnly = profileKind === "custom_pty";
@@ -379,9 +401,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
   return (
     <section className="panel panel-agent">
       <div className="panel-header">
-        <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+        <span className="row agent-heading">
           <Bot size={14} color="var(--accent)" />
-          <span>{t("agentPanelTitle")}</span>
+          <span className="ellipsis agent-heading-label" title={t("agentPanelTitle")}>{t("agentPanelTitle")}</span>
           {onToggleFullAccess && (
             <button
               type="button"
@@ -403,19 +425,17 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               {activeRunId ? ` ${formatElapsedTimer(elapsedSecs)}` : ""}
             </span>
           ) : project && !activeRunId ? (
-            <select
-              className="task-mode-select"
-              aria-label={t("taskMode")}
-              title={`${t("taskMode")}: ${modeOverride || intent}`}
+            <FlatSelect
+              triggerClassName="agent-choice task-mode-select"
+              menuClassName="agent-choice-menu"
+              minMenuWidth={144}
+              alignRight
+              ariaLabel={t("taskMode")}
+              title={`${t("taskMode")} · ${t(TASK_MODE_LABELS.find(({ value }) => value === modeOverride)?.label ?? "autoModelShort")}`}
               value={modeOverride}
-              onChange={(event) => setModeOverride(event.target.value)}
-            >
-              <option value="">{t("autoModelShort")}</option>
-              <option value="edit">{t("taskEdit")}</option>
-              <option value="generate">{t("taskGenerate")}</option>
-              <option value="plan">{t("taskPlan")}</option>
-              <option value="chat">{t("taskChat")}</option>
-            </select>
+              options={TASK_MODE_LABELS.map(({ value, label }) => ({ value, label: t(label) }))}
+              onChange={setModeOverride}
+            />
           ) : null}
           <button
             className="icon-btn ghost-btn"
@@ -455,7 +475,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
             <button
               type="button"
               key={s.id}
-              disabled={!!activeRunId && s.agentProfileId !== activeProfileId}
+              disabled={!!activeRunId && s.id !== activeSessionId}
               aria-pressed={s.id === activeSessionId}
               onClick={() => {
                 onSelectSession(s.id);
@@ -479,7 +499,10 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               }}
               className="ellipsis"
             >
-              {s.title}
+              <span className="agent-session-label">
+                <span className="ellipsis" title={s.title}>{s.title}</span>
+                <span className="muted">{profiles.find((profile) => profile.id === s.agentProfileId)?.name}</span>
+              </span>
             </button>
           ))}
         </div>
@@ -588,20 +611,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               <div
                 key={msg.id}
                 className="chat-message"
-                style={{
-                  background: isUser ? "var(--item-selected)" : "var(--bg-elevated)",
-                  color: "var(--text-primary)",
-                  border: "2px solid var(--editorial-outline)",
-                  borderLeft: isUser
-                    ? "6px solid var(--editorial-outline)"
-                    : "2px solid var(--editorial-outline)",
-                  borderRadius: 12,
-                  boxShadow: "3px 3px 0 var(--shadow-ink)",
-                  padding: "10px 12px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 6,
-                }}
+                data-role={msg.role}
               >
                 <div className="row" style={{ justifyContent: "space-between" }}>
                   <strong
@@ -1068,6 +1078,11 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
             </div>
           </div>
 
+          {handoffPending && !terminalOnly && (
+            <p className="muted agent-handoff-hint" role="status">
+              {t(activeRunId ? "agentHandoffBusy" : "agentHandoffReady")}
+            </p>
+          )}
           {/* Action Footer */}
           <div className="row composer-actions" style={{ justifyContent: "space-between", gap: 6 }}>
             <div className="row" style={{ gap: 2 }}>
@@ -1091,11 +1106,26 @@ export const AgentPanel: React.FC<AgentPanelProps> = React.memo(({
               >
                 <RotateCcw size={13} />
               </button>
-              {availableEfforts.length > 0 && <select className="reasoning-effort-select" aria-label={t("reasoningEffort")}
-                value={availableEfforts.includes(effort) ? effort : ""} onChange={(event) => setEffort(event.target.value)}>
-                <option value="">{t("autoModelShort")}</option>
-                {availableEfforts.map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>}
+              {availableEfforts.length > 0 && (
+                <FlatSelect
+                  triggerClassName="agent-choice reasoning-effort-select"
+                  menuClassName="agent-choice-menu"
+                  minMenuWidth={144}
+                  openUp
+                  ariaLabel={t("reasoningEffort")}
+                  title={t("reasoningEffort")}
+                  leadingIcon={<Gauge size={13} aria-hidden="true" />}
+                  value={availableEfforts.includes(effort) ? effort : ""}
+                  onChange={setEffort}
+                  options={[
+                    { value: "", label: t("autoModelShort") },
+                    ...availableEfforts.map((value) => {
+                      const label = EFFORT_LABELS.get(value);
+                      return { value, label: label ? t(label) : value };
+                    }),
+                  ]}
+                />
+              )}
             </div>
 
             {activeRunId ? (

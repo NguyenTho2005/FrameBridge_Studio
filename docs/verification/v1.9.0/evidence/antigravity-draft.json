@@ -1,0 +1,10 @@
+{
+  "adapter": "Antigravity CLI 1.6.7",
+  "transport": "ACP",
+  "model": "gemini-4-neon-low",
+  "status": "completed",
+  "responseLength": 1264,
+  "researchToolEvidence": [],
+  "proposalValid": true,
+  "exitStatus": 0
+}

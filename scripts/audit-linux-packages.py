@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -11,7 +12,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DIST = ROOT / "dist-packages"
+DIST = pathlib.Path(os.environ.get("FRAMEBRIDGE_PACKAGE_DIR", ROOT / "dist-packages")).resolve()
 VERSION = json.loads((ROOT / "package.json").read_text())["version"]
 CANONICAL_DESKTOP = "io.framebridge.ruststudio.desktop"
 LEGACY_DESKTOP = "FrameBridge Studio.desktop"

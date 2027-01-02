@@ -1,0 +1,17 @@
+{
+  "baseline-boot": {
+    "startupWindowMs": 115
+  },
+  "baseline": {
+    "startupWindowMs": 125,
+    "pssMiB": 231.46,
+    "rssMiB": 502.42,
+    "raf": "2027-01-02T03:05:27.008094Z  INFO framebridge_rust_studio_lib::commands::system: fb_raf_metrics phase=startup avg_ms=18.32 p95_ms=34.00 max_ms=52.00 fps=54.6 dropped=16 samples=90"
+  },
+  "candidate": {
+    "startupWindowMs": 549,
+    "pssMiB": 259.44,
+    "rssMiB": 508.01,
+    "raf": "2027-01-02T03:05:33.720473Z  INFO framebridge_rust_studio_lib::commands::system: fb_raf_metrics phase=startup avg_ms=16.41 p95_ms=24.00 max_ms=24.00 fps=60.9 dropped=7 samples=90"
+  }
+}

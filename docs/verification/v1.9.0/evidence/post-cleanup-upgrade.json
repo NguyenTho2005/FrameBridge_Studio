@@ -1,0 +1,113 @@
+{
+  "packages": {
+    "appimage": {
+      "versionOutput": "framebridge-rust-studio 1.9.0",
+      "wal": true,
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "appimage-studio.png",
+      "bgPixel": [
+        43,
+        42,
+        45
+      ],
+      "uniqueColors": 22059,
+      "exitStatus": 0,
+      "backup": {
+        "version": 7,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true,
+        "script": true
+      },
+      "current": {
+        "version": 8,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true,
+        "script": true
+      },
+      "upgrade": true,
+      "status": "PASS"
+    },
+    "deb": {
+      "versionOutput": "framebridge-rust-studio 1.9.0",
+      "wal": true,
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "deb-studio.png",
+      "bgPixel": [
+        43,
+        42,
+        45
+      ],
+      "uniqueColors": 22059,
+      "exitStatus": 0,
+      "backup": {
+        "version": 7,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true,
+        "script": true
+      },
+      "current": {
+        "version": 8,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true,
+        "script": true
+      },
+      "upgrade": true,
+      "status": "PASS"
+    },
+    "rpm": {
+      "versionOutput": "framebridge-rust-studio 1.9.0",
+      "wal": true,
+      "window": [
+        0,
+        37,
+        1440,
+        900
+      ],
+      "screenshot": "rpm-studio.png",
+      "bgPixel": [
+        43,
+        42,
+        45
+      ],
+      "uniqueColors": 22059,
+      "exitStatus": 0,
+      "backup": {
+        "version": 7,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true,
+        "script": true
+      },
+      "current": {
+        "version": 8,
+        "integrity": "ok",
+        "walMarker": true,
+        "project": true,
+        "profile": true,
+        "script": true
+      },
+      "upgrade": true,
+      "status": "PASS"
+    }
+  },
+  "pass": true
+}

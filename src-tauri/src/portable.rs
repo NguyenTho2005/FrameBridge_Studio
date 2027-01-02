@@ -463,6 +463,7 @@ mod tests {
             scenes: vec![],
             storyboard: vec![],
             notes: "".into(),
+            production: Default::default(),
             updated_at: now.clone(),
         })
         .unwrap();

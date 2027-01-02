@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { FloatingMenu } from "./FloatingMenu";
 import { useExitPresence } from "./AnimatedPresence";
 import { Check, ChevronDown, Search } from "lucide-react";
@@ -20,6 +20,8 @@ interface FlatSelectProps {
   alignRight?: boolean;
   openUp?: boolean;
   triggerClassName?: string;
+  menuClassName?: string;
+  minMenuWidth?: number;
   leadingIcon?: React.ReactNode;
   ariaLabel?: string;
   title?: string;
@@ -35,6 +37,8 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
   alignRight = false,
   openUp = false,
   triggerClassName,
+  menuClassName,
+  minMenuWidth,
   leadingIcon,
   ariaLabel,
   title,
@@ -44,6 +48,7 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
   const menuPresent = useExitPresence(open, 160);
   const [highlight, setHighlight] = useState(-1);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
 
   const selectedOpt = useMemo(
     () => options.find((o) => o.value === value),
@@ -64,7 +69,7 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
     if (!open) {
-      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+      if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
         setOpen(true);
         const idx = options.findIndex((o) => o.value === value);
@@ -73,8 +78,11 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
       return;
     }
 
-    if (e.key === "Escape") {
-      e.preventDefault();
+    if (e.key === "Escape" || e.key === "Tab") {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       setOpen(false);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -88,7 +96,7 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
     } else if (e.key === "End") {
       e.preventDefault();
       setHighlight(options.length - 1);
-    } else if (e.key === "Enter" && highlight >= 0 && options[highlight]) {
+    } else if ((e.key === "Enter" || e.key === " ") && highlight >= 0 && options[highlight]) {
       e.preventDefault();
       const chosen = options[highlight];
       if (!chosen.disabled) {
@@ -106,6 +114,8 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-controls={menuPresent ? listId : undefined}
+        aria-activedescendant={open && options[highlight] ? `${listId}-${highlight}` : undefined}
         disabled={disabled}
         title={title ?? selectedOpt?.label ?? placeholder}
         className={`flat-select-trigger ${triggerClassName ?? ""}`}
@@ -128,12 +138,13 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
             {selectedOpt ? selectedOpt.label : placeholder}
           </span>
         </span>
-        <ChevronDown size={12} style={{ flexShrink: 0, color: "var(--text-muted)" }} />
+        <ChevronDown className="flat-select-chevron" aria-hidden="true" size={12} style={{ flexShrink: 0, color: "var(--text-muted)" }} />
       </button>
 
       {menuPresent && (
         <FloatingMenu open={open} alignRight={alignRight} openUp={openUp} role="listbox"
-          style={{ maxHeight: 260, overflowY: "auto" }}
+          id={listId} aria-label={ariaLabel} className={menuClassName}
+          style={{ minWidth: minMenuWidth, maxHeight: 260, overflowY: "auto" }}
         >
           {options.map((opt, idx) => {
             const isSel = opt.value === value;
@@ -141,8 +152,10 @@ export const FlatSelect: React.FC<FlatSelectProps> = ({
             return (
               <div
                 key={opt.value}
+                id={`${listId}-${idx}`}
                 role="option"
                 aria-selected={isSel}
+                aria-disabled={opt.disabled || undefined}
                 className={`flat-select-option ${isSel ? "selected" : ""} ${
                   isHi ? "highlighted" : ""
                 }`}

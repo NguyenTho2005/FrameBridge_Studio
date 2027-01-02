@@ -4,7 +4,7 @@ use rusqlite::Connection;
 use std::fs;
 use std::path::Path;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 7;
+pub const CURRENT_SCHEMA_VERSION: i64 = 8;
 
 pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> AppResult<()> {
     let current = if conn.query_row(
@@ -428,6 +428,25 @@ pub fn run_migrations(conn: &Connection, db_path: &Path, backups_dir: &Path) -> 
         migration.commit()?;
     }
 
+    if current < 8 {
+        let migration = conn.unchecked_transaction()?;
+        migration.execute_batch(
+            "ALTER TABLE script_docs ADD COLUMN production_json TEXT NOT NULL DEFAULT '{}';
+             CREATE TABLE script_versions (
+                 id TEXT PRIMARY KEY,
+                 project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                 label TEXT NOT NULL,
+                 snapshot_json TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             CREATE INDEX script_versions_by_project ON script_versions(project_id, created_at DESC);",
+        )?;
+        migration.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (8, ?1)",
+            [Utc::now().to_rfc3339()],
+        )?;
+        migration.commit()?;
+    }
     Ok(())
 }
 

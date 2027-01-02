@@ -1371,7 +1371,7 @@
 }
 .nle-panel {
   background: var(--bg-panel);
-  border: 3px solid var(--editorial-outline);
+  border: var(--line-panel) solid var(--editorial-outline);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
 }
@@ -1381,7 +1381,7 @@
   min-height: 50px;
   padding: 7px 12px;
   background: var(--bg-panel);
-  border: 3px solid var(--editorial-outline);
+  border: var(--line-panel) solid var(--editorial-outline);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-panel);
 }
@@ -1610,8 +1610,8 @@
 .nle-trim-handle:hover { background: rgba(213, 246, 138, 0.45); }
 .nle-modal-backdrop { animation: surface-in var(--dur-modal) ease-out backwards; }
 .nle-modal {
-  background: var(--bg-panel);
-  border: 3px solid var(--editorial-outline);
+  background: var(--glass-dialog);
+  border: var(--line-panel) solid var(--editorial-outline);
   border-radius: var(--radius-modal);
   box-shadow: var(--shadow-modal);
   animation: dialog-in var(--dur-modal) var(--ease-tactile) backwards;
@@ -1623,7 +1623,7 @@
 .nle-progress-fill { background: var(--action); }
 .nle-review-drawer {
   background: var(--bg-panel);
-  border: 3px solid var(--editorial-outline);
+  border: var(--line-panel) solid var(--editorial-outline);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
 }

@@ -131,6 +131,68 @@ pub struct StoryboardCard {
     pub audio_notes: String,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ScriptProduction {
+    pub objective: String,
+    pub audience: String,
+    pub platform: String,
+    pub aspect_ratio: String,
+    pub target_seconds: Option<f64>,
+    pub writing_style: String,
+    pub visual_style: String,
+    pub motion_style: String,
+    pub hook: String,
+    pub call_to_action: String,
+    pub sources: Vec<ScriptSource>,
+    pub outline: String,
+    pub scene_plans: BTreeMap<String, ScriptScenePlan>,
+    pub voice: Option<ScriptVoice>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ScriptSource {
+    pub id: String,
+    pub title: String,
+    pub url: String,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ScriptScenePlan {
+    pub on_screen_text: String,
+    pub transition: String,
+    pub notes: String,
+    pub locked: bool,
+    pub approved: bool,
+    pub asset_paths: Vec<String>,
+    pub source_ids: Vec<String>,
+    pub subtitle_path: String,
+    pub subtitle_timing: String,
+    pub subtitle_voice_path: String,
+    pub voice: Option<ScriptVoice>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScriptVoice {
+    pub path: String,
+    pub duration_ms: u64,
+    pub source_text: String,
+    #[serde(default)]
+    pub words: Vec<crate::tts::types::TtsWordTiming>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScriptVersion {
+    pub id: String,
+    pub label: String,
+    pub created_at: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ScriptDoc {
@@ -143,6 +205,8 @@ pub struct ScriptDoc {
     pub scenes: Vec<ScriptScene>,
     pub storyboard: Vec<StoryboardCard>,
     pub notes: String,
+    #[serde(default)]
+    pub production: ScriptProduction,
     pub updated_at: String,
 }
 

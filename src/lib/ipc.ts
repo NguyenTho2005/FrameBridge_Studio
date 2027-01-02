@@ -29,6 +29,7 @@ import type {
   RenderStreamEvent,
   RuntimeMetricsPayload,
   ScriptDoc,
+  ScriptVersion,
   SkillInfo,
   SkillSource,
   TerminalExitEvent,
@@ -271,6 +272,7 @@ export const ipc = {
     attachmentNames?: Record<string, string>;
     mode: Exclude<TaskMode, "render">;
     reasoningEffort?: string | null;
+    surface?: "script";
   }) =>
     invoke<{
       runId: string;
@@ -526,8 +528,14 @@ export const ipc = {
   // Scripts
   getScriptDoc: (projectId: string) =>
     invoke<ScriptDoc | null>("get_script_doc", { projectId }),
-  saveScriptDoc: (input: Omit<ScriptDoc, "id" | "updatedAt">) =>
+  saveScriptDoc: (input: Omit<ScriptDoc, "id" | "updatedAt"> & { expectedRevision?: string; snapshotLabel?: string }) =>
     invoke<ScriptDoc>("save_script_doc", { input }),
+  listScriptVersions: (projectId: string, offset = 0) =>
+    invoke<ScriptVersion[]>("list_script_versions", { projectId, offset }),
+  getScriptVersion: (projectId: string, versionId: string) =>
+    invoke<ScriptDoc>("get_script_version", { projectId, versionId }),
+  prepareScriptSceneSubtitles: (projectId: string, sceneId: string, format: "srt" | "ass") =>
+    invoke<{path: string; timing: string}>("prepare_script_scene_subtitles", { projectId, sceneId, format }),
   exportProductionPackage: (projectId: string) =>
     invoke<string>("export_production_package", { projectId }),
 

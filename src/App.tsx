@@ -1,3 +1,4 @@
+import { WorkspaceTabHighlight } from "./components/ui/WorkspaceTabHighlight";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen } from "@tauri-apps/api/event";
 import { applyRender, type LiveRender } from "./lib/production";
@@ -183,6 +184,7 @@ const StudioWorkspace: React.FC<{
   const [beginVideoProbe] = useState(createLatestRequest);
   const [beginModelDiscovery] = useState(createLatestRequest);
   const [beginSessionLoad] = useState(createLatestRequest);
+  const [beginProfileSelection] = useState(createLatestRequest);
   const projectIdRef = useRef<string | null>(null);
   const [projectLoadError, setProjectLoadError] = useState(false);
   const [importRequested, setImportRequested] = useState(false);
@@ -411,7 +413,7 @@ const StudioWorkspace: React.FC<{
       if (!ownsProject()) return;
       setSessions(sessList);
       if (sessionCurrent()) {
-        const first = sessList.find((s) => !proj.agentProfileId || s.agentProfileId === proj.agentProfileId)?.id ?? null;
+        const first = sessList[0]?.id ?? null;
         setActiveSessionId(first);
         setMessages([]);
         if (first) {
@@ -862,31 +864,28 @@ const StudioWorkspace: React.FC<{
 
   const handleSelectProfile = useCallback(
     async (profileId: string, saved?: AgentProfile) => {
-      if (profileId !== activeProfileId && activeProject) {
-        const current = beginSessionLoad();
-        const sid = sessions.find((s) => s.projectId === activeProject.id && s.agentProfileId === profileId)?.id ?? null;
-        setActiveSessionId(sid);
-        setMessages([]);
-        if (sid) void ipc.listMessages(sid).then((list) => {
-          if (current() && projectIdRef.current === activeProject.id) setMessages(list);
-        }).catch((error) => { if (current()) setAgentError(String(error)); });
-      }
+      const current = beginProfileSelection();
       setActiveProfileId(profileId);
       const prof = saved ?? profiles.find((p) => p.id === profileId);
       const prefModel = prof?.lastUsedModel ?? prof?.defaultModel ?? "";
       setSelectedModel(prefModel);
       if (activeProject) {
-        const updated = await ipc.updateProject({
-          id: activeProject.id,
-          agentProfileId: profileId,
-          modelId: prefModel || null,
-        });
-        if (projectIdRef.current !== updated.id) return;
-        setActiveProject(updated);
+        try {
+          const updated = await ipc.updateProject({
+            id: activeProject.id,
+            agentProfileId: profileId,
+            modelId: prefModel || null,
+          });
+          if (!current() || projectIdRef.current !== updated.id) return;
+          setActiveProject(updated);
+        } catch (error) {
+          if (current() && projectIdRef.current === activeProject.id) setAgentError(String(error));
+          return;
+        }
       }
       void refreshModels(profileId, false);
     },
-    [activeProject, activeProfileId, beginSessionLoad, profiles, refreshModels, sessions]
+    [activeProject, beginProfileSelection, profiles, refreshModels]
   );
 
   const handleSelectModel = useCallback(
@@ -955,6 +954,7 @@ const StudioWorkspace: React.FC<{
     reasoningEffort?: string,
     draft: AttachmentDraft = studioDraft,
     retryPaths?: string[],
+    surface?: "script",
   ) => {
     if (!activeProject || !activeProfileId || pendingDraftRuns.current.has(activeProject.id)) return false;
     if (!retryPaths && !draft.beginSubmission()) return false;
@@ -975,6 +975,7 @@ const StudioWorkspace: React.FC<{
         attachmentNames: retryPaths ? undefined : draft.originalNames,
         mode,
         reasoningEffort,
+        surface,
       });
       pending.runId = res.runId;
       if (pending.completion?.runId === res.runId) {
@@ -992,7 +993,7 @@ const StudioWorkspace: React.FC<{
           setMessages(msgList);
         }).catch(() => {});
       }
-      return true;
+      return res;
     } catch (error) {
       pendingDraftRuns.current.delete(id);
       if (!retryPaths) {
@@ -1130,6 +1131,7 @@ const StudioWorkspace: React.FC<{
 
         <div className="topbar-center">
           <div className="workspace-tabs">
+            <WorkspaceTabHighlight activeTab={workspaceTab} />
             <button
               data-tab="dashboard"
               className={`workspace-tab ${
@@ -1352,12 +1354,18 @@ const StudioWorkspace: React.FC<{
             }
           >
             <ScriptStudio
+              key={activeProject?.id ?? "none"}
               project={activeProject}
               language={layout.language}
-              hasActiveAgent={!!activeProfileId}
+              profiles={profiles}
+              activeProfileId={activeProfileId}
+              onSelectProfile={(id) => void handleSelectProfile(id)}
+              agentBusy={!!activeRunId}
+              approval={approval}
+              onAgentMonitor={() => setWorkspaceTab("studio")}
               onChangeLanguage={(language) => updateLayout({ language })}
               onGenerateScriptWithAgent={async (p, draft) => {
-                if (await handleSendPrompt(p, "plan", undefined, draft)) setWorkspaceTab("studio");
+                return handleSendPrompt(p, "plan", undefined, draft, undefined, "script");
               }}
               onAttachmentImported={refreshAttachmentMedia}
               onTransferToVideoAgent={(approved) => {
@@ -1470,6 +1478,7 @@ const StudioWorkspace: React.FC<{
               onSelectSession={async (sid) => {
                 const selected = sessions.find((s) => s.id === sid);
                 if (!selected || selected.projectId !== activeProjectId) return;
+                if (activeRunId || pendingDraftRuns.current.has(selected.projectId)) return;
                 if (selected.agentProfileId && selected.agentProfileId !== activeProfileId) {
                   if (!profiles.some((p) => p.id === selected.agentProfileId)) return;
                   await handleSelectProfile(selected.agentProfileId);
@@ -1482,7 +1491,7 @@ const StudioWorkspace: React.FC<{
                 if (current() && projectIdRef.current === activeProjectId) setMessages(list);
               }}
               onNewSession={async () => {
-                if (!activeProject) return;
+                if (!activeProject || activeRunId || pendingDraftRuns.current.has(activeProject.id)) return;
                 const current = beginSessionLoad();
                 const s = await ipc.createSession(
                   activeProject.id,

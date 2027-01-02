@@ -32,7 +32,8 @@ assert "StartupWMClass=framebridge-rust-studio" in desktop
 print("[verify-release] version metadata and application identity: OK")
 PY
 
-cd "$ROOT_DIR/dist-packages"
+cd "${FRAMEBRIDGE_PACKAGE_DIR:-$ROOT_DIR/dist-packages}"
+PACKAGE_DIR="$(pwd)"
 APPIMAGE="framebridge-rust-studio_${VERSION}_amd64.AppImage"
 DEB="framebridge-rust-studio_${VERSION}_amd64.deb"
 RPM="framebridge-rust-studio-${VERSION}-1.x86_64.rpm"
@@ -54,7 +55,7 @@ python3 "$ROOT_DIR/test-artifacts/v1.1.0/scripts/extract_rpm.py" "$RPM" "$TMP/rp
 RPM_VERSION="$("$TMP/rpm/usr/bin/framebridge-rust-studio" --version)"
 test "$RPM_VERSION" = "framebridge-rust-studio $VERSION"
 mkdir -p "$TMP/ai"
-(cd "$TMP/ai" && "$(cd "$ROOT_DIR/dist-packages" && pwd)/$APPIMAGE" --appimage-extract >/dev/null)
+(cd "$TMP/ai" && "$PACKAGE_DIR/$APPIMAGE" --appimage-extract >/dev/null)
 for root in "$TMP/deb" "$TMP/rpm" "$TMP/ai/squashfs-root"; do
   test -f "$root/usr/share/applications/io.framebridge.ruststudio.desktop"
   test ! -e "$root/usr/share/applications/FrameBridge Studio.desktop"

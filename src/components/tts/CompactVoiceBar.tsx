@@ -7,6 +7,7 @@ import type {
   ProjectVoiceoverSettings,
   TtsDiscoveredProvider,
   TtsProviderConfig,
+  TtsWordTiming,
   TtsVoice,
 } from "../../types";
 import { FlatSelect } from "../ui/Select";
@@ -14,7 +15,7 @@ import { FlatSelect } from "../ui/Select";
 interface CompactVoiceBarProps {
   projectId: string | null;
   getText: () => string;
-  onVoiceGenerated?: (audioPath: string, durationMs: number) => void;
+  onVoiceGenerated?: (audioPath: string, durationMs: number, text: string, words: TtsWordTiming[]) => void;
 }
 
 export const CompactVoiceBar: React.FC<CompactVoiceBarProps> = ({
@@ -140,7 +141,7 @@ export const CompactVoiceBar: React.FC<CompactVoiceBarProps> = ({
       setAudioPath(res.audioPath);
       setAudioVer((v) => v + 1);
       setStatus(`Saved (${(res.durationMs / 1000).toFixed(2)}s, ${res.timingSource})`);
-      onVoiceGenerated?.(res.audioPath, res.durationMs);
+      onVoiceGenerated?.(res.audioPath, res.durationMs, text, res.words);
     } catch (e) {
       setStatus(e instanceof Error ? e.message : String(e));
     } finally {

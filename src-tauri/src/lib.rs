@@ -304,6 +304,9 @@ pub fn run() {
             // Scripts
             commands::scripts::get_script_doc,
             commands::scripts::save_script_doc,
+            commands::scripts::list_script_versions,
+            commands::scripts::get_script_version,
+            commands::scripts::prepare_script_scene_subtitles,
             commands::scripts::export_production_package,
             // Independent NLE Video Editor (lazy-initialized on first call)
             video_editor::commands::nle_get_capabilities,

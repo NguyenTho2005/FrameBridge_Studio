@@ -6,6 +6,14 @@ manifest version 1, and the `framebridge-rust-studio` XDG data/config
 directories remain unchanged.
 
 
+## 1.9.0 — 2027-01-02 (Release Candidate — Linux x86_64)
+
+- **Script Studio pre-production**: Script Studio stores production briefs, sources and plans for individual scenes.
+- **Review before apply**: AI results can be reviewed in Script Studio before applying changes. The selected FrameBridge agent handles these requests.
+- **Autosave, recovery & snapshots**: Script revisions support autosave, recovery and snapshots. Video Studio handoff references a versioned production manifest.
+- **Shared media & voice controls**: Script Studio uses the shared project media and voice controls.
+- Verified with `82` Vitest tests, `216` Rust tests (`7` ignored), TypeScript/Vite build, SQLite v7 → v8 upgrades on AppImage/DEB/RPM, and native Script Studio pre-production E2E. See [v1.9.0 verification](docs/verification/v1.9.0/README.md).
+
 ## 1.8.0 — 2026-12-30
 
 - **Informational Question Intent Fix**: Detects Vietnamese/English informational queries without `?` (e.g. `"có bao nhiêu"`, `"liệt kê"`, `"how many"`) as `Chat` so answers never trigger false `source_unchanged` warnings. Also skips `source_unchanged` in Full Access when an informational question produces a reply.

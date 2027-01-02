@@ -627,7 +627,7 @@
 .audio-right,
 .audio-transport {
   background: var(--bg-panel);
-  border: 3px solid var(--editorial-outline);
+  border: var(--line-panel) solid var(--editorial-outline);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
 }
@@ -805,7 +805,7 @@
 .audio-waveform-empty { border-style: dashed; }
 .audio-toast button { border-color: transparent; background: transparent; box-shadow: none; color: #171717; min-width: 24px; min-height: 24px; }
 .audio-toast button:hover { background: #FFFCF7; border-color: var(--editorial-outline); box-shadow: 2px 2px 0 var(--shadow-ink); }
-.audio-modal-card { border: 3px solid var(--editorial-outline); border-radius: var(--radius-modal); box-shadow: var(--shadow-modal); background: var(--bg-panel); }
+.audio-modal-card { border: var(--line-panel) solid var(--editorial-outline); border-radius: var(--radius-modal); box-shadow: var(--shadow-modal); background: var(--glass-dialog); }
 .audio-modal-scrim { animation: surface-in var(--dur-modal) ease-out backwards; }
 .audio-model-action .audio-sec-btn, .audio-model-action .audio-cta-btn { width: 100%; }
 

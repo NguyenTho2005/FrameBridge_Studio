@@ -23,45 +23,51 @@
 
   --line-hair: 1px;
   --line-editorial: 2px;
-  --line-panel: 3px;
+  --line-panel: 2px;
   --offset-item: 3px;
-  --offset-editorial: 5px;
-  --offset-modal: 7px;
+  --offset-editorial: 3px;
+  --offset-modal: 4px;
 
   --workspace-gap: 12px;
   --workspace-pad: 10px;
   --toolbar-size: 52px;
   --control-size: 32px;
 
+  --cream: #F5F3EC;
+  --lavender: #E0D9F2;
+  --lime: #D4F58B;
+  --pink: #F4C4DB;
+  --ink: #222225;
+
   /* Category pastel primitives (shared across themes) */
-  --cat-primary: #D5F68A;
-  --cat-video: #D8CAFF;
+  --cat-primary: var(--lime);
+  --cat-video: var(--lavender);
   --cat-audio: #BDEEE8;
   --cat-script: #FFD581;
   --cat-media: #BDD4FF;
-  --cat-effects: #F7AFD3;
-  --primary: #D5F68A;
-  --video: #D8CAFF;
+  --cat-effects: var(--pink);
+  --primary: var(--lime);
+  --video: var(--lavender);
   --audio: #BDEEE8;
   --script: #FFD581;
   --media: #BDD4FF;
-  --effects: #F7AFD3;
+  --effects: var(--pink);
 
-  --action: #D5F68A;
+  --action: var(--lime);
   --action-hover: #C6EE73;
   --action-ink: #171717;
 
-  --editorial-lavender: #D8CAFF;
-  --editorial-coral: #F7AFD3;
+  --editorial-lavender: var(--lavender);
+  --editorial-coral: var(--pink);
   --editorial-ink: #171717;
 
   /* Soft Tactile Motion — compositor-friendly transform/opacity first */
   --dur-press: 95ms;      /* 80–110 ms  */
   --dur-hover: 145ms;     /* 120–170 ms */
   --dur-release: 160ms;   /* 140–180 ms */
-  --dur-tab: 150ms;       /* 120–180 ms workspace transition */
+  --dur-tab: 200ms;       /* Workspace highlight */
   --dur-menu: 160ms;      /* 140–180 ms dropdown */
-  --dur-modal: 190ms;     /* 160–220 ms dialog */
+  --dur-modal: 200ms;     /* 160–220 ms dialog */
   --dur-panel: 210ms;     /* 180–240 ms panel collapse */
   --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-flat: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -79,9 +85,9 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-root: #19191F;
-  --bg-panel: #26262E;
-  --bg-elevated: #303038;
+  --bg-root: var(--ink);
+  --bg-panel: #2A2A31;
+  --bg-elevated: #35353E;
   --bg-hover: #40404C;
   --bg-input: #1F1F27;
   --bg-stage: #0F0F13;
@@ -95,7 +101,7 @@
   --text-secondary: #B8B8C2;
   --text-muted: #B6B5C0;
 
-  --accent: #D5F68A;
+  --accent: var(--lime);
   --accent-hover: #E4FFA4;
   --accent-on: #171717;
   --accent-tint: rgba(213, 246, 138, 0.16);
@@ -119,7 +125,7 @@
   --ochre-tint: rgba(242, 201, 125, 0.16);
   --ochre-text: #F8DCA3;
 
-  --wisteria: #D8CAFF;
+  --wisteria: var(--lavender);
   --wisteria-tint: rgba(216, 202, 255, 0.18);
   --wisteria-text: #E8DFFF;
   --danger: #FF8F84;
@@ -128,8 +134,8 @@
   --ink-stroke: #F4F3EE;
   --cel-fill: #303038;
   --cel-paper: #26262E;
-  --cel-accent: #D5F68A;
-  --cel-stamp: #F7AFD3;
+  --cel-accent: var(--lime);
+  --cel-stamp: var(--pink);
 
   --editorial-outline: #080809;
   --item-outline: #080809;
@@ -137,7 +143,14 @@
   --shadow-edge: #080809;
   --edge-highlight: inset 0 1px 0 rgba(246, 245, 241, 0.12);
   --bg-header: #33333C;
-  --item-selected: #454052;
+  --item-selected: #484354;
+  --glass-surface: rgba(48, 47, 57, 0.91);
+  --glass-dialog: rgba(43, 43, 51, 0.98);
+  --glass-selection: rgba(224, 217, 242, 0.20);
+  --glass-edge: rgba(245, 243, 236, 0.15);
+  --glass-chat: rgba(224, 217, 242, 0.13);
+  --glass-chat-user: rgba(224, 217, 242, 0.21);
+  --workspace-tint: rgba(224, 217, 242, 0.045);
   --secondary-accent: #A69AC8;
   --clip-video: #978AB5;
   --clip-audio: #799E96;
@@ -154,7 +167,7 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-root: #F3F0E7;
+  --bg-root: var(--cream);
   --bg-panel: #FFFCF7;
   --bg-elevated: #F0EDE4;
   --bg-hover: #E8E4DA;
@@ -201,10 +214,10 @@
 
   --focus-ring: #4A6B18;
   --ink-stroke: #171717;
-  --cel-fill: #D8CAFF;
+  --cel-fill: var(--lavender);
   --cel-paper: #FFFCF7;
-  --cel-accent: #D5F68A;
-  --cel-stamp: #F7AFD3;
+  --cel-accent: var(--lime);
+  --cel-stamp: var(--pink);
 
   --editorial-outline: #171717;
   --item-outline: #171717;
@@ -212,8 +225,15 @@
   --shadow-edge: #171717;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   --bg-header: #E8E4DA;
-  --item-selected: #E5DFF0;
-  --secondary-accent: #D8CAFF;
+  --item-selected: var(--lavender);
+  --glass-surface: rgba(255, 252, 247, 0.90);
+  --glass-dialog: rgba(255, 252, 247, 0.98);
+  --glass-selection: rgba(224, 217, 242, 0.88);
+  --glass-edge: rgba(255, 255, 255, 0.70);
+  --glass-chat: rgba(224, 217, 242, 0.31);
+  --glass-chat-user: rgba(224, 217, 242, 0.72);
+  --workspace-tint: rgba(224, 217, 242, 0.27);
+  --secondary-accent: var(--lavender);
   --clip-video: #C1B6DA;
   --clip-audio: #ACCDC6;
   --clip-subtitle: #DDC79E;
@@ -234,7 +254,11 @@
   --shadow-control: var(--offset-item) var(--offset-item) 0 var(--shadow-ink);
   --shadow-editorial: var(--shadow-panel);
   --shadow-item: var(--shadow-card);
-  --shadow-popover: 5px 5px 0 var(--shadow-ink), var(--edge-highlight);
+  --shadow-popover: 3px 3px 0 var(--shadow-ink), var(--edge-highlight);
   --shadow-modal: var(--offset-modal) var(--offset-modal) 0 var(--shadow-ink),
     var(--edge-highlight);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme] { --glass-dialog: var(--bg-panel); }
 }
